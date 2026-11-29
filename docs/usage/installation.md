@@ -214,6 +214,8 @@ npx @namewta/skills-hub@latest install --skill dev-build dev-prototype
 
 ## 合并后的 UI 入口
 
+只需提取设计规范、审计或修复界面时，安装 `dev-ui-design` 即可。它随包提供全部方法，示例见 [UI 设计与优化](../development/ui-design.md)。
+
 使用过 `dev-figma-design` 的项目，改用 `dev-ui-design`。先核对旧目录中的自行修改，把需要保留的偏好与当前资源对照处理；再将旧目录移到技能扫描范围外的备份位置，安装或更新 `dev-ui-design`。
 
 只在 `.agents/skills/` 内改名仍可能让宿主发现旧入口。安装器不自动删除退役或未选中的技能，项目设计记录也不因入口合并而移动。

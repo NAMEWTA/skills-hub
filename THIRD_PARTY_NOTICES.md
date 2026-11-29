@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | [cursor/plugins — pstack](https://github.com/cursor/plugins/tree/main/harness/pstack)，Lauren Tan | `harness/pstack`；开发方法、会话接续和安全暂停。既有 issue 自动化适配仍保留较早版本方法。 | [MIT](licenses/pstack-MIT.txt)；[清单](materials/pstack/manifest.tsv) |
 | [mattpocock/skills](https://github.com/mattpocock/skills)，Matt Pocock | `skills`；需求、架构、实施、诊断、审查、写作、原型和开发交接方法。 | [MIT](licenses/mattpocock-skills-MIT.txt)；[清单](materials/mattpocock-skills/manifest.tsv) |
-| [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)，DeepSeek | `.agents/skills`；知识、归档、写作与笔记实例。未收录 Host、vendor 或仓库根声明中的 npm/Python 依赖实现。 | [MIT](licenses/deepseek-harness-MIT.txt)；[清单](materials/deepseek-harness/manifest.tsv) |
+| [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)，DeepSeek | `.agents/skills`；知识、归档、写作、UI 对齐与间距及笔记实例。未收录 Host、vendor 或仓库根声明中的 npm/Python 依赖实现。 | [MIT](licenses/deepseek-harness-MIT.txt)；[清单](materials/deepseek-harness/manifest.tsv) |
 | [elayadesign/ai-design-skills](https://github.com/elayadesign/ai-design-skills)，Elaya | `skills`；设计方法与资料。设计材料内嵌的 Leon / leonxlnx 授权另行保留。 | [MIT](licenses/ai-design-skills-MIT.txt)、[taste-skill MIT](licenses/taste-skill-MIT.txt)；[清单](materials/ai-design-skills/manifest.tsv) |
 | [NAMEWTA/Speculo](https://github.com/NAMEWTA/Speculo)，wta 及其列出的第三方作者 | 整仓被动快照、中文对照及按需采用的方法；嵌套内容适用下方单独列出的许可。 | [MIT](licenses/Speculo-MIT.txt)、[上游完整声明](licenses/Speculo-THIRD-PARTY-NOTICES.txt)；[清单](materials/speculo/manifest.tsv) |
 | [herdrdev/herdr](https://github.com/herdrdev/herdr)，Herdr 贡献者 | `skills/herdr`；`system-herdr` 的终端控制方法。未收录 Herdr 程序或 vendor 树。 | [Apache 2.0](licenses/herdr-Apache-2.0.txt)；[清单](materials/herdr/manifest.tsv) |
@@ -183,6 +183,14 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 ### 上下文交接
 
 [Anthropic 长任务实践](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)、[上下文工程](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)和[后续 harness 实践](https://www.anthropic.com/engineering/harness-design-long-running-apps)用于对照进度、决定、证据与会话接续；[OpenAI Agents SDK handoffs](https://openai.github.io/openai-agents-python/handoffs/) 和 [context](https://openai.github.io/openai-agents-python/context/)用于区分交接目标、输入上下文与本地状态。项目未引入对应 SDK 或演示 harness。
+
+### UI 设计、交互与动效
+
+布局方法适配自 DeepSeek 的 [alignment.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/skills/dsh-client-ui-ux/references/alignment.md) 与 [spacing.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/skills/dsh-client-ui-ux/references/spacing.md)。项目取证、语义别名和落地页转化方法继续适配 Elaya 的设计技能。两项来源及内嵌 taste-skill 的原许可见本页材料表。各文件的采用范围保存在对应材料子清单。
+
+2026-11-29 的[研究记录与固定来源](.agents/dev/changes/2026-11-29-dev-ui-design/source/github-issue-24.md)列出作者、版本、链接和具体取舍。分发包读者可查阅[公开研究与来源索引](https://github.com/NAMEWTA/skills-hub/issues/24)。OpenAI 与 Anthropic 的方法用于对照项目取证与独立评价，Google DESIGN.md、Stitch、Fluent 2 和 Material 用于对照角色与值源。Apple、xAI 与 VoltAgent 的案例用于区分产品任务与品牌风格。Impeccable 和 Vercel 提供页面目的、可达性与复验方面的参考。菜单参考 Floating UI、Radix 与 WAI-ARIA APG。尺寸与对比度按 WCAG 2.2，几何按 Reicon 实现。动效与测量参考 Apple、Fluent、Android、Motion、Chrome、MDN 和 Playwright。上述研究以链接与方法摘要保存；运行包使用本项目的中文方法。极简预设中的视觉比例、字级、间距和延时起点来自用户方案。
+
+本次分发沿用已有 MIT 许可原件。外部项目仅作研究对照，没有新增复制其实现、字体、图标、品牌资产或网页全文。OpenAI 插件的许可依据为插件清单声明；Vercel 正文的许可依据为 web-interface-guidelines 仓库。固定 Apache-2.0、MIT、Geist OFL 以及品牌素材各自的依据按研究记录区分。
 
 ### 原型与设计验证
 

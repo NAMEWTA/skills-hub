@@ -9,7 +9,7 @@
 | `dev-intake` | 整理来源、事实、目标、范围、已有决定和缺口 |
 | `dev-grill` | 按依赖解决尚未确定的产品取舍，沿用调用方的决定记录 |
 | `dev-spec` | 哪些行为、边界和结果必须成立 |
-| `dev-ui-design` | 如何沿用项目组件、token、布局和交互规范 |
+| `dev-ui-design` | 独立提取、审计或设计；原型直接读取已有规范，仅在用户同时要求设计任务时组合。见 [UI 设计与优化](ui-design.md) |
 | `dev-prototype` | 用户实际操作后，是否确认这就是期望效果 |
 | `dev-plan`、`dev-build` | 按确认版本拆任务并实现真实能力 |
 | `dev-review`、`dev-verify` | 产品是否与同版本原型及业务契约一致 |
