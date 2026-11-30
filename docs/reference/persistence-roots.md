@@ -14,7 +14,7 @@
 | `.agents/dev/changes/<日期-主题>/` | 当前需求、规格、架构与方案讨论、计划、进度、确认原型和正式验收 |
 | `.agents/dev/changes/<日期-主题>/source/` | 远端 Issue 等来源的完整正文、可取得的讨论、来源元数据与必要方案附件 |
 | `.agents/dev/notes/` | 术语、架构取舍、背景、错误经验与学习导读 |
-| `.agents/dev/deploy/` | 环境操作说明与每次发布结果 |
+| `.agents/dev/deploy/` | 既有项目部署档案和项目专用发布记录，按实际路径引用 |
 | `.agents/dev/archive/changes/implemented/` | 已完成交付的历史 change |
 | `.agents/dev/archive/changes/rejected/` | 有明确依据决定不实施的历史 change |
 | `.agents/dev/archive/notes/` | 退役知识，按原分类保留 |
@@ -25,9 +25,9 @@
 | `.agents/system/<host>/` | 主机配置、操作知识及 `changes/<change-id>/` 下的系统 Change |
 | `.agents/system/herdr/`、`.agents/system/herdr-core/` | Herdr 的主题、派发单和回执，不重复写业务验收 |
 | `temp/dev/`、`temp/system/` | 两域运行原件，位于目标项目根，由 `/temp/` 忽略 |
-| `.agents/ops/registry/` | 运行关系、稳定身份、来源和观察时间；已命名主机按 `<别名>.md` 登记 |
-| `.agents/ops/projects/` | 项目运维知识或既有权威资料的位置 |
-| `.agents/ops/runs/` | 原始操作事实、步骤与可重建摘要 |
+| `.agents/ops/registry/` | `INDEX.md` 提供索引，各主机档案记录身份、连接、单机运行事实及证据 |
+| `.agents/ops/projects/` | 项目运维知识、`<项目>/<环境>/runbook.md` 和既有权威资料引用 |
+| `.agents/ops/runs/` | 运维和部署的原始事实、步骤、摘要与可重建 `INDEX.md` |
 
 其他领域按 `.agents/<domain>/` 扩展。`upstream-skills` 只表示安装分组，不建立对应业务目录，也不强制独立上游技能改用 dev 的记录方式。
 

@@ -86,7 +86,16 @@ export function installedPackagePath(prefix, name) {
   return join(prefix, 'node_modules', ...name.split('/'));
 }
 
-function verifySkillLink(project, name) {
+function skippedSkillLinks(result) {
+  const skipped = result.stdout.split(/\r?\n/).filter(line => /\|\s+skipped\s+\.claude[\\/]skills[\\/]/.test(line))
+    .map(line => line.split('|')[0].trim().split(/\s+/).at(-1));
+  if (skipped.length && (process.platform !== 'win32' || !/EPERM/.test(result.stderr))) {
+    throw new Error('打包安装报告了未经解释的技能链接跳过');
+  }
+  return new Set(skipped);
+}
+
+function verifySkillLink(project, name, skipped) {
   const canonical = join(project, '.agents', 'skills', name);
   const alias = join(project, '.claude', 'skills', name);
   for (const directory of [join(project, '.claude'), join(project, '.claude', 'skills'), canonical]) {
@@ -94,12 +103,15 @@ function verifySkillLink(project, name) {
       throw new Error(`npm 安装后预期普通目录：${directory}`);
     }
   }
-  if (!lstatSync(alias).isSymbolicLink()) throw new Error(`npm 安装后缺少逐技能符号链接：${name}`);
+  const entry = lstatSync(alias, { throwIfNoEntry: false });
+  if (!entry && skipped.has(name)) return false;
+  if (!entry?.isSymbolicLink()) throw new Error(`npm 安装后缺少逐技能符号链接：${name}`);
   const target = readlinkSync(alias);
   if (isAbsolute(target) || normalize(target) !== join('..', '..', '.agents', 'skills', name) ||
       realpathSync(alias) !== realpathSync(canonical)) {
     throw new Error(`npm 安装后的技能链接未指向同仓唯一技能本体：${name} -> ${target}`);
   }
+  return true;
 }
 
 export function checkPackage(root = ROOT) {
@@ -130,13 +142,13 @@ export function checkPackage(root = ROOT) {
     if (existsSync(join(prefix, '.agents'))) throw new Error('安装预览不应创建项目目录');
     if (existsSync(join(prefix, '.claude'))) throw new Error('安装预览不应创建技能链接目录');
     if (existsSync(join(prefix, '.gitignore'))) throw new Error('安装预览不应创建 .gitignore');
-    runNode(cli, ['install', '--all'], prefix);
+    const skipped = skippedSkillLinks(runNode(cli, ['install', '--all'], prefix));
     let skills = 0;
     const names = [];
     const domains = new Set();
     for (const { domain, name, source } of catalog(root)) {
       const target = join(prefix, '.agents', 'skills', name);
-      verifySkillLink(prefix, name);
+      verifySkillLink(prefix, name, skipped);
       for (const relative of regularFiles(source)) {
         if (!readFileSync(join(source, relative)).equals(readFileSync(join(target, relative)))) {
           throw new Error(`npm 安装后资源内容不同：${name}/${relative}`);
@@ -165,8 +177,8 @@ export function checkPackage(root = ROOT) {
     for (const resource of persistenceResources(root)) {
       if (!readFileSync(join(root, resource)).equals(readFileSync(join(installed, resource)))) throw new Error(`安装初始化资源不同：${resource}`);
     }
-    runNode(cli, ['install', '--all'], prefix);
-    for (const name of names) verifySkillLink(prefix, name);
+    const skippedAgain = skippedSkillLinks(runNode(cli, ['install', '--all'], prefix));
+    const links = names.filter(name => verifySkillLink(prefix, name, skippedAgain)).length;
     const ignores = [domains.has('dev') && '/.agents/dev/worktree/', (domains.has('dev') || domains.has('system')) && '/temp/', domains.has('home') && '/.agents/home/local.json'].filter(Boolean);
     if (ignores.length && readFileSync(join(prefix, '.gitignore'), 'utf8') !== ignores.join('\n') + '\n') {
       throw new Error('安装和重复安装应只写入所选领域需要的忽略规则');
@@ -174,8 +186,10 @@ export function checkPackage(root = ROOT) {
     if (existsSync(join(prefix, 'temp'))) throw new Error('安装器不应创建临时证据目录');
     if (existsSync(join(prefix, '.agents', 'upstream-skills'))) throw new Error('上游独立技能分组不应创建业务持久化目录');
     if (existsSync(join(prefix, '.agents', 'skills-hub-licenses'))) throw new Error('安装器不应创建项目许可目录');
-    console.log(`实际 npm 包验证通过：${packed.name}@${packed.version}，${skills} 个技能及同仓链接，${packed.files.length} 个分发文件；包安装、命令入口、完整资源、许可与重复安装通过。`);
-    return { name: packed.name, version: packed.version, filename: packed.filename, skills, links: names.length, files: packed.files.length, integrity: packed.integrity };
+    const skippedLinks = skills - links;
+    console.log(`实际 npm 包验证通过：${packed.name}@${packed.version}，${skills} 个技能，${links} 个同仓链接，${packed.files.length} 个分发文件；包安装、命令入口、完整资源、许可与重复安装通过。`);
+    if (skippedLinks) console.log(`Windows EPERM 跳过 ${skippedLinks} 个 Claude 链接。`);
+    return { name: packed.name, version: packed.version, filename: packed.filename, skills, links, skippedLinks, files: packed.files.length, integrity: packed.integrity };
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

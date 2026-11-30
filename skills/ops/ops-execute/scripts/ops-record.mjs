@@ -39,13 +39,17 @@ function noLinks(directory, { create = false } = {}) {
   return resolved;
 }
 
+function runsDirectory(root, create = false) {
+  if (typeof root !== 'string' || !root) throw new RecordError('必须指定已有运维工作根 root');
+  const workRoot = noLinks(root);
+  return noLinks(path.join(workRoot, '.agents', 'ops', 'runs'), { create });
+}
+
 function locations(root, runId, create = false) {
   identifier(runId, 'run ID');
   if (runId === 'none') throw new RecordError('none 为无父任务的保留值，不能作为 run ID');
-  if (typeof root !== 'string' || !root) throw new RecordError('必须指定已有运维工作根 root');
-  const workRoot = noLinks(root);
-  const runs = noLinks(path.join(workRoot, '.agents', 'ops', 'runs'), { create });
-  return { workRoot, runs, directory: path.join(runs, runId), runFile: path.join(runs, runId, 'run.md') };
+  const runs = runsDirectory(root, create);
+  return { runs, directory: path.join(runs, runId), runFile: path.join(runs, runId, 'run.md') };
 }
 
 function readRegular(filename, limit = MAX_RECORD) {
@@ -114,10 +118,10 @@ function envelope(fields, body) {
 }
 
 export function parseRecord(text) {
-  const match = /^---\n([^]*?)\n---\n\n/.exec(text);
+  const match = /^---\r?\n([^]*?)\r?\n---\r?\n\r?\n/.exec(text);
   if (!match) throw new RecordError('记录头不完整或不是受支持的 Markdown 记录');
   const fields = {};
-  for (const row of match[1].split('\n')) {
+  for (const row of match[1].split(/\r?\n/)) {
     const item = /^([a-z_]+): ([^\r\n]+)$/.exec(row);
     if (!item || Object.hasOwn(fields, item[1])) throw new RecordError('记录头包含无效或重复字段');
     fields[item[1]] = item[2];
@@ -173,9 +177,17 @@ export function appendStep({ root, runId, writer, stepId, content }) {
   });
 }
 
-export function summarizeRun({ root, runId, writer, content, expected = 'none' }) {
+export function summarizeRun({ root, runId, writer, content, expected = 'none', indexTargets, indexResult }) {
   identifier(writer, 'writer');
   const body = markdown(content, '汇总记录');
+  const indexFields = {};
+  for (const [field, value] of [['index_targets', indexTargets], ['index_result', indexResult]]) {
+    if (value === undefined) continue;
+    if (typeof value !== 'string' || !value.trim() || /[\x00-\x1f\x7f]/.test(value) || value.length > 512) {
+      throw new RecordError(`${field} 必须为非空单行文本，最多 512 字符`);
+    }
+    indexFields[field] = value.trim();
+  }
   if (expected !== 'none' && !/^[a-f0-9]{64}$/.test(expected)) throw new RecordError('expected 必须是先前摘要的 SHA-256，首次保存用 none');
   const loc = locations(root, runId);
   return withLock(loc, runId, () => {
@@ -184,7 +196,7 @@ export function summarizeRun({ root, runId, writer, content, expected = 'none' }
     const exists = fs.lstatSync(target, { throwIfNoEntry: false });
     const actual = exists ? sha256(readRegular(target)) : 'none';
     if (actual !== expected) throw new RecordError(`摘要已变化：当前 ${actual}；先重新读取事实，不覆盖并发更新。`);
-    const text = envelope({ format: 'ops-summary-v1', run_id: runId, recorded_at: new Date().toISOString(), writer }, body);
+    const text = envelope({ format: 'ops-summary-v1', run_id: runId, recorded_at: new Date().toISOString(), writer, ...indexFields }, body);
     const saved = atomicFile(loc.directory, 'summary.md', text, Boolean(exists));
     return { runId, path: saved, sha256: sha256(text) };
   });
@@ -229,12 +241,67 @@ export function inspectRun({ root, runId }) {
   return { runId, path: loc.runFile, content: run.content, metadata: run.fields, sha256: sha256(run.content), summary, steps };
 }
 
+function tableText(value) {
+  return value.replace(/[&<>]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char])
+    .replace(/[\\|\[\]\x60*_]/g, '\\$&').replace(/[\r\n]+/g, ' ');
+}
+
+export function indexRuns({ root, mode = 'write' }) {
+  if (!['write', 'check'].includes(mode)) throw new RecordError('index 的 mode 必须为 write 或 check');
+  const runs = runsDirectory(root);
+  const filename = path.join(runs, 'INDEX.md');
+  const scan = () => {
+    const entries = [];
+    const issues = [];
+    for (const entry of fs.readdirSync(runs, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+      if (entry.name.startsWith('.') || (!entry.isDirectory() && !entry.isSymbolicLink())) continue;
+      try {
+        const run = inspectRun({ root, runId: entry.name });
+        const created = Date.parse(run.metadata.created_at);
+        if (!Number.isFinite(created)) throw new RecordError('run.md 缺少有效的 created_at');
+        const summary = run.summary && parseRecord(run.summary.content);
+        const heading = (text) => /^# (.+)$/m.exec(text)?.[1].trim();
+        const title = (summary && heading(summary.body)) || heading(run.content) || run.runId;
+        const date = new Date(created + 8 * 60 * 60 * 1000).toISOString().slice(0, 16).replace('T', ' ');
+        const base = `./${run.runId}`;
+        const links = [`[请求](${base}/run.md)`];
+        if (summary) links.push(`[汇总](${base}/summary.md)`);
+        if (run.steps.length) links.push(`[步骤（${run.steps.length}）](${base}/steps/)`);
+        const targets = summary?.fields.index_targets ?? '见请求';
+        const result = summary?.fields.index_result ?? (summary ? '见汇总' : '未汇总');
+        entries.push({ created, runId: run.runId, row: `| ${date} | ${tableText(title)} | ${tableText(targets)} | ${tableText(result)} | ${links.join(' · ')} |` });
+      } catch (error) {
+        const reason = error.message.replaceAll(runs, 'runs');
+        issues.push(`- ${tableText(entry.name)} · ${tableText(reason)}`);
+      }
+    }
+    entries.sort((a, b) => b.created - a.created || a.runId.localeCompare(b.runId, 'en'));
+    const lines = [
+      '# 运维记录索引',
+      '',
+      '由 ops-record 生成，按 run 创建时间（UTC+8）倒序。执行结果和实际发生时间以原始步骤及后端证据为准。',
+      '',
+      '| 创建时间 | 任务 | 主机或项目 | 结果 | 记录 |',
+      '| --- | --- | --- | --- | --- |',
+      ...entries.map(entry => entry.row),
+    ];
+    if (issues.length) lines.push('', '## 待核对的记录', '', ...issues);
+    const content = lines.join('\n') + '\n';
+    const exists = Boolean(fs.lstatSync(filename, { throwIfNoEntry: false }));
+    const matches = exists && readRegular(filename) === content;
+    if (mode === 'write' && !matches) atomicFile(runs, 'INDEX.md', content, exists);
+    return { path: filename, count: entries.length, issues, current: mode === 'write' || matches };
+  };
+  return mode === 'check' ? scan() : withLock({ runs }, 'INDEX.md', scan);
+}
+
 const usage = `本地运维记录工具（不执行远端操作）
   init --root DIR --run ID --writer ID --request-file FILE [--parent ID]
   append --root DIR --run ID --writer ID --step ID --file FILE
-  summarize --root DIR --run ID --writer ID --file FILE [--expected HASH|none]
+  summarize --root DIR --run ID --writer ID --file FILE [--expected HASH|none] [--index-targets TEXT] [--index-result TEXT]
   handoff --root DIR --run ID --writer OLD --to NEW --reason-file FILE --expected HASH
   show --root DIR --run ID
+  index --root DIR [--mode write|check]
 记录位置：DIR/.agents/ops/runs/ID/。现有摘要更新及写入责任交接先用 show 读取 SHA-256。
 输入文件只读；文件内容须先脱敏。writer 是协作标识，不是身份认证或远端资源锁。`;
 
@@ -245,9 +312,10 @@ export function main(argv = process.argv.slice(2)) {
     const allowed = {
       init: ['root', 'run', 'writer', 'request-file', 'parent'],
       append: ['root', 'run', 'writer', 'step', 'file'],
-      summarize: ['root', 'run', 'writer', 'file', 'expected'],
+      summarize: ['root', 'run', 'writer', 'file', 'expected', 'index-targets', 'index-result'],
       handoff: ['root', 'run', 'writer', 'to', 'reason-file', 'expected'],
       show: ['root', 'run'],
+      index: ['root', 'mode'],
     }[command];
     if (!allowed) throw new RecordError(`未知命令：${command}`);
     const options = {};
@@ -261,7 +329,7 @@ export function main(argv = process.argv.slice(2)) {
     let result;
     if (command === 'init') result = createRun({ ...context, request: fromFile('request-file'), parentRunId: options.parent });
     if (command === 'append') result = appendStep({ ...context, stepId: options.step, content: fromFile('file') });
-    if (command === 'summarize') result = summarizeRun({ ...context, content: fromFile('file'), expected: options.expected });
+    if (command === 'summarize') result = summarizeRun({ ...context, content: fromFile('file'), expected: options.expected, indexTargets: options['index-targets'], indexResult: options['index-result'] });
     if (command === 'handoff') result = handoffRun({ ...context, to: options.to, reason: fromFile('reason-file'), expected: options.expected });
     if (command === 'show') {
       const record = inspectRun(context);
@@ -269,6 +337,13 @@ export function main(argv = process.argv.slice(2)) {
       for (const step of record.steps) console.log(`步骤 ${step.step_id}: ${step.path}`);
       console.log(record.summary ? `summary.md SHA-256: ${record.summary.sha256}\n${record.summary.content}` : 'summary.md SHA-256: none');
       return 0;
+    }
+    if (command === 'index') {
+      const index = indexRuns({ root: options.root, mode: options.mode });
+      console.log(`索引：${index.path}（${index.count} 个 run）`);
+      if (!index.current) console.error('索引缺失或过期，请重建。');
+      if (index.issues.length) console.error(['部分记录待核对：', ...index.issues].join('\n'));
+      return index.current && !index.issues.length ? 0 : 1;
     }
     console.log(`已保存：${result.path}\nSHA-256: ${result.sha256}`);
     return 0;

@@ -1,13 +1,13 @@
 # ops：服务器与项目运行运维
 
-`ops` 是独立的运维领域。它围绕已有服务器、服务实例和项目关系提供资产核验、只读检查、故障调查、计划维护、既有部署的运行恢复、操作历史和项目专属知识。统一入口是 `ops-workflow`，明确任务也可以直接使用对应技能。
+`ops` 是独立的运维领域。它提供主机登记、检查、诊断、维护、运行恢复、项目环境部署、操作历史和项目运维知识。统一入口是 `ops-workflow`，明确任务也可以直接使用对应技能。
 
-部署发布仍属于项目自己的流程。项目可以继续使用 `dev-deploy`；ops 不要求安装它，不内置调用，不修改其他领域的技能或持久化规则。
+`ops-deploy` 通过项目现有脚本或平台部署制品，发布事实归 ops run。代码交付和 PR 由开发流程处理。
 
 ## 内容导航
 
 - [安装与第一次使用](#安装与第一次使用)
-- [九个技能怎样协作](#九个技能怎样协作)
+- [十个技能怎样协作](#十个技能怎样协作)
 - [多项目与多服务器的关系](#多项目与多服务器的关系)
 - [运维与部署的分界](#运维与部署的分界)
 - [一次操作怎样留记录](#一次操作怎样留记录)
@@ -25,9 +25,9 @@ npx @namewta/skills-hub@latest install --domain ops --dry-run
 npx @namewta/skills-hub@latest install --domain ops
 ```
 
-完整领域会安装九个 `.agents/skills/ops-*/` 包，并只初始化 `.agents/ops/AGENTS.md`。不会预生成服务器、项目、run 或业务目录；不会连接任何服务器。安装器按原有机制备份替换所选技能、更新所选领域导航，业务记录及项目根 `AGENTS.md` 保留。
+完整领域会安装十个 `.agents/skills/ops-*/` 包，并初始化 `.agents/ops/AGENTS.md`。安装器备份替换所选技能、更新导航并保留业务记录与项目根 `AGENTS.md`。主机档案、项目手册和 run 在实际任务中建立。
 
-首次推荐安装整个 ops。部分安装保持显式选择：例如 `--skill ops-history` 只安装该包，不自动补齐 `ops-execute`。专门方法需要的 owner 缺失时，Agent 应说明缺口并完成可做的资料分析，不假装已经具备执行或记账能力。`ops-workflow` 也可以不安装；直接入口遵循同一领域方法。
+首次可安装完整 ops。按需安装使用显式选择，例如部署执行选 `--skill ops-deploy ops-execute`。只安装 `ops-deploy` 可以分析和制定计划。没有所需方法时，说明实际缺口和已完成的准备工作。
 
 支持 `.agents/skills/` 的宿主按其真实发现机制使用；其他宿主可显式读取 `SKILL.md`。把当前会话切换目录不等于重新加载项目上下文。首次可这样提问：
 
@@ -38,11 +38,11 @@ npx @namewta/skills-hub@latest install --domain ops
 只访问我明确给出的连接范围，不扫描其他网段，不修改现场。
 ```
 
-Agent 先按 execute 的方法建立无远端目标的本地 run，再逐步补充核验后的目标；不会要求先有完整 registry 才能记录，也不会把登记资产理解为取得变更权限。普通运维文档只留凭据引用；项目明确选用本地 `env.md` 查阅明文登录资料时，由其部署流程更新，不是 ops 的发布入口。
+Agent 按 execute 的方法先记录请求，再补充核验后的目标。普通运维文档只留凭据引用；明确选用本地 `env.md` 时由 ops-deploy 按既有凭据约定更新。
 
 希望以后直接说「检查 `01`」时，先让 `ops-inventory` 将已核实的主机登记为 `01`。它会持久使用当前运维根的 `.agents/ops/registry/01.md`，从文件正文取得真实身份和连接引用。改别名时直接改文件名，同一主机只换 IP 或主机名时可保留 `01.md`。详见[主机别名](../../skills/ops/ops-inventory/references/host-alias.md)。
 
-## 九个技能怎样协作
+## 十个技能怎样协作
 
 | 技能 | 唯一方法职责 | 典型产物 |
 | --- | --- | --- |
@@ -53,6 +53,7 @@ Agent 先按 execute 的方法建立无远端目标的本地 run，再逐步补�
 | [ops-diagnose](../../skills/ops/ops-diagnose/SKILL.md) | 症状、假设、反证、近期变化与根因调查 | 调查结论、有限缓解、项目交接 |
 | [ops-maintain](../../skills/ops/ops-maintain/SKILL.md) | 主机及已有服务的计划性维护 | 影响范围、维护结果与消费者验证 |
 | [ops-recover](../../skills/ops/ops-recover/SKILL.md) | 现有部署下的运行恢复与兼容数据恢复 | 恢复点、数据影响、逐服务与消费者结果 |
+| [ops-deploy](../../skills/ops/ops-deploy/SKILL.md) | 新部署、制品切换、发布回滚及应用迁移 | 实际制品、逐目标结果、业务验收和恢复证据 |
 | [ops-history](../../skills/ops/ops-history/SKILL.md) | 原始运维事实的多维查询与交接 | 时间线、证据、待核实任务 |
 | [ops-runbook](../../skills/ops/ops-runbook/SKILL.md) | 经验筛选、验证、项目手册/技能与维护 | 有适用范围和失效条件的项目技能 |
 
@@ -100,7 +101,7 @@ erDiagram
 
 按实际作用判断动作，不按 restart、repair 或 recover 的名字判断。
 
-| 属于 ops | 需要项目自己的交付流程 |
+| 运行检查、维护及恢复 | 交给 ops-deploy 的发布动作 |
 | --- | --- |
 | 只读观察、日志/指标取证、诊断 | 构建、发布、新部署、下载或切换新制品 |
 | 现有制品和有效配置下的运行恢复 | 应用/中间件升级、旧镜像或旧发布配置回滚 |
@@ -111,7 +112,7 @@ erDiagram
 
 同一个镜像 tag 可能对应不同 digest；同一个启动脚本可能读取新配置或自动执行 migration。恢复前核对实际制品、配置、挂载、数据条件和副作用。一个多服务项目的协同启动仅限核实后的既有运行定义，不能借此新建服务、扩容或重新发布。
 
-需要项目处理时，在 ops run 中形成普通 Markdown 交接：目标、环境、现场、证据、已尝试动作、共享影响、项目待办与运维复验条件。由用户或上层进入项目自己的流程；没有可用发布入口时明确能力缺口，ops 不补建发布器，也不要求其他领域增加接收格式或 hook。
+需要发布时，在同一 ops run 向 ops-deploy 提供目标、环境、制品、授权、现场证据、共享影响和复验条件。ops-deploy 采用目标项目现有入口。源码修复交项目开发流程；缺少发布入口时记录已就绪的材料与实际缺口。
 
 ## 一次操作怎样留记录
 
@@ -120,13 +121,14 @@ erDiagram
 | 位置 | 用途 |
 | --- | --- |
 | `AGENTS.md` | 安装器管理的短导航，自定义规则另存 |
-| `registry/` | 运行关系和来源；指定主别名的主机使用 `<别名>.md` |
-| `projects/<project-id>/` | 项目运维知识，或引用既有私有权威位置 |
+| `registry/INDEX.md` | 按显示名、别名或资源 ID 导航到主机档案及常用关系资料 |
+| `registry/<档案名>.md` | 单机身份、连接、所承载服务、核验时间及证据 |
+| `projects/<project-id>/` | 项目运维知识及 `<环境>/runbook.md`，手册链接最新发布 run |
 | `runs/<run-id>/run.md` | 原请求、当前写入者和目标/授权快照 |
 | `runs/<run-id>/steps/<step-id>.md` | 不覆盖的步骤事实、attempt、目标结果和证据 |
 | `runs/<run-id>/summary.md` | 可更新的派生汇总，有版本冲突检测 |
 | `incidents/`、`lessons/` | 跨 run 事件与经验候选，按需创建 |
-| `index/` | 可重建查询索引，不能替代原始记录 |
+| `runs/INDEX.md` | 可重建的总索引，链接运维与发布 run |
 
 独立运维任务建立一个主 run；内部技能调用留下步骤，同一任务的进展询问和中断接续沿用原 run。独立会话可建立关联子 run；同一 run 只有一个汇总写入者。明确的新目标另建 run，按需要关联旧任务。
 
@@ -140,6 +142,7 @@ erDiagram
 node .agents/skills/ops-execute/scripts/ops-record.mjs init --root . --run host-b-inspect-001 --writer session-a --request-file /path/to/request.md
 node .agents/skills/ops-execute/scripts/ops-record.mjs append --root . --run host-b-inspect-001 --writer session-a --step 001-inspect --file /path/to/step.md
 node .agents/skills/ops-execute/scripts/ops-record.mjs show --root . --run host-b-inspect-001
+node .agents/skills/ops-execute/scripts/ops-record.mjs index --root .
 ```
 
 已有摘要更新使用 `show` 返回的 SHA-256 做比较后写入；写入责任交接同样需要已读 `run.md` 的 SHA 及实际核实记录。完整 CLI/API、输入限制和例子见[记录工具](../../skills/ops/ops-execute/references/record-tool.md)。writer 是协作标识，权限仍由文件系统、SSH/sudo、云 IAM 或平台机制约束。
@@ -176,7 +179,7 @@ node .agents/skills/ops-execute/scripts/ops-record.mjs show --root . --run host-
 
 项目专属技能如 `ops-shop-health`、`ops-shop-diagnose-dependencies` 或 `ops-shop-recover-workers`，保存在项目自己的私有技能源码位置或指定运维仓库，再按宿主机制使用。不要把秘密、IP 清单和业务事故写进公开通用包，也不要直接修改将被通用安装器替换的包。
 
-方法记录适用版本/环境、真实入口、必要权限、停止条件、验证方法、来源 run、维护者和失效触发。动态地址和实例关系留在 registry/权威配置；技能保留稳定判断和操作方法。发布步骤仍不能进入 ops 项目技能。
+方法记录适用版本/环境、真实入口、必要权限、停止条件、验证方法、来源 run、维护者和失效触发。动态地址和实例关系留在 registry/权威配置；项目特化的检查、维护与恢复技能链接部署手册，发布由 ops-deploy 使用项目原有入口。
 
 需要派遣独立项目 CLI 时，核实真实 cwd、项目规则/技能发现机制、必需 ops 方法和记录根。父会话的已加载技能不会自动传入子会话；子会话只返回已发生事实，主任务沿用同一 run/子 run 汇总。无需为此改造 workspace、dev 或 system，也不要求在每台服务器安装 Agent CLI。
 

@@ -46,5 +46,6 @@ test('the scoped tarball installs offline and exposes the skills-hub command', (
   assert.equal(packed.version, '0.0.2');
   assert.equal(packed.filename, 'namewta-skills-hub-0.0.2.tgz');
   assert.equal(packed.skills, 4);
-  assert.equal(packed.links, 4);
+  assert.equal(packed.links + packed.skippedLinks, 4);
+  if (packed.skippedLinks) assert.equal(process.platform, 'win32');
 });

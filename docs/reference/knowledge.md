@@ -20,8 +20,8 @@
 | 决策 | `.agents/dev/notes/decisions/` | 保留为什么、替代方案和后果；真正反转时建后继 |
 | 错误经验 | `.agents/dev/notes/errors/` | 保留复发识别、根因证据、修复与恢复条件 |
 | 学习导读 | `.agents/dev/notes/learning/` | 指出完整用例、入口、边界和二次开发位置 |
-| 部署现状 | `.agents/dev/deploy/<环境>/runbook.md` | 核对当前实际环境后更新 |
-| 历史发布 | `.agents/dev/deploy/<环境>/releases/` | 保存当时事实，不能当当前环境说明 |
+| 部署现状 | 实际运维根 `.agents/ops/projects/<项目>/<环境>/runbook.md` | 核对当前实际环境后更新 |
+| 历史发布 | 对应的 ops run；历史发布档案保留原路径 | 保存当时事实，不能当当前环境说明 |
 | 任务历史 | `.agents/dev/archive/changes/<result>/<type>_<YYYY-MM-DD>-<slug>/` | result 为 implemented 或 rejected；归档时分类重命名，沿用创建日期，旧历史不自动迁移 |
 | 退役知识 | `.agents/dev/archive/notes/` | 保留原分类，明确历史用途并修复引用 |
 | 项目配置 | `.agents/dev/project/` | 保存项目专用的非秘密配置、自动化功能图和分流规则 |

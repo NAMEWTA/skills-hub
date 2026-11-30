@@ -64,7 +64,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | 改写请求的表达、目标、材料和验证方式 | `dev-sharpen`：请求改写 |
 | 对报告分类、查重和分流 | `dev-issue-triage` |
 | 创建、跟进或合并 PR，推进独立或堆叠队列 | `dev-pr` |
-| 发布指定版本到某个环境，核对服务或回滚 | `dev-deploy` |
+| 发布指定版本到某个环境，核对服务或回滚 | `ops-deploy` |
 | 编写或修改项目技能 | `dev-skill-authoring` |
 | 从授权记录提炼稳定工作偏好 | `dev-personalize` |
 | 书面汇报进展 / 明确要求制作进展视频 | `dev-status` / `dev-status-video` |

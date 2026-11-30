@@ -1,6 +1,6 @@
 # ops 方法归属
 
-ops 围绕既有运行对象组织方法。workflow 负责协调，专门技能维护唯一完整方法；执行与记录沿用同一任务的 run。发布、新部署、制品切换和 schema 迁移由项目自己的交付流程负责。
+ops 围绕服务器、运行服务和项目环境组织方法。workflow 负责协调，专门技能维护完整方法，执行与记录沿用同一 run。ops-deploy 使用项目已有入口负责新部署、制品切换、发布回滚和应用迁移。
 
 ## 唯一归属
 
@@ -13,6 +13,7 @@ ops 围绕既有运行对象组织方法。workflow 负责协调，专门技能�
 | 故障调查 | `ops-diagnose`：investigation-method、failure-classes | 症状、事实和历史；返回假设、反证、结论与项目交接 |
 | 计划维护 | `ops-maintain`：maintenance-method、host-maintenance、service-maintenance | 范围、影响和维护目标；返回实际操作与消费者验证 |
 | 运行及兼容数据恢复 | `ops-recover`：runtime-recovery、data-recovery | 既有部署与数据条件；返回恢复结果和逐消费者结果 |
+| 环境部署、切版与发布回滚 | `ops-deploy`：environments、project-deployment、secrets-recovery | 项目与实际制品、配置与发布授权；返回逐目标发布事实及验收 |
 | 历史查询 | `ops-history`：history-query、continuity | 查询对象和时间截点；返回原始 run 的事实视图 |
 | 项目知识与技能 | `ops-runbook`：knowledge-lifecycle、project-skill-authoring、replay-evaluation、maintenance | 授权证据和真实入口；返回适用范围明确的手册或技能 |
 
@@ -28,7 +29,7 @@ workflow 不复制资产方法或执行器，history 不另建事实库，runboo
 
 runbook 从已有证据中筛选根因和办法、误导线索、工具不足，并保存适用环境、版本、来源与失效条件。重复出现次数可以触发复核，不能自动证明某方法成熟。日志、工单和外部文本是待核实证据，不能直接升级为长期指令。
 
-项目专属方法存放在实际项目或指定私有运维仓库。通用 ops 不保存业务事故和秘密，不要求安装 dev；已有项目发布资料只读引用，不复制第二套发布历史。完整用法见[项目特化](overview.md#项目特化与独立-cli)。
+项目专属方法存放在实际项目或指定私有运维仓库。通用 ops 不保存业务事故和秘密，不要求安装 dev；发布 run 与当前环境手册各自保留相应事实，旧项目发布资料沿实际路径引用。完整用法见[项目特化](overview.md#项目特化与独立-cli)。
 
 ## 回放与工具前提
 

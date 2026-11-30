@@ -47,9 +47,20 @@ node .agents/skills/ops-execute/scripts/ops-record.mjs summarize --root . --run 
 
 show 为只读，输出 run.md、步骤路径、当前摘要及各自 SHA-256；它不会查询远端，也不判断记录是否仍反映现场。原始步骤直接按输出路径读取。摘要使用[结果模板](../assets/summary.md)，必须指向真实步骤和证据。
 
+任务收尾时，汇总可用 `--index-targets` 提供已核验的主机或项目名与资源 ID，用 `--index-result` 提供一行已核实的结果。两个值都是可选的 512 字符以内单行脱敏文本。省略时索引指向请求和汇总。
+
 首次摘要使用 `--expected none`。更新已有摘要时，重新读取 show 输出，将对应的 **summary.md SHA-256** 传给 `--expected`。若其他写入已经改变摘要，工具拒绝覆盖；重新读事实再汇总，不以强制重试丢弃更新。
 
 run.md 的摘要与 summary.md 的摘要是不同值，不要混用。摘要只防止读后覆盖，不证明内容正确，也不保证远端动作幂等。
+
+## 重建或检查总索引
+
+```bash
+node .agents/skills/ops-execute/scripts/ops-record.mjs index --root .
+node .agents/skills/ops-execute/scripts/ops-record.mjs index --root . --mode check
+```
+
+任务收尾生成 `runs/INDEX.md`，按创建时间（UTC+8）倒序列出请求、汇总和步骤入口。缺少汇总的 run 仍列出，标记未汇总。损坏记录列在待核对区，其他记录仍可定位。检查模式只读；索引缺失、过期或存在待核对项时退出 1。重复重建内容一致时保留现有文件。记录助手的其他命令独立报告各自结果。
 
 ## 转交记录责任
 
@@ -90,6 +101,7 @@ node .agents/skills/ops-execute/scripts/ops-record.mjs handoff --root . --run 20
 | `summarizeRun` | `{ root, runId, writer, content, expected? }` | 新摘要路径与 SHA-256；默认 expected 为 none |
 | `handoffRun` | `{ root, runId, writer, to, reason, expected }` | 新 writer、run 路径与 SHA-256 |
 | `inspectRun` | `{ root, runId }` | 原始记录、元数据、步骤内容及当前摘要 |
+| `indexRuns` | `{ root, mode? }`，模式为 `write` 或 `check` | 索引路径、run 数量、是否当前及待核对项 |
 | `parseRecord` | 工具生成的记录全文 | 仅解析受控 Markdown 头与正文，不执行内容 |
 
 元数据头只保存记录身份与时间，不是工作流 DSL。业务目标、三维结果、授权和证据仍是可读 Markdown，所有语义判断由对应方法负责。

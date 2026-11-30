@@ -5,7 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { createRun, appendStep, summarizeRun, handoffRun, inspectRun, parseRecord } from '../skills/ops/ops-execute/scripts/ops-record.mjs';
+import { createRun, appendStep, summarizeRun, handoffRun, inspectRun, indexRuns, parseRecord } from '../skills/ops/ops-execute/scripts/ops-record.mjs';
 
 const cli = fileURLToPath(new URL('../skills/ops/ops-execute/scripts/ops-record.mjs', import.meta.url));
 function temporary(t) {
@@ -132,4 +132,62 @@ test('CLI 只按显式输入文件记账，参数和记录内容不会作为命�
   assert.equal(parseRecord(inspectRun({ root, runId: 'cli-1' }).content).fields.run_id, 'cli-1');
   const invalid = spawnSync(process.execPath, [cli, 'append', '--root', root, '--run', 'cli-1', '--writer', 'a', '--file', input, '--step', 'x', '--execute', 'touch'], { encoding: 'utf8' });
   assert.equal(invalid.status, 1);
+});
+
+test('索引显式重建，排序、汇总提示和链接来自独立的 run', (t) => {
+  const root = temporary(t);
+  const older = { root, runId: 'older', writer: 'a' };
+  const deploy = { root, runId: 'release-v1', writer: 'a' };
+  for (const [context, createdAt] of [[older, '2026-11-30T15:58:00Z'], [deploy, '2026-11-30T16:02:00Z']]) {
+    const record = createRun({ ...context, request });
+    fs.writeFileSync(record.path, fs.readFileSync(record.path, 'utf8').replace(/^created_at: .+$/m, `created_at: ${createdAt}`));
+  }
+  appendStep({ ...deploy, stepId: '001-result', content: '迁移失败，后续切换未开始。' });
+  const legacyRequest = path.join(root, '.agents/ops/runs/older/run.md');
+  const requestWithCrlf = fs.readFileSync(legacyRequest, 'utf8').replace(/\n/g, '\r\n');
+  fs.writeFileSync(legacyRequest, requestWithCrlf);
+  assert.throws(() => summarizeRun({ ...deploy, content: '# 部署', indexTargets: '一行\n另一行' }), /单行/);
+  summarizeRun({ ...deploy, content: '# 版本 <v1> | 应用\n\n只有测试环境写入。', indexTargets: '应用 / 测试 [host-a]', indexResult: '迁移失败，切换未开始' });
+  const cmd = (...args) => spawnSync(process.execPath, [cli, 'index', '--root', root, ...args], { encoding: 'utf8' });
+  const index = path.join(root, '.agents/ops/runs/INDEX.md');
+  assert.equal(cmd('--mode', 'check').status, 1);
+  assert.equal(fs.existsSync(index), false);
+  const generated = cmd();
+  assert.equal(generated.status, 0, generated.stderr);
+  const text = fs.readFileSync(index, 'utf8');
+  assert.match(text, /2026-12-01 00:02.*&lt;v1&gt;.*迁移失败，切换未开始/);
+  assert.ok(text.indexOf('release-v1/run.md') < text.indexOf('older/run.md'));
+  assert.match(text, /应用 \/ 测试 \\\[host-a\\\]/);
+  assert.match(text, /\[汇总\]\(\.\/release-v1\/summary\.md\)/);
+  assert.match(text, /\[步骤（1）\]\(\.\/release-v1\/steps\/\)/);
+  assert.match(text, /未汇总.*older\/run\.md/);
+  assert.doesNotMatch(text, /只有测试环境写入/);
+  assert.equal(cmd('--mode', 'check').status, 0);
+  assert.equal(fs.readFileSync(legacyRequest, 'utf8'), requestWithCrlf);
+  const mtime = fs.statSync(index, { bigint: true }).mtimeNs;
+  assert.equal(cmd().status, 0);
+  assert.equal(fs.statSync(index, { bigint: true }).mtimeNs, mtime);
+  appendStep({ ...older, stepId: '001-observed', content: '只读检查。' });
+  assert.equal(cmd('--mode', 'check').status, 1);
+  assert.equal(fs.readFileSync(index, 'utf8'), text);
+});
+
+test('索引保留可读 run 并报告损坏记录和工作根外的链接', t => {
+  const root = temporary(t);
+  const outside = temporary(t);
+  createRun({ root, runId: 'good', writer: 'a', request });
+  const broken = createRun({ root, runId: 'broken', writer: 'a', request });
+  fs.writeFileSync(path.join(path.dirname(broken.path), 'summary.md'), '# 非标准摘要\n');
+  fs.symlinkSync(outside, path.join(root, '.agents/ops/runs/outside'), process.platform === 'win32' ? 'junction' : 'dir');
+  const actual = indexRuns({ root });
+  assert.equal(actual.count, 1);
+  assert.equal(actual.issues.length, 2);
+  const text = fs.readFileSync(actual.path, 'utf8');
+  assert.match(text, /good\/run\.md/);
+  assert.match(text, /待核对的记录/);
+  assert.match(text, /broken.*记录头/);
+  assert.match(text, /outside.*符号链接/);
+  assert.doesNotMatch(text, /broken\/run\.md/);
+  assert.deepEqual(fs.readdirSync(outside), []);
+  assert.equal(spawnSync(process.execPath, [cli, 'index', '--root', root, '--mode', 'check']).status, 1);
 });

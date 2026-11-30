@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createInstaller, repositoryRoot } from '../install.mjs';
 
-const names = ['workflow', 'inventory', 'execute', 'inspect', 'diagnose', 'maintain', 'recover', 'history', 'runbook'].map(name => 'ops-' + name).sort();
+const names = ['workflow', 'inventory', 'execute', 'inspect', 'diagnose', 'maintain', 'recover', 'deploy', 'history', 'runbook'].map(name => 'ops-' + name).sort();
 const navigation = '.agents/ops/AGENTS.md';
 function temporary(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skills-hub-ops-install-')));
@@ -29,9 +29,17 @@ function files(root) {
   visit(root);
   return result.sort();
 }
-function skillLinks(root, selected) {
-  assert.deepEqual(fs.readdirSync(path.join(root, '.claude/skills')).sort(), selected);
-  for (const name of selected) {
+function skillLinks(root, selected, result) {
+  const skipped = result.stdout.split(/\r?\n/).filter(line => /\|\s+skipped\s+/.test(line))
+    .map(line => line.split('|')[0].trim().split(/\s+/).at(-1));
+  if (skipped.length) {
+    assert.equal(process.platform, 'win32');
+    assert.match(result.stderr, /EPERM/);
+    assert.ok(skipped.every(name => selected.includes(name)));
+  }
+  const linked = selected.filter(name => !skipped.includes(name));
+  assert.deepEqual(fs.readdirSync(path.join(root, '.claude/skills')).sort(), linked);
+  for (const name of linked) {
     const alias = path.join(root, '.claude/skills', name);
     assert.equal(fs.lstatSync(alias).isSymbolicLink(), true);
     assert.equal(fs.realpathSync(alias), fs.realpathSync(path.join(root, '.agents/skills', name)));
@@ -44,9 +52,10 @@ test('ops domain is discovered and installs complete resources with only its nav
   assert.deepEqual(skills.map(skill => skill.name).sort(), names);
   success(command(root, 'install', '--domain', 'ops', '--dry-run'));
   assert.deepEqual(files(root), []);
-  success(command(root, 'install', '--domain', 'ops'));
+  const installed = command(root, 'install', '--domain', 'ops');
+  success(installed);
   assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills')).sort(), names);
-  skillLinks(root, names);
+  skillLinks(root, names, installed);
   assert.deepEqual(files(root).filter(file => !file.startsWith('.agents/skills/')), [navigation]);
   for (const skill of skills) {
     const installed = path.join(root, '.agents/skills', skill.name);
@@ -56,10 +65,25 @@ test('ops domain is discovered and installs complete resources with only its nav
 
 test('one ops skill does not install workflow or its other method owners', t => {
   const root = temporary(t);
-  success(command(root, 'install', '--skill', 'ops-history'));
+  const installed = command(root, 'install', '--skill', 'ops-history');
+  success(installed);
   assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills')), ['ops-history']);
-  skillLinks(root, ['ops-history']);
+  skillLinks(root, ['ops-history'], installed);
   assert.deepEqual(files(root).filter(file => !file.startsWith('.agents/skills/')), [navigation]);
+});
+
+test('deployment is selected explicitly under ops and preserves existing dev releases', t => {
+  const root = temporary(t);
+  const release = path.join(root, '.agents/dev/deploy/prod/releases/previous.md');
+  fs.mkdirSync(path.dirname(release), { recursive: true });
+  fs.writeFileSync(release, '# Existing release evidence\n');
+  assert.equal(createInstaller().catalog().some(skill => skill.name === 'dev-deploy'), false);
+  const initial = command(root, 'install', '--skill', 'ops-deploy');
+  success(initial);
+  assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills')), ['ops-deploy']);
+  success(command(root, 'install', '--skill', 'ops-deploy', 'ops-execute'));
+  assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills')).sort(), ['ops-deploy', 'ops-execute']);
+  assert.equal(fs.readFileSync(release, 'utf8'), '# Existing release evidence\n');
 });
 
 test('ops does not inspect unrelated domain roots or alter existing instructions and skills', t => {

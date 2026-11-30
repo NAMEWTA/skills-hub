@@ -160,6 +160,8 @@ npx @namewta/skills-hub@latest install --domain ops
 
 安装器不自动安装兄弟依赖。需要完整领域协作时选择整组；只选择专门技能时，缺少的方法需要另行安装或由实际能力完成。
 
+环境部署已迁至 `ops-deploy`。按需使用源码安装器时，在实际工作根执行 `node /path/to/skills-hub/install.mjs install --skill ops-deploy ops-execute`。同时更新使用部署入口的已安装调用方。验证新入口后，按[卸载方法](#恢复与卸载)移出旧 `dev-deploy` 入口和本体。旧环境手册和发布记录沿原路径引用。
+
 ## 从 skills-wta 迁移
 
 在原目标项目根目录，改用 `@namewta/skills-hub` 并选择原来需要的技能。新旧工具都安装到 `.agents/skills/<技能名>/`，不会因包名变化生成第二套目录。
@@ -175,7 +177,7 @@ npx @namewta/skills-hub@latest install --domain ops
 在目标项目根目录使用包含 `dev-program` 的版本。整组安装使用 `--domain dev`。从当前源码按名更新调用者和方法所属包时，将下方路径换成源码安装器的位置。
 
 ```sh
-node /path/to/skills-hub/install.mjs install --skill dev-workflow dev-help dev-program dev-parallel dev-pr dev-deploy
+node /path/to/skills-hub/install.mjs install --skill dev-workflow dev-help dev-program dev-parallel dev-pr ops-deploy ops-execute
 ```
 
 单独编排可只安装 `dev-program`。原有批次与子 Change 记录沿用真实位置，按任务使用的其他开发阶段技能仍可单独选取。
@@ -185,7 +187,7 @@ node /path/to/skills-hub/install.mjs install --skill dev-workflow dev-help dev-p
 当前源码已将视频回顾、PR 交付、通用技能编写分别移到 `dev-status-video`、`dev-pr`、`dev-skill-authoring`。单独安装时选所需新包；旧入口保留转介。希望同步移除旧包中的重复资源时，在项目根按本次使用范围同时更新对应的旧包和新包：
 
 ```sh
-node /path/to/skills-hub/install.mjs install --skill dev-status dev-status-video dev-deploy dev-pr dev-personalize dev-skill-authoring
+node /path/to/skills-hub/install.mjs install --skill dev-status dev-status-video dev-pr dev-personalize dev-skill-authoring
 ```
 
 整组安装使用 `--domain dev`，可同时更新开发阶段和帮助入口。已有状态简报、发布记录与偏好证据保留原路径。已直接调用旧 `watch-pr` 路径的本地命令更新为 `.agents/skills/dev-pr/scripts/local-tools/watch-pr/watch-pr.mjs`。

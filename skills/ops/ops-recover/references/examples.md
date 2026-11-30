@@ -10,7 +10,7 @@ worker unit 退出，现行制品摘要、配置身份和数据/schema 契约均
 
 ## 相同 tag 已对应不同制品
 
-当前声明 tag 为 stable，但本地 image ID 与上次不同，启动脚本还会 pull。无法证明同部署恢复，先保存差异并交项目流程；不能因 tag 字符串一致就执行。
+当前声明 tag 为 stable，但本地 image ID 与上次不同，启动脚本还会 pull。无法证明同部署恢复，先保存差异并交 ops-deploy；不能因 tag 字符串一致就执行。
 
 ## 名为 repair 的脚本
 

@@ -55,7 +55,7 @@ ssh -o BatchMode=yes -- ops-target 'docker compose -p demo -f /srv/demo/compose.
 
 限定真实 inventory 与匹配对象，保存任务版本、目标集合、逐 host/task 结果。`--check` 的预演依赖模块支持，任务中的 `check_mode: false` 仍可能改变现场；依赖前一步注册变量的条件也可能无法完整模拟。因此先读实际任务，不能把预演通过当真实执行成功。`--diff` 可能暴露敏感配置，按任务关闭或保留脱敏证据。
 
-复用现有 playbook 不等于所有步骤都属于 ops；实际包含镜像切版、项目配置发布或 migration 的部分必须交项目。局部失败时按 host/task 核实，不整组盲目重放。
+按 playbook 的实际效果选方法，包含镜像切版、发布配置或应用迁移时交 ops-deploy。局部失败时按 host/task 核实，不整组盲目重放。
 
 ### Rundeck
 
