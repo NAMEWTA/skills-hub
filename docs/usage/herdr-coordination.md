@@ -11,7 +11,7 @@
 
 ## 验收记录与附件
 
-`reportNN.md` 是派发回执，不是业务验收报告。Lead 用实际版本、命令、观察和限制更新所属 Change 的 `evidences/` 内与业务 task 完全同名的 `.md`。新建业务 task 时同步创建报告，未验证就标明；`evidences/` 不得包含其他文件。返工用新派发编号，但继续写原业务报告。只有整个 Change 完成验收后才写根 `evidence.md`。
+`reportNN.md` 是派发回执，不是业务验收报告。Lead 核对实际结果后写 `evidences/` 下与业务票据同名的 `.md`，不预建占位。返工用新派发编号，复验仍写原报告。整个 Change 完成后才写根 `evidence.md`。
 
 有附件时，Lead 在派发单指定 worker 可写及 Lead 可读的位置。协调项目的默认布局如下。代码在不同 worktree 时，不把附件放到 worker 随手选的目录：
 

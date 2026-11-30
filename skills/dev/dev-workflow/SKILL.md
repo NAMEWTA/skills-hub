@@ -46,7 +46,7 @@ description: 协调跨阶段开发、接续后阶段尚不明确的任务，或�
 | 要求提取设计规范、审计 UI、设计页面或在指定范围修复 | 按任务交付规范映射、问题证据、设计或真实复验，可独立结束 | `dev-ui-design` |
 | 已确认文档需要转成可体验的整体效果，或新增布局/交互尚未经用户确认 | 复用项目视觉基线，生成完整交互 HTML、走查并记录具体版本的真实确认；探索模式只解决未决问题 | `dev-prototype` |
 | 已有多个独立 Change，需要安排先后、放入 Goal 或接续整批开发 | 引用成员记录，判断跨 Change 的交付条件与整体验收 | `dev-program` |
-| 用户要求实施计划、拆票或修订既有规划 | 依据 `spec.md` 保存票据与同名报告，再汇总 `plan.md` | `dev-plan` |
+| 用户要求实施计划、拆票或修订既有规划 | 依据 `spec.md` 保存票据，再汇总 `plan.md` | `dev-plan` |
 | 已选择并行分工或需要比较候选方案 | 分配写入范围和验收规则，再集成并验证最终结果 | `dev-parallel` |
 | 需要隔离 Git 检出、合并回直接父分支或进行工作树审计清理 | 明确实际路径、分支与基线，按需生成并验证双亲提交 | `dev-worktree` |
 | Git 操作因冲突中断 | 按两侧提交和行为契约解决，验证后交回操作负责人 | `dev-merge-conflict` |
@@ -70,7 +70,7 @@ description: 协调跨阶段开发、接续后阶段尚不明确的任务，或�
 
 本套技能新增的项目资料统一以 `.agents/dev/` 为根，按需使用以下分区。已有资料按真实位置查阅并保留必要引用；只有明确要求迁移时才搬迁，并保留内容、标识和有效链接。用户本次明确指定其他位置时按其指令执行：
 
-- `.agents/dev/changes/<日期-主题>/`：跟踪需求、`spec.md`、决定、计划、进度和验收。远端 Issue、报告与必要源附件按 `dev-issue-setup` 保存到 `source/`。`evidences/` 只放与 `tasks/` 完全同名的 `.md` 报告。验证原件归项目根 `temp/dev/`。确认原型及资源归 `prototype/`，确认与走查归 `prototype-review.md` 或等价记录。
+- `.agents/dev/changes/<日期-主题>/`：跟踪需求、`spec.md`、决定、计划、进度和验收。远端 Issue、报告与必要源附件按 `dev-issue-setup` 保存到 `source/`。执行有结果时写 `evidences/` 下与票据完全同名的 `.md` 报告。验证原件归项目根 `temp/dev/`。确认原型及资源归 `prototype/`，确认与走查归 `prototype-review.md` 或等价记录。
 - `.agents/dev/notes/`：经过验证的术语、背景、决策、错误经验和模块理解；入口 `index.md` 只指路。
 - 环境部署记录由 `ops-deploy` 保存到实际运维工作根的 ops run，Change 引用该记录。旧发布记录沿实际路径读取。
 - `.agents/dev/archive/changes/implemented/`、`rejected/`：由 `dev-archive` 在归档时按结果分流，并将目录重命名为 `<type>_<YYYY-MM-DD>-<slug>/`，保留创建日期；旧历史不自动迁移。退役知识仍放 `.agents/dev/archive/notes/`。

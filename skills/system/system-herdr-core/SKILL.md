@@ -129,7 +129,7 @@ worker 在报告中写 `done` 只表示其认为任务完成，不能直接改�
 
 ### 业务验收与运行附件
 
-有业务 task 时，派发单写所属 Change 的 `tasks/<文件名>.md` 与 `evidences/` 内完全同名的一份 `.md`。新建票据即建报告，尚无检查结果标「未验证」；报告目录只含这些普通 Markdown，不放其他文件、符号链接或目录。独立系统变更使用 `.agents/system/<host>/changes/<change-id>/`；短查询不造业务票。补充、返工或换终端只更换派发身份，不新增业务验收报告。整体验收通过且到达交付终点后，由 Change 负责人写根 `evidence.md`。
+有业务 task 时，派发单链接原票，有报告时一并链接。首次有实际结果时写 `evidences/` 下与票据完全同名的普通 `.md`，不预建占位。独立系统变更使用 `.agents/system/<host>/changes/<change-id>/`；短查询不造业务票。补充、返工或换终端只更换派发身份，不新增业务验收报告。整体验收通过且到达交付终点后，由 Change 负责人写根 `evidence.md`。
 
 Lead 在派发单指定必需附件、worker 可写路径和 Lead 可读路径。Herdr Core 自身日志、诊断、截图和需留存的临时观察写协调项目根 `temp/system/herdr-core/<topic>/<终端目录>/<派发 task-stem>/<run-id>/`，保留已编码的终端目录，如 `build%2Ft7`。开发测试原件仍用目标项目 `temp/dev/`。有附件才建目录；Git 项目先核对忽略和跟踪状态，不把原件提交到 Git。确认实际挂载或已授权的交接方式。
 

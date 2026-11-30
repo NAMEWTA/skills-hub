@@ -41,6 +41,6 @@ description: 通过真实应用入口验证用户行为、可观察结果和副�
 
 ## 交付验证结果
 
-给出实际验证对象、已执行路径、观察结果、产物位置与未覆盖限制。按[证据存放方法](references/evidence-storage.md)更新 `evidences/` 内与原 task 完全同名的一份 `.md`。检查该目录没有多余文件且与 `tasks/` 的 `.md` 一一对应。整体验收到达约定终点后由负责人写 Change 根的 `evidence.md`。维护模式明确 `clean`、`changed` 或 `blocked`；只有所有约定覆盖都已证实才称完整通过。生成的验证技能从未实际运行时标记草稿，不能当作已经证明可用的交付物。
+给出实际验证对象、已执行路径、观察结果、产物位置与未覆盖限制。按[证据存放方法](references/evidence-storage.md)写同名报告，验收时核对所验票据的报告及实际结果。整体验收通过且达到约定交付点后，负责人才写 Change 根的 `evidence.md`。维护模式明确 `clean`、`changed` 或 `blocked`；只有所有约定覆盖都已证实才称完整通过。生成的验证技能从未实际运行时标记草稿，不能当作已经证明可用的交付物。
 
 工具、授权和记录约定见 `dev-workflow`（本地执行支持）。全部资源见 [资料索引](references/method-index.md)。

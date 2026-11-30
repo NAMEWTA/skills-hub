@@ -43,7 +43,7 @@ Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作
 
 `source/` 保存完整正文、可取得的全部讨论、来源更新时间、实际获取时点和必要方案附件。未取得的分页、附件和受权限限制的内容明确标注；源文与我们的分析分开。同源更新先保留旧版本，不能覆盖未保存内容。完整导入、更新和旧 `temp/dev/` 来源迁移方法归 [dev-issue-setup](../../skills/dev/dev-issue-setup/SKILL.md)。
 
-规格、架构取舍、方案讨论、实施计划、确认原型和正式测试结论记录 Change 的始末，随 Change 纳入版本管理。独立决策访谈用 `decisions.md`，探路写 `map.md` 和 `questions/`；`brief.md` 承载需求背景与来源，`spec.md` 承载正式行为契约。正式规划依据规格保存 `plan.md`、`tasks/` 与同名报告。归档资料及旧 Change 的只读引用按真实位置查阅。源附件保存在 `source/`，原型资源跟随 `prototype/`。
+规格、架构取舍、方案讨论、实施计划、确认原型和正式测试结论记录 Change 的始末，随 Change 纳入版本管理。独立决策访谈用 `decisions.md`，探路写 `map.md` 和 `questions/`；`brief.md` 承载需求背景与来源，`spec.md` 承载正式行为契约。正式规划依据规格保存 `plan.md` 和 `tasks/`。归档资料及旧 Change 的只读引用按真实位置查阅。源附件保存在 `source/`，原型资源跟随 `prototype/`。
 
 文件是否保留由用途决定。源 Issue 的 JSON 导出、方案中的示意图或工具生成后经核实的正式结论，均不能仅因格式或生成方式归为临时文件。日志、重复截图、临时抓包和原始测量属于执行过程，按下节处理。
 
@@ -51,7 +51,7 @@ Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作
 
 执行日志、调试截图录像、原始测量、临时响应、状态库和未经整理的工具输出不进 Git。开发 task 用目标项目根 `temp/dev/<change-id>/tasks/<task-stem>/<run-id>/`，其中 `task-stem` 是票据去掉 `.md` 的名称；组合验证用 `temp/dev/<change-id>/integration/<run-id>/`。主机诊断用 `temp/system/hosts/<host>/<change-id-or-topic>/<run-id>/`，Herdr 自身取证按其协调协议。重跑和并发用新目录，只有确需保留才创建。来源和正式结论按上节跟踪；源码、可复用测试、模型、确认原型、发布制品和恢复备份沿用各自位置。
 
-Change 新建 `tasks/<名称>.md` 时同时建 `evidences/<名称>.md`，尚未执行标「未验证」。`evidences/` 只含与 `tasks/` 普通 `.md` 完全同名的普通 Markdown，包括大小写和后缀；没有索引、额外报告、子目录、符号链接或附件。失败、阻塞、交接和复验均更新原报告。整体验收通过且达到指定交付点后才写 Change 根的 `evidence.md`，引用各票报告。纯查询不为附件建任务。
+执行 task 首次有实际结果时，在 `evidences/` 写与票据完全同名的普通 `.md`。该目录只存这些报告，复验更新原文件。验收时核对所验票据的报告和实际结果。整体验收通过且达到指定交付点后才写 Change 根的 `evidence.md`。纯查询不为附件建任务。
 
 Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前核对目标确实被忽略且未跟踪；来源和正式资料则核对目标未被忽略并纳入版本管理。安装器不搬迁既有业务记录。本次发现误放的来源或正式资料时，先核对归属、迁入并修复引用，验证可读和 Git 跟踪后再按授权处理旧副本。详细报告和只读目录检查见 [dev-verify 取证方法](../../skills/dev/dev-verify/references/evidence-storage.md)。
 

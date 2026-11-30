@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.1.43 — 2026-11-30
+
+- `dev-plan` 不再预建验收报告。执行有结果时写同名报告，`dev-verify` 按待验收票据检查，整个 Change 完成后才写根 `evidence.md`。
+
 ## 0.1.42 — 2026-11-30
 
 - 将 `dev-deploy` 迁为 `ops-deploy`，环境部署纳入 ops run，现行手册归 ops 项目目录。按需部署执行同时安装 `ops-execute`。

@@ -12,7 +12,7 @@
 | `dev-intake` | 需求整理：把散落材料整理成来源、事实、目标、范围、已有决定与缺口 |
 | `dev-grill` | 按依赖访谈，逐轮写入 `decisions.md` 或相应地图问题 |
 | `dev-spec` | 综合已定共识，在 `spec.md` 保存行为与可观察验收 |
-| `dev-plan` | 依据 `spec.md` 保存垂直切片、同名报告与 `plan.md` |
+| `dev-plan` | 依据 `spec.md` 保存切片票据和 `plan.md` |
 | `dev-sharpen` | 请求改写：用四问完善表达、目标、材料、方法与验证方式，交付提示词；实施由当前负责人推进 |
 | `dev-architecture` | 从调用者用法确定类型、接口、模块与状态所有权，比较不同方案 |
 | `dev-parallel` | 切片覆盖、竞速与多候选比较，隔离写入并综合验证 |
