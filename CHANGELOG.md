@@ -1,9 +1,10 @@
 # 更新记录
 
-## 未发布
+## 0.1.42 — 2026-11-30
 
 - 将 `dev-deploy` 迁为 `ops-deploy`，环境部署纳入 ops run，现行手册归 ops 项目目录。按需部署执行同时安装 `ops-execute`。
 - 已核验主机的运行详情保存在独立档案，`registry/INDEX.md` 提供导航。记录助手支持重建和校验 `runs/INDEX.md`。
+- 现有环境按需安装 `ops-deploy` 和 `ops-execute`，更新调用方后移出旧 `dev-deploy`。历史发布记录沿原路径查阅。
 
 ## 0.1.41 — 2026-11-29
 
