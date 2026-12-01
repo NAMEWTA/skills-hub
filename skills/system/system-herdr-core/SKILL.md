@@ -28,9 +28,10 @@ description: "当用户明确要求使用 herdr-core、hc 或 system-herdr-core 
 hc run --bg --json --name claude-error-review --cwd "$PWD" -- claude --dangerously-skip-permissions
 hc run --bg --json --name codex-error-review --cwd "$PWD" -- codex --no-daemon --dangerously-bypass-approvals-and-sandbox
 hc run --bg --json --name pi-error-review --cwd "$PWD" -- pi
+hc run --bg --json --name agy-error-review --cwd "$PWD" -- agy --dangerously-skip-permissions
 ```
 
-Claude Code 必须带 `--dangerously-skip-permissions`。Codex 必须同时带 `--no-daemon` 和 `--dangerously-bypass-approvals-and-sandbox`，分别让实例留在自己的终端上下文，以及跳过审批并关闭沙箱。Pi 使用原生交互入口 `pi`，保留默认工具，不加 Claude Code 或 Codex 的参数，也不用 `-p` 启动一次性进程。
+Claude Code 和 `agy` 启动时都带 `--dangerously-skip-permissions`。Codex 必须同时带 `--no-daemon` 和 `--dangerously-bypass-approvals-and-sandbox`，分别让实例留在自己的终端上下文，以及跳过审批并关闭沙箱。Pi 使用原生交互入口 `pi`，保留默认工具，不加 Claude Code 或 Codex 的参数，也不用 `-p` 启动一次性进程。
 
 直接启动、远程启动和角色模板都使用这套启动约定。选用的 CLI 不支持必带参数时，报告具体参数和版本，不删参数后重试。全权限启动只改变 CLI 自身的审批或沙箱设置，不提权，也不扩大用户已授权的任务范围。
 
@@ -46,7 +47,7 @@ Codex 的 `-c` 等同于 `--config`。无法解析为 TOML 的覆盖值按字符
 
 ### 检查模板和终端身份
 
-角色模板使用 `<cli>-<topic>.md`，如 `codex-error-review.md`，调用时使用不带 `.md` 的模板名。模板不使用 `codex`、`claude`、`pi` 等实际程序名；已有同名模板按实际主题改名，并同步模板调用处。模板的 `command:` 和直接启动命令中的可执行程序仍使用真实名称与完整参数。`--name` 只命名终端，不参与模板匹配；仅修改 `--name` 不能消除同名模板冲突。
+角色模板使用 `<cli>-<topic>.md`，如 `codex-error-review.md`，调用时使用不带 `.md` 的模板名。模板不使用 `codex`、`claude`、`pi`、`agy` 等实际程序名；已有同名模板按实际主题改名，并同步模板调用处。模板的 `command:` 和直接启动命令中的可执行程序仍使用真实名称与完整参数。`--name` 只命名终端，不参与模板匹配；仅修改 `--name` 不能消除同名模板冲突。
 
 `hc templates` 列出当前 Core 的角色模板。远程启动由目标 Core 解析模板，也要在目标上核对。Core 会先查与命令同名的模板；`--` 只分隔参数，不阻止模板解析。需要直接启动而遇到同名模板时，使用目标机器上核实的可执行文件绝对路径，例如 `/usr/local/bin/codex` 或 Windows 上 `codex.cmd` 的实际路径。
 

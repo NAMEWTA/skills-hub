@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.1.44 — 2026-12-01
+
+- `system-herdr` 和 `system-herdr-core` 新增 `agy --dangerously-skip-permissions` 默认启动方式，保留 Claude Code、Codex 和 Pi 的原有命令。
+
 ## 0.1.43 — 2026-11-30
 
 - `dev-plan` 不再预建验收报告。执行有结果时写同名报告，`dev-verify` 按待验收票据检查，整个 Change 完成后才写根 `evidence.md`。
