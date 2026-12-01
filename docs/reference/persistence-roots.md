@@ -10,7 +10,7 @@
 | --- | --- |
 | `.agents/skills/<技能名>/` | 安装的完整技能，不存业务记录 |
 | `.claude/skills/<技能名>` | 同仓本体的目录符号链接，不保存独立知识或配置 |
-| `.agents/home/` | Home 的项目登记、用户配置、关系、管理知识、历史和协调摘要；细分 owner 见 [Home 说明](../home/overview.md) |
+| `.agents/home/` | Home 的项目登记、用户配置、关系、管理知识、历史、Git 变更日志和协调摘要。细分 owner 见 [Home 说明](../home/overview.md) |
 | `.agents/dev/changes/<日期-主题>/` | 当前需求、规格、架构与方案讨论、计划、进度、确认原型和正式验收 |
 | `.agents/dev/changes/<日期-主题>/source/` | 远端 Issue 等来源的完整正文、可取得的讨论、来源元数据与必要方案附件 |
 | `.agents/dev/notes/` | 术语、架构取舍、背景、错误经验与学习导读 |
@@ -94,6 +94,8 @@ Home 安装只建立导航和本机路径忽略规则。setup 按需写 `repos.j
 完整 Home 初始化由 setup 合并或复用根短指针，使其指向 `.agents/home/AGENTS.md`。knowledge 按授权维护 Home 主入口的渐进式披露和资料指针。可选 `.agents/home/SOUL.md` 保存尚无现成 owner 的长期合作原则，profile/preferences 继续由 setup 维护。AGENTS/SOUL 采用读基线、最小编辑、写前复核和回读，独立于知识 CLI 的主题写锁。
 
 显式建立 Home Git 时，各领域正式资料和 `.agents/skills/` 本体可随 Home 提交。运行原件放执行仓库根的 `temp/`，Home 可用 `temp/home/`。正式正文保存使用结论、明白理由和接续工作需要的事实，换机时可脱离旧机原件阅读。项目 checkout 与本机配置继续按各自边界维护。换机恢复使用同仓 `home-setup` 入口。 [Home Git 方法](../home/overview.md#从已提交的-home-换机)
+
+`home-project-changelog` 的正式资料为 `.agents/home/changelogs/<repo-id>.md` 和同目录唯一 `state.json`。前者显示项目变更，后者保存完整节点、时间、统计和写前意图。两者均可随 Home 提交。候选与取证原件用 `temp/home/` 或会话临时路径，同目录替换文件与锁按 Home Git 忽略规则排除。
 
 项目内部知识由当地 Agent 读取维护。派遣技能的任务、回执、日志与当前执行状态留在相应协调仓库；它们不因上层是 Home 而改写原有目录或方法。跨 owner 的忘记请求明确范围、分别处理源资料和派生入口，不宣称 Git 历史、备份或宿主私有存储已一并删除。完整规则见 [Home 方法归属](../home/method-ownership.md)。
 

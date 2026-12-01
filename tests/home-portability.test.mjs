@@ -299,6 +299,79 @@ test('a clean Home clone directly reads all three record types and restores regi
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, '.agents/home/repos.json'), 'utf8')), registry);
 });
 
+test('Home Git tracks the two changelog files and resumes by frozen commit after cloning', t => {
+  const root = fixture(t);
+  const old = path.join(root, 'old');
+  const upstream = project(root, 'source');
+  const remote = pathToFileURL(upstream).href;
+  const filename = '.agents/home/changelogs/alpha.md';
+  const stateFile = '.agents/home/changelogs/state.json';
+  const fixtureLock = '.agents/home/changelogs/.state.lock';
+  const fixtureTemp = '.agents/home/changelogs/.changelog-fixture.tmp';
+  write(old, 'AGENTS.md', '# Home\n');
+  const installed = run(old, process.execPath, [installer, 'install', '--domain', 'home']);
+  git(old, 'clone', '-q', remote, 'alpha');
+  write(old, '.agents/home/repos.json', JSON.stringify({ formatVersion: 2, repos: [{
+    id: 'alpha', localPath: './alpha', primaryRemote: 'origin', intent: 'reference', purpose: 'Fixture',
+    remotes: [{ name: 'origin', urls: [remote], pushUrls: [] }],
+  }] }));
+  const changelog = 'home-project-changelog/scripts/changelog.mjs';
+  function capture(home, selection = []) {
+    const route = tool(home, 'home-route/scripts/route.mjs', ['--home', '.', '--repo', 'alpha', '--branch-only']);
+    const location = write(home, 'temp/home/route.json', JSON.stringify(route));
+    const frozen = tool(home, changelog, ['freeze', '--home', '.', '--route', location, ...selection]);
+    const frozenFile = write(home, 'temp/home/frozen.json', JSON.stringify(frozen));
+    const plan = tool(home, changelog, ['snapshot', '--home', '.', '--frozen', frozenFile]);
+    const file = write(home, 'temp/home/snapshot.json', JSON.stringify(plan));
+    return { plan, file };
+  }
+  const selection = write(old, 'temp/home/selection.json', '{"mode":"baseline"}');
+  const { plan: first, file: firstFile } = capture(old, ['--selection', selection]);
+  assert.equal(tool(old, changelog, ['apply', '--home', '.', '--snapshot', firstFile]).status, 'saved');
+  const sourceDocument = fs.readFileSync(path.join(old, filename), 'utf8');
+  const alias = path.join(old, '.claude/skills', changelog);
+  if (process.platform !== 'win32' || !/skip\S*\s+.*home-project-changelog/u.test(installed)) {
+    assert.equal(run(old, process.execPath, [alias, 'show', '--home', '.', '--repo', 'alpha']), sourceDocument);
+  } else t.diagnostic('Windows EPERM limited this installation to the canonical entry.');
+  write(old, fixtureLock, 'interrupted fixture');
+  write(old, fixtureTemp, 'temporary fixture');
+  const initialized = homeGit(old, 'init', '--home', '.', '--expect-ignore', homeGit(old, 'inspect', '--home', '.').ignoreRevision);
+  assert.equal(initialized.status, 'ready');
+  assert.deepEqual(initialized.missingSkills, []);
+  assert.ok(initialized.trackable.includes(filename));
+  assert.ok(initialized.trackable.includes(stateFile));
+  assert.deepEqual(git(old, 'check-ignore', '--', fixtureLock, fixtureTemp).split(/\r?\n/u), [fixtureLock, fixtureTemp]);
+  fs.appendFileSync(path.join(old, '.gitignore'), `\n/${filename}\n`);
+  const ignored = homeGit(old, 'inspect', '--home', '.').ignoredFiles.find(item => item.path === filename);
+  assert.equal(ignored.tracked, false);
+  fs.writeFileSync(path.join(old, '.gitignore'), fs.readFileSync(path.join(old, '.gitignore'), 'utf8').replace(`\n/${filename}\n`, ''));
+  git(old, 'add', '--', 'AGENTS.md', '.gitignore', '.agents');
+  git(old, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'save Home');
+  const home = path.join(root, 'new Home');
+  git(root, 'clone', '-q', old, home);
+  for (const excluded of [fixtureTemp, fixtureLock, 'alpha', 'temp']) assert.ok(!fs.existsSync(path.join(home, excluded)), excluded);
+  const show = run(home, process.execPath, [path.join(home, '.agents/skills', changelog), 'show', '--home', '.', '--repo', 'alpha']);
+  assert.equal(show, fs.readFileSync(path.join(home, filename), 'utf8'));
+  assert.equal(show.replaceAll('\r\n', '\n'), sourceDocument.replaceAll('\r\n', '\n'));
+  write(upstream, 'new.txt', 'new\n');
+  git(upstream, 'add', 'new.txt');
+  git(upstream, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'new content');
+  git(home, 'clone', '-q', remote, 'alpha');
+  const { plan: next, file: nextFile } = capture(home);
+  assert.equal(next.record.from.commit, first.record.to.commit);
+  assert.deepEqual(next.commits, [git(upstream, 'rev-parse', 'HEAD')]);
+  const batch = tool(home, changelog, ['evidence', '--snapshot', nextFile]);
+  const input = write(home, 'temp/home/candidate.json', JSON.stringify({
+    repoId: 'alpha', rangeId: next.record.rangeId, batches: [batch.evidence.map(item => item.commit)],
+    entries: [{ category: '维护', text: '补充新文档。', commits: next.commits }],
+  }));
+  assert.equal(tool(home, changelog, ['apply', '--home', '.', '--snapshot', nextFile, '--candidate', input]).status, 'saved');
+  const updated = fs.readFileSync(path.join(home, filename), 'utf8');
+  assert.match(updated, /补充新文档/u);
+  assert.equal(updated.match(/\r?\n/u)?.[0], show.match(/\r?\n/u)?.[0]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(home, stateFile))).projects.alpha.ranges.length, 2);
+});
+
 test('branch refresh uses the registered worktree, never writes on preview or no-op and protects failed observations', t => {
   const root = fixture(t);
   const home = path.join(root, 'home');

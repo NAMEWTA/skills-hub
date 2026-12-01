@@ -21,6 +21,31 @@ function symlink(t, source, target, type = 'dir') {
   catch (error) { if (['EPERM', 'EACCES', 'ENOSYS'].includes(error.code)) { t.skip('本环境不能建立符号链接'); return false; } throw error; }
 }
 
+test('changelog structural diagnostics reach the changelog owner and keep optional paths read-only', t => {
+  const { root, file, write } = fixture(t);
+  assert.deepEqual(diagnoseHome(root).findings, []);
+  const doc = write('.agents/home/changelogs/alpha.md', '# Alpha\n\n[Missing](absent.md)\n');
+  const original = fs.readFileSync(doc);
+  let findings = diagnoseHome(root).findings;
+  assert.deepEqual(findings.map(item => item.code).sort(), ['BROKEN_LINK', 'CHANGELOG_STATE_MISSING']);
+  assert.ok(findings.every(item => item.owner === 'home-project-changelog'));
+  const state = write('.agents/home/changelogs/state.json', '<<<<<<< LOCAL\n');
+  findings = diagnoseHome(root).findings;
+  assert.ok(findings.some(item => item.code === 'CHANGELOG_STATE_FORMAT' && item.owner === 'home-project-changelog'));
+  assert.equal(fs.readFileSync(state, 'utf8'), '<<<<<<< LOCAL\n');
+  assert.deepEqual(fs.readFileSync(doc), original);
+  const rangeId = '1'.repeat(64);
+  write('.agents/home/changelogs/state.json', JSON.stringify({ formatVersion: 1, projects: {
+    missing: { ranges: [{ rangeId }], lastSuccessfulRangeId: rangeId },
+    next: { ranges: [], lastSuccessfulRangeId: null, pending: { rangeId } },
+  } }));
+  fs.mkdirSync(file('.agents/home/changelogs/nonregular.md'));
+  findings = diagnoseHome(root).findings;
+  for (const code of ['CHANGELOG_DOCUMENT_MISSING', 'CHANGELOG_PENDING', 'NONREGULAR_FILE']) {
+    assert.ok(findings.some(item => item.code === code && item.owner === 'home-project-changelog'));
+  }
+});
+
 test('empty Home is a read-only normal state and unselected tools are not diagnosed as failures', t => {
   const { root } = fixture(t, { entry: null }); const result = diagnoseHome(root);
   assert.equal(result.status, 'clear-within-scope'); assert.equal(result.complete, true); assert.equal(result.findings[0].code, 'HOME_NOT_INITIALIZED'); assert.deepEqual(fs.readdirSync(root), []);

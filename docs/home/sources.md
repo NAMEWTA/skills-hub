@@ -24,6 +24,10 @@
 
 Matt 的新增 Home 采用关系附加到[已有清单](../../materials/mattpocock-skills/manifest.tsv)，不改原有 dev 采用关系和快照。nanobot 使用独立的[来源单元](../../materials/nanobot-memory/manifest.tsv)。自有 Node 工具实现本 Issue 的结构检查、写入与检索合同，没有复制其他项目的后台服务或数据库实现。版权和许可原文归[第三方声明](../../THIRD_PARTY_NOTICES.md)。
 
+## 项目变更日志
+
+按实际效果写条目、精简分类和最新段在前，采用 Keep a Changelog 和 Pi 的写作方式。Conventional Commits 类型只作为读差异的线索。git-cliff 提供范围采集与渲染分层的参考。按 Git 可达集合确定游标与统计，按 Home 归属保存日志并沿现有派遣方法分配取证。双文件恢复、日期和统计口径由本项目定义。采用和未采用的做法、固定链接及边界见 [Issue #26 的来源与取舍](https://github.com/NAMEWTA/skills-hub/issues/26#3-外部调研与明确取舍)。
+
 ## 研究依据
 
 完整研究、固定源码链接与可访问性说明保存在 [Issue #2 第 15、21 节](https://github.com/NAMEWTA/skills-hub/issues/2)。以下资料解释设计取舍，不代表已复制其实现、安装其产品或验证所有宿主版本。

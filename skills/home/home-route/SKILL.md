@@ -14,7 +14,7 @@ description: 只读定位已登记项目，解析项目名、别名、分组、�
 1. 从实际 Home 根读取 `./.agents/home/AGENTS.md`。按用户所指 ID、别名或分组读取登记及合法本机路径覆盖。准确 ID 优先，别名重名时返回候选，以登记和用户明确指定的目标核对身份。
 2. 按显式 checkout → local.json → 登记路径选择入口。核对真实路径、Git root、主 remote 和 common directory，支持 `.git` 为文件的 worktree；路径指向不同仓库时停止该目标。v2 按指定主 remote 的首 fetch URL 核验，其他 remote 的变动单独报告；旧 v1 沿用原身份规则。
 3. 只确认统一入口是否存在；项目资料引用只解析 `repo ID + checkout 内相对路径`，不读取正文或扫描项目知识。
-4. 将解析结果交回调用者。需要项目调查/开发时，由 `home-workflow` 按用户选择调用当地派遣方法；需要登记修改交 `home-setup`，结构异常交 `home-doctor`。
+4. 将解析结果交回调用者。项目调查和开发由 `home-workflow` 按用户选择调用当地派遣方法。已授权的 Git 区间采集交 `home-project-changelog`。登记修改交 `home-setup`，结构异常交 `home-doctor`。
 
 ## 包内工具
 

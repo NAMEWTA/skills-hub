@@ -63,6 +63,7 @@ node .agents/skills/home-setup/scripts/restore.mjs --home . --apply
 | 维护项目关系，确定受影响集合 | `home-map` | 有方向、来源和适用范围的关系 |
 | 查询、整理、更正或忘记知识，维护入口与合作风格 | `home-knowledge` | 现行主题、来源、入口与唯一风格 owner 一致 |
 | 回忆当时理由，查事件，准备接续 | `home-history` | 当时发生什么、来源、结果与当前核查需求 |
+| 查看或更新一个、多项或全部登记项目的 Git 变更 | `home-project-changelog` | 日期与分类日志、四项统计及可接续的成功节点 |
 | 协调两个以上项目联合验证 | `home-integrate` | 明确执行者、实际组合版本、环境与证据 |
 | 检查结构、路径、登记及链接 | `home-doctor` | 只读诊断与具体待处理项 |
 
@@ -103,6 +104,10 @@ Home 从 `./.agents/home/context/preferences.md` 跟随相对链接读取派遣�
 每个业务任务一个主题。一次派给多个项目仍是一条 `task_序号.md`，每次回复另存 `report_序号.md`。主题的 `status.tsv` 按派发消息列出各项目状态，全局 `all.status.tsv` 按主题列出项目与结论。同项目另一主题仍占用时可以先记录，空闲项目可先接收独立部分。Home 验收项目交付或确认取消后释放占用。详细用法见 [Home 派遣记录](../../skills/home/home-tasks/SKILL.md)。
 
 新 task 不要求新 session。同主题追加先查原负责人和可用会话；压缩、恢复与取消按原宿主能力进行。投递后断线而结果不明时保持 unknown 与占用，先查原结果。查询进度带最近实查时间，回答后继续已授权任务；部分项目成功而其他项目受阻时保留各自结果。
+
+## 查看和更新项目变更
+
+“整理项目 A 和项目 B 自上次记录以来的变更”会用各项目的实际跟踪引用冻结 Git 节点。日志位于 `.agents/home/changelogs/<repo-id>.md`，独立项目状态集中在同目录 `state.json`。查看只读 Markdown。更新可逐项目取证，或按已有授权派遣后统一验收。项目各自维护其发布变更日志、历史事件、现行知识和任务状态。用法见 [Home 项目变更日志](../../skills/home/home-project-changelog/SKILL.md)。
 
 ## 项目知识与关系
 

@@ -2,6 +2,8 @@
 
 本文件保存当前 Home 的约定与资料入口。Home 维护项目管理与长期背景；目标项目的代码、规则和内部知识由当地 Agent 读取。相对路径按包含它的文件解析。
 
+已授权的项目变更日志可由当前执行者在已核实的 checkout 按项目规则读取冻结 Git 区间。
+
 ## 读取顺序
 
 1. 激活任一 Home 技能时核对本入口。当前上下文已读同一根、同一版本可复用；新会话、压缩后缺失、入口更新或切换 Home 时重读。
@@ -19,6 +21,7 @@
 | 查依赖、契约 owner 与影响 | home-map；`./relations.md` |
 | 查现行知识、记住、更正、忘记或维护本入口 | home-knowledge；`./notes/index.md`、`./notes/`、`./inbox/`、`./archive/notes/`、`./exclusions.md` |
 | 查当时理由、事件与接续线索 | home-history；`./history/index.md`、`./history/`、`./archive/history/` |
+| 查看或更新项目 Git 变更日志 | home-project-changelog；`./changelogs/<repo-id>.md` 展示日期与统计，`./changelogs/state.json` 保存成功节点与恢复状态 |
 | 验证项目组合能否工作 | home-integrate；实际执行者保留联调原件 |
 | 入口、登记或链接异常 | home-doctor；只读检查并交原 owner 修复 |
 

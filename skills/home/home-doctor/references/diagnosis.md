@@ -26,6 +26,7 @@
 | profile/preferences、派遣方式或 team 的配置引用失效 | 核对配置 owner 与实际相对引用 | home-setup |
 | notes、inbox、exclusions 的断链 | 只报路径与影响，不判结论真假 | home-knowledge |
 | history/归档的断链或接续线索缺失 | 只报结构；时间、去重与语义回查交 owner | home-history |
+| 项目变更日志的断链、异常路径、损坏状态或 pending | 检查文件类型、状态版本及成功记录引用，由日志技能复核完整记录和字节摘要。日志目录可缺省 | home-project-changelog |
 | relations 证据引用不可达 | 报结构位置；当前关系由项目取得新证据 | home-map |
 | coordination 主题目录引用缺失或待重建的状态视图 | 核对编号文件与原件，不用旧视图推断派遣状态 | home-tasks |
 | 旧协调页引用缺失或责任入口不清 | 核对当前目标与直接负责人入口 | home-workflow |

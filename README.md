@@ -45,7 +45,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 | 分组 | 用途 | 常用入口 |
 | --- | --- | --- |
-| `home` | Home 初始化、项目登记、团队配置、项目派遣与任务跟踪、持久知识和历史 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md) |
+| `home` | Home 初始化、项目登记、团队派遣、任务跟踪、知识、历史和项目 Git 变更 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md)、[home-project-changelog](skills/home/home-project-changelog/SKILL.md) |
 | `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-help](skills/dev/dev-help/SKILL.md)、[dev-workflow](skills/dev/dev-workflow/SKILL.md) |
 | `system` | 主机检查、磁盘清理、代理、软件配置和终端协作 | [system-inspect](skills/system/system-inspect/SKILL.md) |
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
@@ -97,7 +97,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 在自己的 Home 仓库安装 `home` 后，可以直接要求“把这里作为我的 Home，管理这些项目，沿用当前派遣方式”，也可用 `$home-setup 初始化 Home`。完整初始化建立 Git 白名单、合并根短入口、登记已有 clone，并沿用或补齐已选派遣方式与 Home team。只发 `$home-setup` 会先检查状态，由用户选择操作。`home-workflow` 用所选方式派发任务，`home-tasks` 保存直接任务、回执和项目状态。
 
-九个 Home 技能从 `.agents/home/AGENTS.md` 按需读取资料，执行方法随已安装的技能更新。安装器仅在入口缺失时创建文件，已有入口原样保留。`home-knowledge` 按授权维护入口和可选 `SOUL.md`，profile/preferences 保持各自职责。初始化按本次选中的 domain 进行。
+Home 技能从 `.agents/home/AGENTS.md` 按需读取资料，执行方法随已安装的技能更新。安装器仅在入口缺失时创建文件，已有入口原样保留。`home-knowledge` 按授权维护入口和可选 `SOUL.md`，profile/preferences 保持各自职责。初始化按本次选中的 domain 进行。
 
 Home 了解各项目基本背景和管理关系。涉及项目内部知识、代码、技能或验证时，由当地 Agent 进入实际项目读取和完成；项目可继续依当地规则派遣子 Agent。每层派遣记录归当地所选技能，Home 保留管理摘要与证据指针。Home 的现行知识、历史事件和当前执行状态各有明确位置，可由新会话读取普通 Markdown 接续。
 
@@ -105,6 +105,7 @@ Home 了解各项目基本背景和管理关系。涉及项目内部知识、代
 初始化我的 Home，登记这些已有项目。默认用当前宿主原生派遣，每个项目安排一位负责人。
 向项目 A 查询接口约定，让项目 B 验证兼容性，回报各自版本和证据。
 查看项目 A 当前有哪些 Home 任务、哪些还在等派发。
+按上次成功节点更新项目 A 和 B 的 Git 变更日志。
 查明当时为什么选择这个方案，再指出当前知识是否已经更正。
 记住这个已经确认的管理约定，下次按它处理。这次的临时简短回复不用改默认。
 ```

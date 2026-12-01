@@ -15,7 +15,7 @@ const rules = [
   '/.agents/home/**/*.png', '/.agents/home/**/*.jpg', '/.agents/home/**/*.jpeg',
   '/.agents/home/**/*.mp4', '/.agents/home/**/*.webm', end,
 ];
-const requiredSkills = ['home-doctor', 'home-history', 'home-integrate', 'home-knowledge', 'home-map', 'home-route', 'home-setup', 'home-tasks', 'home-workflow'];
+const requiredSkills = ['home-doctor', 'home-history', 'home-integrate', 'home-knowledge', 'home-map', 'home-project-changelog', 'home-route', 'home-setup', 'home-tasks', 'home-workflow'];
 const noTrack = [
   /(?:^|\/)(?:temp|node_modules)(?:\/|$)/u,
   /^\.agents\/(?:dev\/worktree|\.skills-[^/]+-(?:backups|install\.lock))(?:\/|$)/u,

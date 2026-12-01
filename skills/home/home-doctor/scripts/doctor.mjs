@@ -9,6 +9,7 @@ const sha = text => `sha256:${createHash('sha256').update(text).digest('hex')}`;
 const stat = filename => { try { return fs.lstatSync(filename); } catch (error) { if (error.code === 'ENOENT') return null; throw error; } };
 function owner(relative) {
   if (['.agents/home/AGENTS.md', '.agents/home/SOUL.md'].includes(relative)) return 'home-knowledge';
+  if (/^\.agents\/home\/changelogs(?:\/|$)/u.test(relative)) return 'home-project-changelog';
   if (relative.includes('/coordination/')) return /\/coordination\/\d{4}-\d{2}-\d{2}-[^/]+\//u.test(relative) ? 'home-tasks' : 'home-workflow';
   if (/(?:^|\/)history(?:\/|$)/u.test(relative)) return 'home-history';
   if (/(?:^|\/)(?:notes|inbox)(?:\/|$)/u.test(relative) || relative.endsWith('exclusions.md')) return 'home-knowledge';
@@ -123,6 +124,47 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
     if (!mapText.startsWith('<!-- home-setup:generated repos map v1 -->')) add('warning', 'MAP_UNMANAGED', mapFile, 'home-setup', '已有手写地图；保留原件，由 setup 按授权接入，不能直接覆盖。');
     else if (registryText === null || !mapText.includes(`<!-- registry-revision: ${sha(registryText)} -->`)) add('warning', 'MAP_SOURCE_STALE', mapFile, 'home-setup', '地图标记与当前登记真源不同；核对后重建，不刷新项目事实时间。');
   }
+  const changelogs = path.join(domainRoot, 'changelogs');
+  const changelogMethod = 'home-project-changelog';
+  const changelogDirectory = stat(changelogs);
+  if (changelogDirectory && !changelogDirectory.isDirectory() && !changelogDirectory.isSymbolicLink()) {
+    add('error', 'CHANGELOG_PATH', changelogs, changelogMethod, '项目日志需要同仓普通目录。');
+  }
+  if (changelogDirectory?.isDirectory() && !changelogDirectory.isSymbolicLink()) {
+    const stateFile = path.join(changelogs, 'state.json');
+    const text = readable(stateFile, changelogMethod);
+    let projects = !stat(stateFile) ? {} : null;
+    if (text !== null) {
+      try {
+        const state = JSON.parse(text);
+        if (state?.formatVersion !== 1 || !state.projects || typeof state.projects !== 'object' || Array.isArray(state.projects)) throw new Error('shape');
+        for (const [id, project] of Object.entries(state.projects)) {
+          if (!/^[a-z0-9][a-z0-9-]*$/u.test(id) || !Array.isArray(project?.ranges)
+            || project.lastSuccessfulRangeId !== (project.ranges.at(-1)?.rangeId ?? null)
+            || project.ranges.some(range => !/^[a-f0-9]{64}$/u.test(range?.rangeId))
+            || (!project.lastSuccessfulRangeId && !project.pending)) throw new Error('project state');
+        }
+        projects = state.projects;
+      } catch {
+        add('error', 'CHANGELOG_STATE_FORMAT', stateFile, changelogMethod, '项目日志状态的版本或成功引用无效，由日志技能核对完整状态。');
+      }
+    }
+    if (projects) {
+      for (const [id, project] of Object.entries(projects)) {
+        const document = path.join(changelogs, `${id}.md`);
+        if (project.pending) add('warning', 'CHANGELOG_PENDING', stateFile, changelogMethod, `${id} 存在待恢复写入。`);
+        else if (!stat(document)) add('error', 'CHANGELOG_DOCUMENT_MISSING', document, changelogMethod, '已保存的项目范围缺少对应 Markdown。');
+      }
+    }
+    for (const item of fs.readdirSync(changelogs, { withFileTypes: true })) {
+      if (!/^[a-z0-9][a-z0-9-]*\.md$/u.test(item.name) || item.isSymbolicLink()) continue;
+      const document = path.join(changelogs, item.name);
+      if (!item.isFile()) add('warning', 'NONREGULAR_FILE', document, changelogMethod, '项目日志需要普通 Markdown 文件。');
+      else if (projects && !Object.hasOwn(projects, item.name.slice(0, -3))) {
+        add('warning', 'CHANGELOG_STATE_MISSING', document, changelogMethod, '展示日志缺少项目状态，交日志技能恢复或按明确意图接管。');
+      }
+    }
+  }
   const scan = (directory, depth = 0) => {
     if (!complete) return;
     if (depth > maxDepth || ++checked.directories > 1000) { complete = false; add('warning', 'SCAN_LIMIT', directory, owner(path.relative(homeRoot, directory).split(path.sep).join('/')), '目录范围超过检查预算；未扫描部分仍需按实际问题查询。'); return; }
@@ -190,7 +232,7 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
     status: findings.some(item => item.severity === 'error') ? 'issues' : findings.some(item => item.severity === 'warning') ? 'attention' : 'clear-within-scope',
     homeRoot, checked, complete, findings,
     scope: '仅 Home 结构、生成地图来源标记与明确要求的本地技能入口；没有读取项目知识、检验知识语义、核实 Git 身份、验证 CLI 发现或 Agent 就绪。',
-    next: '登记/地图完整校验交 home-setup，实际项目身份交 home-route；知识、历史和派遣恢复分别交原 owner。',
+    next: '登记与地图的完整校验交 home-setup，项目身份交 home-route，变更日志状态交 home-project-changelog。知识、历史与派遣恢复继续由各 owner 负责。',
   };
 }
 

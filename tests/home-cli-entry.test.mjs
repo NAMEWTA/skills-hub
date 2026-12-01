@@ -12,6 +12,7 @@ const packages = [
   { name: 'home-doctor', script: 'doctor.mjs', errorStatus: 2 },
   { name: 'home-knowledge', script: 'knowledge.mjs', helpTitle: 'Home 知识工具', errorStatus: 1 },
   { name: 'home-history', script: 'history.mjs', helpTitle: 'Home 历史工具', errorStatus: 1 },
+  { name: 'home-project-changelog', script: 'changelog.mjs', errorStatus: 2 },
   { name: 'home-tasks', script: 'tasks.mjs', helpTitle: 'Home 任务记录工具', errorStatus: 1 },
 ];
 
@@ -52,6 +53,7 @@ test('standalone Home CLIs run help and read-only commands through real installe
       : entry.name === 'home-route' ? ['--inspect', project]
       : entry.name === 'home-doctor' ? ['--home', home]
       : entry.name === 'home-tasks' ? ['list', '--home', home]
+      : entry.name === 'home-project-changelog' ? ['show', '--home', home]
       : ['query', '--home', home, '--text', '没有资料'];
     const result = run([script, ...argv]);
     assert.equal(result.status, entry.name === 'home-doctor' ? 1 : 0, result.stderr); assert.equal(result.stderr, '');
@@ -64,6 +66,7 @@ test('standalone Home CLIs run help and read-only commands through real installe
     } else if (entry.name === 'home-doctor') {
       assert.equal(output.status, 'issues'); assert.ok(output.findings.some(item => item.code === 'HOME_ENTRY_MISSING'));
     } else if (entry.name === 'home-tasks') assert.deepEqual(output, []);
+    else if (entry.name === 'home-project-changelog') assert.deepEqual(output, { projects: [] });
     else { assert.deepEqual(output.entries, []); assert.equal(output.complete, true); }
     const invalid = run([script, '--unknown']);
     assert.equal(invalid.status, entry.errorStatus, JSON.stringify(invalid)); assert.equal(invalid.stdout, '');

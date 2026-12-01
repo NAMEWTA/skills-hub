@@ -16,6 +16,7 @@
 | Home 根 AGENTS 的短指针及实际宿主接入 | home-setup | 完整初始化合并或复用，普通安装与局部配置保留根；遵循 knowledge 入口规范 |
 | Home AGENTS 首次创建 | 安装器及 `scripts/persistence/home.md` 模板 | 仅补缺，技能升级保留已有入口 |
 | `history/`、`archive/history/`、事件与历史查询入口 | home-history | 记录当时理由和结果，不以摘要替代当前任务状态 |
+| `changelogs/<repo-id>.md`、`changelogs/state.json`、Git 区间与恢复 | home-project-changelog | route 提供当前项目身份。串行或按现有派遣取证，由日志 owner 校验覆盖并确认成功节点 |
 | 联合验证执行者、组合条件和真实结果核对 | home-integrate | 执行和原件归实际项目；Home 协调摘要由 workflow 保持 |
 | 导航、登记、路径、结构和链接的只读检查 | home-doctor | 报告准确缺口，修复交所属 owner，不重复知识语义判断 |
 | 实际投递、终端/会话、原始回执、恢复与清理 | 用户在当地选用的派遣方法 | Home 按原方法调用并核查投递结果 |
@@ -24,6 +25,8 @@
 ## 跨 owner 的变更
 
 一个用户请求可以涉及多个 owner。workflow 明确请求范围和先后依赖，复用用户已有授权；不会以“归别的 owner”为由把已经授权的工作留给用户。
+
+项目 Git 日志保存已提交变更的日期、统计和摘要。项目自己的版本日志、部署事实、Home 历史事件、现行知识和派遣状态分别由原 owner 维护。
 
 用户更正长期偏好时，setup 改现行配置，knowledge 更新引用该偏好的现行主题，history 记录有价值的更正事件与当时理由。三者不分别保存可编辑的默认配置。无长期价值的变化不强制产生三个文件。
 

@@ -47,7 +47,7 @@ for (const [label, args, expected] of [
   ['dev domain', ['--domain', 'dev'], [...dev, '.gitignore']],
   ['system only', ['--skill', 'system-inspect'], [system, '.gitignore'].sort()],
   ['ops only', ['--domain', 'ops'], ['.agents/ops/AGENTS.md']],
-  ['one home skill', ['--skill', 'home-setup'], [home, '.gitignore'].sort()],
+  ['one home skill', ['--skill', 'home-project-changelog'], [home, '.gitignore'].sort()],
   ['home domain', ['--domain', 'home'], [home, '.gitignore'].sort()],
   ['independent skill only', ['--skill', 'zh-archify'], []],
   ['mixed domains', ['--skill', 'dev-intake', 'system-inspect'], [...dev, system, '.gitignore'].sort()],
@@ -72,7 +72,10 @@ for (const [label, args, expected] of [
     }
     assert.match(content, /^# /m);
     assert.ok(Array.from(content.replace(/\s/gu, '')).length <= (file === home ? 1600 : 400), file);
-    if (file === home) assert.ok(content.split('\n').length <= 80);
+    if (file === home) {
+      assert.ok(content.split('\n').length <= 80);
+      assert.match(content, /home-project-changelog.*\.\/changelogs\/<repo-id>\.md.*\.\/changelogs\/state\.json/u);
+    }
   }
 });
 
