@@ -7,7 +7,7 @@ import {
   lineMetricScope, rangeIdFor, requireThat, revisionOf, sameStamp, sameTracking, validTracking,
 } from './contract.mjs';
 import {
-  commitEvidence, headCount, isReachable, listCommits, measureLines, observeTarget, openFrozenSource, openRoutedSource,
+  commitEvidence, firstCommitAt, headCount, isReachable, listCommits, measureLines, observeTarget, openFrozenSource, openRoutedSource,
   point, resolveInitialBase, shallowBoundaries,
 } from './git.mjs';
 import { openStore } from './storage.mjs';
@@ -118,13 +118,16 @@ function collect(frozen, view, git) {
 
   const complete = kind === 'full-history' || kind === 'delta';
   const commits = complete ? listCommits(git, from?.commit, to.commit, shallow) : [];
+  const historyStart = kind === 'full-history' ? firstCommitAt(git, to.commit) : null;
+  const startTime = historyStart ?? (previous ? from?.observedAt : from?.committedAt);
   const metrics = complete ? measureLines(git, from?.commit, to.commit)
     : { linesAdded: null, linesDeleted: null, reason: '本次只保存基线，历史未回填。' };
   const record = {
     kind, sourceIdentity, tracking, initialization, previousRangeId: previous?.rangeId ?? null,
     from, to, freshness,
+    ...(historyStart ? { firstCommitAt: historyStart } : {}),
     ...(changeReason ? { changeReason, previousSourceIdentity: previous.sourceIdentity } : {}),
-    displayDates: { from: from ? dateAt(from.observedAt, timezone) : null, to: dateAt(to.observedAt, timezone), timezone },
+    displayDates: { from: startTime ? dateAt(startTime, timezone) : null, to: dateAt(to.observedAt, timezone), timezone },
     coverage: complete ? 'complete' : 'not-backfilled',
     stats: statistics(git, to.commit, shallow, commits.length, metrics),
   };

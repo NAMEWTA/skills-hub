@@ -47,26 +47,27 @@ function oneLine(text) {
 
 function section(record, entries) {
   const { displayDates: { from, to }, kind, stats } = record;
-  const parts = [`## ${to}`];
-  if (kind === 'full-history') parts.push(`首次整理至 ${to}。`);
-  else if (kind === 'delta') {
-    parts.push(`统计区间为 ${from} 至 ${to}。`);
+  const parts = [`## ${from ? `${from} 至 ${to}` : to}`];
+  if (kind === 'delta') {
     if (record.previousRangeId === null) parts.push('指定起点之前的变更未回填。');
     if (record.changeReason) parts.push('本次按新指定的引用继续记录。');
-  } else {
+  } else if (kind === 'baseline' || kind === 'rebaseline') {
     const lead = kind === 'rebaseline' ? '重新建立基线。' : record.initialization.mode === 'from' ? '所选初始区间为空。' : '';
     parts.push(`${lead}从 ${to} 开始记录，之前的变更未回填。`);
   }
   if (record.freshness === 'remote-cache') parts.push('本次采用本地缓存，远端新鲜度未验证。');
-  const number = value => value === null ? '未取得' : value.toLocaleString('en-US');
-  const line = key => stats[key] === null && record.coverage === 'not-backfilled' ? '—' : number(stats[key]);
+  const byCategory = new Map(categories.map(category => [category, []]));
+  for (const entry of entries) byCategory.get(entry.category).push(entry);
+  const columns = ['变更总数', ...categories, '本次提交'];
+  const counts = [entries.length, ...categories.map(category => byCategory.get(category).length), stats.rangeCommitCount];
+  const row = cells => `| ${cells.join(' | ')} |`;
   parts.push([
-    '| 项目累计提交 | 本次提交 | 新增文本行 | 删除文本行 |',
-    '| ---: | ---: | ---: | ---: |',
-    `| ${number(stats.totalCommitCountAtHead)} | ${number(stats.rangeCommitCount)} | ${line('linesAdded')} | ${line('linesDeleted')} |`,
+    row(columns),
+    row(columns.map(() => '---:')),
+    row(counts.map(count => count.toLocaleString('en-US'))),
   ].join('\n'));
-  for (const category of categories) {
-    const items = entries.filter(entry => entry.category === category).map(entry => {
+  for (const [category, group] of byCategory) {
+    const items = group.map(entry => {
       const impacts = [...new Set(entry.markers)].map(marker => `**[${marker}]**`).join(' ');
       return `- ${impacts ? `${impacts} ` : ''}${oneLine(entry.text)}`;
     });

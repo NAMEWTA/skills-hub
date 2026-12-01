@@ -68,15 +68,18 @@ test('starts at the root, continues two frozen increments, preserves edited byte
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-01T00:15:00+08:00') });
   const { home, init, commit, route, readDoc, readState, git } = fixture(t);
   const checkout = init('alpha');
-  const root = commit(checkout, { 'guide.txt': 'one\n' }, 'docs: add guide', '2025-01-01T02:03:04-04:00');
+  const root = commit(checkout, { 'guide.txt': 'one\n', 'defaults.txt': 'mode=local\n' }, 'init', '2025-01-01T20:03:04-04:00');
   let plan = planned(home, route('alpha', checkout), { timezone: 'Asia/Taipei' });
   assert.deepEqual(plan.commits, [root]);
-  assert.deepEqual(plan.record.stats, { totalCommitCountAtHead: 1, rangeCommitCount: 1, linesAdded: 1, linesDeleted: 0,
+  assert.deepEqual(plan.record.stats, { totalCommitCountAtHead: 1, rangeCommitCount: 1, linesAdded: 2, linesDeleted: 0,
     lineMetricScope: 'all-git-text-files', unavailable: {} });
   assert.equal(plan.record.kind, 'full-history');
-  assert.equal(plan.record.to.committedAt, '2025-01-01T02:03:04-04:00');
+  assert.equal(plan.record.to.committedAt, '2025-01-01T20:03:04-04:00');
+  assert.equal(plan.record.firstCommitAt, plan.record.to.committedAt);
   assert.deepEqual(evidence(plan).evidence[0].parents, []);
-  assert.equal(apply(home, plan, candidate(plan, finding(plan, '新增使用指南。'))).status, 'saved');
+  const initialEntries = [...finding(plan, '新增使用指南。'), ...finding(plan, '提供默认运行模式。', '功能')];
+  assert.equal(apply(home, plan, candidate(plan, initialEntries)).status, 'saved');
+  assert.match(readDoc('alpha'), /\| 2 \| 1 \| 0 \| 0 \| 0 \| 1 \| 1 \|/u);
   const note = '\r\n人工备注及 [本地资料](./notes.md)。\r\n';
   fs.appendFileSync(documentPath(home, 'alpha'), note);
 
@@ -97,16 +100,20 @@ test('starts at the root, continues two frozen increments, preserves edited byte
   assert.equal(apply(home, plan, secondCandidate).status, 'saved');
   assert.equal(apply(home, plan, secondCandidate).status, 'already-saved');
 
+  t.mock.timers.setTime(Date.parse('2026-12-02T00:15:00+08:00'));
   const thirdPlan = planned(home, route('alpha', checkout));
   assert.deepEqual(thirdPlan.commits, [third]);
   assert.equal(thirdPlan.record.from.commit, second);
-  assert.equal(thirdPlan.record.displayDates.to, '2026-12-01');
+  assert.deepEqual(thirdPlan.record.displayDates, { from: '2026-12-01', to: '2026-12-02', timezone: 'Asia/Taipei' });
   apply(home, thirdPlan, candidate(thirdPlan, finding(thirdPlan, '提供项目设置。', '功能')));
   const document = readDoc('alpha');
   assert.ok(document.endsWith(note));
   assert.ok(document.indexOf('提供项目设置') < document.indexOf('补充使用指南'));
-  assert.equal(document.match(/^## 2026-12-01$/gmu).length, 3);
-  assert.match(document, /\| 3 \| 1 \| 1 \| 0 \|/u);
+  assert.deepEqual(document.match(/^## .*$/gmu), [
+    '## 2026-12-01 至 2026-12-02', '## 2026-12-01 至 2026-12-01', '## 2025-01-02 至 2026-12-01',
+  ]);
+  assert.match(document, /\| 1 \| 1 \| 0 \| 0 \| 0 \| 0 \| 1 \|/u);
+  assert.doesNotMatch(document, /项目累计提交|新增文本行|删除文本行/u);
   assert.doesNotMatch(document, /[a-f0-9]{40}|<!--|rangeId|https?:\/\//u);
   const state = fs.readFileSync(statePath(home));
   assert.equal(readState().projects.alpha.ranges.length, 3);
@@ -122,16 +129,18 @@ test('starts at the root, continues two frozen increments, preserves edited byte
 });
 
 test('validates initial tag and SHA, same-node tracking change and detached or unborn HEAD', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-01T15:00:00+08:00') });
   const { home, init, commit, route, git, readDoc, readState } = fixture(t);
   const checkout = init('project');
   assert.throws(() => freeze(home, route('project', checkout)), { code: 'NO_COMMITS' });
   const base = commit(checkout, { 'a': 'a\n' });
   git(checkout, ['tag', '-a', 'start', '-m', 'start', base]);
   const head = commit(checkout, { 'b': 'b\n' });
-  const explicit = planned(home, route('project', checkout), { mode: 'from', base: 'refs/tags/start' });
+  const explicit = planned(home, route('project', checkout), { mode: 'from', base: 'refs/tags/start', timezone: 'Asia/Taipei' });
   assert.deepEqual(explicit.commits, [head]);
   assert.equal(explicit.record.from.commit, base);
   apply(home, explicit, candidate(explicit, finding(explicit)));
+  assert.match(readDoc('project'), /^## 2026-11-29 至 2026-12-01$/mu);
   assert.match(readDoc('project'), /指定起点之前的变更未回填/u);
   git(checkout, ['branch', 'other', head]);
   const tracking = { kind: 'local-branch', ref: 'refs/heads/other' };
@@ -152,6 +161,38 @@ test('validates initial tag and SHA, same-node tracking change and detached or u
   assert.equal(same.record.stats.linesAdded, null);
   apply(home, same);
   assert.match(readDoc('detached'), /所选初始区间为空/u);
+  assert.match(readDoc('detached'), /\| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \|/u);
+});
+
+test('uses the oldest reachable root time and continues from a format v1 cursor without it', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-01T10:00:00+08:00') });
+  const { home, init, commit, route, git, readDoc, readState } = fixture(t);
+  const checkout = init('multiple-roots');
+  commit(checkout, { 'current.txt': 'current\n' }, 'current root', '2024-05-01T00:00:00Z');
+  git(checkout, ['switch', '--orphan', 'archived']);
+  const oldest = '2021-08-09T23:00:00Z';
+  commit(checkout, { 'archived.txt': 'one\n' }, 'archived root', oldest);
+  commit(checkout, { 'archived.txt': 'two\n' }, 'clock skew', '2020-08-09T23:00:00Z');
+  git(checkout, ['switch', 'local']);
+  git(checkout, ['merge', '--allow-unrelated-histories', '--no-ff', 'archived', '-m', 'merge roots']);
+  const locate = () => route('multiple-roots', checkout);
+  const plan = planned(home, locate(), { timezone: 'Asia/Taipei' });
+  assert.equal(plan.record.firstCommitAt, oldest);
+  apply(home, plan, candidate(plan, []));
+  assert.match(readDoc('multiple-roots'), /^## 2021-08-10 至 2026-12-01$/mu);
+  assert.match(readDoc('multiple-roots'), /\| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \| 4 \|/u);
+
+  const legacy = readState();
+  const [previous] = legacy.projects['multiple-roots'].ranges;
+  delete previous.firstCommitAt;
+  previous.displayDates.from = null;
+  write(statePath(home), JSON.stringify(legacy));
+  const next = commit(checkout, { 'next.txt': 'next\n' });
+  t.mock.timers.setTime(Date.parse('2026-12-03T10:00:00+08:00'));
+  const delta = planned(home, locate());
+  assert.deepEqual(delta.commits, [next]);
+  assert.deepEqual(delta.record.displayDates, { from: '2026-12-01', to: '2026-12-03', timezone: 'Asia/Taipei' });
+  assert.equal(apply(home, delta, candidate(delta, finding(delta))).status, 'saved');
 });
 
 test('counts merged DAG, root, same-title commits, renames, binary and SHA-256 objects', t => {

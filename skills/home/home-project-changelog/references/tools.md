@@ -22,7 +22,7 @@ node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --offset 0 
 node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --commit FULL_OID --patch
 ~~~
 
-`snapshot` 使用同一冻结节点并记录预期项目修订和 Markdown 字节摘要。`no-changes` 时直接报告统计。`ready` 时按 `nextOffset` 读取全部提交。需要查看区间之前相关的提交时使用 `--related FULL_OID --patch`，该节点必须属于起点历史。每条证据包括作者和提交时间、主题、正文、父节点及按父节点核对的文件变化。单次补丁以一个提交为单位。
+`snapshot` 使用同一冻结节点并记录预期项目修订和 Markdown 字节摘要。`no-changes` 时报告零增量。`ready` 时按 `nextOffset` 读取全部提交。需要查看区间之前相关的提交时使用 `--related FULL_OID --patch`，该节点必须属于起点历史。每条证据包括作者和提交时间、主题、正文、父节点及按父节点核对的文件变化。单次补丁以一个提交为单位。
 
 用 `freeze --selection TMP_DIR/selection.json` 提供需要覆盖的选择。
 
@@ -40,7 +40,7 @@ node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --commit FU
 
 ## 候选与应用
 
-按 [摘要方法](writing.md) 写候选。用完整 OID 替换下面的内部占位值，`rangeId` 从 snapshot 读取。
+按 [切片方法](writing.md) 写候选。用完整 OID 替换下面的内部占位值，`rangeId` 从 snapshot 读取。
 
 ~~~json
 {
@@ -48,12 +48,12 @@ node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --commit FU
   "rangeId": "<snapshot.record.rangeId>",
   "batches": [["<完整提交 OID>"]],
   "entries": [
-    {"category":"修复","text":"重新打开项目后恢复已选分支。","commits":["<完整提交 OID>"]}
+    {"category":"修复","text":"重新打开项目后恢复已选分支","commits":["<完整提交 OID>"]}
   ]
 }
 ~~~
 
-条目可加 `markers` 和 `relatedCommits`。可选 `displayName` 用于新文件标题。`batches` 记录实际完成的取证覆盖。有提交且条目为空时写 `noSignificantChanges: true`。基线可以省略候选。
+条目可加 `markers` 和 `relatedCommits`。可选 `displayName` 用于新文件标题。`batches` 记录实际完成的取证覆盖。`entries` 每项渲染为一行，分类与总数由工具从 `entries` 计算。有提交且条目为空时写 `noSignificantChanges: true`。基线可以省略候选。
 
 ~~~sh
 node scripts/changelog.mjs apply --home HOME_ROOT --snapshot TMP_DIR/snapshot.json --candidate TMP_DIR/candidate.json
@@ -63,7 +63,7 @@ node scripts/changelog.mjs apply --home HOME_ROOT --snapshot TMP_DIR/snapshot.js
 
 `apply` 锁外复核冻结范围、统计、候选和正文。随后获取 Home 全局短锁，重读本项目修订与实际文档。先写 state.json 的 pending，再原子替换 Markdown，最后确认成功 JSON 并回读。任何发生在 pending 或正式文件写入之后的失败都以实际磁盘状态为准。
 
-成功 JSON `formatVersion: 1` 按项目保存 `initialization`、`lastSuccessfulRangeId` 和 `ranges`。记录包含 `kind`、来源、跟踪引用、前一范围、`from`、`to`、`freshness`、日期和 `stats`。节点包含 commit OID、Git 原始 `committedAt` 与 `observedAt`。`generatedAt` 在接受候选时记录，`savedAt` 在最终确认时记录。显示日期有时区。范围 ID 使用稳定项目、来源、前一范围、种类、引用、初始化与节点。成功状态只保存轻量元数据。pending 另有 `transactionId`、预期项目修订与 before/after 的存在位和文件 SHA-256。文档摘要按原始字节计算。
+成功 JSON `formatVersion: 1` 按项目保存 `initialization`、`lastSuccessfulRangeId` 和 `ranges`。记录包含 `kind`、来源、跟踪引用、前一范围、`from`、`to`、`freshness`、`displayDates` 和 `stats`。节点包含 commit OID、Git 原始 `committedAt` 与 `observedAt`。新建全历史记录还保存 `firstCommitAt`。已有成功记录沿旧游标接续。`generatedAt` 在接受候选时记录，`savedAt` 在最终确认时记录。范围 ID 使用稳定项目、来源、前一范围、种类、引用、初始化与节点。pending 另有 `transactionId`、预期项目修订与 before/after 的存在位和文件 SHA-256。文档摘要按原始字节计算。
 
 ~~~sh
 node scripts/changelog.mjs recover --home HOME_ROOT --repo project-a

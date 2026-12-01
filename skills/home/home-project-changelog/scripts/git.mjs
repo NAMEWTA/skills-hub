@@ -226,6 +226,12 @@ export function point(git, commit, observedAt) {
   return { commit, committedAt, observedAt };
 }
 
+export function firstCommitAt(git, head) {
+  const dates = lines(value(git, ['log', '--max-parents=0', '--no-notes', '--no-show-signature', '--format=%cI', head, '--']));
+  requireThat(dates.length && dates.every(isInstant), 'GIT_DATE', '无法确认完整历史的首个提交时间。');
+  return dates.reduce((earliest, time) => Date.parse(time) < Date.parse(earliest) ? time : earliest);
+}
+
 export function shallowBoundaries(git) {
   if (value(git, ['rev-parse', '--is-shallow-repository']) === 'false') return new Set();
   const filename = value(git, ['rev-parse', '--path-format=absolute', '--git-path', 'shallow']);

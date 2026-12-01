@@ -114,9 +114,13 @@ function validRecord(id, entry, previous, initialization, saved) {
   if (entry.kind === 'baseline' && (previous || (initialization.mode !== 'baseline' && initialization.base !== entry.to.commit))) return false;
   if (entry.kind === 'rebaseline' && (!previous || !isLine(entry.changeReason) || entry.previousSourceIdentity !== previous.sourceIdentity)) return false;
   if (!['full-history', 'delta', 'baseline', 'rebaseline'].includes(entry.kind) || !isObject(entry.displayDates) || !isLine(entry.displayDates.timezone)) return false;
+  if (hasOwn(entry, 'firstCommitAt') && (entry.kind !== 'full-history' || !isInstant(entry.firstCommitAt))) return false;
   try {
-    return entry.displayDates.from === (entry.from ? dateAt(entry.from.observedAt, entry.displayDates.timezone) : null)
-      && entry.displayDates.to === dateAt(entry.to.observedAt, entry.displayDates.timezone);
+    const { from, to, timezone } = entry.displayDates;
+    const startTime = entry.firstCommitAt ?? entry.from?.observedAt;
+    const savedStart = startTime ? dateAt(startTime, timezone) : null;
+    const explicitStart = !previous && entry.kind === 'delta' && from === dateAt(entry.from.committedAt, timezone);
+    return (from === savedStart || explicitStart) && to === dateAt(entry.to.observedAt, timezone);
   } catch { return false; }
 }
 

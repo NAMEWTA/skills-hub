@@ -63,7 +63,7 @@ node .agents/skills/home-setup/scripts/restore.mjs --home . --apply
 | 维护项目关系，确定受影响集合 | `home-map` | 有方向、来源和适用范围的关系 |
 | 查询、整理、更正或忘记知识，维护入口与合作风格 | `home-knowledge` | 现行主题、来源、入口与唯一风格 owner 一致 |
 | 回忆当时理由，查事件，准备接续 | `home-history` | 当时发生什么、来源、结果与当前核查需求 |
-| 查看或更新一个、多项或全部登记项目的 Git 变更 | `home-project-changelog` | 日期与分类日志、四项统计及可接续的成功节点 |
+| 查看或更新一个、多项或全部登记项目的 Git 变更 | `home-project-changelog` | 日期区间、单行分类变更、条目与提交统计及可接续的成功节点 |
 | 协调两个以上项目联合验证 | `home-integrate` | 明确执行者、实际组合版本、环境与证据 |
 | 检查结构、路径、登记及链接 | `home-doctor` | 只读诊断与具体待处理项 |
 
