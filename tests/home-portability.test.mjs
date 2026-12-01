@@ -6,6 +6,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { applyScope, initGit, inspectGit } from '../skills/home/home-setup/scripts/git.mjs';
+import { inspectRegistry } from '../skills/home/home-setup/scripts/registry.mjs';
+import { refreshBranches } from '../skills/home/home-setup/scripts/refresh-branches.mjs';
 
 const installer = fileURLToPath(new URL('../install.mjs', import.meta.url));
 const gitTool = fileURLToPath(new URL('../skills/home/home-setup/scripts/git.mjs', import.meta.url));
@@ -198,7 +200,15 @@ test('an init failure after writing ignore rules can be retried from the actual 
 test('a clean Home clone directly reads all three record types and restores registered projects without installation', t => {
   const root = fixture(t);
   const old = path.join(root, 'old');
-  const remote = pathToFileURL(project(root, '远端 仓库')).href;
+  const upstream = project(root, '远端 仓库');
+  const remote = pathToFileURL(upstream).href;
+  git(upstream, 'switch', '-c', 'dev/work');
+  write(upstream, 'dev.md', '# dev branch\n');
+  git(upstream, 'add', '--', 'dev.md');
+  git(upstream, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'dev content');
+  git(upstream, 'switch', 'stable');
+  git(upstream, 'tag', 'dev/work'); // A branch with the same name must win, not this tag at stable.
+  git(upstream, 'tag', 'tag-only');
   const missingRemote = pathToFileURL(path.join(root, 'missing')).href;
   write(old, 'AGENTS.md', '# Home\n');
   run(old, process.execPath, [installer, 'install', '--domain', 'home']);
@@ -207,7 +217,10 @@ test('a clean Home clone directly reads all three record types and restores regi
   const registry = { formatVersion: 2, repos: [
     { id: 'offline', purpose: '不可达远端', localPath: './offline', primaryRemote: 'origin', remotes: [{ name: 'origin', urls: [missingRemote], pushUrls: [] }], intent: 'work' },
     { id: 'collision', purpose: '目标占用', localPath: './collision', primaryRemote: 'origin', remotes: [{ name: 'origin', urls: [remote], pushUrls: [] }], intent: 'work' },
-    { id: 'alpha', purpose: '内嵌项目', localPath: './项目 甲', primaryRemote: 'central', remotes: [{ name: 'central', urls: [remote, 'https://example.invalid/backup'], pushUrls: ['ssh://git@example.invalid/alpha'] }, { name: 'mirror', urls: ['https://example.invalid/mirror'], pushUrls: [] }], intent: 'work' },
+    { id: 'missing-branch', purpose: '主远端缺分支', localPath: './missing-branch', activeBranch: 'gone', primaryRemote: 'origin', remotes: [{ name: 'origin', urls: [remote], pushUrls: [] }], intent: 'work' },
+    { id: 'tag-only', purpose: '远端只有同名标签', localPath: './tag-only', activeBranch: 'tag-only', primaryRemote: 'origin', remotes: [{ name: 'origin', urls: [remote], pushUrls: [] }], intent: 'work' },
+    { id: 'no-branch', purpose: '已知不可恢复分支', localPath: './no-branch', activeBranch: null, primaryRemote: 'origin', remotes: [{ name: 'origin', urls: [remote], pushUrls: [] }], intent: 'work' },
+    { id: 'alpha', purpose: '内嵌项目', localPath: './项目 甲', activeBranch: 'dev/work', primaryRemote: 'central', remotes: [{ name: 'central', urls: [remote, 'https://example.invalid/backup'], pushUrls: ['ssh://git@example.invalid/alpha'] }, { name: 'mirror', urls: ['https://example.invalid/mirror'], pushUrls: [] }], intent: 'work' },
     { id: 'beta', purpose: '平级项目', localPath: '../项目 乙', primaryRemote: 'origin', remotes: [{ name: 'origin', urls: [remote], pushUrls: [] }], intent: 'reference' },
     { id: 'local', purpose: '旧机本地项目', localPath: './local-only', primaryRemote: null, remotes: [], intent: 'work' },
   ] };
@@ -251,26 +264,90 @@ test('a clean Home clone directly reads all three record types and restores regi
 
   write(home, 'collision/occupied.txt', '已有数据');
   const restore = (...args) => tool(home, 'home-setup/scripts/restore.mjs', ['--home', '.', ...args], 1);
-  assert.equal(restore().projects.find(entry => entry.id === 'alpha').status, 'planned');
+  const planned = restore().projects.find(entry => entry.id === 'alpha');
+  assert.equal(planned.status, 'planned');
+  assert.equal(planned.requestedBranch, 'dev/work');
   assert.equal(fs.existsSync(path.join(home, '项目 甲')), false);
   const applied = restore('--apply');
-  assert.deepEqual(applied.projects.map(({ id, status }) => [id, status]), [['offline', 'blocked'], ['collision', 'blocked'], ['alpha', 'cloned'], ['beta', 'cloned'], ['local', 'blocked']]);
+  assert.deepEqual(applied.projects.map(({ id, status }) => [id, status]), [['offline', 'blocked'], ['collision', 'blocked'], ['missing-branch', 'blocked'], ['tag-only', 'blocked'], ['no-branch', 'blocked'], ['alpha', 'cloned'], ['beta', 'cloned'], ['local', 'blocked']]);
   assert.equal(applied.projects.find(entry => entry.id === 'offline').code, 'CLONE_FAILED');
+  for (const [id, code] of [['missing-branch', 'REMOTE_BRANCH_MISSING'], ['tag-only', 'REMOTE_BRANCH_MISSING'], ['no-branch', 'NO_RECORDED_BRANCH']]) {
+    assert.equal(applied.projects.find(entry => entry.id === id).code, code);
+    assert.equal(fs.existsSync(path.join(home, id)), false);
+  }
   const alpha = path.join(home, '项目 甲');
-  assert.equal(git(alpha, 'branch', '--show-current'), 'stable');
+  assert.equal(git(alpha, 'branch', '--show-current'), 'dev/work');
+  assert.equal(git(alpha, 'rev-parse', 'HEAD'), git(upstream, 'rev-parse', 'refs/heads/dev/work'));
+  assert.equal(git(alpha, 'rev-parse', '--symbolic-full-name', '@{upstream}'), 'refs/remotes/central/dev/work');
+  assert.equal(applied.projects.find(entry => entry.id === 'alpha').branchMatches, true);
+  assert.equal(git(path.join(root, '项目 乙'), 'branch', '--show-current'), 'stable');
   assert.equal(git(alpha, 'config', '--get-all', 'remote.central.url'), `${remote}\nhttps://example.invalid/backup`);
   assert.equal(git(alpha, 'config', '--get', 'remote.central.pushurl'), 'ssh://git@example.invalid/alpha');
   assert.equal(git(alpha, 'config', '--get', 'remote.mirror.url'), 'https://example.invalid/mirror');
+  git(alpha, 'switch', 'stable');
   write(alpha, 'project.md', '# 未提交工作\n');
   git(alpha, 'add', 'project.md');
   const index = fs.readFileSync(path.join(alpha, '.git/index'));
-  const reused = restore('--apply').projects.find(entry => entry.id === 'alpha');
+  const reused = tool(home, 'home-setup/scripts/restore.mjs', ['--home', '.', '--repo', 'alpha', '--apply']).projects[0];
   assert.equal(reused.status, 'reused');
+  assert.equal(reused.branch, 'stable');
+  assert.equal(reused.branchMatches, false);
   assert.equal(reused.dirty, true);
   assert.deepEqual(fs.readFileSync(path.join(alpha, '.git/index')), index);
   assert.equal(git(home, 'status', '--short'), '');
   assert.equal(fs.readFileSync(path.join(home, 'collision/occupied.txt'), 'utf8'), '已有数据');
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, '.agents/home/repos.json'), 'utf8')), registry);
+});
+
+test('branch refresh uses the registered worktree, never writes on preview or no-op and protects failed observations', t => {
+  const root = fixture(t);
+  const home = path.join(root, 'home');
+  fs.mkdirSync(home);
+  git(home, 'init', '-b', 'home');
+  run(home, process.execPath, [installer, 'install', '--skill', 'home-setup', 'home-route']);
+  const source = pathToFileURL(project(root, 'primary upstream')).href;
+  const main = project(home, 'main');
+  git(main, 'remote', 'add', 'origin', source);
+  const worktree = path.join(home, '当前 工作树');
+  git(main, 'worktree', 'add', '-b', 'dev/current', worktree);
+  git(main, 'tag', 'dev/current');
+  const detached = project(home, 'detached');
+  git(detached, 'switch', '--detach');
+  const unborn = path.join(home, 'unborn');
+  fs.mkdirSync(unborn);
+  git(unborn, 'init', '-b', 'not-yet');
+  const definition = (id, activeBranch, remotes = []) => ({ id, activeBranch, purpose: id, localPath: `./${id}`, intent: 'work', remotes, primaryRemote: remotes.length ? 'origin' : null });
+  const origin = [{ name: 'origin', urls: [source], pushUrls: [] }];
+  const registry = { formatVersion: 2, repos: [definition('main', 'stable', origin), definition('detached', 'stable'), definition('unborn', 'stable'), definition('lost', 'preserve', origin), { ...definition('wrong', 'preserve', origin), localPath: './detached' }] };
+  const filename = write(home, '.agents/home/repos.json', JSON.stringify(registry));
+  const local = write(home, '.agents/home/local.json', JSON.stringify({ formatVersion: 1, paths: { main: './当前 工作树' } }));
+  const map = write(home, '.agents/home/repos.md', '# 不修改\n');
+  const original = fs.readFileSync(filename, 'utf8');
+  const localText = fs.readFileSync(local, 'utf8');
+  const refresh = (status, ...args) => tool(home, 'home-setup/scripts/refresh-branches.mjs', ['--home', '.', ...args], status);
+  const start = refresh(1);
+  assert.equal(start.status, 'partial');
+  assert.deepEqual(start.files, []);
+  assert.deepEqual(start.projects.map(p => [p.status, p.activeBranch, p.checkoutState]), [['changed', 'dev/current', 'branch'], ['changed', null, 'detached'], ['changed', null, 'unborn'], ['blocked', undefined, undefined], ['blocked', undefined, undefined]]);
+  assert.equal(start.projects[0].pathSource, 'local-path-override');
+  assert.equal(start.projects[0].isLinkedWorktree, true);
+  assert.equal(start.projects[0].primaryBranchCached, false);
+  assert.equal(start.projects[4].code, 'IDENTITY_CONFLICT');
+  assert.equal(fs.readFileSync(filename, 'utf8'), original);
+  const saved = refresh(1, '--write', '--expect', start.registryRevision);
+  assert.equal(saved.files.length, 1);
+  assert.deepEqual(inspectRegistry(home).registry.repos.map(repo => repo.activeBranch), ['dev/current', null, null, 'preserve', 'preserve']);
+  assert.deepEqual(inspectRegistry(home).registry.repos.map(({ activeBranch, ...rest }) => rest), registry.repos.map(({ activeBranch, ...rest }) => rest));
+  assert.throws(() => refreshBranches(home, { write: true, expectedRevision: start.registryRevision }), { code: 'STALE_WRITE' });
+  const mtime = fs.statSync(filename).mtimeMs;
+  const repeated = refresh(0, '--repo', 'main', '--write', '--expect', saved.registryRevision);
+  assert.equal(repeated.status, 'unchanged');
+  assert.deepEqual(repeated.files, []);
+  assert.equal(fs.statSync(filename).mtimeMs, mtime);
+  assert.equal(fs.readFileSync(local, 'utf8'), localText);
+  assert.equal(fs.readFileSync(map, 'utf8'), '# 不修改\n');
+  assert.equal(git(main, 'branch', '--show-current'), 'stable');
+  assert.equal(git(worktree, 'branch', '--show-current'), 'dev/current');
 });
 
 test('v1 restores without rewriting the registry, and a cross-identity rewrite is rejected before clone', t => {
@@ -295,4 +372,5 @@ test('v1 restores without rewriting the registry, and a cross-identity rewrite i
   assert.equal(selected.projects[0].status, 'reused');
   assert.equal(selected.projects.length, 1);
   assert.equal(fs.readFileSync(registry, 'utf8'), contents);
+  assert.throws(() => refreshBranches(home), { code: 'MIGRATION_REQUIRED' });
 });

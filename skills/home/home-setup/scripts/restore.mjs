@@ -1,25 +1,10 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { inspectRegistry, validateLocal } from './registry.mjs';
+import { assertCheckoutState, checkoutTarget, readCheckoutState, realParent, routeRunner, verifyCheckout } from './checkout-tools.mjs';
 import { entry, fail, git, gitRoot, homeRoot, inside, isDirectInvocation } from './git-tools.mjs';
 
 const transports = ['file', 'https', 'http', 'ssh', 'git'];
-
-function realParent(target) {
-  let parent = path.dirname(target);
-  while (!entry(parent)) {
-    const next = path.dirname(parent);
-    if (next === parent) fail('PATH_CONFLICT', '无法到达目标父目录。');
-    parent = next;
-  }
-  for (let current = parent; ; current = path.dirname(current)) {
-    if (!entry(current)?.isDirectory()) fail('PATH_CONFLICT', '目标父路径包含目录链接或非目录入口。');
-    if (current === path.dirname(current)) break;
-  }
-  return parent;
-}
 
 function assertDestination(home, target) {
   if (inside(target, home) || ['.git', '.agents', 'temp'].some(name => inside(path.join(home, name), target))) {
@@ -37,48 +22,13 @@ function assertDestination(home, target) {
   }
 }
 
-function readState(home) {
-  for (const relative of ['.agents', '.agents/home']) {
-    const directory = path.join(home, relative);
-    const stat = entry(directory);
-    if (stat && (!stat.isDirectory() || entry(path.join(directory, '.git')))) fail('HOME_BOUNDARY', '登记位置不是 Home 的真实资料目录。');
-  }
-  const { registry, registryRevision } = inspectRegistry(home, { includeMap: false });
-  if (registryRevision === 'absent') fail('MISSING_REGISTRY', '克隆项目需要已有项目登记 repos.json。');
-  const localFile = path.join(home, '.agents/home/local.json');
-  const stat = entry(localFile);
-  if (stat && !stat.isFile()) fail('UNSAFE_LOCAL', 'local.json 必须是同仓普通文件。');
-  const localText = stat ? fs.readFileSync(localFile, 'utf8') : null;
-  let localPaths = {};
-  if (localText !== null) {
-    let value;
-    try { value = JSON.parse(localText); }
-    catch { fail('INVALID_LOCAL', 'local.json 无法解析。'); }
-    localPaths = validateLocal(value, registry).paths;
-  }
-  return { registry, registryRevision, localPaths, localText };
-}
-
-function runRoute(home, args) {
-  const script = path.join(home, '.agents/skills/home-route/scripts/route.mjs');
-  if (gitRoot(realParent(script)) !== home) fail('UNSAFE_HOME_ROUTE', 'home-route 入口位于另一个 Git 仓库。');
-  if (!entry(script)?.isFile()) fail('MISSING_HOME_ROUTE', 'Home 基线缺少同仓 home-route 技能本体。');
-  const result = spawnSync(process.execPath, [script, '--home', home, ...args], {
-    cwd: home, encoding: 'utf8', timeout: 30_000, maxBuffer: 4 * 1024 * 1024, windowsHide: true,
-  });
-  let output;
-  try { output = JSON.parse(result.status === 0 ? result.stdout : result.stderr); } catch { /* Report an unusable tool response below. */ }
-  if (result.status !== 0 || !output) fail(output?.code || 'ROUTE_FAILED', 'home-route 未能核验目标身份。');
-  return output;
-}
-
 function remoteConfig(repo) {
   if (Object.hasOwn(repo, 'remote')) return repo.remote ? { name: 'origin', url: repo.remote } : null;
   if (repo.primaryRemote === null) return null;
   return { name: repo.primaryRemote, url: repo.remotes.find(remote => remote.name === repo.primaryRemote).urls[0] };
 }
 
-function checkRemote(home, source, repo) {
+function checkRemote(home, source, repo, runRoute) {
   const url = source.url;
   const scheme = /^([a-z][a-z0-9+.-]*):\/\//iu.exec(url)?.[1].toLowerCase();
   const local = path.isAbsolute(url) || path.win32.isAbsolute(url);
@@ -88,7 +38,7 @@ function checkRemote(home, source, repo) {
   for (const name of repo.remotes?.map(remote => remote.name) || [source.name]) {
     if (name.startsWith('-') || git(home, ['check-ref-format', `refs/remotes/${name}/HEAD`], { accept: [0, 1] }).status !== 0) fail('INVALID_REMOTE_NAME', '登记的 remote 名称无法用于 Git。');
   }
-  if (runRoute(home, ['--check-fetch', url]).status !== 'verified') fail('ROUTE_FAILED', '未确认主远端 URL 的实际身份。');
+  if (runRoute(['--check-fetch', url]).status !== 'verified') fail('ROUTE_FAILED', '未确认主远端 URL 的实际身份。');
 }
 
 function configureRemotes(directory, repo, primary) {
@@ -103,12 +53,10 @@ function configureRemotes(directory, repo, primary) {
   }
 }
 
-function inspectCheckout(home, repo, checkout, explicit = false) {
-  const result = runRoute(home, ['--repo', repo.id, ...(explicit ? ['--checkout', checkout] : [])]);
-  if (result.status !== 'resolved' || !result.requestedPathIsGitRoot || result.actualCheckout !== fs.realpathSync.native(checkout)) {
-    fail('PATH_CONFLICT', '目标未指向登记项目的独立 Git 根。');
-  }
-  return { head: result.head, branch: result.branch, dirty: result.dirty, remoteDrift: result.remoteDrift?.map(({ name, change, fields }) => ({ name, change, fields })) || [] };
+function inspectCheckout(runRoute, repo, checkout, explicit = false) {
+  const result = verifyCheckout(runRoute, repo, checkout, explicit ? ['--checkout', checkout] : []);
+  return { head: result.head, branch: result.branch, dirty: result.dirty, remoteDrift: result.remoteDrift?.map(({ name, change, fields }) => ({ name, change, fields })) || [],
+    ...(typeof repo.activeBranch === 'string' ? { branchMatches: Boolean(result.head) && result.branch === repo.activeBranch } : {}) };
 }
 
 function publish(staged, target) {
@@ -125,7 +73,7 @@ function publish(staged, target) {
   }
 }
 
-function cloneProject(home, repo, target, source, state) {
+function cloneProject(home, repo, target, source, state, runRoute) {
   const parent = path.dirname(target);
   fs.mkdirSync(parent, { recursive: true });
   assertDestination(home, target);
@@ -133,22 +81,32 @@ function cloneProject(home, repo, target, source, state) {
   const staged = path.join(temporary, 'checkout');
   try {
     const protocolOptions = ['-c', 'protocol.allow=never', '-c', 'protocol.ext.allow=never', ...transports.flatMap(protocol => ['-c', `protocol.${protocol}.allow=always`])];
+    const safeConfig = [...protocolOptions, '-c', `core.hooksPath=${path.join(temporary, 'no-hooks')}`];
+    const branch = repo.activeBranch;
     try {
-      git(home, [...protocolOptions, '-c', `core.hooksPath=${path.join(temporary, 'no-hooks')}`, 'clone', '--template=', '--no-recurse-submodules', '--no-local', '--origin', source.name, '--', source.url, staged], { timeout: 300_000 });
+      git(home, [...safeConfig, 'clone', '--template=', '--no-recurse-submodules', '--no-local', '--origin', source.name, ...(branch === undefined ? [] : ['--no-checkout']), '--', source.url, staged], { timeout: 300_000 });
     } catch (error) {
       fail('CLONE_FAILED', `${error.message} 请核对主远端可达性和新机凭据。`);
     }
+    if (branch !== undefined) {
+      // Select an exact fetched branch, never a tag or a remote's HEAD alias.
+      const remoteRef = `refs/remotes/${source.name}/${branch}`;
+      if (git(staged, ['show-ref', '--verify', '--quiet', '--', remoteRef], { accept: [0, 1] }).status !== 0) {
+        fail('REMOTE_BRANCH_MISSING', `主远端未提供记录的分支 ${branch}；不回退到默认分支或同名标签。`);
+      }
+      git(staged, [...safeConfig, 'checkout', '--no-recurse-submodules', '--track', '-B', branch, remoteRef]);
+    }
     configureRemotes(staged, repo, source.name);
-    const checkout = inspectCheckout(home, repo, staged, true);
+    const checkout = inspectCheckout(runRoute, repo, staged, true);
+    if (branch !== undefined && !checkout.branchMatches) fail('BRANCH_MISMATCH', '新 checkout 未检出记录的分支。');
     if (!checkout.head) fail('MISSING_REMOTE_HEAD', '主远端没有可检出的默认分支提交。');
     if (checkout.remoteDrift.length) fail('REMOTE_CONFIG_CONFLICT', '新 checkout 的完整 remote 配置与登记不同。');
-    const current = readState(home);
-    if (current.registryRevision !== state.registryRevision || current.localText !== state.localText) fail('STALE_REGISTRY', '恢复期间登记或本机路径已变化，请重新预览。');
+    assertCheckoutState(home, state);
     assertDestination(home, target);
     if (entry(target)) fail('PATH_CONFLICT', '下载期间目标路径已被占用。');
     if (!inside(parent, staged) || !inside(parent, target)) fail('PATH_CONFLICT', '恢复路径超出目标父目录。');
     publish(staged, target);
-    return inspectCheckout(home, repo, target);
+    return inspectCheckout(runRoute, repo, target);
   } finally {
     const stat = entry(temporary);
     if (stat?.isDirectory() && inside(parent, fs.realpathSync.native(temporary))) fs.rmSync(temporary, { recursive: true, force: true });
@@ -158,13 +116,15 @@ function cloneProject(home, repo, target, source, state) {
 export function restore(home, { apply = false, ids = [] } = {}) {
   home = homeRoot(home);
   if (gitRoot(home) !== home) fail('MISSING_HOME_GIT', '请从已建立的 Home Git 工作树执行恢复。');
-  const state = readState(home);
-  const targets = state.registry.repos.map(repo => ({ repo, target: path.resolve(home, Object.hasOwn(state.localPaths, repo.id) ? state.localPaths[repo.id] : repo.localPath) }));
+  const state = readCheckoutState(home);
+  const targets = state.registry.repos.map(repo => ({ repo, target: checkoutTarget(home, repo, state) }));
+  let runner;
+  const runRoute = args => (runner ??= routeRunner(home))(args);
   if (ids.some(id => !targets.some(({ repo }) => repo.id === id))) fail('UNKNOWN_REPO', '请求包含未登记的 repo ID。');
   const projects = [];
   for (const { repo, target } of targets) {
     if (ids.length && !ids.includes(repo.id)) continue;
-    const project = { id: repo.id, target };
+    const project = { id: repo.id, target, ...(Object.hasOwn(repo, 'activeBranch') ? { requestedBranch: repo.activeBranch } : {}) };
     try {
       if (targets.some(other => other.repo.id !== repo.id && (inside(target, other.target) || inside(other.target, target)))) fail('PATH_CONFLICT', '目标与另一个登记项目路径重叠。');
       assertDestination(home, target);
@@ -172,12 +132,13 @@ export function restore(home, { apply = false, ids = [] } = {}) {
       if (stat) {
         const marker = stat.isDirectory() && entry(path.join(target, '.git'));
         if (!marker || !(marker.isDirectory() || marker.isFile())) fail('PATH_CONFLICT', '目标已存在且不是可复用的独立 checkout。');
-        Object.assign(project, { status: 'reused', ...inspectCheckout(home, repo, target) });
+        Object.assign(project, { status: 'reused', ...inspectCheckout(runRoute, repo, target) });
       } else {
         const source = remoteConfig(repo);
         if (!source) fail('LOCAL_ONLY', '项目仅存于旧机器，需要独立迁移其 Git 数据。');
-        checkRemote(home, source, repo);
-        Object.assign(project, apply ? { status: 'cloned', ...cloneProject(home, repo, target, source, state) } : { status: 'planned' });
+        if (repo.activeBranch === null) fail('NO_RECORDED_BRANCH', '记录显示旧机没有可恢复的已提交分支；先由项目 owner 核实再恢复。');
+        checkRemote(home, source, repo, runRoute);
+        Object.assign(project, apply ? { status: 'cloned', ...cloneProject(home, repo, target, source, state, runRoute) } : { status: 'planned' });
       }
     } catch (error) {
       Object.assign(project, { status: 'blocked', code: error.code || 'IO_FAILED', message: error.message });
@@ -190,7 +151,7 @@ export function restore(home, { apply = false, ids = [] } = {}) {
 export function main(argv = process.argv.slice(2)) {
   try {
     if (!argv.length || (argv.length === 1 && argv[0] === '--help')) {
-      console.log('restore.mjs --home HOME [--repo ID ...] [--apply]\n默认只预览；--apply 克隆缺失的登记项目并核验，已匹配的 checkout 原地复用。');
+      console.log('restore.mjs --home HOME [--repo ID ...] [--apply]\n默认只预览；--apply 按登记分支克隆缺失项目，已匹配的 checkout 原地复用、不切分支。');
       return 0;
     }
     let home, apply = false;

@@ -51,6 +51,23 @@ test('unknown versions, invalid identities, secrets and local non-path overrides
   assert.equal(fs.existsSync(path.join(home, '.agents')), false);
 });
 
+test('activeBranch is optional in v2 and must be a literal branch name or null', () => {
+  const schema = JSON.parse(fs.readFileSync(new URL('../skills/home/home-setup/assets/repos.schema.json', import.meta.url)));
+  const branchPattern = new RegExp(schema.$defs.repo.properties.activeBranch.pattern, 'u');
+  const candidate = registry();
+  assert.equal(validateRegistry(candidate), candidate);
+  for (const branch of ['main', 'feature/仓库', 'fix/@', '@', null]) {
+    candidate.repos[0].activeBranch = branch;
+    assert.equal(validateRegistry(candidate), candidate);
+    if (branch !== null) assert.match(branch, branchPattern);
+  }
+  for (const invalid of ['', 'HEAD', '-dev', '@{-1}', 'branch..test', 'space here', 'dev\n', 'dev.lock', 'dev.lock/branch', 'dev/.hidden', '.hidden', 'a//b', '/ab', 'ab/', 'a.', 'a\\b', 'a?b', true, ['dev']]) {
+    candidate.repos[0].activeBranch = invalid;
+    assert.throws(() => validateRegistry(candidate), { code: 'INVALID_ACTIVE_BRANCH' });
+    if (typeof invalid === 'string') assert.doesNotMatch(invalid, branchPattern);
+  }
+});
+
 test('source CAS remains enforced while handwritten and changed maps do not block registration', t => {
   const { home, file } = fixture(t);
   const before = inspectRegistry(home); saveRegistry(home, registry(), expectations(before));

@@ -145,18 +145,18 @@ export function selectRepos(registry, query, { group = false } = {}) {
   return exact ? [exact] : registry.repos.filter(repo => (repo.aliases || []).includes(query));
 }
 
-function git(cwd, args, { optional = false, raw = false } = {}) {
-  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0' };
+function git(cwd, args, { optional = false, missing = [], raw = false } = {}) {
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1' };
   for (const key of ['GIT_DIR', 'GIT_COMMON_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_PREFIX', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG', 'GIT_CONFIG_COUNT', 'GIT_CONFIG_PARAMETERS']) delete env[key];
   const result = spawnSync('git', ['-c', 'core.fsmonitor=false', '-C', cwd, ...args], { env, encoding: 'utf8', timeout: 15_000, maxBuffer: 4 * 1024 * 1024, windowsHide: true });
   if (result.error || result.status !== 0) {
-    if (optional && !result.error) return null;
+    if (!result.error && (missing.includes(result.status) || (optional && Number.isInteger(result.status)))) return null;
     fail('GIT_CHECK_FAILED', `Git 只读核查失败：${args[0]}（${result.error?.code || result.status}）；未执行 fetch、切分支或写入。`);
   }
   return raw ? result.stdout : result.stdout.trim();
 }
 
-export function inspectCheckout(inputPath) {
+export function inspectCheckout(inputPath, { branchOnly = false } = {}) {
   const requestedPath = path.resolve(inputPath);
   let realPath;
   // Resolve every compared path through the native filesystem implementation;
@@ -188,9 +188,12 @@ export function inspectCheckout(inputPath) {
     return { name: remote.name, url };
   });
   const suggestedPrimaryRemote = remotes.find(remote => remote.name === 'origin' && remote.urls.length)?.name || (remotes.length === 1 && remotes[0].urls.length ? remotes[0].name : null);
-  const head = git(actualCheckout, ['rev-parse', '--verify', 'HEAD'], { optional: true });
-  const branch = git(actualCheckout, ['symbolic-ref', '--quiet', '--short', 'HEAD'], { optional: true });
-  const dirty = Boolean(git(actualCheckout, ['status', '--porcelain=v1', '--untracked-files=normal']));
+  const head = git(actualCheckout, ['rev-parse', '--verify', '--quiet', 'HEAD'], { missing: [1] });
+  const branchRef = git(actualCheckout, ['symbolic-ref', '--quiet', 'HEAD'], { missing: [1], raw: true })?.replace(/\r?\n$/u, '');
+  if (branchRef ? !branchRef.startsWith('refs/heads/') : !head) fail('INVALID_HEAD', 'HEAD 未指向可确认的提交或本地分支。');
+  // A full symbolic ref is exact even when a tag shares the branch name.
+  const branch = branchRef?.slice('refs/heads/'.length) || null;
+  const dirty = branchOnly ? null : Boolean(git(actualCheckout, ['status', '--porcelain=v1', '--untracked-files=normal']));
   return {
     requestedPath, realPath, actualCheckout, gitDir, commonDir,
     isLinkedWorktree: gitDir !== commonDir,
@@ -222,11 +225,12 @@ export function resolveReference(checkout, reference) {
   return { relativePath: reference, target, realTarget, exists: present, contentsRead: false };
 }
 
-export function routeRepo(homeRoot, repo, { localPaths = {}, checkout, reference } = {}) {
+export function routeRepo(homeRoot, repo, { localPaths = {}, checkout, reference, branchOnly = false } = {}) {
   homeRoot = homePath(homeRoot);
-  const registeredPath = path.resolve(homeRoot, localPaths[repo.id] || repo.localPath);
+  const hasLocalPath = Object.hasOwn(localPaths, repo.id);
+  const registeredPath = path.resolve(homeRoot, hasLocalPath ? localPaths[repo.id] : repo.localPath);
   const chosenPath = checkout ? path.resolve(homeRoot, checkout) : registeredPath;
-  const actual = inspectCheckout(chosenPath);
+  const actual = inspectCheckout(chosenPath, { branchOnly });
   const multiRemote = Object.hasOwn(repo, 'remotes');
   if (multiRemote) validateRemotes(repo);
   else if (typeof repo.remote !== 'string') fail('INVALID_REGISTRY', '旧登记缺少 remote；由 home-setup 核实。');
@@ -244,7 +248,7 @@ export function routeRepo(homeRoot, repo, { localPaths = {}, checkout, reference
   } else {
     if (actual.remotes.length) fail('IDENTITY_CONFLICT', `仓库 ${repo.id} 登记为本地独有，但实际配置了 remote；先由 home-setup 核实登记。`);
     if (checkout && path.resolve(chosenPath) !== path.resolve(registeredPath)) {
-      const registered = inspectCheckout(registeredPath);
+      const registered = inspectCheckout(registeredPath, { branchOnly });
       if (registered.commonDir !== actual.commonDir) fail('IDENTITY_CONFLICT', '无 remote 的替代 checkout 必须由同一 Git common directory 证明，不能把另一个本地仓库视为 worktree。');
     }
     identityEvidence = { type: 'local-only', commonDir: actual.commonDir };
@@ -252,7 +256,7 @@ export function routeRepo(homeRoot, repo, { localPaths = {}, checkout, reference
   const remoteDrift = multiRemote ? compareRemotes(repo.remotes, actual.remotes) : [];
   const result = {
     status: 'resolved', repoId: repo.id, purpose: repo.purpose || '', intent: repo.intent,
-    homeRoot, registeredPath, pathSource: checkout ? 'explicit-checkout' : localPaths[repo.id] ? 'local-path-override' : 'registry',
+    homeRoot, registeredPath, pathSource: checkout ? 'explicit-checkout' : hasLocalPath ? 'local-path-override' : 'registry',
     identityEvidence, ...actual, remoteDrift, registryMatches: multiRemote ? !remoteDrift.length : null, registryCoverage: multiRemote ? 'all-configured-remotes' : 'legacy-primary-only',
     contextRead: false,
     next: '由进入实际 checkout 的项目 Agent 读取 AGENTS.md、有关 .agents 资料和所需 SKILL；本结果只核对位置与入口。',
@@ -288,6 +292,7 @@ function parseArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const key = argv[index];
     if (key === '--help') { options.help = true; continue; }
+    if (key === '--branch-only' && !options.branchOnly) { options.branchOnly = true; continue; }
     if (!['--home', '--repo', '--group', '--checkout', '--ref', '--inspect', '--expected-remote', '--check-fetch'].includes(key) || !argv[index + 1] || argv[index + 1].startsWith('--')) fail('USAGE', `未知或缺值参数：${key}`);
     if (options[key.slice(2)] !== undefined) fail('USAGE', `重复参数：${key}`);
     options[key.slice(2)] = argv[++index];
@@ -299,7 +304,7 @@ export function main(argv = process.argv.slice(2)) {
   try {
     const options = parseArgs(argv);
     if (options.help) {
-      console.log('用法：node route.mjs --home HOME --repo ID或别名 [--checkout 路径] [--ref 相对路径]\n分组：--home HOME --group 组名；接入前：--inspect 路径 [--expected-remote URL]\n克隆前：--home HOME --check-fetch URL（只检查本机 URL 展开）\n只读本机核查；远端须在用户指定且可达的实际主机运行，不启动 Agent。');
+      console.log('用法：node route.mjs --home HOME --repo ID或别名 [--checkout 路径] [--ref 相对路径] [--branch-only]\n分组：--home HOME --group 组名；接入前：--inspect 路径 [--expected-remote URL]\n克隆前：--home HOME --check-fetch URL（只检查本机 URL 展开）\n只读本机核查；远端须在用户指定且可达的实际主机运行，不启动 Agent。');
       return 0;
     }
     if (options['check-fetch']) {
@@ -308,7 +313,7 @@ export function main(argv = process.argv.slice(2)) {
       return 0;
     }
     if (options.inspect) {
-      if (options.home || options.repo || options.group || options.checkout || options.ref) fail('USAGE', '--inspect 不与登记路由参数混用。');
+      if (options.home || options.repo || options.group || options.checkout || options.ref || options.branchOnly) fail('USAGE', '--inspect 不与登记路由参数混用。');
       const result = inspectCheckout(options.inspect);
       if (options['expected-remote'] !== undefined) {
         const expected = normalizeRemote(options['expected-remote']);
@@ -318,6 +323,7 @@ export function main(argv = process.argv.slice(2)) {
       return 0;
     }
     if (!options.home || Boolean(options.repo) === Boolean(options.group) || options['expected-remote']) fail('USAGE', '登记路由需要 --home 以及 --repo/--group 中的一项。');
+    if (options.branchOnly && (!options.repo || options.checkout || options.ref)) fail('USAGE', '--branch-only 仅用于按登记路径查询单个项目，不读取 dirty 状态。');
     if (options.group && options.checkout) fail('USAGE', '一个 --checkout 不能覆盖整组仓库；分别解析准确 ID。');
     const homeRoot = homePath(options.home);
     const registry = readRegistry(homeRoot);
@@ -326,7 +332,7 @@ export function main(argv = process.argv.slice(2)) {
     if (!selected.length) { console.log(JSON.stringify({ status: 'not_found', query: options.repo || options.group })); return 3; }
     if (!options.group && selected.length > 1) { console.log(JSON.stringify({ status: 'ambiguous', candidates: selected.map(repo => ({ id: repo.id, purpose: repo.purpose, localPath: repo.localPath })) }, null, 2)); return 3; }
     const results = selected.map(repo => {
-      try { return routeRepo(homeRoot, repo, { localPaths, checkout: options.checkout, reference: options.ref }); }
+      try { return routeRepo(homeRoot, repo, { localPaths, checkout: options.checkout, reference: options.ref, branchOnly: options.branchOnly }); }
       catch (error) { return { status: 'conflict', repoId: repo.id, code: error.code || 'CHECK_FAILED', message: error.message }; }
     });
     console.log(JSON.stringify(options.group ? { status: results.every(result => result.status === 'resolved') ? 'resolved' : 'partial', results } : results[0], null, 2));

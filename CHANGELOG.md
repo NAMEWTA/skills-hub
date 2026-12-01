@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.45 — 2026-12-01
+
+- `home-setup` 登记项目时记录当前检出分支。换机前可用 `refresh-branches.mjs` 批量预览和更新登记，无须联络远端或切换分支。
+- 新机按记录的分支恢复缺失项目，不切换已有 checkout。若主远端没有记录的分支，报告受阻，不回退到默认分支；旧登记未设置分支时保留默认行为。
+
 ## 0.1.44 — 2026-12-01
 
 - `system-herdr` 和 `system-herdr-core` 新增 `agy --dangerously-skip-permissions` 默认启动方式，保留 Claude Code、Codex 和 Pi 的原有命令。

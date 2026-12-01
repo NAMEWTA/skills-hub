@@ -1,6 +1,6 @@
 ---
 name: home-setup
-description: 初始化 Home 及其主要入口、给已有 Home 补 Git 或白名单、换机后按登记恢复项目。用于「把这里作为 Home 管理项目」、新增或变更登记、查看或导出清单，以及保存 Home 偏好、默认派遣方式和 team。查询项目实际在哪里用 home-route；入口文档组织或长期合作原则用 home-knowledge；单独诊断异常用 home-doctor。
+description: 初始化 Home 及其主要入口、给已有 Home 补 Git 或白名单、换机后按登记恢复项目。用于「把这里作为 Home 管理项目」、新增或变更登记、刷新已登记项目的当前分支、查看或导出清单，以及保存 Home 偏好、默认派遣方式和 team。查询项目实际在哪里用 home-route；入口文档组织或长期合作原则用 home-knowledge；单独诊断异常用 home-doctor。
 ---
 
 # 接入 Home 与用户配置
@@ -16,7 +16,7 @@ description: 初始化 Home 及其主要入口、给已有 Home 补 Git 或白�
 | 完整初始化 Home，含已有 `.git` 的目录 | [Git 基线与换机恢复](references/git.md)、[根导航与交付](references/registry.md#根导航与交付)、[派遣与团队初始化](references/dispatch.md)，有项目时读[登记方法](references/registry.md) | 本地 Git、跟踪校验、根短入口、默认派遣方式与 team、适用的登记 |
 | 给已有 Home 补 Git、检查跟踪范围、克隆 Home 后恢复项目 | [Git 基线与换机恢复](references/git.md) | 可提交的 Home 基线或逐项目恢复结果 |
 | 只补初始化派遣 | [派遣与团队初始化](references/dispatch.md) | 默认派遣方式与 Home team |
-| 登记、移址、解除登记或查看、导出项目清单 | [登记与入口](references/registry.md) | repos.json、按需地图 |
+| 登记、移址、解除登记、刷新当前分支或查看、导出项目清单 | [登记与入口](references/registry.md) | repos.json、逐项目分支刷新结果、按需地图 |
 | 保存用户背景、偏好、派遣方式或团队 | [用户配置](references/configuration.md)，涉及派遣时读[派遣与团队初始化](references/dispatch.md) | context 文档或现有 owner |
 | 验证本次所需工具或执行位置 | [环境事实](references/environment.md) | 有来源、时间、边界的能力观察 |
 | 单独要求补根导航 | [根导航与交付](references/registry.md#根导航与交付) | 根 AGENTS.md 中的 Home 入口 |
@@ -26,7 +26,7 @@ description: 初始化 Home 及其主要入口、给已有 Home 补 Git 或白�
 ## 执行方法
 
 1. 确认用户指定的 Home 根，读取 `./.agents/home/AGENTS.md` 和本次有关资料，按已安装技能的方法执行。同一上下文已读同版本可复用。新会话、压缩后缺失内容、文件变化或换根时重读。读不到先只读核对根、文件和安装状态；缺失交实际安装机制补齐，入口内容需修复时交 `home-knowledge` 按授权编辑。只有缺项阻止当前行动时询问。
-2. 登记项目时按准确名称调用 `home-route`，核实既有 clone、实际 checkout 与全部 remote。新登记采用 v2，保存名称、完整 URL 列表和明确的主 remote，路径写成 Home 根相对的 `./` 或 `../` 形式。旧 v1 继续读取，改写前按现场核查结果迁移。项目内部知识仍由进入项目的 Agent 读取；不移动仓库、不重新 clone、不切分支。
+2. 登记项目时按准确名称调用 `home-route`，核实既有 clone、实际 checkout 与全部 remote。新登记采用 v2，保存名称、完整 URL 列表和明确的主 remote，路径写成 Home 根相对的 `./` 或 `../` 形式；记录经现场核实的 `activeBranch`，供换机恢复。旧 v1 继续读取，改写前按现场核查结果迁移。项目内部知识仍由进入项目的 Agent 读取；不移动仓库、不重新 clone、不切分支。
 3. 按本次范围维护 Git、登记或 context。完整初始化包含根短入口的合并或复用，保留用户已有规则。领域 AGENTS 缺失时由安装器创建，已有入口的内容编辑归 `home-knowledge`。重新初始化 team 时按当前模板和用户选择重建指定团队，只询问仍待确定的默认派遣方式或 team。仅补 Git、登记、偏好或换机恢复沿用既有入口与配置。
 4. 将用户的配置意图、现场能力观察和本次实际运行证据分开。CLI、模型、推理设置和派遣技能不设固定候选枚举；未知值不传入工具。
 5. 用包内工具校验、保存，再回读所改字段、路径和作用范围。地图按需从登记生成，显式导出时才保存 `repos.md`。

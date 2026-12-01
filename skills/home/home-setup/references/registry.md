@@ -5,6 +5,7 @@
 - 识别现有资料
 - 登记合同
 - 原地接入和可恢复编辑
+- 批量刷新当前分支
 - 按需查看与显式导出地图
 - 本机路径与移址
 - 根导航与交付
@@ -28,6 +29,7 @@ Home 是用户选定的工作入口仓库，可以是现有 Git 仓库。默认�
 | groups | 可选业务分组，分组不证明依赖 |
 | remotes | 全部已核实 remote，逐项保存 `name`、按配置顺序的 `urls` 和显式 `pushUrls`；名称唯一，不折叠镜像或上游 |
 | primaryRemote | 明确的主 remote 名称，以其 `urls[0]` 核验 fetch 身份；本地独有仓库用 `remotes: []` 和 `primaryRemote: null` |
+| activeBranch | v2 可选。已核实 checkout 上有提交的本地分支名；detached HEAD 或未有首个提交时写 `null`；未核实则不猜测。仅用于换机恢复，不是远端默认分支或实时状态。 |
 | localPath | Home 根相对的默认 clone 位置，例如 `./project-a`、`../repos/project-a`；本机绝对路径进入 local.json |
 | intent | work 或 reference，仅表示用途，不是 OS 权限或修改授权 |
 | backgroundRef | 可选 Home 内相对路径；背景页由 home-knowledge 维护，不要求建页 |
@@ -48,6 +50,7 @@ Home 是用户选定的工作入口仓库，可以是现有 Git 仓库。默认�
         {"name": "mirror", "urls": ["ssh://git@mirror.example.invalid/team/project-a.git"], "pushUrls": []}
       ],
       "primaryRemote": "origin",
+      "activeBranch": "dev",
       "localPath": "../项目 A",
       "intent": "work"
     }
@@ -73,7 +76,7 @@ Home 是用户选定的工作入口仓库，可以是现有 Git 仓库。默认�
    node <本技能目录>/scripts/registry.mjs inspect --home "<Home 根>"
    ```
 
-4. 从读到的完整登记和现场 `remotes` 生成 v2 候选，只改授权字段。共享路径明确写成 `./` 或 `../`，含中文和空格的目录保留原名。保存时会规范化裸相对写法，绝对路径和盘符相对路径拒绝写入共享登记。候选文件由调用方放在其已有工作位置，不要求创建 `temp/home/`。校验结构：
+4. 从读到的完整登记和现场 `remotes` 生成 v2 候选，只改授权字段。新登记用同一份 route 结果取 `activeBranch`：有 `head` 且有 `branch` 时保存原分支名；已确认 detached 或 unborn 时写 `null`。不要用远端默认分支代填。共享路径明确写成 `./` 或 `../`，含中文和空格的目录保留原名。保存时会规范化裸相对写法，绝对路径和盘符相对路径拒绝写入共享登记。候选文件由调用方放在其已有工作位置，不要求创建 `temp/home/`。校验结构：
 
    ```sh
    node <本技能目录>/scripts/registry.mjs validate --input "<候选登记.json>"
@@ -92,6 +95,19 @@ Home 是用户选定的工作入口仓库，可以是现有 Git 仓库。默认�
 工具使用排他写锁和原内容比较。保存登记只比较登记基线；显式导出地图同时比较登记与地图基线，取得锁后重新检查真源没有变化。写入前检查父目录与文件类型，原子替换单个文件；普通写入异常恢复本次已应用内容，不覆盖期间其他写者的修改。仍须遵守单一写者约定：非协作程序在最终比较与替换之间的改写不具备操作系统级 CAS 保证。进程中断可能留下写锁或旧地图；保留现场、核实原操作已结束，以完整 `repos.json` 为真源恢复，需要导出时再生成地图。不得因锁存在就自动删锁或并发重写。
 
 `STALE_WRITE` 表示基线变化：重新读取、合并用户新内容并验证，不自动重试旧候选。显式导出时的 `UNMANAGED_MAP` 表示手写地图占用目标：按已授权范围先保留其权威位置并接入，不覆盖自定义文档。`RECOVERY_REQUIRED` 要先核对受影响文件与来源，不能报告保存完成。
+
+## 批量刷新当前分支
+
+切换分支后、准备换机或提交 Home 基线前，用当前 Home 随仓的 `home-setup` 和 `home-route` 读取 v2 登记。默认扫描全部，重复 `--repo <准确 ID>` 可缩小范围：
+
+```sh
+node .agents/skills/home-setup/scripts/refresh-branches.mjs --home .
+node .agents/skills/home-setup/scripts/refresh-branches.mjs --home . --write --expect "<预览返回的 registryRevision>"
+```
+
+预览不写文件。刷新优先用 `local.json` 覆盖，核实所指 checkout（可为 worktree）本身是登记项目的 Git 根，不查找或猜测其他 worktree。逐项返回旧值、观察到的分支及 `checkoutState`；身份不符、路径不存在或 Git 读取失败时保留原值，其他项目继续。`primaryBranchCached: false` 只表示本机没有该主远端同名跟踪引用，不代表远端分支不存在；为 `true` 也只代表本机缓存，不能证明提交已推送或远端仍保留分支。
+
+`--write` 重新观察并复核登记和本机路径基线，仅保存成功核实且发生变化的分支，不写地图、不 fetch、不切换分支、不暂存或提交。无变化零写入；写后回读 `repos.json`。退出码 `0` 为全部正常、`1` 为逐项部分失败（成功项仍可保存，查看 `files`）、`2` 为用法、版本、基线或全局读取/保存失败。v1 先按登记方法迁移，脚本不自动升级旧登记。
 
 ## 按需查看与显式导出地图
 

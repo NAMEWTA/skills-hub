@@ -11,6 +11,12 @@ export class RegistryError extends Error {
 const fail = (code, message) => { throw new RegistryError(code, message); };
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => typeof value === 'string' && value.length > 0 && !/[\x00-\x1f\x7f]/u.test(value);
+// Validate literal local branch names without interpreting Git checkout shorthand.
+export function validActiveBranch(value) {
+  return typeof value === 'string' && value.length > 0 && value !== 'HEAD' && !value.startsWith('-') &&
+    !/[\x00-\x20\x7f~^:?*\[\\]/u.test(value) && !value.includes('..') && !value.includes('@{') &&
+    !value.endsWith('.') && value.split('/').every(part => part && !part.startsWith('.') && !part.endsWith('.lock'));
+}
 const ownKeys = (value, allowed, label) => { if (Object.keys(value).some(key => !allowed.includes(key))) fail('UNKNOWN_FIELD', `${label} 含未定义字段；不能把身份、配置或派遣状态混入路径覆盖。`); };
 export const revision = content => content === null ? 'absent' : `sha256:${createHash('sha256').update(content).digest('hex')}`;
 
@@ -29,7 +35,7 @@ export function validateRegistry(value) {
   const ids = new Set();
   for (const repo of value.repos) {
     if (!plain(repo)) fail('INVALID_REPO', '每项登记必须是对象。');
-    ownKeys(repo, ['id', 'purpose', 'aliases', 'groups', ...(value.formatVersion === 1 ? ['remote'] : ['remotes', 'primaryRemote']), 'localPath', 'intent', 'backgroundRef'], '仓库登记');
+    ownKeys(repo, ['id', 'purpose', 'aliases', 'groups', ...(value.formatVersion === 1 ? ['remote'] : ['remotes', 'primaryRemote', 'activeBranch']), 'localPath', 'intent', 'backgroundRef'], '仓库登记');
     if (!/^[a-z0-9][a-z0-9-]*$/u.test(repo.id || '') || ids.has(repo.id)) fail('DUPLICATE_ID', '仓库 id 必须是唯一的小写字母/数字/连字符标识。');
     ids.add(repo.id);
     if (!text(repo.purpose) || !text(repo.localPath)) fail('INVALID_REPO', `${repo.id} 缺少单行 purpose 或 localPath。`);
@@ -40,6 +46,7 @@ export function validateRegistry(value) {
     if (!['work', 'reference'].includes(repo.intent)) fail('INVALID_INTENT', `${repo.id} 的 intent 必须为 work 或 reference；它不是权限授权。`);
     if (value.formatVersion === 1) checkRemote(repo.remote, repo.id);
     else {
+      if (Object.hasOwn(repo, 'activeBranch') && repo.activeBranch !== null && !validActiveBranch(repo.activeBranch)) fail('INVALID_ACTIVE_BRANCH', `${repo.id} 的 activeBranch 必须是本地分支名或 null。`);
       if (normalizeLocalPath(repo.localPath) !== repo.localPath) fail('INVALID_PATH', `${repo.id} localPath 须为显式 ./ 或 ../ 相对路径，使用正斜线。`);
       if (!Array.isArray(repo.remotes)) fail('INVALID_REMOTE', `${repo.id} remotes 必须是保留名称及 URL 顺序的数组。`);
       const names = new Set();
@@ -126,7 +133,7 @@ export function inspectRegistry(home, { includeMap = true } = {}) {
   return { ...paths, registry, registryRevision: revision(registryText), mapRevision: mapError || !includeMap ? null : revision(mapText), mapStatus: !includeMap ? 'not-inspected' : mapError ? 'unavailable' : mapText === null ? 'absent' : !mapText.startsWith(MARKER) ? 'unmanaged' : mapText === renderMap(registry, { homeRoot: paths.homeRoot, registryRevision: revision(registryText) }) ? 'current' : 'stale', ...(mapError ? { mapError } : {}), registryText, mapText };
 }
 
-function verifyExpected(actual, expected, label) {
+export function verifyExpected(actual, expected, label) {
   if (!expected || !/^(absent|sha256:[a-f0-9]{64})$/u.test(expected)) fail('MISSING_REVISION', `${label} 需要 inspect 返回的显式 revision（首次为 absent）。`);
   if (actual !== expected) fail('STALE_WRITE', `${label} 已变化；重新读取、合并用户变更并生成新候选，不覆盖新版本。`);
 }

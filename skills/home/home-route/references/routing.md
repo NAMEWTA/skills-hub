@@ -23,6 +23,8 @@
 
 `--inspect` 返回每个 remote 的实际 `name`、完整有序 `urls` 和显式 `pushUrls`，不展开推送回退值。空 URL 配置按 Git 的清空列表语义处理。`effectiveFetchUrls` 单独返回 Git 应用 `url.*.insteadOf` 后的首 fetch 目标，不写入登记形成另一份身份真源。已知等价协议改写可以通过；跨 host、owner 或 fork 的改写报告冲突，由项目 owner 明确配置真实目标后再核查。改写目标含凭据时同样拒绝输出。工具不联网验证服务器重定向或 SSH 服务端实际映射，这些仍需真实连接的独立证据。
 
+按登记查询单个项目时，`--repo ID --branch-only` 继续核实身份、实际路径和 HEAD，但不扫描未提交变更，返回 `dirty: null`。批量刷新分支可逐项调用；普通路由和派遣核查保留默认行为。
+
 `suggestedPrimaryRemote` 优先建议有 fetch URL 的 origin，只有一个 remote 时建议该名称，其余情况为 null，由已有用户要求决定。建议值不写回登记。
 
 v2 路由分别报告身份与登记同步状态。主 fetch 身份相符可以返回 `resolved`；remote 新增、删除，或者 urls、pushUrls 内容及顺序变化，均写入 `remoteDrift` 并令 `registryMatches: false`。这些差异交 setup 核实后更新，不能声称全部登记仍同步。旧 v1 只拥有单身份事实，返回 `registryMatches: null` 与 `registryCoverage: legacy-primary-only`，不虚构完整远端快照。

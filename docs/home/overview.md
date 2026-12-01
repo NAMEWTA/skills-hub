@@ -40,13 +40,15 @@ Home 基线包含根导航、各领域正式资料和 `.agents/skills/` 的技�
 node .agents/skills/home-setup/scripts/restore.mjs --home . --apply
 ```
 
-省略 `--apply` 可预览。已有匹配 checkout 原地复用，缺失项目从登记主远端的默认分支克隆。需要私有远端权限时使用新机自己的 Git 凭据。 [Home Git 方法](../../skills/home/home-setup/references/git.md)
+省略 `--apply` 可预览。已有匹配 checkout 原地复用、不切分支；缺失项目按 `activeBranch` 从登记主远端恢复同名分支。记录的分支无法恢复时逐项报告，不自动回退；仅未记录分支时使用远端默认分支。需要私有远端权限时使用新机自己的 Git 凭据。 [Home Git 方法](../../skills/home/home-setup/references/git.md)
 
 ## 项目登记与按需地图
 
 `repos.json` 是项目登记真源。v2 保存每个 checkout 的完整 remote 名称、有序 URL 和显式 push URL，并用 `primaryRemote` 指定主身份；无 remote 的本地仓库也可登记。路由按主 remote 的首 fetch URL 核验，同时检查 Git URL 重写后的实际目标。跨仓库重写报身份冲突，其他远端变化单独报告，镜像匹配不能替代主身份核验。
 
 共享 `localPath` 新写入为 Home 根相对的 `./project-a` 或 `../repos/project-a`。本机绝对路径用默认忽略的 `local.json` 覆盖。旧 v1 登记与裸相对路径继续读取，迁到 v2 前先核实实际 checkout，不从旧地址猜 remote 名称。
+
+登记时记录当前 checkout 的分支。换机前运行 `node .agents/skills/home-setup/scripts/refresh-branches.mjs --home .` 预览全部，再用 `--write --expect <registryRevision>` 保存变更。脚本只读本机 Git；分支记录不携带未推送提交、未提交工作和 stash。
 
 保存登记只写 `repos.json`，不要求存在 `repos.md`。查看地图使用 `registry.mjs map --home <Home>`，默认输出 Markdown；显式增加 `--write` 并提供登记、地图 revision 才导出派生文件。已有手写地图受到保护，导出链接相对实际地图位置生成。完整操作与格式见 [home-setup 登记方法](../../skills/home/home-setup/references/registry.md)。项目关系仍由 `home-map` 维护 `relations.md`。
 
