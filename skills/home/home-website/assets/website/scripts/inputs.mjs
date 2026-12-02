@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { parseMarkdown } from '../site/templates/project-logs.mjs';
+import { parseMarkdown, validDay } from '../site/templates/project-logs.mjs';
 
 const idPattern = /^[a-z0-9][a-z0-9-]*$/u;
 const plain = value => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -83,11 +83,26 @@ function readState(value) {
   if (!plain(value) || value.formatVersion !== 1 || !plain(value.projects)) throw Error('changelogs/state.json 格式错误，请用 home-project-changelog 核对。');
   for (const [id, project] of Object.entries(value.projects)) {
     if (!idPattern.test(id) || !plain(project) || !plain(project.initialization) || !Array.isArray(project.ranges)
-      || project.ranges.some(range => !plain(range) || typeof range.rangeId !== 'string' || !plain(range.displayDates) || !Number.isSafeInteger(range.stats?.rangeCommitCount))
       || project.lastSuccessfulRangeId !== (project.ranges.at(-1)?.rangeId ?? null)
       || (Object.hasOwn(project,'pending') && !plain(project.pending))
       || !project.ranges.length && !project.pending) {
       throw Error('changelogs/state.json 中 '+id+' 的记录无效，请用 home-project-changelog 核对。');
+    }
+    const ids = new Set();
+    let previous = null;
+    for (const range of project.ranges) {
+      const dates = range?.displayDates;
+      const commits = range?.stats?.rangeCommitCount;
+      const baseline = ['baseline','rebaseline'].includes(range?.kind);
+      if (!plain(range) || !line(range.rangeId) || ids.has(range.rangeId) || range.previousRangeId !== previous
+        || typeof range.savedAt !== 'string' || !Number.isFinite(Date.parse(range.savedAt))
+        || !['full-history','delta','baseline','rebaseline'].includes(range.kind)
+        || !plain(dates) || !validDay(dates.to) || (dates.from !== null && (!validDay(dates.from) || dates.from > dates.to))
+        || !Number.isSafeInteger(commits) || commits < 0 || (baseline && (dates.from !== null || commits !== 0))) {
+        throw Error('changelogs/state.json 中 '+id+' 的成功区间无效，请用 home-project-changelog 核对。');
+      }
+      ids.add(range.rangeId);
+      previous = range.rangeId;
     }
   }
   return value.projects;
@@ -104,21 +119,35 @@ function publicText(value, privateValues) {
     .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/gu, ' ');
 }
 
-function sourceDiagnostics(id, parsed, saved, warnings) {
+function savedPeriods(id, parsed, saved, warnings) {
+  const oldest = [...parsed.periods].reverse();
+  function matches(period, range) {
+    const {from,to} = range.displayDates;
+    const legacyStart = range.kind === 'full-history' && from === null;
+    const baseline = range.kind === 'baseline' || range.kind === 'rebaseline';
+    return period.verified && period.to === to && (legacyStart || period.from === from)
+      && period.commits === range.stats.rangeCommitCount && period.baseline === baseline;
+  }
+  function ordered(ranges, periods) {
+    const found = [];
+    let index = 0;
+    for (const range of ranges) {
+      while (index < periods.length && !matches(periods[index],range)) index += 1;
+      if (index === periods.length) throw Error(id+' 的成功区间无法核对 Markdown 日期、提交数或统计：'+range.displayDates.to+'。');
+      found.push(periods[index++]);
+    }
+    return found;
+  }
+  // 两个方向分别找最早和最晚的配对。两者都相同时，已保存区间的有序配对才唯一。
+  const forward = ordered(saved.ranges,oldest);
+  const backward = ordered([...saved.ranges].reverse(),parsed.periods).reverse();
+  if (forward.some((period,index) => period !== backward[index])) throw Error(id+' 的成功区间与 Markdown 有多种配对，请先核对原文。');
+  if (forward.length !== parsed.periods.length) warnings.push(id+' 有未匹配的日期段，保留在 Home。');
   if (parsed.legacy) warnings.push(id+' 含历史补记，保留在单仓页。');
-  for (const period of parsed.periods) {
-    if (!period.verified) warnings.push(id+' '+period.key+' 的变更计数待核对。');
-    else if (period.notes.some(note => /^### |^[-*+] /u.test(note))) warnings.push(id+' '+period.key+' 含额外正文，保留在区间说明。');
+  for (const period of forward) {
+    if (period.notes.some(note => /^### |^[-*+] /u.test(note))) warnings.push(id+' '+period.key+' 含额外正文，保留在区间说明。');
   }
-  // Compare supported fields only. Some earlier writers stored no first-history start date.
-  const comparable = saved?.ranges.filter(range => typeof range.displayDates.to === 'string') ?? [];
-  const remaining = [...parsed.periods];
-  for (const range of comparable) {
-    const index = remaining.findIndex(period => period.to === range.displayDates.to
-      && (!range.displayDates.from || period.from === range.displayDates.from) && period.commits === range.stats.rangeCommitCount);
-    if (index < 0) warnings.push(id+' 有成功区间无法匹配正文日期与提交数：'+range.displayDates.to+'。');
-    else remaining.splice(index, 1);
-  }
+  return forward.reverse();
 }
 
 export function inputs(website) {
@@ -153,22 +182,21 @@ export function inputs(website) {
     const {id} = repo;
     const override = settings.byId.get(id) ?? {};
     if (override.hidden) { excluded.push({id, reason:'hidden'}); continue; }
-    const showChangelog = override.showChangelog !== false;
+    if (override.showChangelog === false) { excluded.push({id,reason:'changelog-disabled'}); continue; }
     const saved = Object.hasOwn(state,id) ? state[id] : undefined;
-    if (showChangelog && saved?.pending) throw Error(id+' 的日志有待确认写入，请先用 home-project-changelog 恢复。');
-    const bytes = showChangelog ? take(path.join(logs,id+'.md')) : null;
-    if (showChangelog && !bytes && saved?.ranges.length) throw Error(id+' 的日志正文缺失，请先恢复 Markdown。');
-    const parsed = bytes ? parseMarkdown(decode(bytes)) : {periods:[], legacy:''};
-    sourceDiagnostics(id,parsed, showChangelog ? saved : undefined, warnings);
-    if (!showChangelog) excluded.push({id,reason:'changelog-disabled'});
-    else if (!bytes) excluded.push({id,reason:'no-log'});
-    const periods = parsed.periods.map(period => ({
+    if (!saved) { excluded.push({id,reason:'no-state'}); continue; }
+    if (saved.pending) throw Error(id+' 的日志有待确认写入，请先用 home-project-changelog 恢复。');
+    const bytes = take(path.join(logs,id+'.md'));
+    if (!bytes) throw Error(id+' 的日志正文缺失，请先恢复 Markdown。');
+    let parsed;
+    try { parsed = parseMarkdown(decode(bytes)); } catch { throw Error(id+' 的日志正文需要可读的 UTF-8 Markdown。'); }
+    const periods = savedPeriods(id,parsed,saved,warnings).map(period => ({
       ...period, items:period.items.map(([type, value, tags]) => [type,text(value),tags]),
       notes:period.notes.map(text), note:period.notes.map(text).join('\n'),
     }));
     const index = projects.length;
     projects.push({
-      id, name:text(override.displayName ?? id), purpose:text(override.summary ?? repo.purpose), showChangelog,
+      id, name:text(override.displayName ?? id), purpose:text(override.summary ?? repo.purpose),
       groups:(repo.groups ?? []).filter(group => settings.publicGroups.includes(group)).map(text),
       color:colors[index % colors.length], mark:marks[index % marks.length], repoUrl:override.repoUrl, docsUrl:override.docsUrl,
       periods, legacy:text(parsed.legacy),
@@ -176,6 +204,6 @@ export function inputs(website) {
   }
   return {
     model:{title:text(settings.title),base:settings.base,projects},
-    inputRevision:JSON.stringify(sources), warnings, excluded
+    inputRevision:JSON.stringify(sources), hasState:Boolean(stateBytes), warnings, excluded
   };
 }

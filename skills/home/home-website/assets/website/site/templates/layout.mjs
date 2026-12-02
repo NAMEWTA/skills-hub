@@ -1,3 +1,5 @@
+import { categories, periodsByEnd } from './model.mjs';
+
 export const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 export const shortDate = date => date.slice(5).replace('-', '.');
 export const projectPath = project => 'projects/' + project.id + '/';
@@ -51,13 +53,26 @@ ${searchDialog()}</div>`;
 }
 
 export function projectCard(root, project) {
-  const recent = project.periods[0];
+  const recent = periodsByEnd(project)[0];
   return `<a class="project-card tone-${project.color}" data-project="${project.id}" data-groups="${escapeHtml(JSON.stringify(project.groups))}"
     href="${root}${projectPath(project)}" aria-label="查看 ${escapeHtml(project.name)}（${project.id}）">
     <div class="card-top">${mark(project)}${project.groups.length ? `<span class="group-tag">${escapeHtml(project.groups.join(" · "))}</span>` : ''}</div>
     <h3>${escapeHtml(project.name)}</h3><span class="repo-id">${project.id}</span>
     <p>${escapeHtml(project.purpose)}</p><div class="card-foot"><span>${recent ? `${symbol('clock')} <time datetime="${recent.to}">${recent.to.replaceAll('-', '.')}</time>` : `${symbol('clock')} 尚无已记录变更`}</span>${arrow}</div>
   </a>`;
+}
+
+export function statStrip(stats, commitLabel = '提交数') {
+  const metrics = [
+    ['changes','变更总数',stats.changes], ['commits',commitLabel,stats.commits],
+    ...categories.map(category => [category,category === '功能' ? '功能（含新增能力）' : category,stats.byCategory?.[category]]),
+    ['added','新增',stats.added],
+  ];
+  return `<dl class="stat-strip">${metrics.map(([key,label,count]) => `<div data-stat="${key}"><dt>${label}</dt><dd>${count == null ? (key === 'added' ? '未单列' : '未核实') : count.toLocaleString('zh-CN')}</dd></div>`).join('')}</dl>`;
+}
+
+export function statSummary(id, title, stats, scope) {
+  return `<section class="stat-summary" id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${title}</h2><p>${scope} 提交数为区间提交数合计。</p>${statStrip(stats)}</section>`;
 }
 
 export function intervalCount(period) {

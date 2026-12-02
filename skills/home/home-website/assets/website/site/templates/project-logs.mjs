@@ -1,18 +1,21 @@
-import { categories, itemId } from './model.mjs';
+import { categories, itemId, statistics } from './model.mjs';
 
 const tags = ['破坏性', '安全', '弃用', '移除', '回退'];
 const columns = ['变更总数', ...categories, '本次提交'];
 const dateTitle = /^## (\d{4}-\d{2}-\d{2})(?: 至 (\d{4}-\d{2}-\d{2}))?$/u;
 const splitCells = line => line.trim().slice(1,-1).split('|').map(word => word.trim());
-function validDay(day) {
+export function validDay(day) {
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(day)) return false;
   const ms = Date.parse(day + 'T00:00:00Z');
   return Number.isFinite(ms) && new Date(ms).toISOString().slice(0,10) === day;
 }
 function tableAt(lines, i) {
   if (!lines[i]?.startsWith('|') || !lines[i+1]?.startsWith('|') || !lines[i+2]?.startsWith('|')) return null;
   const headers = splitCells(lines[i]), values = splitCells(lines[i+2]);
-  if (headers.length !== columns.length || headers.length !== values.length || !columns.every(key=>headers.includes(key))) return null;
-  if (!splitCells(lines[i+1]).every(cell=>/^:?-{3,}:?$/u.test(cell))) return null;
+  const expected = headers.includes('新增') ? [...columns, '新增'] : columns;
+  const separators = splitCells(lines[i+1]);
+  if (headers.length !== expected.length || headers.length !== values.length || !expected.every(key=>headers.includes(key))) return null;
+  if (separators.length !== headers.length || !separators.every(cell=>/^:?-{3,}:?$/u.test(cell))) return null;
   if (!values.every(val=>/^(?:\d+|\d{1,3}(?:,\d{3})+)$/u.test(val) && Number.isSafeInteger(Number(val.replaceAll(',',''))))) return null;
   return Object.fromEntries(headers.map((key,index)=>[key,Number(values[index].replaceAll(',',''))]));
 }
@@ -51,10 +54,12 @@ function parsePeriod(title, lines) {
   }
   const from = title[2] ? title[1] : null, to = title[2] ?? title[1];
   const countsOK = totals && totals['变更总数'] === items.length &&
+    (totals['新增'] === undefined || totals['新增'] <= totals['功能']) &&
     categories.every(category=>totals[category] === items.filter(([name])=>name===category).length);
   if (originalTable && !countsOK) notes.push('原文统计待核对\n'+originalTable);
   return {
     from, to, items, notes, note:notes.join('\n'), commits:totals?.['本次提交'] ?? null,
+    added:countsOK ? totals['新增'] ?? (totals['功能'] === 0 ? 0 : null) : null,
     verified:Boolean(countsOK), baseline:!items.length && totals?.['本次提交'] === 0 && notes.some(note=>/基线|之前的变更未回填/u.test(note)),
   };
 }
@@ -97,10 +102,10 @@ export function publicProject(project) {
   return {
     schemaVersion:1,id:project.id,name:project.name,purpose:project.purpose,
     groups:project.groups, ...(project.docsUrl ? {docsUrl:project.docsUrl} : {}), ...(project.repoUrl ? {repoUrl:project.repoUrl} : {}),
+    stats:statistics(project.periods),
     ranges:project.periods.map(period=>({
       key:period.key,from:period.from,to:period.to,baseline:!!period.baseline,
-      stats:{changes:period.verified===false ? null : period.items.length,byCategory:period.verified===false ? null :
-        Object.fromEntries(categories.map(name=>[name,period.items.filter(([cat])=>cat===name).length])),commits:period.commits},
+      stats:statistics([period]),
       notes:period.notes ?? (period.note ? [period.note] : []),
       entries:period.items.map(([category,text,markers=[]],i)=>({key:itemId(period,i),category,text,markers})),
     })),

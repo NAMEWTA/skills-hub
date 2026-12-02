@@ -42,33 +42,43 @@ function publicPath(url,base) {
 }
 
 export function validateArtifact(candidate, base) {
-  const {dist,urls,catalogRows,index} = candidate;
+  const {dist,urls,expectedData,index} = candidate;
   const output = files(dist);
   const found = new Set(output);
+  const required = new Set([...urls,...expectedData.keys(),'home-assets/site.css','home-assets/app.js','home-assets/start.js']);
   for (const name of output) {
-    if (!isOutputFile(name)) throw Error('静态制品含未声明文件：'+name);
+    if (!isOutputFile(name) || (/^(?:projects|data)\//u.test(name) && !required.has(name))) throw Error('静态制品含未声明文件：'+name);
   }
-  const required = [...urls,'data/catalog.json','home-assets/site.css','home-assets/app.js','home-assets/start.js','home-assets/search-index.js',...catalogRows.map(p=>'data/'+p.data)];
   for (const name of required) {
     if (!found.has(name)) throw Error('静态制品缺少：'+name);
   }
   const bodies = new Map(urls.map(name => [name, fs.readFileSync(path.join(dist,name),'utf8')]));
+  const namedTargets = new Map();
+  for (const [name,html] of bodies) {
+    const ids = [...html.matchAll(/\sid="([^"]+)"/gu)].map(([,id]) => id);
+    const targets = new Set(ids);
+    if (targets.size !== ids.length) throw Error(name+' 含重复的页面锚点。');
+    namedTargets.set(name,targets);
+  }
+  const origin = 'http://localhost';
   for (const [name, html] of bodies) {
     if (!html.includes('class="home-site"') || !html.includes('id="main"')) throw Error(name+' 缺少服务器渲染的正文。');
     for (const [,url] of html.matchAll(/\b(?:href|src)="([^"]+)"/gu)) {
-      if (url.startsWith('#')) {
-        if (!html.includes('id="'+url.slice(1)+'"')) throw Error(name+' 中的链接无法定位：'+url);
-      } else if (url.startsWith(base) && !url.startsWith('//')) {
-        const [target,anchor] = publicPath(url.split('?')[0],base);
-        if (!found.has(target) || (anchor && !bodies.get(target)?.includes('id="'+anchor+'"'))) throw Error(name+' 中的链接无法定位：'+url);
-      } else if (url.startsWith('/')) throw Error(name+' 的链接超出站点前缀：'+url);
+      const location = new URL(url, origin+base+name);
+      if (url.startsWith('//') || location.origin === origin && !location.pathname.startsWith(base)) {
+        throw Error(name+' 的链接超出站点前缀：'+url);
+      }
+      if (location.origin !== origin) continue;
+      const [target,anchor] = publicPath(location.pathname+location.hash,base);
+      if (!found.has(target) || (anchor && !namedTargets.get(target)?.has(anchor))) throw Error(name+' 中的链接无法定位：'+url);
     }
   }
   for (const item of index) {
     const [target,anchor] = publicPath(base+item.url,base);
-    if (!bodies.has(target) || (anchor && !bodies.get(target).includes('id="'+anchor+'"'))) throw Error('搜索目标不存在：'+item.url);
+    if (!bodies.has(target) || (anchor && !namedTargets.get(target).has(anchor))) throw Error('搜索目标不存在：'+item.url);
   }
-  const catalog = JSON.parse(fs.readFileSync(path.join(dist,'data/catalog.json'),'utf8'));
-  if (JSON.stringify(catalog.projects) !== JSON.stringify(catalogRows)) throw Error('静态目录内容与本轮不一致。');
+  for (const [name,expected] of expectedData) {
+    if (fs.readFileSync(path.join(dist,name),'utf8') !== expected) throw Error(name+' 的公开数据与本轮不一致。');
+  }
   return output;
 }

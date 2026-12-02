@@ -5,6 +5,18 @@
   const root = one('.home-site')?.dataset.root;
   const normalize = value => (value ?? '').normalize('NFKC').toLocaleLowerCase('zh-CN').trim();
   if (!root) return;
+  const fileRoot = location.protocol === 'file:' ? new URL('../', document.currentScript.src) : null;
+
+  function routeHref(href) {
+    if (!fileRoot || !href.startsWith(root) || href.startsWith('//')) return href;
+    const target = new URL(href.slice(root.length), fileRoot);
+    if (target.pathname.endsWith('/')) target.pathname += 'index.html';
+    return target.href;
+  }
+
+  if (fileRoot) {
+    for (const link of all('.home-site a[href^="/"]')) link.href = routeHref(link.getAttribute('href'));
+  }
   document.documentElement.classList.add('enhanced');
   const searchIndex = window.homeSearchIndex ?? [];
 
@@ -65,89 +77,122 @@
     const select = one('#timeline-project');
     if (!select) return;
     const category = one('#timeline-category'), input = one('#timeline-query'), expand = one('#expand-ledger');
-    const limit = 8;
-    const groups = all('.ledger-window').map(section => ({
-      section, rows:[...section.querySelectorAll('tbody tr')], more:section.querySelector('.more-entries'), expanded:false
-    }));
     const fields = [['repo',select],['category',category],['q',input]];
-    let allExpanded = false;
+    const count = one('#timeline-count'), empty = one('#timeline-empty');
+    const windows = all('.ledger-window').map(section => ({
+      section, count:section.querySelector('.window-count'),
+      groups:[...section.querySelectorAll('.ledger-group')].map(group => ({
+        group, id:group.dataset.ledgerRepo,
+        periods:[...group.querySelectorAll('.ledger-period')].map(period => ({
+          period,
+          more:period.querySelector('.more-entries'),
+          rows:[...period.querySelectorAll('[data-kind]')].map(row => ({
+            row, category:row.dataset.kind, text:normalize(row.querySelector('.change-cell').textContent),
+            entry:row.hasAttribute('data-entry'),
+          })),
+        })),
+      })),
+    }));
+    let requestedAll = false;
+
     function restore() {
       const args = new URL(location.href).searchParams;
       const openAll = args.get('view') === 'all';
-      if (openAll !== allExpanded) {
-        allExpanded = openAll;
-        for (const group of groups) group.expanded = openAll;
-      }
+      const changed = openAll !== requestedAll;
+      requestedAll = openAll;
       for (const [key,field] of fields) {
-        const value=args.get(key) ?? '';
-        field.value = field.tagName==='SELECT' && ![...field.options].some(o=>o.value===value) ? '' : value;
+        field.value = args.get(key) ?? '';
+        if (field.tagName === 'SELECT' && field.selectedIndex < 0) field.value = '';
       }
+      return changed;
     }
-    // 折叠时让共享区间内的每段都能出现在预览，展开时仍保持源文件顺序。
-    function preview(rows) {
-      const buckets = new Map();
-      for (const r of rows) {
-        if (!buckets.has(r.dataset.period)) buckets.set(r.dataset.period,[]);
-        buckets.get(r.dataset.period).push(r);
-      }
-      const result = new Set();
-      for (let i=0; result.size<limit && result.size<rows.length; i++) {
-        for (const bucket of buckets.values()) {
-          if (bucket[i]) result.add(bucket[i]);
-          if (result.size===limit) break;
-        }
-      }
-      return result;
+
+    function syncExpand() {
+      const visible = all('.more-entries').filter(detail => !detail.closest('[hidden]'));
+      const expanded = visible.length > 0 && visible.every(detail => detail.open);
+      expand.textContent = expanded ? '收起全部' : '展开全部';
+      expand.setAttribute('aria-pressed',String(expanded));
+      expand.disabled = visible.length === 0;
+      return visible;
     }
-    function render() {
+
+    function render(resetOpen = false) {
       const query = normalize(input.value);
-      let count=0, windows=0, clipped=0, open=0;
-      for (const g of groups) {
-        const matches=g.rows.filter(row=>(!select.value||row.dataset.repo===select.value) &&
-          (!category.value||row.dataset.kind===category.value) && (!query||normalize(row.querySelector('.change-cell').textContent).includes(query)));
-        const expanded=g.expanded || !!query || !!category.value;
-        const visible = matches.length>limit && !expanded ? preview(matches) : new Set(matches);
-        for (const row of g.rows) row.hidden=!visible.has(row);
-        const entries=matches.filter(row=>row.hasAttribute('data-entry')).length;
-        g.section.hidden=!matches.length;
-        if (matches.length) windows++;
-        count+=entries;
-        const nProjects=new Set(matches.map(r=>r.dataset.repo)).size, nPeriods=new Set(matches.map(r=>r.dataset.period)).size;
-        g.section.querySelector('.window-count').textContent=nProjects+' 个项目 · '+nPeriods+' 段 · '+entries+' 条变更';
-        g.more.hidden=matches.length<=limit || !!query || !!category.value;
-        if (!g.more.hidden) {clipped++; if(g.expanded) open++;}
-        g.more.setAttribute('aria-expanded',String(expanded));
-        g.more.textContent=g.expanded ? '收起区间 ↑' : '展开其余 '+(matches.length-limit)+' 行 ↓';
+      const filtered = Boolean(select.value || category.value || query);
+      const projects = new Set();
+      let windowCount = 0, periodCount = 0, entryCount = 0;
+      for (const window of windows) {
+        let groupCount = 0, periods = 0, entries = 0;
+        for (const group of window.groups) {
+          const matchProject = !select.value || select.value === group.id;
+          let matches = 0;
+          for (const {period,more,rows} of group.periods) {
+            const visible = rows.filter(item => {
+              item.row.hidden = !matchProject || Boolean(category.value && category.value !== item.category)
+                || Boolean(query && !item.text.includes(query));
+              return !item.row.hidden;
+            });
+            period.hidden = !visible.length;
+            if (visible.length) {
+              matches += 1;
+              entries += visible.filter(item => item.entry).length;
+            }
+            if (more) {
+              const remaining = visible.filter(item => more.contains(item.row)).length;
+              more.hidden = remaining === 0;
+              more.querySelector('[data-more-count]').textContent = remaining;
+              if (resetOpen) more.open = requestedAll || Boolean(remaining && (query || category.value));
+            }
+          }
+          group.group.hidden = matches === 0;
+          if (matches) {
+            groupCount += 1;
+            periods += matches;
+            projects.add(group.id);
+          }
+        }
+        window.section.hidden = groupCount === 0;
+        window.count.textContent = `${filtered ? '匹配 ' : ''}${groupCount} 个项目 · ${periods} 段 · ${entries} 条变更`;
+        if (groupCount) windowCount += 1;
+        periodCount += periods;
+        entryCount += entries;
       }
-      expand.disabled=clipped===0;
-      expand.setAttribute('aria-pressed',String(clipped>0&&open===clipped));
-      expand.textContent=clipped>0&&open===clipped ? '收起全部' : '展开全部';
-      one('#timeline-count').textContent=windows+' 个日期区间 · '+count+' 条变更';
-      one('#timeline-empty').hidden=windows!==0;
+      count.textContent = `${filtered ? '匹配 ' : ''}${windowCount} 个窗口 · ${projects.size} 个项目 · ${periodCount} 段 · ${entryCount} 条变更`;
+      empty.hidden = windowCount !== 0;
+      syncExpand();
     }
-    for(const g of groups) g.more.addEventListener('click',()=>{
-      g.expanded=!g.expanded;
-      if (allExpanded && !g.expanded) {allExpanded=false;setQueryParam('view','');}
-      render();
+
+    one('.ledger').addEventListener('toggle', event => {
+      if (!event.target.matches('.more-entries')) return;
+      if (requestedAll && !event.target.open && !event.target.closest('[hidden]')) {
+        requestedAll = false;
+        setQueryParam('view','');
+      }
+      syncExpand();
+    },true);
+    expand.addEventListener('click', () => {
+      const next = expand.getAttribute('aria-pressed') !== 'true';
+      requestedAll = next;
+      setQueryParam('view',next ? 'all' : '');
+      for (const detail of syncExpand()) detail.open = next;
+      syncExpand();
     });
-    expand.addEventListener('click',()=>{
-      const next=expand.getAttribute('aria-pressed')!=='true';
-      allExpanded=next;setQueryParam('view',next?'all':'');
-      for(const g of groups)g.expanded=next;
-      render();
-    });
-    for(const [key,field] of fields) field.addEventListener(field===input?'input':'change',()=>{
+    for (const [key,field] of fields) field.addEventListener(field === input ? 'input' : 'change', () => {
       setQueryParam(key,field.value);
-      groups.forEach(g=>{g.expanded=allExpanded;});
-      render();
+      render(true);
     });
-    one('#reset-timeline').addEventListener('click',()=>{
-      for(const [key,field] of fields){field.value='';setQueryParam(key,'');}
-      allExpanded=false;setQueryParam('view','');
-      groups.forEach(g=>{g.expanded=false;});render();input.focus();
+    one('#reset-timeline').addEventListener('click', () => {
+      for (const [key,field] of fields) { field.value = ''; setQueryParam(key,''); }
+      requestedAll = false;
+      setQueryParam('view','');
+      render(true);
+      input.focus();
     });
-    window.addEventListener('pageshow',()=>{restore();render();});
-    restore();render();
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) render(restore());
+    });
+    restore();
+    render(true);
   }
 
   function addHighlighted(parent, value, needle) {
@@ -180,7 +225,7 @@
       for (const item of found) {
         const link = document.createElement('a');
         link.className = 'search-result';
-        link.href = root + item.url;
+        link.href = routeHref(root + item.url);
         link.target = '_self';
         const label = document.createElement('small');
         label.textContent = item.kind + ' · ' + item.id + (item.date ? ' · ' + item.date : '');

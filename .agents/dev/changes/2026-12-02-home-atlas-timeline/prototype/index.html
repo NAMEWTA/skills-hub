@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>变更时间线 · Home Atlas</title>
+  <link rel="stylesheet" href="atlas.css">
+  <script src="atlas.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span>Home Atlas</a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#overview">总览</a><a href="#catalog">项目目录</a><a href="#timeline">变更时间线</a>
+    </nav>
+    <div class="mast-tools">
+      <button type="button" class="enhanced search-open" id="open-search" aria-label="搜索全站"><span class="glass" aria-hidden="true"></span><span class="search-label">搜索</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+      <button type="button" class="enhanced theme-toggle" id="theme" aria-label="深色模式" aria-pressed="false"><span class="moon" aria-hidden="true"></span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<section data-view="timeline" id="timeline">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><span aria-current="page">变更时间线</span></nav>
+  <header class="page-heading">
+  <h1 id="title-timeline" tabindex="-1">变更时间线</h1>
+  <p>按观测窗口查阅变更，每个项目保留原始日志区间。点击条目可定位到原文。</p>
+  <p class="sample-label">交互原型 · 虚构样例</p>
+</header>
+  <div class="toolbar timeline-toolbar">
+    <p id="timeline-count" role="status">3 个窗口 · 6 个项目 · 10 段 · 25 条变更</p>
+    <search class="controls enhanced" aria-label="时间线筛选">
+      <label class="search-field"><span class="glass" aria-hidden="true"></span><span class="sr">筛选变更正文</span><input type="search" id="timeline-query" placeholder="筛选变更正文"></label>
+      <label><span class="sr">筛选项目</span><select id="timeline-project"><option value="">全部项目</option><option value="beacon-api">Beacon API</option><option value="folio-docs">Folio Docs</option><option value="kiln-build">Kiln Build</option><option value="meridian-cli">Meridian CLI</option><option value="quiet-base">Quiet Base</option><option value="relay-index">Relay Index</option></select></label>
+      <label><span class="sr">筛选类别</span><select id="timeline-kind"><option value="">全部类别</option><option>功能</option><option>修复</option><option>重构</option><option>优化</option><option>维护</option><option>区间说明</option></select></label>
+      <button type="button" id="expand-timeline" aria-pressed="false">展开全部</button>
+    </search>
+  </div>
+  <div class="empty" id="timeline-empty" hidden>
+    <p>没有匹配的变更记录。</p><button type="button" class="enhanced" id="clear-timeline">清除筛选</button>
+  </div>
+  <section class="window" id="window-2026-12-08" data-window tabindex="-1">
+  <header class="window-head"><h2><time datetime="2026-12-05">2026.12.05</time> <span class="dash">—</span> <time datetime="2026-12-08">2026.12.08</time></h2><p data-window-count>2 个项目 · 3 段 · 8 条变更</p></header>
+  <section class="project-group tone-amber" data-group="beacon-api">
+    <header class="group-head"><h3><a class="project-link" href="#project-beacon-api"><span class="dot" aria-hidden="true"></span>Beacon API</a></h3><p data-group-count>1 段 · 3 条变更</p></header>
+    <section class="timeline-range" data-period>
+  <h4><a href="#range-beacon-api-single_2026-12-08-1"><time datetime="2026-12-08">2026.12.08</time></a> <span class="muted">仅记录截止日</span></h4>
+  <ul class="change-list" role="list"><li class="change-row" data-kind="功能" data-entry>
+  <span class="category">功能</span>
+  <a href="#beacon-api-entry-single_2026-12-08-1-1">为数据导出新增作业进度查询接口</a>
+</li>
+<li class="change-row" data-kind="修复" data-entry>
+  <span class="category">修复</span>
+  <a href="#beacon-api-entry-single_2026-12-08-1-2">统一没有记录时的分页响应</a>
+</li></ul>
+  <details data-more><summary><span class="more-label">展开其余 <span data-more-count>1</span> 条</span><span class="less-label">收起更多变更</span></summary><ul class="change-list" role="list"><li class="change-row" data-kind="优化" data-entry>
+  <span class="category">优化</span>
+  <a href="#beacon-api-entry-single_2026-12-08-1-3">在游标响应中提示下一页是否可用</a>
+</li></ul></details>
+</section>
+  </section>
+<section class="project-group tone-plum" data-group="meridian-cli">
+    <header class="group-head"><h3><a class="project-link" href="#project-meridian-cli"><span class="dot" aria-hidden="true"></span>Meridian CLI</a></h3><p data-group-count>2 段 · 5 条变更</p></header>
+    <section class="timeline-range" data-period>
+  <h4><a href="#range-meridian-cli-2026-12-01_2026-12-08-2"><time datetime="2026-12-01">2026.12.01</time> <span class="dash">—</span> <time datetime="2026-12-08">2026.12.08</time> <span class="range-occurrence">第 2 段</span></a></h4>
+  <ul class="change-list" role="list"><li class="change-row" data-kind="修复" data-entry>
+  <span class="category">修复</span>
+  <a href="#meridian-cli-entry-2026-12-01_2026-12-08-2-1">允许在包含空格的目录中打开归档</a>
+</li>
+<li class="change-row" data-kind="维护" data-entry>
+  <span class="category">维护</span>
+  <a href="#meridian-cli-entry-2026-12-01_2026-12-08-2-2">将路径示例更新为与命令输出一致</a>
+</li></ul>
+  <details data-more><summary><span class="more-label">展开其余 <span data-more-count>1</span> 条</span><span class="less-label">收起更多变更</span></summary><ul class="change-list" role="list"><li class="change-row" data-kind="功能" data-entry>
+  <span class="category">功能</span>
+  <a href="#meridian-cli-entry-2026-12-01_2026-12-08-2-3">为归档结果输出可复制的日志锚点</a>
+</li></ul></details>
+</section>
+<section class="timeline-range" data-period>
+  <h4><a href="#range-meridian-cli-2026-12-01_2026-12-08-1"><time datetime="2026-12-01">2026.12.01</time> <span class="dash">—</span> <time datetime="2026-12-08">2026.12.08</time> <span class="range-occurrence">第 1 段</span></a></h4>
+  <ul class="change-list" role="list"><li class="change-row" data-kind="功能" data-entry>
+  <span class="category">功能</span>
+  <a href="#meridian-cli-entry-2026-12-01_2026-12-08-1-1">为归档清单提供按项目筛选的命令</a>
+</li>
+<li class="change-row" data-kind="重构" data-entry>
+  <span class="category">重构</span>
+  <a href="#meridian-cli-entry-2026-12-01_2026-12-08-1-2">合并重复的工作区路径检查</a>
+</li></ul>
+
+</section>
+  </section>
+</section>
+<section class="window" id="window-2026-12-04" data-window tabindex="-1">
+  <header class="window-head"><h2><time datetime="2026-12-02">2026.12.02</time> <span class="dash">—</span> <time datetime="2026-12-04">2026.12.04</time></h2><p data-window-count>2 个项目 · 2 段 · 2 条变更</p></header>
+  <section class="project-group tone-teal" data-group="folio-docs">
+    <header class="group-head"><h3><a class="project-link" href="#project-folio-docs"><span class="dot" aria-hidden="true"></span>Folio Docs</a></h3><p data-group-count>1 段 · 2 条变更</p></header>
+    <section class="timeline-range" data-period>
+  <h4><a href="#range-folio-docs-2026-10-02_2026-12-04-1"><time datetime="2026-10-02">2026.10.02</time> <span class="dash">—</span> <time datetime="2026-12-04">2026.12.04</time></a></h4>
+  <ul class="change-list" role="list"><li class="change-row" data-kind="功能" data-entry>
+  <span class="category">功能</span>
+  <a href="#folio-docs-entry-2026-10-02_2026-12-04-1-1">从历史文档补录旧版安装方式</a>
+</li>
+<li class="change-row" data-kind="修复" data-entry>
+  <span class="category">修复</span>
+  <a href="#folio-docs-entry-2026-10-02_2026-12-04-1-2">修正版本索引指向已归档文档的问题</a>
+</li></ul>
+
+</section>
+  </section>
+<section class="project-group tone-moss" data-group="quiet-base">
+    <header class="group-head"><h3><a class="project-link" href="#project-quiet-base"><span class="dot" aria-hidden="true"></span>Quiet Base</a></h3><p data-group-count>1 段 · 0 条变更</p></header>
+    <section class="timeline-range" data-period>
+  <h4><a href="#range-quiet-base-single_2026-12-04-1"><time datetime="2026-12-04">2026.12.04</time></a> <span class="muted">基线</span></h4>
+  <ul class="change-list" role="list"><li class="change-row" data-kind="区间说明"><span class="category">区间说明</span><a href="#range-quiet-base-single_2026-12-04-1">从 2026-12-04 建立日志基线，历史未回填。</a></li></ul>
+
+</section>
+  </section>
+</section>
+<section class="window" id="window-2026-12-01" data-window tabindex="-1">
+  <header class="window-head"><h2>截至 <time datetime="2026-12-01">2026.12.01</time></h2><p data-window-count>5 个项目 · 5 段 · 15 条变更</p></header>
+  <section class="project-group tone-amber" data-group="beacon-api">
+    <header class="group-head"><h3><a class="project-link" href="#project-beacon-api"><span class="dot" aria-hidden="true"></span>Beacon API</a></h3><p data-group-count>1 段 · 5 条变更</p></header>
+    <section class="timeline-range" data-period>
+  <h4><a href="#range-beacon-api-2026-10-23_2026-12-01-1"><time datetime="2026-10-23">2026.10.23</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></a></h4>
+  <ul class="change-list" role="list"><li class="change-row" data-kind="功能" data-entry>
+  <span class="category">功能</span>
+  <a href="#beacon-api-entry-2026-10-23_2026-12-01-1-1">增加按数据集浏览记录的入口</a>
+</li>
+<li class="change-row" data-kind="功能" data-entry>
+  <span class="category">功能</span>
+  <a href="#beacon-api-entry-2026-10-23_2026-12-01-1-2">提供游标分页并返回下一页游标</a>
+</li></ul>
+  <details data-more><summary><span class="more-label">展开其余 <span data-more-count>3</span> 条</span><span class="less-label">收起更多变更</span></summary><ul class="change-list" role="list"><li class="change-row" data-kind="修复" data-entry>
+  <span class="category">修复</span>
+  <a href="#beacon-api-entry-2026-10-23_2026-12-01-1-3"><span class="impact">安全</span> 拒绝将已过期的游标用于新查询</a>
+</li>
+<li class="change-row" data-kind="优化" data-entry>
+  <span class="category">优化</span>
+  <a href="#beacon-api-entry-2026-10-23_2026-12-01-1-4">限制过深的偏移分页并提示使用游标</a>
+</li>
+<li class="change-row" data-kind="维护" data-entry>
+  <span class="category">维护</span>
+  <a href="#beacon-api-entry-2026-10-23_2026-12-01-1-5">补充只读查询接口的示例</a>
+</li></ul></details>
+</section>
+  </section>
+<section class="project-group tone-teal" data-group="folio-docs">
+    <header class="group-head"><h3><a class="project-link" href="#project-folio-docs"><span class="dot" aria-hidden="true"></span>Folio Docs</a></h3><p data-group-count>1 段 · 3 条变更</p></header>
+    <section class="timeline-range" data-period>
+  <h4><a href="#range-folio-docs-2026-10-15_2026-12-01-1"><time datetime="2026-10-15">2026.10.15</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></a></h4>
+  <ul class="change-list" role="list"><li class="change-row" data-kind="功能" data-entry>
+  <span class="category">功能</span>
+  <a href="#folio-docs-entry-2026-10-15_2026-12-01-1-1">为每个版本生成可浏览的参考目录</a>
+</li>
+<li class="change-row" data-kind="修复" data-entry>
+  <span class="category">修复</span>
+  <a href="#folio-docs-entry-2026-10-15_2026-12-01-1-2">保留示例代码块中的空白行</a>
+</li></ul>
+  <details data-more><summary><span class="more-label">展开其余 <span data-more-count>1</span> 条</span><span class="less-label">收起更多变更</span></summary><ul class="change-list" role="list"><li class="change-row" data-kind="维护" data-entry>
+  <span class="category">维护</span>
+  <a href="#folio-docs-entry-2026-10-15_2026-12-01-1-3">补齐命令参数的中文说明</a>
+</li></ul></details>
+</section>
+  </section>
+<section class="project-group tone-blue" data-group="kiln-build">
+    <header class="group-head"><h3><a class="project-link" href="#project-kiln-build"><span class="dot" aria-hidden="true"></span>Kiln Build</a></h3><p data-group-count>1 段 · 3 条变更</p></header>
+    <section class="timeline-range" data-period>
+  <h4><a href="#range-kiln-build-2026-09-28_2026-12-01-1"><time datetime="2026-09-28">2026.09.28</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></a></h4>
+  <ul class="change-list" role="list"><li class="change-row" data-kind="重构" data-entry>
+  <span class="category">重构</span>
+  <a href="#kiln-build-entry-2026-09-28_2026-12-01-1-1">由同一个构建输入生成索引和清单</a>
+</li>
+<li class="change-row" data-kind="修复" data-entry>
+  <span class="category">修复</span>
+  <a href="#kiln-build-entry-2026-09-28_2026-12-01-1-2">在上次运行中断后清理未完成制品</a>
+</li></ul>
+  <details data-more><summary><span class="more-label">展开其余 <span data-more-count>1</span> 条</span><span class="less-label">收起更多变更</span></summary><ul class="change-list" role="list"><li class="change-row" data-kind="优化" data-entry>
+  <span class="category">优化</span>
+  <a href="#kiln-build-entry-2026-09-28_2026-12-01-1-3">复用内容相同的下载缓存</a>
+</li></ul></details>
+</section>
+  </section>
+<section class="project-group tone-plum" data-group="meridian-cli">
+    <header class="group-head"><h3><a class="project-link" href="#project-meridian-cli"><span class="dot" aria-hidden="true"></span>Meridian CLI</a></h3><p data-group-count>1 段 · 2 条变更</p></header>
+    <section class="timeline-range" data-period>
+  <h4><a href="#range-meridian-cli-2026-09-17_2026-12-01-1"><time datetime="2026-09-17">2026.09.17</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></a></h4>
+  <ul class="change-list" role="list"><li class="change-row" data-kind="功能" data-entry>
+  <span class="category">功能</span>
+  <a href="#meridian-cli-entry-2026-09-17_2026-12-01-1-1">查看工作区中已生成的归档清单</a>
+</li>
+<li class="change-row" data-kind="修复" data-entry>
+  <span class="category">修复</span>
+  <a href="#meridian-cli-entry-2026-09-17_2026-12-01-1-2">首次运行时提示创建归档目录</a>
+</li></ul>
+
+</section>
+  </section>
+<section class="project-group tone-coral" data-group="relay-index">
+    <header class="group-head"><h3><a class="project-link" href="#project-relay-index"><span class="dot" aria-hidden="true"></span>Relay Index</a></h3><p data-group-count>1 段 · 2 条变更</p></header>
+    <section class="timeline-range" data-period>
+  <h4><a href="#range-relay-index-2026-04-15_2026-12-01-1"><time datetime="2026-04-15">2026.04.15</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></a></h4>
+  <ul class="change-list" role="list"><li class="change-row" data-kind="功能" data-entry>
+  <span class="category">功能</span>
+  <a href="#relay-index-entry-2026-04-15_2026-12-01-1-1">支持从搜索结果跳到对应变更原文</a>
+</li>
+<li class="change-row" data-kind="优化" data-entry>
+  <span class="category">优化</span>
+  <a href="#relay-index-entry-2026-04-15_2026-12-01-1-2">减少长日志索引中的重复字段</a>
+</li></ul>
+
+</section>
+  </section>
+</section>
+</section>
+<section data-view="catalog" id="catalog">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><span aria-current="page">项目目录</span></nav>
+  <header class="page-heading">
+  <h1 id="title-catalog" tabindex="-1">项目目录</h1>
+  <p>选择项目，按截止日期倒序查阅该仓的日志区间。</p>
+  <p class="sample-label">交互原型 · 虚构样例</p>
+</header>
+  <div class="toolbar">
+    <p class="muted" id="catalog-count" role="status">显示 6 个项目</p>
+    <search class="controls enhanced" aria-label="目录筛选">
+      <label class="search-field"><span class="glass" aria-hidden="true"></span><span class="sr">筛选项目</span><input type="search" id="catalog-query" placeholder="名称、ID 或简介"></label>
+    </search>
+  </div>
+  <p class="empty" id="catalog-empty" hidden>没有匹配的项目。</p>
+  <div class="project-grid" id="project-grid"><article class="project-card tone-amber" data-card="beacon-api">
+  <a class="card-link" href="#project-beacon-api">
+    <span class="project-mark" aria-hidden="true"><i></i><b></b></span>
+    <h2>Beacon API</h2>
+    <p class="repo-id">beacon-api</p>
+    <p class="card-purpose">提供只读数据接口与用量管理。</p>
+    <div class="card-foot"><span>最近记录 <time datetime="2026-12-08">2026.12.08</time></span><span aria-hidden="true" class="arrow">→</span></div>
+  </a>
+</article>
+<article class="project-card tone-teal" data-card="folio-docs">
+  <a class="card-link" href="#project-folio-docs">
+    <span class="project-mark" aria-hidden="true"><i></i><b></b></span>
+    <h2>Folio Docs</h2>
+    <p class="repo-id">folio-docs</p>
+    <p class="card-purpose">维护项目文档与版本说明。</p>
+    <div class="card-foot"><span>最近记录 <time datetime="2026-12-04">2026.12.04</time></span><span aria-hidden="true" class="arrow">→</span></div>
+  </a>
+</article>
+<article class="project-card tone-blue" data-card="kiln-build">
+  <a class="card-link" href="#project-kiln-build">
+    <span class="project-mark" aria-hidden="true"><i></i><b></b></span>
+    <h2>Kiln Build</h2>
+    <p class="repo-id">kiln-build</p>
+    <p class="card-purpose">为发布产物生成可回溯的构建记录。</p>
+    <div class="card-foot"><span>最近记录 <time datetime="2026-12-01">2026.12.01</time></span><span aria-hidden="true" class="arrow">→</span></div>
+  </a>
+</article>
+<article class="project-card tone-plum" data-card="meridian-cli">
+  <a class="card-link" href="#project-meridian-cli">
+    <span class="project-mark" aria-hidden="true"><i></i><b></b></span>
+    <h2>Meridian CLI</h2>
+    <p class="repo-id">meridian-cli</p>
+    <p class="card-purpose">提供本地工作区的查询与归档命令。</p>
+    <div class="card-foot"><span>最近记录 <time datetime="2026-12-08">2026.12.08</time></span><span aria-hidden="true" class="arrow">→</span></div>
+  </a>
+</article>
+<article class="project-card tone-moss" data-card="quiet-base">
+  <a class="card-link" href="#project-quiet-base">
+    <span class="project-mark" aria-hidden="true"><i></i><b></b></span>
+    <h2>Quiet Base</h2>
+    <p class="repo-id">quiet-base</p>
+    <p class="card-purpose">记录共享组件的发布基线。</p>
+    <div class="card-foot"><span>最近记录 <time datetime="2026-12-04">2026.12.04</time></span><span aria-hidden="true" class="arrow">→</span></div>
+  </a>
+</article>
+<article class="project-card tone-coral" data-card="relay-index">
+  <a class="card-link" href="#project-relay-index">
+    <span class="project-mark" aria-hidden="true"><i></i><b></b></span>
+    <h2>Relay Index</h2>
+    <p class="repo-id">relay-index</p>
+    <p class="card-purpose">在离线环境中检索项目和变更正文。</p>
+    <div class="card-foot"><span>最近记录 <time datetime="2026-12-01">2026.12.01</time></span><span aria-hidden="true" class="arrow">→</span></div>
+  </a>
+</article></div>
+</section>
+<section data-view="overview" id="overview">
+  <header class="page-heading">
+  <h1 id="title-overview" tabindex="-1">Home Atlas</h1>
+  <p>从项目目录查阅单仓记录，或按观测窗口浏览跨仓变更。</p>
+  <p class="sample-label">交互原型 · 虚构样例</p>
+</header>
+  <dl class="overview-stats"><div><dt>公开项目</dt><dd>6</dd></div><div><dt>观测窗口</dt><dd>3</dd></div><div><dt>具体变更</dt><dd>25</dd></div></dl>
+  <div class="section-heading"><h2>项目目录</h2><a href="#catalog">全部项目 <span aria-hidden="true" class="arrow">→</span></a></div>
+  <div class="project-grid"><article class="project-card tone-amber" data-card="beacon-api">
+  <a class="card-link" href="#project-beacon-api">
+    <span class="project-mark" aria-hidden="true"><i></i><b></b></span>
+    <h2>Beacon API</h2>
+    <p class="repo-id">beacon-api</p>
+    <p class="card-purpose">提供只读数据接口与用量管理。</p>
+    <div class="card-foot"><span>最近记录 <time datetime="2026-12-08">2026.12.08</time></span><span aria-hidden="true" class="arrow">→</span></div>
+  </a>
+</article>
+<article class="project-card tone-teal" data-card="folio-docs">
+  <a class="card-link" href="#project-folio-docs">
+    <span class="project-mark" aria-hidden="true"><i></i><b></b></span>
+    <h2>Folio Docs</h2>
+    <p class="repo-id">folio-docs</p>
+    <p class="card-purpose">维护项目文档与版本说明。</p>
+    <div class="card-foot"><span>最近记录 <time datetime="2026-12-04">2026.12.04</time></span><span aria-hidden="true" class="arrow">→</span></div>
+  </a>
+</article>
+<article class="project-card tone-blue" data-card="kiln-build">
+  <a class="card-link" href="#project-kiln-build">
+    <span class="project-mark" aria-hidden="true"><i></i><b></b></span>
+    <h2>Kiln Build</h2>
+    <p class="repo-id">kiln-build</p>
+    <p class="card-purpose">为发布产物生成可回溯的构建记录。</p>
+    <div class="card-foot"><span>最近记录 <time datetime="2026-12-01">2026.12.01</time></span><span aria-hidden="true" class="arrow">→</span></div>
+  </a>
+</article></div>
+  <p class="more-nav"><a class="button primary" href="#timeline">查看变更时间线 <span aria-hidden="true" class="arrow">→</span></a></p>
+</section>
+<section data-view="catalog" id="project-beacon-api">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><span aria-current="page">Beacon API</span></nav>
+  <header class="page-heading">
+  <h1 id="title-project-beacon-api" tabindex="-1">Beacon API</h1>
+  <p>提供只读数据接口与用量管理。</p>
+
+</header>
+  <div class="section-heading"><h2>记录区间</h2><a href="#log-beacon-api">全部日志 <span aria-hidden="true" class="arrow">→</span></a></div>
+  <ol class="range-list" role="list"><li><a href="#range-beacon-api-single_2026-12-08-1">
+    <span class="range-date"><time datetime="2026-12-08">2026.12.08</time></span><span class="range-total">3 条变更</span><span aria-hidden="true" class="arrow">→</span>
+  </a></li>
+<li><a href="#range-beacon-api-2026-10-23_2026-12-01-1">
+    <span class="range-date"><time datetime="2026-10-23">2026.10.23</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></span><span class="range-total">5 条变更</span><span aria-hidden="true" class="arrow">→</span>
+  </a></li></ol>
+</section>
+<section data-view="catalog" id="log-beacon-api">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><a href="#project-beacon-api">Beacon API</a><span aria-hidden="true">/</span><span aria-current="page">变更日志</span></nav>
+  <header class="page-heading">
+  <h1 id="title-log-beacon-api" tabindex="-1">Beacon API 变更日志</h1>
+  <p>2 个原始记录区间</p>
+
+</header>
+  <article class="source-range" id="range-beacon-api-single_2026-12-08-1" tabindex="-1">
+    <header class="window-head"><h2><time datetime="2026-12-08">2026.12.08</time></h2><p>3 条变更 · 3 次提交</p></header>
+
+    <ol class="change-list" role="list"><li class="change-row source-line" data-project="beacon-api" id="beacon-api-entry-single_2026-12-08-1-1" tabindex="-1">
+      <span class="category">功能</span><p><span class="source-text">为数据导出新增作业进度查询接口</span></p>
+    </li>
+<li class="change-row source-line" data-project="beacon-api" id="beacon-api-entry-single_2026-12-08-1-2" tabindex="-1">
+      <span class="category">修复</span><p><span class="source-text">统一没有记录时的分页响应</span></p>
+    </li>
+<li class="change-row source-line" data-project="beacon-api" id="beacon-api-entry-single_2026-12-08-1-3" tabindex="-1">
+      <span class="category">优化</span><p><span class="source-text">在游标响应中提示下一页是否可用</span></p>
+    </li></ol>
+  </article>
+<article class="source-range" id="range-beacon-api-2026-10-23_2026-12-01-1" tabindex="-1">
+    <header class="window-head"><h2><time datetime="2026-10-23">2026.10.23</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></h2><p>5 条变更 · 8 次提交</p></header>
+
+    <ol class="change-list" role="list"><li class="change-row source-line" data-project="beacon-api" id="beacon-api-entry-2026-10-23_2026-12-01-1-1" tabindex="-1">
+      <span class="category">功能</span><p><span class="source-text">增加按数据集浏览记录的入口</span></p>
+    </li>
+<li class="change-row source-line" data-project="beacon-api" id="beacon-api-entry-2026-10-23_2026-12-01-1-2" tabindex="-1">
+      <span class="category">功能</span><p><span class="source-text">提供游标分页并返回下一页游标</span></p>
+    </li>
+<li class="change-row source-line" data-project="beacon-api" id="beacon-api-entry-2026-10-23_2026-12-01-1-3" tabindex="-1">
+      <span class="category">修复</span><p><span class="impact">安全</span> <span class="source-text">拒绝将已过期的游标用于新查询</span></p>
+    </li>
+<li class="change-row source-line" data-project="beacon-api" id="beacon-api-entry-2026-10-23_2026-12-01-1-4" tabindex="-1">
+      <span class="category">优化</span><p><span class="source-text">限制过深的偏移分页并提示使用游标</span></p>
+    </li>
+<li class="change-row source-line" data-project="beacon-api" id="beacon-api-entry-2026-10-23_2026-12-01-1-5" tabindex="-1">
+      <span class="category">维护</span><p><span class="source-text">补充只读查询接口的示例</span></p>
+    </li></ol>
+  </article>
+</section>
+<section data-view="catalog" id="project-folio-docs">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><span aria-current="page">Folio Docs</span></nav>
+  <header class="page-heading">
+  <h1 id="title-project-folio-docs" tabindex="-1">Folio Docs</h1>
+  <p>维护项目文档与版本说明。</p>
+
+</header>
+  <div class="section-heading"><h2>记录区间</h2><a href="#log-folio-docs">全部日志 <span aria-hidden="true" class="arrow">→</span></a></div>
+  <ol class="range-list" role="list"><li><a href="#range-folio-docs-2026-10-02_2026-12-04-1">
+    <span class="range-date"><time datetime="2026-10-02">2026.10.02</time> <span class="dash">—</span> <time datetime="2026-12-04">2026.12.04</time></span><span class="range-total">2 条变更</span><span aria-hidden="true" class="arrow">→</span>
+  </a></li>
+<li><a href="#range-folio-docs-2026-10-15_2026-12-01-1">
+    <span class="range-date"><time datetime="2026-10-15">2026.10.15</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></span><span class="range-total">3 条变更</span><span aria-hidden="true" class="arrow">→</span>
+  </a></li></ol>
+</section>
+<section data-view="catalog" id="log-folio-docs">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><a href="#project-folio-docs">Folio Docs</a><span aria-hidden="true">/</span><span aria-current="page">变更日志</span></nav>
+  <header class="page-heading">
+  <h1 id="title-log-folio-docs" tabindex="-1">Folio Docs 变更日志</h1>
+  <p>2 个原始记录区间</p>
+
+</header>
+  <article class="source-range" id="range-folio-docs-2026-10-02_2026-12-04-1" tabindex="-1">
+    <header class="window-head"><h2><time datetime="2026-10-02">2026.10.02</time> <span class="dash">—</span> <time datetime="2026-12-04">2026.12.04</time></h2><p>2 条变更 · 2 次提交</p></header>
+    <div class="log-notes"><p>这段历史覆盖了前一个观测窗口，整段按截止日归组。</p></div>
+    <ol class="change-list" role="list"><li class="change-row source-line" data-project="folio-docs" id="folio-docs-entry-2026-10-02_2026-12-04-1-1" tabindex="-1">
+      <span class="category">功能</span><p><span class="source-text">从历史文档补录旧版安装方式</span></p>
+    </li>
+<li class="change-row source-line" data-project="folio-docs" id="folio-docs-entry-2026-10-02_2026-12-04-1-2" tabindex="-1">
+      <span class="category">修复</span><p><span class="source-text">修正版本索引指向已归档文档的问题</span></p>
+    </li></ol>
+  </article>
+<article class="source-range" id="range-folio-docs-2026-10-15_2026-12-01-1" tabindex="-1">
+    <header class="window-head"><h2><time datetime="2026-10-15">2026.10.15</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></h2><p>3 条变更 · 3 次提交</p></header>
+
+    <ol class="change-list" role="list"><li class="change-row source-line" data-project="folio-docs" id="folio-docs-entry-2026-10-15_2026-12-01-1-1" tabindex="-1">
+      <span class="category">功能</span><p><span class="source-text">为每个版本生成可浏览的参考目录</span></p>
+    </li>
+<li class="change-row source-line" data-project="folio-docs" id="folio-docs-entry-2026-10-15_2026-12-01-1-2" tabindex="-1">
+      <span class="category">修复</span><p><span class="source-text">保留示例代码块中的空白行</span></p>
+    </li>
+<li class="change-row source-line" data-project="folio-docs" id="folio-docs-entry-2026-10-15_2026-12-01-1-3" tabindex="-1">
+      <span class="category">维护</span><p><span class="source-text">补齐命令参数的中文说明</span></p>
+    </li></ol>
+  </article>
+</section>
+<section data-view="catalog" id="project-kiln-build">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><span aria-current="page">Kiln Build</span></nav>
+  <header class="page-heading">
+  <h1 id="title-project-kiln-build" tabindex="-1">Kiln Build</h1>
+  <p>为发布产物生成可回溯的构建记录。</p>
+
+</header>
+  <div class="section-heading"><h2>记录区间</h2><a href="#log-kiln-build">全部日志 <span aria-hidden="true" class="arrow">→</span></a></div>
+  <ol class="range-list" role="list"><li><a href="#range-kiln-build-2026-09-28_2026-12-01-1">
+    <span class="range-date"><time datetime="2026-09-28">2026.09.28</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></span><span class="range-total">3 条变更</span><span aria-hidden="true" class="arrow">→</span>
+  </a></li></ol>
+</section>
+<section data-view="catalog" id="log-kiln-build">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><a href="#project-kiln-build">Kiln Build</a><span aria-hidden="true">/</span><span aria-current="page">变更日志</span></nav>
+  <header class="page-heading">
+  <h1 id="title-log-kiln-build" tabindex="-1">Kiln Build 变更日志</h1>
+  <p>1 个原始记录区间</p>
+
+</header>
+  <article class="source-range" id="range-kiln-build-2026-09-28_2026-12-01-1" tabindex="-1">
+    <header class="window-head"><h2><time datetime="2026-09-28">2026.09.28</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></h2><p>3 条变更 · 3 次提交</p></header>
+
+    <ol class="change-list" role="list"><li class="change-row source-line" data-project="kiln-build" id="kiln-build-entry-2026-09-28_2026-12-01-1-1" tabindex="-1">
+      <span class="category">重构</span><p><span class="source-text">由同一个构建输入生成索引和清单</span></p>
+    </li>
+<li class="change-row source-line" data-project="kiln-build" id="kiln-build-entry-2026-09-28_2026-12-01-1-2" tabindex="-1">
+      <span class="category">修复</span><p><span class="source-text">在上次运行中断后清理未完成制品</span></p>
+    </li>
+<li class="change-row source-line" data-project="kiln-build" id="kiln-build-entry-2026-09-28_2026-12-01-1-3" tabindex="-1">
+      <span class="category">优化</span><p><span class="source-text">复用内容相同的下载缓存</span></p>
+    </li></ol>
+  </article>
+</section>
+<section data-view="catalog" id="project-meridian-cli">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><span aria-current="page">Meridian CLI</span></nav>
+  <header class="page-heading">
+  <h1 id="title-project-meridian-cli" tabindex="-1">Meridian CLI</h1>
+  <p>提供本地工作区的查询与归档命令。</p>
+
+</header>
+  <div class="section-heading"><h2>记录区间</h2><a href="#log-meridian-cli">全部日志 <span aria-hidden="true" class="arrow">→</span></a></div>
+  <ol class="range-list" role="list"><li><a href="#range-meridian-cli-2026-12-01_2026-12-08-2">
+    <span class="range-date"><time datetime="2026-12-01">2026.12.01</time> <span class="dash">—</span> <time datetime="2026-12-08">2026.12.08</time> <span class="range-occurrence">第 2 段</span></span><span class="range-total">3 条变更</span><span aria-hidden="true" class="arrow">→</span>
+  </a></li>
+<li><a href="#range-meridian-cli-2026-12-01_2026-12-08-1">
+    <span class="range-date"><time datetime="2026-12-01">2026.12.01</time> <span class="dash">—</span> <time datetime="2026-12-08">2026.12.08</time> <span class="range-occurrence">第 1 段</span></span><span class="range-total">2 条变更</span><span aria-hidden="true" class="arrow">→</span>
+  </a></li>
+<li><a href="#range-meridian-cli-2026-09-17_2026-12-01-1">
+    <span class="range-date"><time datetime="2026-09-17">2026.09.17</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></span><span class="range-total">2 条变更</span><span aria-hidden="true" class="arrow">→</span>
+  </a></li></ol>
+</section>
+<section data-view="catalog" id="log-meridian-cli">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><a href="#project-meridian-cli">Meridian CLI</a><span aria-hidden="true">/</span><span aria-current="page">变更日志</span></nav>
+  <header class="page-heading">
+  <h1 id="title-log-meridian-cli" tabindex="-1">Meridian CLI 变更日志</h1>
+  <p>3 个原始记录区间</p>
+
+</header>
+  <article class="source-range" id="range-meridian-cli-2026-12-01_2026-12-08-2" tabindex="-1">
+    <header class="window-head"><h2><time datetime="2026-12-01">2026.12.01</time> <span class="dash">—</span> <time datetime="2026-12-08">2026.12.08</time> <span class="range-occurrence">第 2 段</span></h2><p>3 条变更 · 3 次提交</p></header>
+
+    <ol class="change-list" role="list"><li class="change-row source-line" data-project="meridian-cli" id="meridian-cli-entry-2026-12-01_2026-12-08-2-1" tabindex="-1">
+      <span class="category">修复</span><p><span class="source-text">允许在包含空格的目录中打开归档</span></p>
+    </li>
+<li class="change-row source-line" data-project="meridian-cli" id="meridian-cli-entry-2026-12-01_2026-12-08-2-2" tabindex="-1">
+      <span class="category">维护</span><p><span class="source-text">将路径示例更新为与命令输出一致</span></p>
+    </li>
+<li class="change-row source-line" data-project="meridian-cli" id="meridian-cli-entry-2026-12-01_2026-12-08-2-3" tabindex="-1">
+      <span class="category">功能</span><p><span class="source-text">为归档结果输出可复制的日志锚点</span></p>
+    </li></ol>
+  </article>
+<article class="source-range" id="range-meridian-cli-2026-12-01_2026-12-08-1" tabindex="-1">
+    <header class="window-head"><h2><time datetime="2026-12-01">2026.12.01</time> <span class="dash">—</span> <time datetime="2026-12-08">2026.12.08</time> <span class="range-occurrence">第 1 段</span></h2><p>2 条变更 · 2 次提交</p></header>
+
+    <ol class="change-list" role="list"><li class="change-row source-line" data-project="meridian-cli" id="meridian-cli-entry-2026-12-01_2026-12-08-1-1" tabindex="-1">
+      <span class="category">功能</span><p><span class="source-text">为归档清单提供按项目筛选的命令</span></p>
+    </li>
+<li class="change-row source-line" data-project="meridian-cli" id="meridian-cli-entry-2026-12-01_2026-12-08-1-2" tabindex="-1">
+      <span class="category">重构</span><p><span class="source-text">合并重复的工作区路径检查</span></p>
+    </li></ol>
+  </article>
+<article class="source-range" id="range-meridian-cli-2026-09-17_2026-12-01-1" tabindex="-1">
+    <header class="window-head"><h2><time datetime="2026-09-17">2026.09.17</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></h2><p>2 条变更 · 2 次提交</p></header>
+
+    <ol class="change-list" role="list"><li class="change-row source-line" data-project="meridian-cli" id="meridian-cli-entry-2026-09-17_2026-12-01-1-1" tabindex="-1">
+      <span class="category">功能</span><p><span class="source-text">查看工作区中已生成的归档清单</span></p>
+    </li>
+<li class="change-row source-line" data-project="meridian-cli" id="meridian-cli-entry-2026-09-17_2026-12-01-1-2" tabindex="-1">
+      <span class="category">修复</span><p><span class="source-text">首次运行时提示创建归档目录</span></p>
+    </li></ol>
+  </article>
+</section>
+<section data-view="catalog" id="project-quiet-base">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><span aria-current="page">Quiet Base</span></nav>
+  <header class="page-heading">
+  <h1 id="title-project-quiet-base" tabindex="-1">Quiet Base</h1>
+  <p>记录共享组件的发布基线。</p>
+
+</header>
+  <div class="section-heading"><h2>记录区间</h2><a href="#log-quiet-base">全部日志 <span aria-hidden="true" class="arrow">→</span></a></div>
+  <ol class="range-list" role="list"><li><a href="#range-quiet-base-single_2026-12-04-1">
+    <span class="range-date"><time datetime="2026-12-04">2026.12.04</time></span><span class="range-total">零项基线</span><span aria-hidden="true" class="arrow">→</span>
+  </a></li></ol>
+</section>
+<section data-view="catalog" id="log-quiet-base">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><a href="#project-quiet-base">Quiet Base</a><span aria-hidden="true">/</span><span aria-current="page">变更日志</span></nav>
+  <header class="page-heading">
+  <h1 id="title-log-quiet-base" tabindex="-1">Quiet Base 变更日志</h1>
+  <p>1 个原始记录区间</p>
+
+</header>
+  <article class="source-range" id="range-quiet-base-single_2026-12-04-1" tabindex="-1">
+    <header class="window-head"><h2><time datetime="2026-12-04">2026.12.04</time></h2><p>零项基线 · 0 次提交</p></header>
+    <div class="log-notes"><p>从 2026-12-04 建立日志基线，历史未回填。</p></div>
+
+  </article>
+</section>
+<section data-view="catalog" id="project-relay-index">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><span aria-current="page">Relay Index</span></nav>
+  <header class="page-heading">
+  <h1 id="title-project-relay-index" tabindex="-1">Relay Index</h1>
+  <p>在离线环境中检索项目和变更正文。</p>
+
+</header>
+  <div class="section-heading"><h2>记录区间</h2><a href="#log-relay-index">全部日志 <span aria-hidden="true" class="arrow">→</span></a></div>
+  <ol class="range-list" role="list"><li><a href="#range-relay-index-2026-04-15_2026-12-01-1">
+    <span class="range-date"><time datetime="2026-04-15">2026.04.15</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></span><span class="range-total">2 条变更</span><span aria-hidden="true" class="arrow">→</span>
+  </a></li></ol>
+</section>
+<section data-view="catalog" id="log-relay-index">
+  <nav class="crumbs" aria-label="当前位置"><a href="#overview">总览</a><span aria-hidden="true">/</span><a href="#catalog">项目目录</a><span aria-hidden="true">/</span><a href="#project-relay-index">Relay Index</a><span aria-hidden="true">/</span><span aria-current="page">变更日志</span></nav>
+  <header class="page-heading">
+  <h1 id="title-log-relay-index" tabindex="-1">Relay Index 变更日志</h1>
+  <p>1 个原始记录区间</p>
+
+</header>
+  <article class="source-range" id="range-relay-index-2026-04-15_2026-12-01-1" tabindex="-1">
+    <header class="window-head"><h2><time datetime="2026-04-15">2026.04.15</time> <span class="dash">—</span> <time datetime="2026-12-01">2026.12.01</time></h2><p>2 条变更 · 2 次提交</p></header>
+
+    <ol class="change-list" role="list"><li class="change-row source-line" data-project="relay-index" id="relay-index-entry-2026-04-15_2026-12-01-1-1" tabindex="-1">
+      <span class="category">功能</span><p><span class="source-text">支持从搜索结果跳到对应变更原文</span></p>
+    </li>
+<li class="change-row source-line" data-project="relay-index" id="relay-index-entry-2026-04-15_2026-12-01-1-2" tabindex="-1">
+      <span class="category">优化</span><p><span class="source-text">减少长日志索引中的重复字段</span></p>
+    </li></ol>
+  </article>
+</section>
+<section data-view="catalog" id="unavailable" hidden>
+  <header class="page-heading">
+  <h1 id="title-unavailable" tabindex="-1">找不到对应记录</h1>
+  <p>该链接没有可浏览的项目或日志。</p>
+
+</header>
+  <p class="more-nav"><a class="button" href="#catalog">返回项目目录 <span aria-hidden="true" class="arrow">→</span></a></p>
+</section>
+</main>
+<footer class="footer"><div class="wrap"><a href="#overview">Home Atlas</a><span>交互原型 · 虚构样例</span></div></footer>
+<dialog id="site-search" aria-labelledby="search-title" closedby="any">
+  <div class="dialog-head"><h2 id="search-title">搜索 Home Atlas</h2><form method="dialog"><button>关闭</button></form></div>
+  <label for="search-query">项目名、ID 或变更正文</label>
+  <input id="search-query" type="search" autofocus>
+  <p id="search-count" role="status"></p>
+  <ul id="search-results" role="list"></ul>
+</dialog>
+</body>
+</html>

@@ -8,6 +8,7 @@ import { directory, inputs, read } from './inputs.mjs';
 import { fingerprint, manifest, validateArtifact } from './artifact.mjs';
 import { render } from './render.mjs';
 import { preview } from './preview.mjs';
+import { statistics } from '../site/templates/model.mjs';
 
 const website = fileURLToPath(new URL('../', import.meta.url));
 const cache = path.join(website,'.cache');
@@ -61,6 +62,12 @@ function artifactMatches(fingerprintValue, record) {
   if (record?.fingerprint !== fingerprintValue || !Array.isArray(record.files) || !directory(dist)) return false;
   return JSON.stringify(manifest(dist)) === JSON.stringify(record.files);
 }
+function hadSavedLogs(record) {
+  if (record?.hasState !== undefined) return record.hasState;
+  if (!directory(dist)) return false;
+  const catalog = read(path.join(dist,'data','catalog.json'));
+  return catalog && JSON.parse(catalog).projects.some(project => project.ranges > 0);
+}
 function publish(candidate, record, run) {
   const tempMeta = path.join(run,'current.json');
   fs.writeFileSync(tempMeta,JSON.stringify(record)+'\n');
@@ -96,11 +103,12 @@ function refresh(force) {
     restoreDist();
     const snapshot = inputs(website);
     const {model,warnings,excluded} = snapshot;
-    const key = fingerprint(website,model);
     const before = current();
+    if (!snapshot.hasState && hadSavedLogs(before)) throw Error('已构建的网站缺少 changelogs/state.json，请先核对 Home 或恢复状态文件。');
+    const key = fingerprint(website,model);
     const projectIds = model.projects.map(project=>project.id);
-    const count = model.projects.reduce((n,p)=>n+p.periods.reduce((sum,r)=>sum+r.items.length,0),0);
-    const summary = {base:model.base,projects:projectIds.length,entries:count,warnings,excluded,dist};
+    const stats = statistics(model.projects.flatMap(project=>project.periods));
+    const summary = {base:model.base,projects:projectIds.length,entries:stats.changes,stats,warnings,excluded,dist};
     if (!force && artifactMatches(key,before)) return {status:'unchanged', ...summary};
     const cli = path.join(website,'node_modules','vitepress','bin','vitepress.js');
     if (!fs.existsSync(cli)) throw Error('网站尚未安装依赖，请在网站目录运行 npm ci，再重试。');
@@ -119,7 +127,7 @@ function refresh(force) {
     if (after.inputRevision !== snapshot.inputRevision || fingerprint(website,after.model) !== key) {
       throw Error('构建时 Home 或网站源文件已变化，保留上次版本，请重试。');
     }
-    publish(candidate.dist,{fingerprint:key,base:model.base,projects:projectIds,files:publishedFiles},run);
+    publish(candidate.dist,{fingerprint:key,base:model.base,projects:projectIds,hasState:snapshot.hasState,files:publishedFiles},run);
     return {status:'built', ...summary,
       added:projectIds.filter(id=>!before?.projects?.includes(id)),
       removed:(before?.projects ?? []).filter(id=>!projectIds.includes(id)),
