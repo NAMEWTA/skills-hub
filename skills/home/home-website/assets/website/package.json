@@ -1,0 +1,11 @@
+{
+  "name": "home-website",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.14.0"},
+  "scripts": {
+    "build": "node scripts/site.mjs refresh",
+    "preview": "node scripts/site.mjs preview"
+  },
+  "devDependencies": {"vitepress": "1.6.4"}
+}

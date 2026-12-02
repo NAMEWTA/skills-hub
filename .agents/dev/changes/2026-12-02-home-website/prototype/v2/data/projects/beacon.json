@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "beacon",
+  "name": "Beacon",
+  "purpose": "汇集多个服务的运行事件，为每次变更保留可追溯的记录。",
+  "ranges": [
+    {
+      "key": "report",
+      "from": "2026-11-30",
+      "to": "2026-12-05",
+      "baseline": false,
+      "stats": {
+        "changes": 7,
+        "byCategory": {
+          "功能": 4,
+          "修复": 1,
+          "重构": 0,
+          "优化": 1,
+          "维护": 1
+        },
+        "commits": 4
+      },
+      "notes": [],
+      "entries": [
+        {
+          "key": "entry-report-1",
+          "category": "功能",
+          "text": "支持生成跨仓变更报告",
+          "markers": []
+        },
+        {
+          "key": "entry-report-2",
+          "category": "功能",
+          "text": "按来源服务筛选事件",
+          "markers": []
+        },
+        {
+          "key": "entry-report-3",
+          "category": "功能",
+          "text": "导出当前查询匹配的事件清单",
+          "markers": []
+        },
+        {
+          "key": "entry-report-4",
+          "category": "功能",
+          "text": "按授权范围读取事件明细",
+          "markers": [
+            "安全"
+          ]
+        },
+        {
+          "key": "entry-report-5",
+          "category": "修复",
+          "text": "修复重新打开报告后筛选条件丢失的问题",
+          "markers": []
+        },
+        {
+          "key": "entry-report-6",
+          "category": "优化",
+          "text": "缩短事件列表的首次加载时间",
+          "markers": []
+        },
+        {
+          "key": "entry-report-7",
+          "category": "维护",
+          "text": "补充服务下线后的记录保留说明",
+          "markers": []
+        }
+      ]
+    },
+    {
+      "key": "filters",
+      "from": "2026-11-19",
+      "to": "2026-11-24",
+      "baseline": false,
+      "stats": {
+        "changes": 2,
+        "byCategory": {
+          "功能": 1,
+          "修复": 1,
+          "重构": 0,
+          "优化": 0,
+          "维护": 0
+        },
+        "commits": 3
+      },
+      "notes": [],
+      "entries": [
+        {
+          "key": "entry-filters-1",
+          "category": "功能",
+          "text": "增加按服务来源筛选事件的入口",
+          "markers": []
+        },
+        {
+          "key": "entry-filters-2",
+          "category": "修复",
+          "text": "恢复跨日查询遗漏的最后一条记录",
+          "markers": []
+        }
+      ]
+    },
+    {
+      "key": "events",
+      "from": "2026-11-10",
+      "to": "2026-11-17",
+      "baseline": false,
+      "stats": {
+        "changes": 1,
+        "byCategory": {
+          "功能": 1,
+          "修复": 0,
+          "重构": 0,
+          "优化": 0,
+          "维护": 0
+        },
+        "commits": 2
+      },
+      "notes": [],
+      "entries": [
+        {
+          "key": "entry-events-1",
+          "category": "功能",
+          "text": "记录事件的首次观测日期",
+          "markers": []
+        }
+      ]
+    }
+  ],
+  "legacy": "早期的事件说明由维护者手工汇总，记录保留了事件来源，未记录日期和提交数。"
+}

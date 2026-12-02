@@ -22,6 +22,7 @@
 | 查现行知识、记住、更正、忘记或维护本入口 | home-knowledge；`./notes/index.md`、`./notes/`、`./inbox/`、`./archive/notes/`、`./exclusions.md` |
 | 查当时理由、事件与接续线索 | home-history；`./history/index.md`、`./history/`、`./archive/history/` |
 | 查看或更新项目 Git 变更日志 | home-project-changelog；`./changelogs/<repo-id>.md` 展示日期与统计，`./changelogs/state.json` 保存成功节点与恢复状态 |
+| 构建或预览项目展示站 | home-website；`./website/site.config.json` 保存展示设置，`./website/dist/` 提供静态制品 |
 | 验证项目组合能否工作 | home-integrate；实际执行者保留联调原件 |
 | 入口、登记或链接异常 | home-doctor；只读检查并交原 owner 修复 |
 

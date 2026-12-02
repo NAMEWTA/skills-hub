@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>Home 更新演示 · Home Atlas</title>
+<link rel="icon" href="data:,">
+<script src="../assets/start.js"></script><link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/search-index.js"></script><script defer src="../assets/app.js"></script>
+</head>
+<body data-root="../"><a class="skip-link" href="#main">跳到正文</a>
+<header class="masthead"><div class="wrap mast-inner">
+    <a class="brand" href="../index.html" aria-label="Home Atlas 总览"><span class="brand-stamp" aria-hidden="true"><i></i><b></b></span><span>Home Atlas</span></a>
+    <nav aria-label="主导航" class="main-nav"><a href="../index.html">总览</a><a href="../projects/index.html">项目目录</a><a href="../changelog/index.html">变更时间线</a></nav>
+    <div class="mast-tools"><button type="button" class="search-open enhanced-only" data-open-search aria-label="搜索全站"><span class="symbol sym-search" aria-hidden="true"><i></i></span><span>搜索</span><kbd>Ctrl K</kbd></button>
+    <button type="button" class="icon-button theme-button enhanced-only" data-theme-toggle aria-label="切换深色模式" title="切换深色模式"><span class="symbol sym-moon" aria-hidden="true"><i></i></span><span class="symbol sym-sun" aria-hidden="true"><i></i></span></button></div>
+  </div></header>
+<main class="wrap main-content" id="main" tabindex="-1"><nav class="crumbs" aria-label="当前位置"><a href="../index.html">总览</a><span aria-hidden="true">/</span><span aria-current="page">原型演示</span></nav><header class="page-head"><h1>Home 更新演示</h1><p>用独立的本地样例体验登记、保存日志和刷新后的公开结果。</p></header>
+  <div class="demo-layout" id="demo-lab"><section class="demo-panel"><h2>Home 资料</h2><p id="demo-source">已有 6 个项目，12 个区间。</p>
+  <fieldset class="demo-actions enhanced-only"><legend>模拟一次变更</legend><label><input type="radio" name="change" value="add" checked> 登记 Harbor，并保存首段日志</label><label><input type="radio" name="change" value="remove"> 解除 Relay 的登记，保留日志原文</label><label><input type="radio" name="change" value="empty"> 清空此次演示的登记清单</label></fieldset>
+  <button class="secondary-button enhanced-only" id="demo-save" type="button">保存样例变更</button>
+  <div class="demo-build enhanced-only"><label><input id="demo-fail" type="checkbox"> 模拟下一次构建失败</label><button class="primary-button" id="demo-refresh" type="button">刷新公开结果 →</button></div></section>
+  <section class="demo-panel"><h2>公开结果预览</h2><p id="demo-count">6 个项目 · 12 个区间</p>
+  <ul class="demo-output" id="demo-public"><li data-id="atlas" data-name="Atlas" data-ranges="4"><span>Atlas <small>atlas</small></span><span>4 个区间</span></li><li data-id="beacon" data-name="Beacon" data-ranges="3"><span>Beacon <small>beacon</small></span><span>3 个区间</span></li><li data-id="relay" data-name="Relay" data-ranges="2"><span>Relay <small>relay</small></span><span>2 个区间</span></li><li data-id="folio" data-name="Folio" data-ranges="1"><span>Folio <small>folio</small></span><span>1 个区间</span></li><li data-id="atlas-sdk" data-name="Atlas" data-ranges="2"><span>Atlas <small>atlas-sdk</small></span><span>2 个区间</span></li><li data-id="quiet" data-name="Quiet" data-ranges="0"><span>Quiet <small>quiet</small></span><span>0 个区间</span></li></ul>
+  <p id="demo-status" role="status">已载入初始样例。</p><button class="text-link enhanced-only" id="demo-reset" type="button">重置演示</button></section></div>
+  <p class="demo-footnote">所有操作仅作用于本页。返回主导航即可继续浏览固定版本的项目与日志。</p></main>
+<footer class="site-footer"><div class="wrap footer-inner"><a class="footer-brand" href="../index.html">Home Atlas</a><span>虚构样例 · 2026-12-05</span><a href="../demo/index.html">原型演示 <span aria-hidden="true" class="arrow">→</span></a></div></footer>
+<dialog id="search-dialog" aria-labelledby="search-title"><h2 id="search-title" class="sr">搜索项目与变更</h2>
+    <div class="search-dialog-field"><span class="symbol sym-search" aria-hidden="true"><i></i></span><input id="global-query" type="search" placeholder="搜索项目、仓库 ID 或变更内容" aria-label="搜索项目与变更" autocomplete="off">
+    <button class="close-search" type="button" data-close-search aria-label="关闭搜索">Esc</button></div>
+    <p class="result-summary" aria-live="polite" id="search-summary"></p><div id="search-results"></div>
+    <div class="search-help"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择结果</span><span><kbd>Enter</kbd> 打开</span></div>
+  </dialog>
+</body></html>

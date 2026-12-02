@@ -96,13 +96,29 @@ export function operationalExample(url) {
   return isIP(hostname) === 6 && (hostname === '::1' || hostname === '0:0:0:0:0:0:0:1');
 }
 
-export function runtimeIssues(text, { allowServicePrefixes = false } = {}) {
+function npmTarballs(text) {
+  const result = new Set();
+  let lock;
+  try { lock = JSON.parse(text); } catch { return result; }
+  if (lock?.lockfileVersion !== 3 || !lock.packages || typeof lock.packages !== 'object') return result;
+  for (const [key, info] of Object.entries(lock.packages)) {
+    if (!key.startsWith('node_modules/') || !info || !/^sha512-[A-Za-z0-9+/]{86}==$/u.test(info.integrity || '')) continue;
+    const name = key.split('node_modules/').at(-1);
+    if (!/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/u.test(name) || !/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/u.test(info.version || '')) continue;
+    const canonical = 'https://registry.npmjs.org/'+name+'/-/'+name.split('/').at(-1)+'-'+info.version+'.tgz';
+    if (info.resolved === canonical) result.add(canonical);
+  }
+  return result;
+}
+
+export function runtimeIssues(text, { allowServicePrefixes = false, npmLockfile = false } = {}) {
   const failures = [];
   const source = text.match(provenance);
   if (source) failures.push(`source attribution/name belongs outside skills: ${source[0]}`);
+  const tarballs = npmLockfile ? npmTarballs(text) : new Set();
   for (const url of new Set(unescapeHtml(text).match(webUrl) ?? [])) {
     const servicePrefix = allowServicePrefixes && (url === 'https://github.com/' || url.startsWith('https://github.com/${'));
-    if (!operationalExample(url) && !servicePrefix) failures.push(`external URL in runtime package: ${url}`);
+    if (!operationalExample(url) && !servicePrefix && !tarballs.has(url)) failures.push(`external URL in runtime package: ${url}`);
   }
   for (const destination of markdownDestinations(text)) {
     try {
@@ -253,7 +269,9 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
       let content;
       try { content = readUtf8(filename); }
       catch (error) { if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA') continue; throw error; }
-      for (const issue of runtimeIssues(content, { allowServicePrefixes: ['.js', '.mjs'].includes(path.extname(filename)) })) failures.push(`${relative}: ${issue}`);
+      const options = {allowServicePrefixes:['.js', '.mjs'].includes(path.extname(filename)),
+        npmLockfile:path.basename(filename)==='package-lock.json'};
+      for (const issue of runtimeIssues(content, options)) failures.push(`${relative}: ${issue}`);
     }
   }
   let checkedLinks = 0;

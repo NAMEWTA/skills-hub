@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "atlas-sdk",
+  "name": "Atlas",
+  "purpose": "为工具作者提供读取项目索引的 JavaScript 接口，与同名命令行项目独立维护。",
+  "ranges": [
+    {
+      "key": "iterator",
+      "from": "2026-11-22",
+      "to": "2026-11-28",
+      "baseline": false,
+      "stats": {
+        "changes": 2,
+        "byCategory": {
+          "功能": 1,
+          "修复": 0,
+          "重构": 0,
+          "优化": 0,
+          "维护": 1
+        },
+        "commits": 3
+      },
+      "notes": [],
+      "entries": [
+        {
+          "key": "entry-iterator-1",
+          "category": "功能",
+          "text": "提供按页遍历项目索引的接口",
+          "markers": []
+        },
+        {
+          "key": "entry-iterator-2",
+          "category": "维护",
+          "text": "补充异步迭代示例",
+          "markers": []
+        }
+      ]
+    },
+    {
+      "key": "read",
+      "from": "2026-11-13",
+      "to": "2026-11-21",
+      "baseline": false,
+      "stats": {
+        "changes": 1,
+        "byCategory": {
+          "功能": 1,
+          "修复": 0,
+          "重构": 0,
+          "优化": 0,
+          "维护": 0
+        },
+        "commits": 2
+      },
+      "notes": [],
+      "entries": [
+        {
+          "key": "entry-read-1",
+          "category": "功能",
+          "text": "支持按项目 ID 读取索引",
+          "markers": []
+        }
+      ]
+    }
+  ]
+}

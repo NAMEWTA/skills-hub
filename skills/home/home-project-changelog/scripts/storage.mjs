@@ -10,6 +10,12 @@ const stateName = 'state.json';
 const lockName = '.state.lock';
 const emptyState = () => ({ formatVersion: 1, projects: {} });
 
+function sameFile(first, second) {
+  // Node 22 on Windows may report dev=0 when looking up the same file by path.
+  const sameDevice = first.dev === second.dev || process.platform === 'win32' && (!first.dev || !second.dev);
+  return first.ino === second.ino && sameDevice;
+}
+
 export function openStore(home, filesystem = fs) {
   requireThat(typeof home === 'string' && home.length > 0, 'ARGUMENT', '显式传入 Home 根目录。');
   const requested = path.resolve(home);
@@ -49,11 +55,11 @@ export function openStore(home, filesystem = fs) {
     const fd = filesystem.openSync(target, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
     try {
       const opened = filesystem.fstatSync(fd);
-      requireThat(opened.isFile() && opened.ino === entry.ino && opened.dev === entry.dev,
+      requireThat(opened.isFile() && sameFile(opened, entry),
         'UNSAFE_PATH', `${name} 已被替换。`);
       const bytes = filesystem.readFileSync(fd);
       const current = filename(name) === target && info(target);
-      requireThat(current && !current.isSymbolicLink() && current.ino === opened.ino && current.dev === opened.dev,
+      requireThat(current?.isFile() && sameFile(current, opened),
         'READ_CONFLICT', `${name} 在读取期间发生变化。`);
       return bytes;
     } finally { filesystem.closeSync(fd); }

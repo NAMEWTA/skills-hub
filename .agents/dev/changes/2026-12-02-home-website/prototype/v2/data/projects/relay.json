@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "relay",
+  "name": "Relay",
+  "purpose": "接收任务、分配队列并记录回执，让跨服务交付过程可以回看。",
+  "ranges": [
+    {
+      "key": "receipts",
+      "from": "2026-11-23",
+      "to": "2026-11-30",
+      "baseline": false,
+      "stats": {
+        "changes": 2,
+        "byCategory": {
+          "功能": 1,
+          "修复": 1,
+          "重构": 0,
+          "优化": 0,
+          "维护": 0
+        },
+        "commits": 3
+      },
+      "notes": [
+        "本次采用本地缓存，远端新鲜度未验证。"
+      ],
+      "entries": [
+        {
+          "key": "entry-receipts-1",
+          "category": "功能",
+          "text": "任务回执增加来源队列",
+          "markers": []
+        },
+        {
+          "key": "entry-receipts-2",
+          "category": "修复",
+          "text": "修正重复投递时的状态回显",
+          "markers": []
+        }
+      ]
+    },
+    {
+      "key": "sync",
+      "from": "2026-11-18",
+      "to": "2026-11-22",
+      "baseline": false,
+      "stats": {
+        "changes": 0,
+        "byCategory": {
+          "功能": 0,
+          "修复": 0,
+          "重构": 0,
+          "优化": 0,
+          "维护": 0
+        },
+        "commits": 2
+      },
+      "notes": [
+        "本区间有提交，没有需单列的变更。"
+      ],
+      "entries": []
+    }
+  ]
+}

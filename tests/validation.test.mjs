@@ -6,6 +6,15 @@ import { markdownDestinations, localTarget, runtimeIssues, unreachableMarkdown, 
 import { temporary, write } from './helpers.mjs';
 import { createInstaller, regularFiles, licenseBundleFiles } from '../install.mjs';
 
+test('packaged npm lockfiles recognize only integrity-pinned canonical tarball URLs', () => {
+  const resolved = 'https://registry.npmjs.org/@fixture/alpha/-/alpha-1.2.3.tgz';
+  const lockfile = info => JSON.stringify({lockfileVersion:3,packages:{'node_modules/@fixture/alpha':info}});
+  const metadata = {version:'1.2.3',resolved,integrity:'sha512-'+'A'.repeat(86)+'=='};
+  assert.deepEqual(runtimeIssues(lockfile(metadata),{npmLockfile:true}),[]);
+  assert.ok(runtimeIssues(lockfile(metadata)).length);
+  assert.ok(runtimeIssues(lockfile({...metadata,integrity:''}),{npmLockfile:true}).length);
+  assert.ok(runtimeIssues(lockfile({...metadata,resolved:resolved.replace('1.2.3','2.0.0')}),{npmLockfile:true}).length);
+});
 test('only root material source twins are excluded from Markdown closure; navigation and incoming links remain checked', t => {
   const root = temporary(t);
   const entry = write(path.join(root, 'skills/dev/dev-sample/SKILL.md'), '---\nname: dev-sample\ndescription: 示例任务。\n---\n# 示例\n');

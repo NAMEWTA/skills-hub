@@ -45,7 +45,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 | 分组 | 用途 | 常用入口 |
 | --- | --- | --- |
-| `home` | Home 初始化、项目登记、团队派遣、任务跟踪、知识、历史和项目 Git 变更 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md)、[home-project-changelog](skills/home/home-project-changelog/SKILL.md) |
+| `home` | Home 初始化、项目登记、团队派遣、任务跟踪、知识、历史、项目 Git 变更和静态展示站 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md)、[home-project-changelog](skills/home/home-project-changelog/SKILL.md)、[home-website](skills/home/home-website/SKILL.md) |
 | `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-help](skills/dev/dev-help/SKILL.md)、[dev-workflow](skills/dev/dev-workflow/SKILL.md) |
 | `system` | 主机检查、磁盘清理、代理、软件配置和终端协作 | [system-inspect](skills/system/system-inspect/SKILL.md) |
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |

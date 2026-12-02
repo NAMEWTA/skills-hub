@@ -11,6 +11,14 @@ node scripts/changelog.mjs show --home HOME_ROOT --repo project-a
 
 不传 ID 时列出已有的普通 Markdown 项目 ID。传入时按字节读取目标正文。此路径无需状态、登记、Git 或连接。
 
+## 只读数据边界
+
+按已登记项目生成目录或跨仓视图时，先取 Home 登记的稳定 `repo.id`，再读取 `changelogs/<repo-id>.md`。解除登记后正文可以继续留在磁盘，因此 `show` 枚举出的文件集合可能比当前登记多。没有 Markdown 的登记项目仍可进入目录。
+
+Markdown 是可维护的展示正文。一段包含完整日期标题、区间统计、适用说明以及按类别排列的单行条目。时间归属到段，每个条目保留类别、影响标记和文字。续写从该仓上次成功观测覆盖至本次观测，首次采集和基线按各自的日期规则解释。保留起止相同的多次成功段。旧记录的左端可能只出现在已修订的 Markdown 标题里。[区间日期与统计](git-ranges.md#区间日期) · [正文和标记](writing.md)
+
+候选 JSON 用于核对切片和提交覆盖。`state.json` 保存游标、区间证据和写入恢复信息。静态 JSON、CSV 或 TSV 可以由读者从正文派生。修订展示内容仍回到项目 Markdown，调整既有段落时按原区间核对并保存。[调整已有段落](workflow.md#调整已有段落)
+
 ## 冻结和批量取证
 
 先运行同仓安装的 `home-route`，例如 `node .agents/skills/home-route/scripts/route.mjs --home HOME_ROOT --repo project-a --branch-only`。将对应项目的 JSON 保存为 UTF-8。使用 `--group` 时逐个取 `results` 内的成功对象。仅安装本技能时，可以提供同等现场证据，包括 `status: "resolved"`、`repoId`、`homeRoot`、`actualCheckout`、`commonDir`、`executionHost`、`observedAt`、`identityEvidence` 及 `effectiveFetchUrls`。本地独有的 `identityEvidence` 使用 `type: "local-only"` 和相同 `commonDir`。远端来源使用 `type: "remote"`、`primaryRemote` 和已核实的 `expected.kind`/`expected.identity`，并提供实际 `effectiveFetchUrls` 的 `name`/`url`。工具回读真实 Git 位置和有效 fetch 地址。单有项目名或旧回执不足以建立本次身份。

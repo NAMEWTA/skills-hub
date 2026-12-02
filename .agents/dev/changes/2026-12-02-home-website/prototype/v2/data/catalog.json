@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "projects": [
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "purpose": "为本地工作区建立索引，快速定位分散在不同仓库里的项目和命令。",
+      "ranges": 4,
+      "entries": 15,
+      "data": "projects/atlas.json"
+    },
+    {
+      "id": "beacon",
+      "name": "Beacon",
+      "purpose": "汇集多个服务的运行事件，为每次变更保留可追溯的记录。",
+      "ranges": 3,
+      "entries": 10,
+      "data": "projects/beacon.json"
+    },
+    {
+      "id": "relay",
+      "name": "Relay",
+      "purpose": "接收任务、分配队列并记录回执，让跨服务交付过程可以回看。",
+      "ranges": 2,
+      "entries": 2,
+      "data": "projects/relay.json"
+    },
+    {
+      "id": "folio",
+      "name": "Folio",
+      "purpose": "把分散的写作规范和术语整理成一份可以长期查阅的手册。",
+      "ranges": 1,
+      "entries": 0,
+      "data": "projects/folio.json"
+    },
+    {
+      "id": "atlas-sdk",
+      "name": "Atlas",
+      "purpose": "为工具作者提供读取项目索引的 JavaScript 接口，与同名命令行项目独立维护。",
+      "ranges": 2,
+      "entries": 3,
+      "data": "projects/atlas-sdk.json"
+    },
+    {
+      "id": "quiet",
+      "name": "Quiet",
+      "purpose": "收集值得反复阅读的工程资料，用于团队参考与日常查阅。",
+      "ranges": 0,
+      "entries": 0,
+      "data": "projects/quiet.json"
+    }
+  ]
+}

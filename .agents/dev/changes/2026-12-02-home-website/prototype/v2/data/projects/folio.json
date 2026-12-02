@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "folio",
+  "name": "Folio",
+  "purpose": "把分散的写作规范和术语整理成一份可以长期查阅的手册。",
+  "ranges": [
+    {
+      "key": "baseline",
+      "from": null,
+      "to": "2026-11-26",
+      "baseline": true,
+      "stats": {
+        "changes": 0,
+        "byCategory": {
+          "功能": 0,
+          "修复": 0,
+          "重构": 0,
+          "优化": 0,
+          "维护": 0
+        },
+        "commits": 0
+      },
+      "notes": [
+        "从 2026-11-26 开始记录，之前的变更未回填。"
+      ],
+      "entries": []
+    }
+  ]
+}

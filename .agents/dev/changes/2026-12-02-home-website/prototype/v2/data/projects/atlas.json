@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "id": "atlas",
+  "name": "Atlas",
+  "purpose": "为本地工作区建立索引，快速定位分散在不同仓库里的项目和命令。",
+  "ranges": [
+    {
+      "key": "catalog",
+      "from": "2026-11-30",
+      "to": "2026-12-05",
+      "baseline": false,
+      "stats": {
+        "changes": 9,
+        "byCategory": {
+          "功能": 5,
+          "修复": 2,
+          "重构": 0,
+          "优化": 1,
+          "维护": 1
+        },
+        "commits": 5
+      },
+      "notes": [],
+      "entries": [
+        {
+          "key": "entry-catalog-1",
+          "category": "功能",
+          "text": "项目索引支持按分组筛选",
+          "markers": []
+        },
+        {
+          "key": "entry-catalog-2",
+          "category": "功能",
+          "text": "保留最近访问的项目目录",
+          "markers": []
+        },
+        {
+          "key": "entry-catalog-3",
+          "category": "功能",
+          "text": "允许按项目别名检索工作区",
+          "markers": []
+        },
+        {
+          "key": "entry-catalog-4",
+          "category": "功能",
+          "text": "在项目详情中复制常用命令",
+          "markers": []
+        },
+        {
+          "key": "entry-catalog-5",
+          "category": "功能",
+          "text": "提供项目目录的只读导出",
+          "markers": []
+        },
+        {
+          "key": "entry-catalog-6",
+          "category": "修复",
+          "text": "修正切换工作区时列表滚动位置丢失的问题",
+          "markers": []
+        },
+        {
+          "key": "entry-catalog-7",
+          "category": "修复",
+          "text": "修复筛选后返回目录时跳到首行的问题",
+          "markers": []
+        },
+        {
+          "key": "entry-catalog-8",
+          "category": "优化",
+          "text": "复用多次查询的索引结果",
+          "markers": []
+        },
+        {
+          "key": "entry-catalog-9",
+          "category": "维护",
+          "text": "补充迁移工作区的操作示例",
+          "markers": []
+        }
+      ]
+    },
+    {
+      "key": "paths",
+      "from": "2026-11-30",
+      "to": "2026-12-05",
+      "baseline": false,
+      "stats": {
+        "changes": 2,
+        "byCategory": {
+          "功能": 0,
+          "修复": 1,
+          "重构": 0,
+          "优化": 0,
+          "维护": 1
+        },
+        "commits": 2
+      },
+      "notes": [],
+      "entries": [
+        {
+          "key": "entry-paths-1",
+          "category": "修复",
+          "text": "修复包含空格的路径在 Windows 上打开失败的问题",
+          "markers": []
+        },
+        {
+          "key": "entry-paths-2",
+          "category": "维护",
+          "text": "补充工作区迁移示例",
+          "markers": []
+        }
+      ]
+    },
+    {
+      "key": "preview",
+      "from": "2026-11-20",
+      "to": "2026-11-25",
+      "baseline": false,
+      "stats": {
+        "changes": 2,
+        "byCategory": {
+          "功能": 1,
+          "修复": 0,
+          "重构": 0,
+          "优化": 1,
+          "维护": 0
+        },
+        "commits": 4
+      },
+      "notes": [],
+      "entries": [
+        {
+          "key": "entry-preview-1",
+          "category": "功能",
+          "text": "在项目详情中预览常用命令",
+          "markers": []
+        },
+        {
+          "key": "entry-preview-2",
+          "category": "优化",
+          "text": "缩短重复读取索引时的等待时间",
+          "markers": []
+        }
+      ]
+    },
+    {
+      "key": "aliases",
+      "from": "2026-11-12",
+      "to": "2026-11-19",
+      "baseline": false,
+      "stats": {
+        "changes": 2,
+        "byCategory": {
+          "功能": 1,
+          "修复": 0,
+          "重构": 1,
+          "优化": 0,
+          "维护": 0
+        },
+        "commits": 3
+      },
+      "notes": [],
+      "entries": [
+        {
+          "key": "entry-aliases-1",
+          "category": "功能",
+          "text": "允许为同一项目登记多个别名",
+          "markers": []
+        },
+        {
+          "key": "entry-aliases-2",
+          "category": "重构",
+          "text": "合并目录读取和路径规范化逻辑",
+          "markers": []
+        }
+      ]
+    }
+  ]
+}
