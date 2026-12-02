@@ -7,6 +7,21 @@ import { command, isolatedGitEnvironment, temporary, write } from './helpers.mjs
 
 const canonical = fileURLToPath(new URL('../skills/home/', import.meta.url));
 
+test('activation and migration CLIs run when an ancestor of the script is a directory alias', t => {
+  const root = temporary(t, 'home-cli-alias-');
+  const alias = path.join(root, 'home-skills');
+  fs.symlinkSync(canonical, alias, process.platform === 'win32' ? 'junction' : 'dir');
+  for (const [skill, filename] of [
+    ['home-website', 'activate.mjs'],
+    ['home-project-changelog', 'migrate.mjs'],
+  ]) {
+    const script = path.join(alias, skill, 'scripts', filename);
+    const result = command(process.execPath, [script, '--help']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes(filename), 'Missing command output for '+filename);
+  }
+});
+
 test('selecting the website for installation includes its Git evidence dependencies', t => {
   const home = temporary(t, 'home-website-install-');
   const cli = fileURLToPath(new URL('../install.mjs', import.meta.url));

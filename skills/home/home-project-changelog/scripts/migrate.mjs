@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { digest, isId, requireThat, validateProjectFile, validateState } from './contract.mjs';
 import { parseMarkdown } from './legacy-markdown.mjs';
 import { openStore } from './storage.mjs';
@@ -107,7 +107,13 @@ export function migrate(home, {apply = false, repoIds} = {}) {
   return {status:apply?'migrated':'preview',projects,unpaired};
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+function isDirectInvocation() {
+  if (!process.argv[1]) return false;
+  try { return fs.realpathSync.native(process.argv[1]) === fs.realpathSync.native(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+}
+
+if (isDirectInvocation()) {
   try {
     const {values} = parseArgs({options:{home:{type:'string'},repo:{type:'string',multiple:true},apply:{type:'boolean'},help:{type:'boolean'}}});
     if (values.help) console.log('node scripts/migrate.mjs --home HOME [--repo ID] [--apply]。默认预检，正式转换后保留旧原件。');

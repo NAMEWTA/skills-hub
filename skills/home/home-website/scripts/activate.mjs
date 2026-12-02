@@ -79,7 +79,13 @@ export async function activate(home, title) {
   return {...nodeJson(site,['refresh'],website), website, checked, blocked};
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+function isDirectInvocation() {
+  if (!process.argv[1]) return false;
+  try { return fs.realpathSync.native(process.argv[1]) === fs.realpathSync.native(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+}
+
+if (isDirectInvocation()) {
   try {
     const {values} = parseArgs({options:{home:{type:'string'},title:{type:'string'},help:{type:'boolean'}}});
     if (values.help) console.log('node scripts/activate.mjs --home HOME [--title NAME]');
