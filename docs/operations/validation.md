@@ -78,4 +78,4 @@ ops 安装只更新所选包和 ops 托管导航，项目业务记录、根规�
 
 ## 历史证据
 
-各报告记录当时的版本、环境和结论范围。 [集中验证报告](../../.agents/dev/changes/2026-11-17-doc-cleanup/evidence/ops-validation.md) · [隔离 OpenSSH](../../.agents/dev/changes/2026-11-17-doc-cleanup/evidence/ops-evidence/ssh-2026-11-16.md) · [历史任务查询](../../.agents/dev/changes/2026-11-17-doc-cleanup/evidence/ops-evidence/history-2026-11-16.md) · [恢复与发布边界](../../.agents/dev/changes/2026-11-17-doc-cleanup/evidence/ops-evidence/boundary-2026-11-16.md)
+各报告记录当时的版本、环境和结论范围。 [集中验证报告](../../.agents/dev/archive/changes/implemented/process_2026-11-17-doc-cleanup/evidence/ops-validation.md) · [隔离 OpenSSH](../../.agents/dev/archive/changes/implemented/process_2026-11-17-doc-cleanup/evidence/ops-evidence/ssh-2026-11-16.md) · [历史任务查询](../../.agents/dev/archive/changes/implemented/process_2026-11-17-doc-cleanup/evidence/ops-evidence/history-2026-11-16.md) · [恢复与发布边界](../../.agents/dev/archive/changes/implemented/process_2026-11-17-doc-cleanup/evidence/ops-evidence/boundary-2026-11-16.md)

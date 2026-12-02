@@ -144,7 +144,7 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 | [Git worktree](https://git-scm.com/docs/git-worktree) | 保留 remove、锁、未保存内容和 prune 的真实语义，复用现有只读审计与清理。 |
 | obra/superpowers [using-git-worktrees](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/using-git-worktrees/SKILL.md)、[finishing-a-development-branch](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/finishing-a-development-branch/SKILL.md) | 先识别现有隔离与管理归属，初始化后验证，从目标检出外按归属收尾；不复制额外确认菜单或与本次任务无关的固定流程。 |
 
-逐主机共享预算、未兑现峰值增长、允许新增量为零和 `.agents/dev/context/team/<team_name>.md` 是上述机制在本项目的适配，不是各来源共同制定的标准。v0.1.28 按用户纠正，删除其他阶段方法和帮助中的团队/模型配置转介、默认继承与通用模型选择提醒；保留独立判断、盲评覆盖和资源准入机制。来源证据与未采用事项见[研究记录](.agents/dev/changes/2026-11-24-resource-aware-setup/research.md)。
+逐主机共享预算、未兑现峰值增长、允许新增量为零和 `.agents/dev/context/team/<team_name>.md` 是上述机制在本项目的适配，不是各来源共同制定的标准。v0.1.28 按用户纠正，删除其他阶段方法和帮助中的团队/模型配置转介、默认继承与通用模型选择提醒；保留独立判断、盲评覆盖和资源准入机制。来源证据与未采用事项见[研究记录](.agents/dev/archive/changes/implemented/feature_2026-11-24-resource-aware-setup/research.md)。
 
 v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化技能的提及。环境与资源信息改为直接复用已有记录的有效部分，缺失或过期时依据实际执行主机核对；模板不要求预先建立环境文件。该调整保留资源预留、独立判断、覆盖和工作树回收机制，不改变上游来源版本或已复核对象。
 
@@ -178,7 +178,7 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 | Matt Pocock [to-spec](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/engineering/to-spec/SKILL.md)、[to-tickets](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/engineering/to-tickets/SKILL.md) | 核对完整上下文和独立接手要求；沿用现有负责技能，不新增重复方法。源码定位作为带版本的证据，不把猜测路径固定成需求。 |
 | [OpenSpec 规格驱动 schema](https://github.com/Fission-AI/OpenSpec/blob/0c737dc1b543249b38b0f4716816fcf493d894dd/schemas/spec-driven/schema.yaml)、[设计模板](https://github.com/Fission-AI/OpenSpec/blob/0c737dc1b543249b38b0f4716816fcf493d894dd/schemas/spec-driven/templates/design.md) | 分清问题、行为、设计和任务；只为真实复杂度展开设计，任务附完成验证，阻塞选择如实保留。 |
 
-本次来源核对、当前技能复用关系及裁剪理由见[开发记录](.agents/dev/changes/2026-11-23-dev-issue/source-adaptations.md)。上游没有共同制定这份 Issue 流程；已发布的正文与本地契约如何同步是本项目的维护约定。
+本次来源核对、当前技能复用关系及裁剪理由见[开发记录](.agents/dev/archive/changes/implemented/feature_2026-11-23-dev-issue/source-adaptations.md)。上游没有共同制定这份 Issue 流程；已发布的正文与本地契约如何同步是本项目的维护约定。
 
 ### 上下文交接
 
@@ -188,7 +188,7 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 布局方法适配自 DeepSeek 的 [alignment.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/skills/dsh-client-ui-ux/references/alignment.md) 与 [spacing.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/skills/dsh-client-ui-ux/references/spacing.md)。项目取证、语义别名和落地页转化方法继续适配 Elaya 的设计技能。两项来源及内嵌 taste-skill 的原许可见本页材料表。各文件的采用范围保存在对应材料子清单。
 
-2026-11-29 的[研究记录与固定来源](.agents/dev/changes/2026-11-29-dev-ui-design/source/github-issue-24.md)列出作者、版本、链接和具体取舍。分发包读者可查阅[公开研究与来源索引](https://github.com/NAMEWTA/skills-hub/issues/24)。OpenAI 与 Anthropic 的方法用于对照项目取证与独立评价，Google DESIGN.md、Stitch、Fluent 2 和 Material 用于对照角色与值源。Apple、xAI 与 VoltAgent 的案例用于区分产品任务与品牌风格。Impeccable 和 Vercel 提供页面目的、可达性与复验方面的参考。菜单参考 Floating UI、Radix 与 WAI-ARIA APG。尺寸与对比度按 WCAG 2.2，几何按 Reicon 实现。动效与测量参考 Apple、Fluent、Android、Motion、Chrome、MDN 和 Playwright。上述研究以链接与方法摘要保存；运行包使用本项目的中文方法。极简预设中的视觉比例、字级、间距和延时起点来自用户方案。
+2026-11-29 的[研究记录与固定来源](.agents/dev/archive/changes/implemented/feature_2026-11-29-dev-ui-design/source/github-issue-24.md)列出作者、版本、链接和具体取舍。分发包读者可查阅[公开研究与来源索引](https://github.com/NAMEWTA/skills-hub/issues/24)。OpenAI 与 Anthropic 的方法用于对照项目取证与独立评价，Google DESIGN.md、Stitch、Fluent 2 和 Material 用于对照角色与值源。Apple、xAI 与 VoltAgent 的案例用于区分产品任务与品牌风格。Impeccable 和 Vercel 提供页面目的、可达性与复验方面的参考。菜单参考 Floating UI、Radix 与 WAI-ARIA APG。尺寸与对比度按 WCAG 2.2，几何按 Reicon 实现。动效与测量参考 Apple、Fluent、Android、Motion、Chrome、MDN 和 Playwright。上述研究以链接与方法摘要保存；运行包使用本项目的中文方法。极简预设中的视觉比例、字级、间距和延时起点来自用户方案。
 
 本次分发沿用已有 MIT 许可原件。外部项目仅作研究对照，没有新增复制其实现、字体、图标、品牌资产或网页全文。OpenAI 插件的许可依据为插件清单声明；Vercel 正文的许可依据为 web-interface-guidelines 仓库。固定 Apache-2.0、MIT、Geist OFL 以及品牌素材各自的依据按研究记录区分。
 

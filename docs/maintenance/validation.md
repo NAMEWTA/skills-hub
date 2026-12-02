@@ -67,4 +67,4 @@ ops 的记录工具、真实隔离 SSH 和自然请求验证见[专项指南](..
 
 ## 历史证据
 
-早期的逐次验证结果见[历史验证归档](../../.agents/dev/changes/2026-11-17-doc-cleanup/evidence/validation-history.md)。归档中的工具、数量和发布状态对应各次记录的版本。
+早期的逐次验证结果见[历史验证归档](../../.agents/dev/archive/changes/implemented/process_2026-11-17-doc-cleanup/evidence/validation-history.md)。归档中的工具、数量和发布状态对应各次记录的版本。

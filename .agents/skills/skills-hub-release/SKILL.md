@@ -7,6 +7,8 @@ description: 在 NAMEWTA/skills-hub 仓库执行补丁发布。用户要求 comm
 
 只用于本仓库。用户授权发布后继续执行，不重复询问；只问状态时只读检查，不提交、不打标签、不重跑。以仓库根 `docs/maintenance/release.md`、`.github/workflows/release.yml` 和 `scripts/release.mjs` 为发布契约。
 
+仅要求 commit、push 时，核对授权范围、当前分支和正常推送方向，先检查再提交并回读远端 SHA。版本递增、标签和公开发布按用户明确提出的发布目标执行。普通推送完成后报告提交和远端分支。
+
 ## 提交、打标签与推送
 
 1. 核对当前分支、工作区、暂存内容和远端 main。执行 `git fetch origin --tags`，查 `gh run list -w release.yml`、`gh release list`、`npm view @namewta/skills-hub version --registry=https://registry.npmjs.org/`。从当前包版本增一个补丁版本（例如 `0.1.24` → `0.1.25`）；若版本或远端状态冲突，先查清，不强推或移动标签。

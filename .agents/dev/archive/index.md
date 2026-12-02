@@ -1,0 +1,47 @@
+# Change 归档索引
+
+本索引覆盖 2026-12-02 整理的 41 个 Change，保留原创建日期。每行链接到该 Change 的结果证据。现行做法和仍有价值的取舍从[项目知识](../notes/index.md)进入。
+
+| 原标识 | 主类型 | 归档结果 |
+| --- | --- | --- |
+| 2026-11-11-dev-plan-task-handoffs | feature | 完善任务交接信息、直接前置依赖和验收字段。 [归档记录](changes/implemented/feature_2026-11-11-dev-plan-task-handoffs/verification.md) |
+| 2026-11-11-dev-plan-upstream-alignment | refactor | 按固定上游补齐规划方法，保留对照试验与未采用的路径。 [归档记录](changes/implemented/refactor_2026-11-11-dev-plan-upstream-alignment/verification.md) |
+| 2026-11-15-dev-handoff | feature | 独立交接技能及其接续和安全暂停例证已经交付。 [归档记录](changes/implemented/feature_2026-11-15-dev-handoff/verification.md) |
+| 2026-11-17-dev-prototype | feature | 可交互原型、确认记录、源码证据引用和目录指纹工具已交付。 [归档记录](changes/implemented/feature_2026-11-17-dev-prototype/evidence.md) |
+| 2026-11-17-dev-skill-boundaries | architecture | 核对技能职责、触发条件，以及阶段输入与输出。 [归档记录](changes/implemented/architecture_2026-11-17-dev-skill-boundaries/verification.md) |
+| 2026-11-17-doc-cleanup | process | 更新可读说明与链接，保留较早的运维、校验与发布验证。 [归档记录](changes/implemented/process_2026-11-17-doc-cleanup/verification.md) |
+| 2026-11-17-upstream-dashboard-design | feature | 独立中文运行包及逐项翻译、安装和 PR 验证已交付。 [归档记录](changes/implemented/feature_2026-11-17-upstream-dashboard-design/verification.md) |
+| 2026-11-17-upstream-skills | feature | 独立上游中文技能根、目录发现、CLI 与 TUI 安装已交付。 [归档记录](changes/implemented/feature_2026-11-17-upstream-skills/verification.md) |
+| 2026-11-18-dev-cooperation-rules | process | 规则组、负责人和验证约定按当轮交付保存。 [归档记录](changes/implemented/process_2026-11-18-dev-cooperation-rules/verification.md) |
+| 2026-11-18-dev-program | feature | 跨 Change 编排与依赖驱动的组合验收已交付。 [归档记录](changes/implemented/feature_2026-11-18-dev-program/verification.md) |
+| 2026-11-18-docs-reorganization | process | 新文档结构及仓内导航已交付。 [归档记录](changes/implemented/process_2026-11-18-docs-reorganization/verification.md) |
+| 2026-11-18-herdr-core | feature | 核对命令、并行、接续及文件回执。归档中的具体设定以当时版本为准。 [归档记录](changes/implemented/feature_2026-11-18-herdr-core/verification.md) |
+| 2026-11-19-cli-update | feature | 交互启动查询版本和更新提示已交付。 [归档记录](changes/implemented/feature_2026-11-19-cli-update/verification.md) |
+| 2026-11-19-dev-plan-eval | process | 按约定完成对照评估，候选未达到采用条件，保留当时的运行版。 [归档记录](changes/implemented/process_2026-11-19-dev-plan-eval/review.md) |
+| 2026-11-19-planning-resume | feature | 发布批次内完成规划和批量接续方法；邮件样例的业务实施不属于该方法验收。 [归档记录](changes/implemented/feature_2026-11-19-planning-resume/validation.md) |
+| 2026-11-19-tui-install-tree | feature | 领域折叠、搜索和逐技能选择在真实 Windows 伪终端核对。 [归档记录](changes/implemented/feature_2026-11-19-tui-install-tree/verification.md) |
+| 2026-11-20-dev-worktree-integration | feature | worktree 隔离、集成和审计能力已交付。 [归档记录](changes/implemented/feature_2026-11-20-dev-worktree-integration/verification.md) |
+| 2026-11-20-herdr-acceptance-attachments | process | Herdr 正式 Markdown 回执和临时附件的边界已交付。 [归档记录](changes/implemented/process_2026-11-20-herdr-acceptance-attachments/verification.md) |
+| 2026-11-20-herdr-worker-cleanup | feature | 核对完成 worker 的回收条件，保留阻塞和复用边界的验证。 [归档记录](changes/implemented/feature_2026-11-20-herdr-worker-cleanup/verification.md) |
+| 2026-11-21-dev-plan-tickets | feature | 明确计划与独立票据的文件及依赖契约。 [归档记录](changes/implemented/feature_2026-11-21-dev-plan-tickets/verification.md) |
+| 2026-11-23-cli-startup-version | bug-fix | 补齐启动版本显示和限时查询，回归场景覆盖旧有命令。 [归档记录](changes/implemented/bug-fix_2026-11-23-cli-startup-version/verification.md) |
+| 2026-11-23-dev-collaboration-evidence | process | 按已定范围完成 02–04。独立需求 01 原本即排除，不计入验收。 [归档记录](changes/implemented/process_2026-11-23-dev-collaboration-evidence/evidence.md) |
+| 2026-11-23-dev-issue | feature | 可认领 GitHub Issue 写作方法与独立场景已交付。 [归档记录](changes/implemented/feature_2026-11-23-dev-issue/verification.md) |
+| 2026-11-23-herdr-core-inline | refactor | 入口与资源归属合并，真实命令探针核对启动参数和回执。 [归档记录](changes/implemented/refactor_2026-11-23-herdr-core-inline/verification.md) |
+| 2026-11-23-ops-alias-and-deploy-env | architecture | 运维地址和部署工作根的取舍在指定根落地，按当轮合同验收。 [归档记录](changes/implemented/architecture_2026-11-23-ops-alias-and-deploy-env/verification.md) |
+| 2026-11-24-direct-environment-context | refactor | 阶段技能直接读宿主环境记录，减少前置初始化跳转。 [归档记录](changes/implemented/refactor_2026-11-24-direct-environment-context/evidence.md) |
+| 2026-11-24-explicit-team-context | refactor | 按用户明确要求整理 team 入口和配置提醒。 [归档记录](changes/implemented/refactor_2026-11-24-explicit-team-context/evidence.md) |
+| 2026-11-24-resource-aware-setup | feature | 项目执行能力与容量预算方法已交付并发布。 [归档记录](changes/implemented/feature_2026-11-24-resource-aware-setup/evidence.md) |
+| 2026-11-25-dev-change-source | process | 外部来源快照、材料归属和验证规则已交付。 [归档记录](changes/implemented/process_2026-11-25-dev-change-source/evidence.md) |
+| 2026-11-25-dev-setup-capacity | feature | 执行宿主容量核对及报告方式已合并，并确认关联 Issue 完成。 [归档记录](changes/implemented/feature_2026-11-25-dev-setup-capacity/evidence.md) |
+| 2026-11-25-home-registry-v2 | feature | 登记 v2 与旧登记读取契约已交付并发布。 [归档记录](changes/implemented/feature_2026-11-25-home-registry-v2/evidence.md) |
+| 2026-11-25-home-repo | feature | Home 项目管理及按域安装已合并并发布。 [归档记录](changes/implemented/feature_2026-11-25-home-repo/evidence.md) |
+| 2026-11-26-home-dispatch | feature | 派遣设置、任务跟踪和项目占用按本地验收交付。 [归档记录](changes/implemented/feature_2026-11-26-home-dispatch/evidence.md) |
+| 2026-11-26-home-entry-knowledge | feature | v0.1.36 已交付。维护者在 Issue #21 明确免除 M06 独立 CLI 验收后以 completed 关闭，保留未执行实测的历史。 [归档记录](changes/implemented/feature_2026-11-26-home-entry-knowledge/evidence.md) |
+| 2026-11-26-home-portability | feature | Home Git 跟踪与跨机恢复按隔离项目结果交付。 [归档记录](changes/implemented/feature_2026-11-26-home-portability/evidence.md) |
+| 2026-11-26-materials-upstream-dev-ops-review | process | 固定来源同步、方法研究及 PR #23 中明确选用的改动有对应证据，研究报告中的独立后续建议按原范围保留。 [归档记录](changes/implemented/process_2026-11-26-materials-upstream-dev-ops-review/evidence.md) |
+| 2026-11-27-dev-grill-spec-plan | feature | 决策、规格和计划三份文件契约已交付。 [归档记录](changes/implemented/feature_2026-11-27-dev-grill-spec-plan/evidence.md) |
+| 2026-11-29-dev-ui-design | feature | 设计规范提取、只读审计和授权修复入口已交付。 [归档记录](changes/implemented/feature_2026-11-29-dev-ui-design/evidence.md) |
+| 2026-11-30-ops-deployment-registry-index | architecture | 环境手册、运维 run 和派生索引的归属已落地。 [归档记录](changes/implemented/architecture_2026-11-30-ops-deployment-registry-index/evidence.md) |
+| 2026-12-01-home-project-changelog | feature | 可续写的每仓变更日志和恢复游标已交付并发布。 [归档记录](changes/implemented/feature_2026-12-01-home-project-changelog/evidence.md) |
+| 2026-12-02-home-website | feature | Home 网站技能、用户确认的 V2 体验和本机静态制品已交付。线上发布由实际托管目标决定。 [归档记录](changes/implemented/feature_2026-12-02-home-website/evidence.md) |

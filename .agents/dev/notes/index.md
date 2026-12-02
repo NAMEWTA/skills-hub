@@ -1,0 +1,10 @@
+# skills-hub 项目知识
+
+| 主题 | 何时读取 | 入口 |
+| --- | --- | --- |
+| Home 网站与多仓日志 | 修改数据归属、对外页面、增量刷新或部署层时 | [Home 网站维护脉络](context/home-website.md) |
+| 验收词汇 | 在归档、发布和交接中解释完成、验收或上线时 | [术语表](glossary.md) |
+| Windows 验证、静态制品 | 诊断文件身份、符号链接、浏览器重挂载和 npm 重装时 | [复现与判断方法](errors/verification-and-build.md) |
+| 会话反思 | 调整开发方法或检查本轮采纳的规则时 | [2026-12-02 反思](reflection-2026-12-02.md) |
+
+一次 Change 的历史规格、原型、实施取舍及当次验收从归档索引进入。[Change 归档索引](../archive/index.md)
