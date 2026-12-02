@@ -8,55 +8,78 @@ import { apply, freeze, snapshot as gitSnapshot } from '../skills/home/home-proj
 import { routeRepo } from '../skills/home/home-route/scripts/route.mjs';
 import { inputs } from '../skills/home/home-website/assets/website/scripts/inputs.mjs';
 import { render } from '../skills/home/home-website/assets/website/scripts/render.mjs';
-import { parseMarkdown } from '../skills/home/home-website/assets/website/site/templates/project-logs.mjs';
 import { observationWindows, statistics } from '../skills/home/home-website/assets/website/site/templates/model.mjs';
 
 const init = fileURLToPath(new URL('../skills/home/home-website/scripts/init.mjs',import.meta.url));
 const writeJson = (file, value) => write(file, JSON.stringify(value));
-const log = [
-  '## 2026-11-30 至 2026-12-05', '',
-  '| 变更总数 | 功能 | 修复 | 重构 | 优化 | 维护 | 本次提交 |',
-  '| ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
-  '| 1 | 1 | 0 | 0 | 0 | 0 | 1,289 |', '', '### 功能', '',
-  '- **[安全]** 支持 [说明](https://private.example.invalid/RAW_LINK) 与 <b>普通文字</b>。',
-].join('\n')+'\n';
+const feature = {category:'功能',text:'支持 [说明](https://private.example.invalid/RAW_LINK) 与 <b>普通文字</b>。',markers:['安全']};
+const duplicateRange = {from:'2026-11-30',to:'2026-12-05',commits:1289};
 
-function savedProject(periods) {
+function savedProject(repoId, periods) {
   let previousRangeId = null;
-  const ranges = periods.map(({from,to,commits,kind = 'delta'},index) => {
+  const ranges = periods.map(({from,to,commits,kind = 'delta',legacy = {entries:[feature]}},index) => {
     const rangeId = 'range-'+(index+1);
-    const record = {rangeId,previousRangeId,kind,displayDates:{from,to},stats:{rangeCommitCount:commits},savedAt:'2026-12-06T00:00:00.000Z'};
+    const record = {rangeId,previousRangeId,kind,displayDates:{from,to},legacy,
+      coverage:kind === 'baseline' ? 'not-backfilled' : 'complete',
+      stats:{rangeCommitCount:commits,totalCommitCountAtHead:null},savedAt:'2026-12-06T00:00:00.000Z'};
     previousRangeId = rangeId;
     return record;
   });
-  return {initialization:{},ranges,lastSuccessfulRangeId:previousRangeId};
+  return {schemaVersion:1,repoId,initialization:{},ranges,lastSuccessfulRangeId:previousRangeId};
 }
 
-const duplicateRange = {from:'2026-11-30',to:'2026-12-05',commits:1289};
-
-test('Home website setup preserves changed files, copies missing files, and leaves the registry alone', t => {
+test('Home website setup accepts a title, hydrates an existing source directory and preserves user files', t => {
   const root = temporary(t,'home-website-init-');
   const home = path.join(root,'.agents','home');
   const registry = writeJson(path.join(home,'repos.json'),{formatVersion:2,repos:[]});
   const website = path.join(home,'website');
-  function run() {
-    const r = command(process.execPath,[init,'--home',root]);
+  const data = writeJson(path.join(website,'changelogs/alpha.json'),savedProject('alpha',[duplicateRange]));
+  const dataBytes = fs.readFileSync(data);
+  function run(...options) {
+    const r = command(process.execPath,[init,'--home',root,...options]);
     assert.equal(r.status,0,r.stderr);
     return JSON.parse(r.stdout);
   }
   const original = fs.readFileSync(registry);
-  assert.equal(run().status,'initialized');
+  assert.equal(run('--title','用户站点').status,'initialized');
   const config = path.join(website,'site.config.json');
+  assert.equal(JSON.parse(fs.readFileSync(config,'utf8')).title,'用户站点');
   write(config,'{"title":"用户自己的站","base":"/"}');
   fs.unlinkSync(path.join(website,'site/public/home-assets/start.js'));
-  const second = run();
+  const second = run('--title','尝试另一个名称');
   assert.deepEqual(second.created,['site/public/home-assets/start.js']);
   assert.deepEqual(second.conflicts,['site.config.json']);
   assert.equal(fs.readFileSync(config,'utf8'),'{"title":"用户自己的站","base":"/"}');
   assert.deepEqual(fs.readFileSync(registry),original);
+  assert.deepEqual(fs.readFileSync(data),dataBytes);
 });
 
-test('website requires a registered and saved public project and keeps duplicate date ranges independently addressable', t => {
+test('Home website upgrades the pristine v0.1.49 title with either default or requested name once', t => {
+  const oldConfig = '{\r\n  "title": "Home Atlas",\r\n  "base": "/",\r\n  "scope": "all",\r\n  "overrides": {}\r\n}\r\n';
+  for (const title of [null,'旧站新名称']) {
+    const root = temporary(t,'home-website-upgrade-');
+    const web = path.join(root,'.agents/home/website');
+    function run(...args) {
+      const result = command(process.execPath,[init,'--home',root,...args]);
+      assert.equal(result.status,0,result.stderr);
+      return JSON.parse(result.stdout);
+    }
+    run();
+    const config = write(path.join(web,'site.config.json'),oldConfig);
+    const custom = write(path.join(web,'site/public/home-assets/start.js'),'/* 用户自定义 */\n');
+    const upgraded = run(...(title ? ['--title',title] : []));
+    assert.equal(upgraded.status,'updated');
+    assert.deepEqual(upgraded.updated,['site.config.json']);
+    assert.deepEqual(upgraded.conflicts,['site/public/home-assets/start.js']);
+    assert.equal(JSON.parse(fs.readFileSync(config,'utf8')).title,title ?? 'HomeRepo');
+    assert.match(fs.readFileSync(config,'utf8'),/\r\n/u);
+    assert.equal(fs.readFileSync(custom,'utf8'),'/* 用户自定义 */\n');
+    assert.equal(run('--title','保留既有标题').status,'existing');
+    assert.equal(JSON.parse(fs.readFileSync(config,'utf8')).title,title ?? 'HomeRepo');
+  }
+});
+
+test('website accepts only eligible projects with saved JSON and keeps duplicate date ranges independently addressable', t => {
   const root = temporary(t,'home-website-inputs-');
   const home = path.join(root,'.agents','home');
   const website = path.join(home,'website');
@@ -65,71 +88,91 @@ test('website requires a registered and saved public project and keeps duplicate
   });
   const repos = ['alpha','quiet','private','markdown-only','no-log'].map(id=>({id,purpose:'项目用途',groups:['公开','内部'],localPath:'../private-checkout',remote:''}));
   writeJson(path.join(home,'repos.json'),{formatVersion:1,repos});
-  const logs = path.join(home,'changelogs');
-  write(path.join(logs,'alpha.md'),'# Alpha\n\n'+log+'\n'+log+'\n'+log.replaceAll('2026-12-05','2026-12-06').replace('支持','不匹配段'));
-  write(path.join(logs,'quiet.md'),log.replace('支持','不公开该条'));
-  write(path.join(logs,'private.md'),log);
-  write(path.join(logs,'orphan.md'),log);
-  write(path.join(logs,'markdown-only.md'),log);
-  const projects = Object.fromEntries(['quiet','private','orphan'].map(id=>[id,savedProject([duplicateRange])]));
-  projects.alpha = savedProject([duplicateRange,duplicateRange]);
-  writeJson(path.join(logs,'state.json'),{formatVersion:1,projects});
+  const logs = path.join(website,'changelogs');
+  write(path.join(home,'changelogs/state.json'),'这一文件不可读为 JSON');
+  write(path.join(home,'changelogs/markdown-only.md'),'旧 Markdown');
+  for (const id of ['quiet','private','orphan']) write(path.join(logs,id+'.json'),'排除的文件不可读为 JSON');
+  writeJson(path.join(logs,'alpha.json'),{
+    ...savedProject('alpha',[duplicateRange,duplicateRange]),notes:['缓存路径 ../private-checkout 不公开'],
+  });
   const before = snapshot(home);
-  const {model,excluded,warnings} = inputs(website);
+  const {model,excluded,warnings,needsGeneration} = inputs(website);
   assert.deepEqual(snapshot(home),before);
   assert.equal(model.base,'/portfolio/');
   assert.deepEqual(model.projects.map(p=>[p.id,p.groups,p.periods.length]),[['alpha',['公开'],2]]);
   assert.deepEqual(excluded,[{id:'quiet',reason:'changelog-disabled'},{id:'private',reason:'hidden'},
-    {id:'markdown-only',reason:'no-state'},{id:'no-log',reason:'no-state'}]);
-  assert.match(warnings.join('\n'),/未匹配的日期段/u);
+    {id:'markdown-only',reason:'no-changelog'},{id:'no-log',reason:'no-changelog'}]);
+  assert.deepEqual(needsGeneration, ['markdown-only','no-log'].map(id=>({id,source:'.agents/home/website/changelogs/'+id+'.json',reason:'missing'})));
+  assert.match(warnings.join('\n'),/历史区间/u);
   assert.match(model.projects[0].periods[0].items[0][1],/支持 说明 与 <b>普通文字<\/b>。/u);
   assert.equal(model.projects[0].periods[0].commits,1289);
   assert.deepEqual(model.projects[0].periods[0].items[0][2],['安全']);
   assert.deepEqual(model.projects[0].periods.map(period=>period.key),['2026-11-30_2026-12-05-2','2026-11-30_2026-12-05-1']);
-  assert.equal(model.projects[0].periods[1].key,parseMarkdown(log).periods[0].key);
-  assert.doesNotMatch(JSON.stringify(model),/RAW_LINK|private-checkout|内部|不匹配段/u);
+  assert.doesNotMatch(JSON.stringify(model),/RAW_LINK|private-checkout|内部|旧 Markdown/u);
 });
 
-test('website rejects pending, missing, ambiguous and unverifiable successful inputs', t => {
+test('website classifies missing projects and rejects empty, malformed or unverifiable sources', t => {
   const root = temporary(t,'home-website-incomplete-');
   const home = path.join(root,'.agents','home'), website = path.join(home,'website');
-  const logs = path.join(home,'changelogs'), state = path.join(logs,'state.json');
-  const doc = path.join(logs,'alpha.md');
+  const doc = path.join(website,'changelogs','alpha.json');
   writeJson(path.join(website,'site.config.json'),{title:'站点',base:'/'});
   writeJson(path.join(home,'repos.json'),{formatVersion:2,repos:[{id:'alpha',purpose:'项目用途'}]});
   assert.deepEqual(inputs(website).model.projects,[]);
-  const save = project => writeJson(state,{formatVersion:1,projects:{alpha:project}});
-  const saved = savedProject([duplicateRange]);
-  save({...savedProject([]),pending:{}});
+  const saved = savedProject('alpha',[duplicateRange]);
+  writeJson(doc,savedProject('alpha',[]));
+  assert.throws(()=>inputs(website), /alpha.*项目 JSON/u);
+  writeJson(doc,{...saved,pending:{}});
   assert.throws(()=>inputs(website), /alpha.*待确认/u);
-  save({...saved,pending:{}});
-  assert.throws(()=>inputs(website), /alpha.*待确认/u);
-  save(saved);
-  assert.throws(()=>inputs(website), /alpha.*正文缺失/u);
-  write(doc,log+'\n'+log);
-  assert.throws(()=>inputs(website), /alpha.*多种配对/u);
-  write(doc,log.replace('1,289','1,288'));
-  assert.throws(()=>inputs(website), /alpha.*无法核对/u);
-  write(doc,log.replace('| 1 | 1 |','| 2 | 1 |'));
-  assert.throws(()=>inputs(website), /alpha.*无法核对/u);
-  write(doc,log);
+  writeJson(doc,{...saved,repoId:'beta'});
+  assert.throws(()=>inputs(website), /alpha.*项目 JSON/u);
+  writeJson(doc,savedProject('alpha',[{...duplicateRange,legacy:{entries:[feature],added:2}}]));
+  assert.throws(()=>inputs(website), /alpha.*历史补记/u);
+  const ranges = [{...saved.ranges[0],legacy:undefined,ledger:{version:1,commitMonths:{'2026-12':1},tasks:[]}}];
+  writeJson(doc,{...saved,ranges});
+  assert.throws(()=>inputs(website), /alpha.*任务明细/u);
+  writeJson(doc,saved);
   assert.deepEqual(inputs(website).model.projects.map(p=>p.id),['alpha']);
-  write(state,'{"formatVersion":1,');
-  assert.throws(()=>inputs(website), /state.json.*UTF-8 JSON/u);
+  write(doc,'{"schemaVersion":1,');
+  assert.throws(()=>inputs(website), /alpha.json.*UTF-8 JSON/u);
+});
+
+test('sources lists generation targets and refresh protects previously published eligible projects', t => {
+  const root = temporary(t,'home-website-source-cli-');
+  assert.equal(command(process.execPath,[init,'--home',root]).status,0);
+  const home = path.join(root,'.agents','home'), website = path.join(home,'website');
+  const program = path.join(website,'scripts/site.mjs');
+  const source = '.agents/home/website/changelogs/alpha.json';
+  const config = path.join(website,'site.config.json');
+  assert.equal(JSON.parse(fs.readFileSync(config,'utf8')).title,'HomeRepo');
+  writeJson(config,{title:'站点',base:'/',projectIds:['alpha']});
+  writeJson(path.join(home,'repos.json'),{formatVersion:2,repos:['alpha','beta'].map(id=>({id,purpose:'项目用途'}))});
+  writeJson(path.join(website,'dist/data/catalog.json'),{projects:['alpha','beta'].map(id=>({id,ranges:1}))});
+  const manifest = snapshot(path.join(website,'dist'));
+  const list = command(process.execPath,[program,'sources']);
+  assert.equal(list.status,0,list.stderr);
+  assert.deepEqual(JSON.parse(list.stdout).needsGeneration,[{id:'alpha',source,reason:'missing'}]);
+  assert.deepEqual(JSON.parse(list.stdout).excluded,[{id:'alpha',reason:'no-changelog'},{id:'beta',reason:'outside-scope'}]);
+  const refresh = command(process.execPath,[program,'refresh']);
+  assert.equal(refresh.status,1,refresh.stderr);
+  assert.match(JSON.parse(refresh.stderr).message,/已构建的项目缺少成功日志/u);
+  assert.deepEqual(snapshot(path.join(website,'dist')),manifest);
+  writeJson(config,{title:'站点',base:'/',projectIds:['alpha'],overrides:{alpha:{hidden:true}}});
+  const hidden = command(process.execPath,[program,'sources']);
+  assert.deepEqual(JSON.parse(hidden.stdout).needsGeneration,[]);
+  const permitted = command(process.execPath,[program,'refresh']);
+  assert.match(JSON.parse(permitted.stderr).message,/网站尚未安装依赖/u);
+  writeJson(config,{title:'站点',base:'/',projectIds:[]});
+  assert.deepEqual(inputs(website).model.projects,[]);
+  assert.deepEqual(inputs(website).excluded,['alpha','beta'].map(id=>({id,reason:'outside-scope'})));
 });
 
 test('observation windows keep original ranges and summarize verified additions and zero separately', () => {
-  const withAdded = value => log.replace('| 本次提交 |','| 本次提交 | 新增 |')
-    .replace('| ---: | ---: | ---: | ---: | ---: | ---: | ---: |', '| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
-    .replace('| 1,289 |', '| 1,289 | '+value+' |');
-  const early = parseMarkdown(withAdded(1).replaceAll('2026-12-05','2026-12-01')).periods[0];
-  const later = parseMarkdown(log+'\n'+log).periods;
-  const zero = parseMarkdown(log.replace(/^## .+$/mu,'## 2026-12-04').split('###')[0]
-    .replace('| 1 | 1 |','| 0 | 0 |').replace('1,289','0')+'从 2026-12-04 建立基线。\n').periods[0];
-  assert.equal(parseMarkdown(withAdded(2)).periods[0].verified,false);
-  assert.equal(early.added,1);
-  assert.equal(later[0].added,null);
-  assert.equal(zero.added,0);
+  const period = ({from,to,commits,added,baseline = false}) => ({
+    from,to,commits,added,baseline,items:baseline ? [] : [['功能','新增任务',[]]],
+  });
+  const early = period({...duplicateRange,to:'2026-12-01',added:1});
+  const later = [period({...duplicateRange,added:null}),period({...duplicateRange,added:null})];
+  const zero = period({from:null,to:'2026-12-04',commits:0,added:0,baseline:true});
   const alpha = {id:'alpha',periods:[...later,early]}, beta = {id:'beta',periods:[early]};
   const first = observationWindows([alpha,beta]);
   const inserted = observationWindows([alpha,beta,{id:'base',periods:[zero]}]);
@@ -143,6 +186,8 @@ test('observation windows keep original ranges and summarize verified additions 
     changes:3,commits:3867,byCategory:{'功能':3,'修复':0,'重构':0,'优化':0,'维护':0},added:null,
   });
 });
+
+
 
 test('website renders page-relative assets and preserves prefixed HTTP links', async t => {
   const root = temporary(t,'home-website-assets-');
@@ -220,19 +265,28 @@ test('real Git tasks feed the public monthly ledger while cards use the reposito
     assert.match(html(route),/创建数据集/u);
     assert.match(html(route),/编辑数据集名称/u);
     assert.ok(html(route).includes('#'+task.key));
-    assert.doesNotMatch(html(route),/<details\b/u);
   }
   assert.ok(html('projects/datasets/changelog').includes('id="'+task.key+'"'));
   for (const bytes of expectedData.values()) {
     for (const oid of plan.commits) assert.ok(!bytes.includes(oid));
   }
-  const md = path.join(home,'.agents/home/changelogs/datasets.md');
-  const before = fs.readFileSync(md,'utf8');
-  write(md,'---\nprivate: INTERNAL_METADATA\n---\n'+before+'\n- 人工附注\n<!-- PRIVATE comment\n## 2099-01-01\n-->\n');
+  const doc = path.join(home,'.agents/home/website/changelogs/datasets.json');
+  const data = JSON.parse(fs.readFileSync(doc,'utf8'));
+  const range = data.ranges[0];
+  const originalTask = range.ledger.tasks.find(entry=>entry.text === '编辑数据集名称');
+  originalTask.text = '更换数据集显示名称';
+  range.notes = ['人工附注（'+base+'）'];
+  data.notes = ['项目补记'];
+  writeJson(doc,data);
   const annotated = inputs(website).model.projects[0];
   assert.equal(annotated.stats.changes,3);
-  assert.ok(annotated.periods[0].notes.includes('- 人工附注'));
-  assert.doesNotMatch(JSON.stringify(annotated),/PRIVATE|INTERNAL_METADATA|2099-01-01/u);
-  write(md,before.replace('编辑数据集名称','重复统计同一任务'));
-  assert.throws(()=>inputs(website),/任务明细与成功记录不一致/u);
+  assert.ok(annotated.periods[0].notes.includes('人工附注（〔提交标识〕）'));
+  assert.equal(annotated.legacy,'项目补记');
+  const rebuilt = render(website,path.join(root,'rebuilt'),{...model,projects:[annotated]});
+  for (const artifact of ['data/projects/datasets.json','home-assets/search-index.js']) {
+    const contents = rebuilt.expectedData.get(artifact);
+    assert.match(contents,/更换数据集显示名称/u);
+    assert.match(contents,/人工附注/u);
+    assert.doesNotMatch(contents,/编辑数据集名称/u);
+  }
 });

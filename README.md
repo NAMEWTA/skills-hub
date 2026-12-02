@@ -19,6 +19,9 @@ npx @namewta/skills-hub install --domain dev
 # 构建、运营和管理个人 Home Repo
 npx @namewta/skills-hub install --domain home
 
+# 从项目 Git 日志生成可离线浏览的静态站，自动安装日志和路由技能
+npx @namewta/skills-hub install --skill home-website
+
 # 单独安装 Issue 撰写与维护技能
 npx @namewta/skills-hub install --skill dev-issue
 

@@ -2,7 +2,7 @@
 
 ## 有界只读检查
 
-从用户实际问题选择范围，读取有关 Home 记录。工具只递归 Home 自己的 `.agents/home/` 普通 Markdown 做结构链接检查，不跟随数据目录 symlink，不读取链接指向的项目正文。超过单文件 1 MiB 的资料报告未检查。一次结构遍历最多读取 2000 个 Markdown、总计 8 MiB，深度 10、目录 1000 个；达到预算时返回 complete: false 与具体未覆盖项，不把截断后没看到问题当没有问题。
+从用户实际问题选择范围，读取有关 Home 记录。工具在 `.agents/home/` 检查普通 Markdown 的链接和项目日志 JSON 的结构。数据目录符号链接只报告路径，网站的 `node_modules/`、`dist/`、`.cache/` 和刷新锁跳过。单文件超过 1 MiB 时报告未检查。结构遍历最多读取 2000 个文件、总计 8 MiB，深度 10、目录 1000 个。达到预算时返回 `complete: false` 和具体未覆盖项。
 
 对 Home 外的 Markdown 指针只记录为外部入口，不能用文件存在或摘要替代项目证据。项目路径/身份按 `home-route` 取得，只检查登记范围，不遍历磁盘发现项目。技术事实或当前代码关系由项目当地 Agent 返回。
 
@@ -26,7 +26,7 @@
 | profile/preferences、派遣方式或 team 的配置引用失效 | 核对配置 owner 与实际相对引用 | home-setup |
 | notes、inbox、exclusions 的断链 | 只报路径与影响，不判结论真假 | home-knowledge |
 | history/归档的断链或接续线索缺失 | 只报结构；时间、去重与语义回查交 owner | home-history |
-| 项目变更日志的断链、异常路径、损坏状态或 pending | 检查文件类型、状态版本及成功记录引用，由日志技能复核完整记录和字节摘要。日志目录可缺省 | home-project-changelog |
+| 项目日志文件异常、写入锁或旧目录 | 检查 `website/changelogs/<repo-id>.json` 的文件类型、版本、项目身份和成功区间引用。发现旧 `changelogs/` 时提示由日志技能核对并迁移。日志目录可缺省 | home-project-changelog |
 | relations 证据引用不可达 | 报结构位置；当前关系由项目取得新证据 | home-map |
 | coordination 主题目录引用缺失或待重建的状态视图 | 核对编号文件与原件，不用旧视图推断派遣状态 | home-tasks |
 | 旧协调页引用缺失或责任入口不清 | 核对当前目标与直接负责人入口 | home-workflow |

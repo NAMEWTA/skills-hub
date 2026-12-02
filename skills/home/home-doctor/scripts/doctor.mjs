@@ -9,7 +9,8 @@ const sha = text => `sha256:${createHash('sha256').update(text).digest('hex')}`;
 const stat = filename => { try { return fs.lstatSync(filename); } catch (error) { if (error.code === 'ENOENT') return null; throw error; } };
 function owner(relative) {
   if (['.agents/home/AGENTS.md', '.agents/home/SOUL.md'].includes(relative)) return 'home-knowledge';
-  if (/^\.agents\/home\/changelogs(?:\/|$)/u.test(relative)) return 'home-project-changelog';
+  if (/^\.agents\/home\/(?:website\/)?changelogs(?:\/|$)/u.test(relative)) return 'home-project-changelog';
+  if (/^\.agents\/home\/website(?:\/|$)/u.test(relative)) return 'home-website';
   if (relative.includes('/coordination/')) return /\/coordination\/\d{4}-\d{2}-\d{2}-[^/]+\//u.test(relative) ? 'home-tasks' : 'home-workflow';
   if (/(?:^|\/)history(?:\/|$)/u.test(relative)) return 'home-history';
   if (/(?:^|\/)(?:notes|inbox)(?:\/|$)/u.test(relative) || relative.endsWith('exclusions.md')) return 'home-knowledge';
@@ -43,7 +44,7 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
   if (!fs.statSync(homeRoot).isDirectory()) throw new Error('Home 根必须是已有目录。');
   for (const value of [maxFiles, maxBytes, maxDepth]) if (!Number.isSafeInteger(value) || value < 1) throw new Error('检查预算必须是正整数。');
   const domainRoot = path.join(homeRoot, '.agents/home');
-  const findings = [], checked = { markdownFiles: 0, localLinks: 0, externalPointers: 0, requestedSkills: requiredSkills.length, bytes: 0, directories: 0 };
+  const findings = [], checked = { markdownFiles: 0, changelogFiles: 0, localLinks: 0, externalPointers: 0, requestedSkills: requiredSkills.length, bytes: 0, directories: 0 };
   let complete = true;
   const add = (severity, code, target, method, message) => findings.push({ severity, code, path: path.relative(homeRoot, target).split(path.sep).join('/'), owner: method, message });
   const readable = (filename, method) => {
@@ -124,61 +125,90 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
     if (!mapText.startsWith('<!-- home-setup:generated repos map v1 -->')) add('warning', 'MAP_UNMANAGED', mapFile, 'home-setup', '已有手写地图；保留原件，由 setup 按授权接入，不能直接覆盖。');
     else if (registryText === null || !mapText.includes(`<!-- registry-revision: ${sha(registryText)} -->`)) add('warning', 'MAP_SOURCE_STALE', mapFile, 'home-setup', '地图标记与当前登记真源不同；核对后重建，不刷新项目事实时间。');
   }
-  const changelogs = path.join(domainRoot, 'changelogs');
   const changelogMethod = 'home-project-changelog';
-  const changelogDirectory = stat(changelogs);
-  if (changelogDirectory && !changelogDirectory.isDirectory() && !changelogDirectory.isSymbolicLink()) {
+  const website = path.join(domainRoot, 'website');
+  const websiteDirectory = stat(website);
+  const changelogs = path.join(website, 'changelogs');
+  const legacyLogs = path.join(domainRoot, 'changelogs');
+  if (stat(legacyLogs)) {
+    add('warning', 'CHANGELOG_MIGRATION_REQUIRED', legacyLogs, changelogMethod,
+      '发现旧日志路径。请用日志技能核对原件并迁到 website/changelogs/<项目 ID>.json。');
+  }
+  if (websiteDirectory && !websiteDirectory.isDirectory()) {
+    add('error', 'WEBSITE_PATH', website, 'home-website', '网站需要同仓普通目录。');
+  }
+  const changelogDirectory = websiteDirectory?.isDirectory() ? stat(changelogs) : null;
+  if (changelogDirectory && !changelogDirectory.isDirectory()) {
     add('error', 'CHANGELOG_PATH', changelogs, changelogMethod, '项目日志需要同仓普通目录。');
   }
-  if (changelogDirectory?.isDirectory() && !changelogDirectory.isSymbolicLink()) {
-    const stateFile = path.join(changelogs, 'state.json');
-    const text = readable(stateFile, changelogMethod);
-    let projects = !stat(stateFile) ? {} : null;
-    if (text !== null) {
-      try {
-        const state = JSON.parse(text);
-        if (state?.formatVersion !== 1 || !state.projects || typeof state.projects !== 'object' || Array.isArray(state.projects)) throw new Error('shape');
-        for (const [id, project] of Object.entries(state.projects)) {
-          if (!/^[a-z0-9][a-z0-9-]*$/u.test(id) || !Array.isArray(project?.ranges)
-            || project.lastSuccessfulRangeId !== (project.ranges.at(-1)?.rangeId ?? null)
-            || project.ranges.some(range => !/^[a-f0-9]{64}$/u.test(range?.rangeId))
-            || (!project.lastSuccessfulRangeId && !project.pending)) throw new Error('project state');
-        }
-        projects = state.projects;
-      } catch {
-        add('error', 'CHANGELOG_STATE_FORMAT', stateFile, changelogMethod, '项目日志状态的版本或成功引用无效，由日志技能核对完整状态。');
-      }
-    }
-    if (projects) {
-      for (const [id, project] of Object.entries(projects)) {
-        const document = path.join(changelogs, `${id}.md`);
-        if (project.pending) add('warning', 'CHANGELOG_PENDING', stateFile, changelogMethod, `${id} 存在待恢复写入。`);
-        else if (!stat(document)) add('error', 'CHANGELOG_DOCUMENT_MISSING', document, changelogMethod, '已保存的项目范围缺少对应 Markdown。');
-      }
-    }
+  if (changelogDirectory?.isDirectory()) {
+    const registered = registry && new Set(registry.repos.map(repo => repo.id));
     for (const item of fs.readdirSync(changelogs, { withFileTypes: true })) {
-      if (!/^[a-z0-9][a-z0-9-]*\.md$/u.test(item.name) || item.isSymbolicLink()) continue;
-      const document = path.join(changelogs, item.name);
-      if (!item.isFile()) add('warning', 'NONREGULAR_FILE', document, changelogMethod, '项目日志需要普通 Markdown 文件。');
-      else if (projects && !Object.hasOwn(projects, item.name.slice(0, -3))) {
-        add('warning', 'CHANGELOG_STATE_MISSING', document, changelogMethod, '展示日志缺少项目状态，交日志技能恢复或按明确意图接管。');
+      const filename = path.join(changelogs, item.name);
+      if (/^\.[a-z0-9][a-z0-9-]*\.lock$/u.test(item.name)) {
+        add('info', 'CHANGELOG_WRITE_LOCK', filename, changelogMethod, '存在项目写入锁。日志技能可检查当前保存或中断状态。');
+        continue;
+      }
+      if (!item.name.endsWith('.json')) continue;
+      const id = item.name.slice(0, -5);
+      if (!/^[a-z0-9][a-z0-9-]*$/u.test(id) || /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/u.test(id)) {
+        add('warning', 'CHANGELOG_FILENAME', filename, changelogMethod, '项目日志文件名需要使用稳定项目 ID。');
+        continue;
+      }
+      const entry = stat(filename);
+      if (!entry) continue;
+      if (checked.markdownFiles + checked.changelogFiles >= maxFiles || checked.bytes + entry.size > maxBytes) {
+        complete = false;
+        add('warning', 'SCAN_LIMIT', filename, changelogMethod, '项目 JSON 超过本次文件或总读取量预算。');
+        break;
+      }
+      let text;
+      try { text = readable(filename, changelogMethod); }
+      catch (error) {
+        complete = false;
+        add('error', 'CHANGELOG_UNREADABLE', filename, changelogMethod, '无法读取项目 JSON：'+(error.code ?? '读取失败')+'。');
+        continue;
+      }
+      if (text === null) continue;
+      checked.changelogFiles += 1;
+      checked.bytes += Buffer.byteLength(text);
+      try {
+        const project = JSON.parse(text.replace(/^\uFEFF/u, ''));
+        if (project?.schemaVersion !== 1 || project.repoId !== id || !Array.isArray(project.ranges) || !project.ranges.length
+          || project.lastSuccessfulRangeId !== project.ranges.at(-1)?.rangeId || Object.hasOwn(project, 'pending')) throw new Error('shape');
+        const seen = new Set();
+        let previous = null;
+        for (const range of project.ranges) {
+          if (!/^[a-f0-9]{64}$/u.test(range?.rangeId) || seen.has(range.rangeId) || range.previousRangeId !== previous
+            || Object.hasOwn(range, 'ledger') === Object.hasOwn(range, 'legacy')) throw new Error('ranges');
+          seen.add(range.rangeId);
+          previous = range.rangeId;
+        }
+        if (registered && !registered.has(id)) {
+          add('info', 'CHANGELOG_UNREGISTERED', filename, changelogMethod, '项目当前未登记，日志仍保存在 Home。');
+        }
+      } catch {
+        add('error', 'CHANGELOG_PROJECT_FORMAT', filename, changelogMethod, '项目 JSON 的版本、身份或成功区间结构无效，由日志技能完整核对。');
       }
     }
   }
+
   const scan = (directory, depth = 0) => {
     if (!complete) return;
     if (depth > maxDepth || ++checked.directories > 1000) { complete = false; add('warning', 'SCAN_LIMIT', directory, owner(path.relative(homeRoot, directory).split(path.sep).join('/')), '目录范围超过检查预算；未扫描部分仍需按实际问题查询。'); return; }
     for (const name of fs.readdirSync(directory).sort()) {
       if (!complete) break;
       const filename = path.join(directory, name);
-      const entry = fs.lstatSync(filename);
       const relative = path.relative(homeRoot, filename).split(path.sep).join('/');
+      if (filename === changelogs || filename === legacyLogs ||
+        directory === website && ['node_modules', 'dist', '.cache', '.refresh.lock'].includes(name)) continue;
+      const entry = fs.lstatSync(filename);
       const method = owner(relative);
       if (filename === entryFile && navigationText === null) continue;
       if (entry.isSymbolicLink()) { add('warning', 'LINKED_HOME_DATA', filename, method, '未递归读取链接目标；先确认是否仍是同仓权威资料。'); continue; }
       if (entry.isDirectory()) { scan(filename, depth + 1); continue; }
       if (!entry.isFile() || !name.endsWith('.md')) continue;
-      if (checked.markdownFiles >= maxFiles || checked.bytes + entry.size > maxBytes) { complete = false; add('warning', 'SCAN_LIMIT', filename, method, '文件或总读取量超过检查预算；未扫描部分不视为健康。'); break; }
+      if (checked.markdownFiles + checked.changelogFiles >= maxFiles || checked.bytes + entry.size > maxBytes) { complete = false; add('warning', 'SCAN_LIMIT', filename, method, '文件或总读取量超过检查预算；未扫描部分不视为健康。'); break; }
       const content = filename === entryFile ? navigationText : readable(filename, method);
       if (content === null) continue;
       checked.markdownFiles += 1;
@@ -231,8 +261,8 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
   return {
     status: findings.some(item => item.severity === 'error') ? 'issues' : findings.some(item => item.severity === 'warning') ? 'attention' : 'clear-within-scope',
     homeRoot, checked, complete, findings,
-    scope: '仅 Home 结构、生成地图来源标记与明确要求的本地技能入口；没有读取项目知识、检验知识语义、核实 Git 身份、验证 CLI 发现或 Agent 就绪。',
-    next: '登记与地图的完整校验交 home-setup，项目身份交 home-route，变更日志状态交 home-project-changelog。知识、历史与派遣恢复继续由各 owner 负责。',
+    scope: '仅 Home 结构、项目日志 JSON、生成地图来源标记与明确要求的本地技能入口；没有读取项目知识、检验知识语义、核实 Git 身份、验证 CLI 发现或 Agent 就绪。',
+    next: '登记与地图的完整校验交 home-setup，项目身份交 home-route，项目日志校验或迁移交 home-project-changelog。知识、历史与派遣恢复继续由各 owner 负责。',
   };
 }
 

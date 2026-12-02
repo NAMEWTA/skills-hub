@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "repoId": "project-a",
+  "initialization": {
+    "mode": "full-history",
+    "base": null
+  },
+  "lastSuccessfulRangeId": "897b6594571273d95639ae5fc16b28212289d8a56dd15633a915904ca86336f4",
+  "ranges": [
+    {
+      "kind": "full-history",
+      "sourceIdentity": "github.com/example/project-a",
+      "tracking": {
+        "kind": "remote-branch",
+        "remote": "origin",
+        "ref": "refs/heads/main"
+      },
+      "initialization": {
+        "mode": "full-history",
+        "base": null
+      },
+      "freshness": "remote-observed",
+      "coverage": "complete",
+      "previousRangeId": null,
+      "from": null,
+      "to": {
+        "commit": "000000000000000000000000000000000000000c",
+        "committedAt": "2026-11-16T10:00:00+08:00",
+        "observedAt": "2026-11-28T10:00:00+08:00"
+      },
+      "firstCommitAt": "2025-08-04T11:00:00+08:00",
+      "displayDates": {
+        "from": "2025-08-04",
+        "to": "2026-11-28",
+        "timezone": "Asia/Taipei"
+      },
+      "stats": {
+        "totalCommitCountAtHead": 12,
+        "rangeCommitCount": 12,
+        "linesAdded": 286,
+        "linesDeleted": 0,
+        "lineMetricScope": "all-git-text-files",
+        "unavailable": {}
+      },
+      "generatedAt": "2026-11-28T10:20:00+08:00",
+      "savedAt": "2026-11-28T10:21:00+08:00",
+      "legacy": {
+        "entries": [
+          {
+            "category": "功能",
+            "text": "提供客户账单查询入口",
+            "markers": []
+          },
+          {
+            "category": "功能",
+            "text": "按当前筛选条件导出账单",
+            "markers": []
+          }
+        ],
+        "added": null
+      },
+      "notes": [
+        "从早期日志迁入，保留可确认的功能条目。"
+      ],
+      "rangeId": "1b4860d8478da872bce4bdd8db816a3880c294d99f9dc31868026e6c5dcd8b5d"
+    },
+    {
+      "kind": "delta",
+      "sourceIdentity": "github.com/example/project-a",
+      "tracking": {
+        "kind": "remote-branch",
+        "remote": "origin",
+        "ref": "refs/heads/main"
+      },
+      "initialization": {
+        "mode": "full-history",
+        "base": null
+      },
+      "freshness": "remote-observed",
+      "coverage": "complete",
+      "previousRangeId": "1b4860d8478da872bce4bdd8db816a3880c294d99f9dc31868026e6c5dcd8b5d",
+      "from": {
+        "commit": "000000000000000000000000000000000000000c",
+        "committedAt": "2026-11-16T10:00:00+08:00",
+        "observedAt": "2026-11-28T10:00:00+08:00"
+      },
+      "to": {
+        "commit": "0000000000000000000000000000000000000015",
+        "committedAt": "2026-12-01T10:00:00+08:00",
+        "observedAt": "2026-12-01T15:00:00+08:00"
+      },
+      "displayDates": {
+        "from": "2026-11-28",
+        "to": "2026-12-01",
+        "timezone": "Asia/Taipei"
+      },
+      "stats": {
+        "totalCommitCountAtHead": 21,
+        "rangeCommitCount": 9,
+        "linesAdded": 92,
+        "linesDeleted": 18,
+        "lineMetricScope": "all-git-text-files",
+        "unavailable": {}
+      },
+      "generatedAt": "2026-12-01T15:20:00+08:00",
+      "savedAt": "2026-12-01T15:21:00+08:00",
+      "rangeId": "897b6594571273d95639ae5fc16b28212289d8a56dd15633a915904ca86336f4",
+      "ledger": {
+        "version": 1,
+        "commitMonths": {
+          "2026-11": 6,
+          "2026-12": 3
+        },
+        "tasks": [
+          {
+            "id": "task-a851a85ce3d13596",
+            "category": "功能",
+            "area": "数据集",
+            "text": "创建数据集",
+            "date": "2026-12-01",
+            "markers": [],
+            "commits": [
+              "0000000000000000000000000000000000000014"
+            ],
+            "deliveredBy": "0000000000000000000000000000000000000014",
+            "added": true
+          },
+          {
+            "id": "task-14dab0f99a092f6a",
+            "category": "功能",
+            "area": "数据集",
+            "text": "编辑已有数据集的名称",
+            "date": "2026-12-01",
+            "markers": [],
+            "commits": [
+              "0000000000000000000000000000000000000015"
+            ],
+            "deliveredBy": "0000000000000000000000000000000000000015",
+            "added": true
+          },
+          {
+            "id": "task-48e460e825df0802",
+            "category": "修复",
+            "area": "申请表",
+            "text": "必填项为空时阻止提交申请",
+            "date": "2026-11-30",
+            "markers": [],
+            "commits": [
+              "0000000000000000000000000000000000000012"
+            ],
+            "deliveredBy": "0000000000000000000000000000000000000012"
+          },
+          {
+            "id": "task-8405abf998ffdd86",
+            "category": "重构",
+            "area": "项目设置",
+            "text": "将业务配置的读写集中到同一接口",
+            "date": "2026-11-29",
+            "markers": [],
+            "commits": [
+              "0000000000000000000000000000000000000010"
+            ],
+            "deliveredBy": "0000000000000000000000000000000000000010"
+          },
+          {
+            "id": "task-b0f5d0a0b5377b88",
+            "category": "优化",
+            "area": "客户目录",
+            "text": "合并同一客户的重复目录查询",
+            "date": "2026-11-28",
+            "markers": [],
+            "commits": [
+              "000000000000000000000000000000000000000d"
+            ],
+            "deliveredBy": "000000000000000000000000000000000000000d",
+            "relatedCommits": [
+              "000000000000000000000000000000000000000c"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "displayName": "项目 A",
+  "notes": [
+    "范围与统计以所选主分支的冻结节点为准。"
+  ]
+}

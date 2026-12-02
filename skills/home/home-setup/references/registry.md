@@ -155,4 +155,4 @@ node <本技能目录>/scripts/registry.mjs map --home "<Home 根>" --write --ex
 
 ## 刷新已启用的展示站
 
-登记实际新增、删除或变更后，如果真实 Home 已初始化 `.agents/home/website/`，整批保存并回读后，从 Home 根运行一次 `node .agents/home/website/scripts/site.mjs refresh`。同一请求也更新日志时，两个 owner 共同完成后由当前执行者调用一次。查询、只导出地图及无变化时结束于原步骤。展示站缺依赖或刷新失败时，报告登记已保存和网站待刷新，附同一重试命令。初始化网站和核对公开制品交给 home-website。
+登记实际新增、删除或变更后，若真实 Home 已有 `.agents/home/website/scripts/site.mjs`，整批保存并回读后，从 Home 根运行一次 `node .agents/home/website/scripts/site.mjs refresh`。只有 `website/changelogs/` 时，按独立日志模式完成登记。同一请求也更新日志时，两个 owner 共同完成后由当前执行者调用一次。查询、只导出地图及无变化时结束于原步骤。展示站缺依赖或刷新失败时，报告登记已保存和网站待刷新，附同一重试命令。初始化网站和核对公开制品交给 home-website。

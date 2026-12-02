@@ -95,7 +95,7 @@ Home 安装只建立导航和本机路径忽略规则。setup 按需写 `repos.j
 
 显式建立 Home Git 时，各领域正式资料和 `.agents/skills/` 本体可随 Home 提交。运行原件放执行仓库根的 `temp/`，Home 可用 `temp/home/`。正式正文保存使用结论、明白理由和接续工作需要的事实，换机时可脱离旧机原件阅读。项目 checkout 与本机配置继续按各自边界维护。换机恢复使用同仓 `home-setup` 入口。 [Home Git 方法](../home/overview.md#从已提交的-home-换机)
 
-`home-project-changelog` 的正式资料为 `.agents/home/changelogs/<repo-id>.md` 和同目录唯一 `state.json`。Markdown 显示分类任务。JSON 在成功区间保存结构化任务、完成提交、每月提交量、累计统计和事务信息。两者均可随 Home 提交。候选与取证原件用 `temp/home/` 或会话临时路径，同目录替换文件与锁按 Home Git 忽略规则排除。
+`home-project-changelog` 在 `.agents/home/website/changelogs/<repo-id>.json` 保存每仓的成功区间、任务、Git 依据、提交月份和游标。数据可以脱离网页独立使用并随 Home 提交。候选与取证原件用 `temp/home/` 或系统临时目录，分仓锁和同目录临时文件按 Home Git 规则排除。升级已有 Home 时用日志技能的迁移命令一次性读取旧 Markdown 和 `state.json`。[分仓 JSON](../../skills/home/home-project-changelog/references/schema.md)
 
 `home-website` 在用户选用后生成 `.agents/home/website/`。包锁、展示配置、静态模板与脚本可随 Home 版本管理。网站的 `node_modules/`、`.cache/`、`dist/` 与刷新锁是本机生成状态，静态主机只取得通过构建检查的 `dist/`。
 

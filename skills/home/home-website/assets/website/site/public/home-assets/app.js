@@ -79,25 +79,48 @@
     const project = one('#timeline-project');
     const month = one('#timeline-month');
     const category = one('#timeline-category');
+    const reset = one('#reset-timeline');
     const fields = [['repo', project], ['month', month], ['category', category], ['q', input]].filter(([, field]) => field);
-    const number = value => value.toLocaleString('zh-CN');
-    const months = all('.ledger-window').map(section => ({
-      section,
-      key: section.dataset.month,
-      count: section.querySelector('.window-count'),
-      groups: [...section.querySelectorAll('.ledger-group')].map(group => ({
+    const number = value => value == null ? '未核实' : value.toLocaleString('zh-CN');
+    function statFields(container) {
+      return {
+        tasks: container.querySelector('[data-task-count]'),
+        commits: container.querySelector('[data-commit-count]'),
+        categories: [...container.querySelectorAll('[data-category-count]')],
+      };
+    }
+    const months = all('.ledger-window').map(section => {
+      const header = section.querySelector('header');
+      const groups = [...section.querySelectorAll('.ledger-group')].map(group => ({
         group,
         id: group.dataset.ledgerRepo,
         projectText: normalize(group.dataset.ledgerRepo + ' ' + group.dataset.repoName),
-        commits: Number(group.dataset.commits),
-        rows: [...group.querySelectorAll('[data-kind]')].map(row => ({
+        commits: group.dataset.commits === '' ? null : Number(group.dataset.commits),
+        stats: statFields(group.querySelector('summary')),
+        rows: [...group.querySelectorAll('.ledger-entry')].map(row => ({
           row,
           category: row.dataset.kind,
-          text: normalize(row.textContent),
+          text: normalize(row.textContent + ' ' + (row.dataset.search ?? '')),
           task: row.hasAttribute('data-entry'),
         })),
-      })),
-    }));
+      }));
+      const toggle = header?.querySelector('[data-month-toggle]');
+      function updateToggle() {
+        if (!toggle) return;
+        const allOpen = groups.every(({group}) => group.hidden || group.open);
+        toggle.textContent = allOpen ? '收起全部' : '展开全部';
+        toggle.setAttribute('aria-label', toggle.dataset.monthLabel + '，' + toggle.textContent + '项目任务');
+        toggle.setAttribute('aria-expanded', String(allOpen));
+      }
+      toggle?.addEventListener('click', () => {
+        const shouldOpen = groups.some(({group}) => !group.hidden && !group.open);
+        for (const {group} of groups) if (!group.hidden) group.open = shouldOpen;
+        updateToggle();
+      });
+      for (const {group} of groups) group.addEventListener('toggle', updateToggle);
+      return {section, key:section.dataset.month, groups, stats:header && statFields(header), updateToggle};
+    });
+    let savedOpen = null;
 
     function restore() {
       const params = new URL(location.href).searchParams;
@@ -107,12 +130,22 @@
       }
     }
 
+    function updateStats(stats, counts, commits) {
+      stats.tasks.textContent = number([...counts.values()].reduce((total, count) => total + count, 0));
+      stats.commits.textContent = number(commits);
+      for (const element of stats.categories) element.textContent = number(counts.get(element.dataset.categoryCount) ?? 0);
+    }
+
     function render() {
       const tokens = normalize(input.value).split(/\s+/u).filter(Boolean);
+      const filtering = Boolean(project?.value || month.value || category.value || tokens.length);
+      if (filtering && !savedOpen) savedOpen = new Map(months.flatMap(entry =>
+        entry.groups.map(({group}) => [group, group.open])));
       const projects = new Set();
       let dated = 0, undated = false, tasks = 0;
       for (const entry of months) {
         let groups = 0, entries = 0, commits = 0;
+        const monthCounts = new Map();
         for (const group of entry.groups) {
           const matchesScope = (!project?.value || project.value === group.id) && (!month.value || month.value === entry.key);
           const visible = group.rows.filter(item => {
@@ -122,22 +155,32 @@
           });
           const commitOnly = !group.rows.length && !category.value && tokens.every(token => group.projectText.includes(token));
           group.group.hidden = !matchesScope || (!visible.length && !commitOnly);
+          if (filtering) group.group.open = !group.group.hidden && visible.length > 0;
+          else if (savedOpen) group.group.open = savedOpen.get(group.group);
           if (group.group.hidden) continue;
           groups++;
           projects.add(group.id);
-          entries += visible.filter(item => item.task).length;
-          commits += group.commits;
+          const counts = new Map();
+          for (const item of visible) {
+            if (!item.task) continue;
+            entries++;
+            counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+            monthCounts.set(item.category, (monthCounts.get(item.category) ?? 0) + 1);
+          }
+          updateStats(group.stats, counts, group.commits);
+          commits = commits == null || group.commits == null || !Number.isSafeInteger(commits + group.commits)
+            ? null : commits + group.commits;
         }
         entry.section.hidden = groups === 0;
+        entry.updateToggle();
         if (!groups) continue;
         if (entry.key === 'undated') undated = true;
         else dated++;
         tasks += entries;
-        const commitLabel = category.value || tokens.length
-          ? `所示项目共 ${number(commits)} 次 Git 提交`
-          : `${number(commits)} 次 Git 提交`;
-        entry.count.textContent = `${number(entries)} 项任务 · ${commitLabel}`;
+        if (entry.stats) updateStats(entry.stats, monthCounts, commits);
       }
+      if (!filtering) savedOpen = null;
+      reset.hidden = !filtering;
       const monthCount = dated ? `${dated} 个月${undated ? '及日期未记录条目' : ''}` : undated ? '日期未记录条目' : '0 个月';
       const projectCount = project ? ` · ${projects.size} 个项目` : '';
       one('#timeline-count').textContent = `${monthCount}${projectCount} · ${number(tasks)} 项任务`;
@@ -148,7 +191,7 @@
       setQueryParam(key, field.value);
       render();
     });
-    one('#reset-timeline').addEventListener('click', () => {
+    reset.addEventListener('click', () => {
       for (const [key, field] of fields) {
         field.value = '';
         setQueryParam(key, '');
@@ -198,13 +241,16 @@
         link.href = routeHref(root + item.url);
         link.target = '_self';
         const label = document.createElement('small');
-        label.textContent = item.kind + ' · ' + item.id + (item.date ? ' · ' + item.date : '');
+        const task = item.kind === '变更' || item.kind === '任务';
+        label.textContent = task ? item.name : item.kind + ' · ' + item.id;
         const title = document.createElement('strong');
         addHighlighted(title,item.title,tokens[0]);
-        const desc = document.createElement('span');
-        const excerpt = item.text.split(' · ').find(text => tokens.length && tokens.some(token => normalize(text).includes(token))) ?? item.text.split(' · ')[0];
-        addHighlighted(desc,excerpt,tokens[0]);
-        link.append(label,title,desc);
+        link.append(label,title);
+        if (!task && item.text) {
+          const desc = document.createElement('span');
+          addHighlighted(desc,item.text,tokens[0]);
+          link.append(desc);
+        }
         results.append(link);
       }
       results.scrollTop = 0;

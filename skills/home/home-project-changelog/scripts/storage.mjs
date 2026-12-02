@@ -3,13 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import {
-  documentStamp, expectId, hasOwn, isId, requireThat, revisionOf, sameStamp, validateState,
-} from './contract.mjs';
-
-const stateName = 'state.json';
-const lockName = '.state.lock';
-const emptyState = () => ({ formatVersion: 1, projects: {} });
+import { expectId, isId, requireThat, revisionOf, validateProjectFile } from './contract.mjs';
 
 function sameFile(first, second) {
   // Node 22 on Windows may report dev=0 when looking up the same file by path.
@@ -29,7 +23,7 @@ export function openStore(home, filesystem = fs) {
     requireThat(regularDirectory(info(requested)) && filesystem.realpathSync.native(requested) === root,
       'UNSAFE_HOME', 'Home 根在操作期间发生变化。');
     let current = root;
-    for (const segment of ['.agents', 'home', 'changelogs']) {
+    for (const segment of ['.agents', 'home', 'website', 'changelogs']) {
       current = path.join(current, segment);
       let entry = info(current);
       if (!entry) {
@@ -43,48 +37,39 @@ export function openStore(home, filesystem = fs) {
     return current;
   }
 
-  function filename(name) {
-    const base = directory();
-    return base === null ? null : path.join(base, name);
+  function projectName(id) {
+    expectId(id);
+    return id + '.json';
   }
 
   function read(name) {
-    const target = filename(name);
-    const entry = target === null ? null : info(target);
+    const base = directory();
+    if (base === null) return null;
+    const target = path.join(base, name);
+    const entry = info(target);
     if (!entry) return null;
-    requireThat(entry.isFile() && !entry.isSymbolicLink(), 'UNSAFE_PATH', `${name} 必须是同仓普通文件。`);
+    requireThat(entry.isFile() && !entry.isSymbolicLink(), 'UNSAFE_PATH', name + ' 必须是同仓普通文件。');
     const fd = filesystem.openSync(target, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
     try {
       const opened = filesystem.fstatSync(fd);
-      requireThat(opened.isFile() && sameFile(opened, entry),
-        'UNSAFE_PATH', `${name} 已被替换。`);
+      requireThat(opened.isFile() && sameFile(opened, entry), 'UNSAFE_PATH', name + ' 已被替换。');
       const bytes = filesystem.readFileSync(fd);
-      const current = filename(name) === target && info(target);
+      const current = directory() === base && info(target);
       requireThat(current?.isFile() && sameFile(current, opened),
-        'READ_CONFLICT', `${name} 在读取期间发生变化。`);
+        'READ_CONFLICT', name + ' 在读取期间发生变化。');
       return bytes;
     } finally { filesystem.closeSync(fd); }
   }
 
-  function readState() {
-    const bytes = read(stateName);
-    if (bytes === null) return { state: emptyState(), bytes };
-    let state;
-    try { state = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
-    catch { requireThat(false, 'STATE_FORMAT', 'state.json 无法解析，保留现场并暂停写入。'); }
-    return { state: validateState(state), bytes };
-  }
-
-  function documentName(id) {
-    expectId(id);
-    return `${id}.md`;
-  }
-
   function view(id) {
-    const doc = documentName(id);
-    const { state, bytes } = readState();
-    const project = hasOwn(state.projects, id) ? state.projects[id] : null;
-    return { state, stateBytes: bytes, project, previous: project?.ranges.at(-1) ?? null, document: read(doc) };
+    const name = projectName(id);
+    const bytes = read(name);
+    if (bytes === null) return { project: null, previous: null, bytes };
+    let data;
+    try { data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
+    catch { requireThat(false, 'PROJECT_FORMAT', name + ' 无法解析，保留原件。'); }
+    const project = validateProjectFile(data, id);
+    return { project, previous: project.ranges.at(-1), bytes };
   }
 
   function putFile(target, bytes) {
@@ -95,17 +80,27 @@ export function openStore(home, filesystem = fs) {
     } finally { filesystem.closeSync(fd); }
   }
 
-  function withLock(action) {
+  function withLock(id, action) {
+    expectId(id);
     const base = directory(true);
+    const lockName = '.' + id + '.lock';
     const lock = path.join(base, lockName);
     const token = JSON.stringify({ pid: process.pid, host: os.hostname(), startedAt: new Date().toISOString(), token: randomUUID() });
-    try { putFile(lock, token); }
+    const stagedLock = path.join(base, '.' + id + '-lock-' + randomUUID() + '.tmp');
+    try {
+      putFile(stagedLock, token);
+      requireThat(directory() === base, 'UNSAFE_PATH', 'Home 日志目录在加锁期间变化。');
+      filesystem.linkSync(stagedLock, lock);
+    }
     catch (error) {
       if (error.code !== 'EEXIST') throw error;
       const lockBytes = read(lockName);
       let holder;
-      try { holder = JSON.parse(lockBytes?.toString('utf8')); } catch { /* An in-flight or interrupted lock can be empty. */ }
-      requireThat(false, 'LOCK_BUSY', '另一写入者占用 Home 日志短锁，先核实持锁运行。', { lock: holder ?? null });
+      try { holder = JSON.parse(lockBytes?.toString('utf8')); } catch { /* A writer may still be writing the lock. */ }
+      requireThat(false, 'LOCK_BUSY', '另一写入者占用此项目的短锁，先核实持锁运行。', { lock: holder ?? null });
+    }
+    finally {
+      if (directory() === base && info(stagedLock)?.isFile()) filesystem.unlinkSync(stagedLock);
     }
     try { return action(); }
     finally {
@@ -113,113 +108,88 @@ export function openStore(home, filesystem = fs) {
     }
   }
 
-  function replace(name, bytes, expected, code, check) {
+  function save(id, project, before) {
+    const name = projectName(id);
+    validateProjectFile(project, id);
+    const bytes = Buffer.from(JSON.stringify(project, null, 2) + '\n');
     const base = directory();
     requireThat(base, 'UNSAFE_PATH', 'Home 日志目录在更新期间消失。');
-    const temporary = path.join(base, `.changelog-${randomUUID()}.tmp`);
+    const directoryInfo = info(base);
+    const temporary = path.join(base, '.' + id + '-' + randomUUID() + '.tmp');
+    const target = path.join(base, name);
+    const sameDirectory = () => {
+      const current = directory() === base && info(base);
+      return current && sameFile(current, directoryInfo);
+    };
     try {
       putFile(temporary, bytes);
-      requireThat(sameStamp(documentStamp(read(name)), expected), code, `${name} 已变化，重新读取后再处理。`);
-      check?.();
-      requireThat(directory() === base, 'UNSAFE_PATH', 'Home 日志目录在更新期间变化。');
-      filesystem.renameSync(temporary, path.join(base, name));
+      requireThat(isDeepStrictEqual(read(name), before), 'STALE_CANDIDATE', name + ' 已变化，重新读取后再处理。');
+      requireThat(sameDirectory(), 'UNSAFE_PATH', 'Home 日志目录在更新期间变化。');
+      if (before === null) {
+        // Publishing a hard link to the flushed file cannot overwrite an existing destination.
+        try { filesystem.linkSync(temporary, target); }
+        catch (error) {
+          if (error.code !== 'EEXIST') throw error;
+          requireThat(false, 'STALE_CANDIDATE', name + ' 已由另一写入者创建。');
+        }
+      } else filesystem.renameSync(temporary, target);
+      requireThat(isDeepStrictEqual(read(name), bytes), 'READ_CONFLICT', name + ' 写入回读不一致。');
     } finally {
-      if (directory() === base && info(temporary)?.isFile()) filesystem.unlinkSync(temporary);
+      if (sameDirectory() && info(temporary)?.isFile()) filesystem.unlinkSync(temporary);
     }
   }
 
-  function saveState(state, before, check) {
-    validateState(state);
-    const bytes = Buffer.from(`${JSON.stringify(state, null, 2)}\n`);
-    replace(stateName, bytes, documentStamp(before), 'STATE_CHANGED', check);
-    requireThat(sameStamp(documentStamp(read(stateName)), documentStamp(bytes)), 'STATE_CHANGED', 'state.json 写入回读不一致。');
-    return bytes;
-  }
-
-  function confirm(id, state, stateBytes, project, record) {
-    const { pending, ...success } = project;
-    const saved = { ...record, savedAt: new Date().toISOString() };
-    const ranges = pending.operation === 'revision'
-      ? success.ranges.map(range => range.rangeId === saved.rangeId ? saved : range)
-      : [...success.ranges, saved];
-    const next = { ...success, ranges, lastSuccessfulRangeId: ranges.at(-1).rangeId };
-    const hasExpectedDocument = () => requireThat(sameStamp(documentStamp(read(documentName(id))), pending.afterDocument),
-      'DOCUMENT_CHANGED', 'Markdown 在最终确认前已变化，保留 pending。');
-    saveState({ ...state, projects: { ...state.projects, [id]: next } }, stateBytes, hasExpectedDocument);
-    const result = view(id);
-    const persisted = result.project?.ranges.find(range => range.rangeId === saved.rangeId);
-    requireThat(isDeepStrictEqual(persisted, saved) && !result.project.pending
-      && sameStamp(documentStamp(result.document), pending.afterDocument), 'READ_CONFLICT', '成功记录或 Markdown 回读不一致。');
-    return persisted;
-  }
-
-  function commit(id, expected, record, document, { revision = false } = {}) {
-    return withLock(() => {
+  function createProject(project) {
+    const id = project?.repoId;
+    validateProjectFile(project, id);
+    return withLock(id, () => {
       const current = view(id);
-      requireThat(!current.project?.pending, 'PENDING', '该项目存在待恢复写入，先执行 recover。');
+      if (current.project !== null) {
+        requireThat(isDeepStrictEqual(current.project, project), 'PROJECT_EXISTS', '此项目已有内容，保留当前 JSON。');
+        return { status: 'already-saved', project: current.project };
+      }
+      save(id, project, null);
+      return { status: 'saved', project };
+    });
+  }
+
+  function commit(id, expected, record, { revision = false, displayName } = {}) {
+    return withLock(id, () => {
+      const current = view(id);
       const prior = current.project?.ranges.find(range => range.rangeId === record.rangeId);
-      if (revision && prior && prior.revisionRequest === record.revisionRequest
-          && sameStamp(documentStamp(current.document), documentStamp(document))) {
-        return { status: 'already-saved', record: prior };
-      }
-      if (!revision && current.previous?.rangeId === record.rangeId) {
-        requireThat(current.document !== null, 'DOCUMENT_MISSING', '成功记录对应的 Markdown 丢失，先恢复正文。');
-        return { status: 'already-saved', record: current.previous };
-      }
-      requireThat(revisionOf(current.project) === expected.projectRevision
-        && sameStamp(documentStamp(current.document), expected.document), 'STALE_CANDIDATE', '项目状态或 Markdown 已变化，重读后重新生成。');
-      if (revision && prior && prior.firstCommitAt === record.firstCommitAt
-          && isDeepStrictEqual(prior.displayDates, record.displayDates) && isDeepStrictEqual(prior.ledger, record.ledger)
-          && sameStamp(expected.document, documentStamp(document))) {
-        return { status: 'already-saved', record: prior };
-      }
-      const pending = {
-        transactionId: randomUUID(), rangeId: record.rangeId, expectedProjectRevision: expected.projectRevision,
-        beforeDocument: expected.document, afterDocument: documentStamp(document), nextRecord: record,
-        ...(revision ? { operation: 'revision' } : {}),
+      if (!revision && prior) return { status: 'already-saved', record: prior };
+      if (revision && prior?.revisionRequest && prior.revisionRequest === record.revisionRequest
+          && isDeepStrictEqual(prior.ledger, record.ledger)) return { status: 'already-saved', record: prior };
+      requireThat(revisionOf(current.project) === expected.projectRevision,
+        'STALE_CANDIDATE', '项目 JSON 已变化，重读后重新生成。');
+      if (revision) requireThat(prior, 'RANGE_NOT_FOUND', '项目中没有该成功区间。');
+      const saved = { ...record, savedAt: new Date().toISOString() };
+      const project = current.project ?? {
+        schemaVersion: 1, repoId: id, initialization: record.initialization, ranges: [],
+        ...(displayName === undefined ? {} : { displayName }),
       };
-      const project = {
-        ...(current.project ?? { initialization: record.initialization, ranges: [], lastSuccessfulRangeId: null }), pending,
-      };
-      const state = { ...current.state, projects: { ...current.state.projects, [id]: project } };
-      const intentBytes = saveState(state, current.stateBytes);
-      if (!sameStamp(pending.beforeDocument, pending.afterDocument)) {
-        replace(documentName(id), document, pending.beforeDocument, 'DOCUMENT_CHANGED');
-      }
-      requireThat(sameStamp(documentStamp(read(documentName(id))), pending.afterDocument), 'DOCUMENT_CHANGED', 'Markdown 写入回读不一致，保留 pending。');
-      return { status: 'saved', record: confirm(id, state, intentBytes, project, record) };
+      const ranges = revision ? project.ranges.map(range => range.rangeId === saved.rangeId ? saved : range)
+        : [...project.ranges, saved];
+      save(id, { ...project, ranges, lastSuccessfulRangeId: ranges.at(-1).rangeId }, current.bytes);
+      return { status: 'saved', record: saved };
     });
   }
 
   function recover(id) {
     expectId(id);
-    if (!view(id).project?.pending) return { status: 'no-pending' };
-    return withLock(() => {
-      const { state, stateBytes, project, previous, document } = view(id);
-      if (!project?.pending) return { status: 'no-pending' };
-      const { pending, ...success } = project;
-      const stamp = documentStamp(document);
-      if (sameStamp(stamp, pending.afterDocument)) {
-        return { status: 'confirmed', record: confirm(id, state, stateBytes, project, pending.nextRecord) };
-      }
-      requireThat(sameStamp(stamp, pending.beforeDocument), 'RECOVERY_CONFLICT', 'Markdown 与写入前后摘要均不同，保留正文和 pending。');
-      const projects = { ...state.projects };
-      if (previous) projects[id] = success;
-      else delete projects[id];
-      saveState({ ...state, projects }, stateBytes, () => requireThat(
-        sameStamp(documentStamp(read(documentName(id))), pending.beforeDocument), 'RECOVERY_CONFLICT', 'Markdown 在恢复时发生变化，保留 pending。',
-      ));
-      return { status: 'cleared', record: previous };
-    });
+    const { project, previous } = view(id);
+    const lock = read('.' + id + '.lock');
+    return { status: project === null ? 'missing' : 'no-pending',
+      ...(previous ? { record: previous } : {}), ...(lock ? { lockPresent: true } : {}) };
   }
 
   function list() {
     const base = directory();
     if (base === null) return [];
     return filesystem.readdirSync(base, { withFileTypes: true })
-      .filter(entry => entry.isFile() && entry.name.endsWith('.md') && isId(entry.name.slice(0, -3)))
-      .map(entry => entry.name.slice(0, -3)).sort();
+      .filter(entry => entry.isFile() && entry.name.endsWith('.json') && isId(entry.name.slice(0, -5)))
+      .map(entry => entry.name.slice(0, -5)).sort();
   }
 
-  return { root, view, commit, recover, list, show: id => read(documentName(id)) };
+  return { root, view, commit, createProject, recover, list, show: id => view(id).bytes };
 }

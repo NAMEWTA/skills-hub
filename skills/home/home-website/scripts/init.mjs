@@ -1,23 +1,65 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const source = fileURLToPath(new URL('../assets/website/', import.meta.url));
 const info = target => fs.lstatSync(target,{throwIfNoEntry:false});
+// SHA-256 of the released v0.1.49 templates after normalizing CRLF to LF.
+const previousTemplates = new Map([
+  ['.gitignore', '3e548ce55c9b444f162d57048a5140770100dc1fea996f50a7aaa7b961fd3382'],
+  ['package-lock.json', '97f8aedc5debd8a6461d070daaa3d9319aa1812ff94b04c3c441495d4d761b95'],
+  ['package.json', '42e49990dd323ae74fbd5a06adc45f8c76d2df0e779bfcfc15687a872d145252'],
+  ['scripts/artifact.mjs', 'b205c029b8482c80238ab2e294cb51860bd65b73da9e08cb7565f7719938a970'],
+  ['scripts/inputs.mjs', '654c18df6dd6b01354da2a1134f3a0ae8beab302f7386888e16ad8761e7daf48'],
+  ['scripts/preview.mjs', '1d01fe7e59129ee5c6a1d5d59c883119eaefa2fb762dabfb9f94a5b9518cc4d5'],
+  ['scripts/render.mjs', 'ac63efa16c2501f8a018aec48abda2de6672888aade0a16c173d693157aa832e'],
+  ['scripts/site.mjs', 'ff2d93d6ea09dd0cb072b2bad37314c9217b7f2f633945613ba03f831a88cc2f'],
+  ['site.config.json', '2d3fa1c572d570b41828b5bf7a6a2ecc505e9c8c5c31a5d85a507c3964834e9f'],
+  ['site/.vitepress/theme/index.js', '651b344b41958327aa7112c858699472e20c519bc82befe0bf9aee4d381edbf9'],
+  ['site/public/home-assets/app.js', 'bed4876ba180b439aca70983f71ff5f740700240a7dca376fa069035d401df62'],
+  ['site/public/home-assets/site.css', 'd92ec8cd248fc553213a98d0a1921a817459df441dcd9c828c9780e804b79a68'],
+  ['site/public/home-assets/start.js', 'c1d5bb4733ec037d8cb47eae5491dd85b34ca866f142d83477eba3ce0d48ed8a'],
+  ['site/templates/layout.mjs', 'dbab5669592247ac987a583f2b3f4f4956b75f8651c45133cd552cbcf2890c97'],
+  ['site/templates/ledger.mjs', 'eff0d8079d7d52d31bf643ebbe060226f0005b01ca8e9a25cecd7a21e419c9d6'],
+  ['site/templates/model.mjs', '33d7f23ae4a1ef856d52f17df2f90690b90222222f115f15355714384775eeae'],
+  ['site/templates/pages.mjs', '5862c945ca8149b29f217c72ac5a8939a781d8177a7dca1451707f580146d6c1'],
+  ['site/templates/project-logs.mjs', '05d734759f98d8438104bf3e76654be3ee29e01075671c0771b38f985b8f22fb'],
+]);
+
+const normalized = bytes => bytes.toString('utf8').replace(/\r\n/gu,'\n');
+
+function updatePristine(target, before, expected, mode) {
+  const newline = before.includes('\r\n') ? '\r\n' : '\n';
+  const stage = path.join(path.dirname(target),'.website-'+randomUUID()+'.tmp');
+  const descriptor = fs.openSync(stage,'wx',mode);
+  try {
+    try { fs.writeFileSync(descriptor,normalized(expected).replaceAll('\n',newline)); }
+    finally { fs.closeSync(descriptor); }
+    if (!info(target)?.isFile() || !fs.readFileSync(target).equals(before)) {
+      throw Error('网站模板在更新期间发生变化：'+path.basename(target));
+    }
+    fs.renameSync(stage,target);
+  } finally {
+    if (info(stage)) fs.unlinkSync(stage);
+  }
+}
+
 function ensureDirectory(target) {
   try { fs.mkdirSync(target); }
   catch (error) { if (error.code !== 'EEXIST') throw error; }
   if (!info(target)?.isDirectory()) throw Error('须使用普通目录：'+target);
 }
-function initialize(home) {
+function initialize(home, title) {
+  if (title !== undefined && (!title.trim() || /[\x00-\x1f\x7f]/u.test(title))) throw Error('网站名称须为单行文字。');
   const requested = path.resolve(home);
   if (!info(requested)?.isDirectory()) throw Error('Home 根须为已有普通目录。');
   const root = fs.realpathSync(requested);
   const website = path.join(root,'.agents','home','website');
   for (const directory of [path.join(root,'.agents'),path.join(root,'.agents','home'),website]) ensureDirectory(directory);
-  const created = [], existing = [], conflicts = [];
+  const created = [], updated = [], existing = [], conflicts = [];
   function copy(from, to, relative='') {
     for (const entry of fs.readdirSync(from,{withFileTypes:true})) {
       const name = entry.name === 'gitignore.tmpl' ? '.gitignore' : entry.name;
@@ -28,28 +70,42 @@ function initialize(home) {
         ensureDirectory(target);
         copy(original,target,label+'/');
       } else if (entry.isFile()) {
+        const bytes = fs.readFileSync(original);
+        let expected = bytes;
+        if (label === 'site.config.json' && title !== undefined) {
+          expected = Buffer.from(JSON.stringify({...JSON.parse(bytes),title},null,2)+'\n');
+        }
         try {
-          fs.copyFileSync(original,target,fs.constants.COPYFILE_EXCL);
+          fs.writeFileSync(target,expected,{flag:'wx'});
           created.push(label);
         } catch (error) {
           if (error.code !== 'EEXIST') throw error;
-          if (!info(target)?.isFile()) throw Error('须使用普通文件：'+label);
-          if (fs.readFileSync(original).equals(fs.readFileSync(target))) existing.push(label);
-          else conflicts.push(label);
+          const current = info(target);
+          if (!current?.isFile()) throw Error('须使用普通文件：'+label);
+          const before = fs.readFileSync(target);
+          if (expected.equals(before) || previousTemplates.has(label) && normalized(expected) === normalized(before)) {
+            existing.push(label);
+          } else if (previousTemplates.get(label) === createHash('sha256').update(normalized(before)).digest('hex')) {
+            updatePristine(target,before,expected,current.mode);
+            updated.push(label);
+          } else {
+            conflicts.push(label);
+          }
         }
       } else throw Error('网站模板包含非普通文件：'+label);
     }
   }
   copy(source,website);
-  return {status:created.length?'initialized':'existing',website,created,existing,conflicts,
-    next:['npm --prefix .agents/home/website ci','npm --prefix .agents/home/website run build','npm --prefix .agents/home/website run preview']};
+  return {status:created.length?'initialized':updated.length?'updated':'existing',website,created,updated,existing,conflicts,
+    next:['node .agents/home/website/scripts/site.mjs sources','npm --prefix .agents/home/website ci',
+      'npm --prefix .agents/home/website run build','npm --prefix .agents/home/website run preview']};
 }
 try {
-  const {values} = parseArgs({options:{home:{type:'string'},help:{type:'boolean'}}});
-  if (values.help) console.log('用法：node scripts/init.mjs --home <Home 根>');
+  const {values} = parseArgs({options:{home:{type:'string'},title:{type:'string'},help:{type:'boolean'}}});
+  if (values.help) console.log('用法：node scripts/init.mjs --home <Home 根> [--title <网站名称>]');
   else {
     if (!values.home) throw Error('请显式提供 --home <Home 根>。');
-    console.log(JSON.stringify(initialize(values.home),null,2));
+    console.log(JSON.stringify(initialize(values.home,values.title),null,2));
   }
 } catch (error) {
   console.error(JSON.stringify({status:'failed',message:error.message}));

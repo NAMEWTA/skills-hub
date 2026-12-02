@@ -1,82 +1,94 @@
 # Home 网站的初始化、刷新与发布
 
+## 启用或激活网站
+
+在已登记项目的 Home 根运行。命令可从其他目录执行，此时用 `--home` 传入实际 Home 根。
+
+~~~sh
+node .agents/skills/home-website/scripts/activate.mjs --home . --title "项目进展"
+~~~
+
+`--title` 为新站命名，省略时使用 `HomeRepo`。未改过的 v0.1.49 默认配置升级时采用同一命名规则。用户改过的配置沿用当前标题和其他设置。已有 `website/changelogs/` 时可直接初始化，日志随工程保留。
+
+1. 有指定项目范围时，先在 `.agents/home/website/site.config.json` 设置 `projectIds`。首次需先生成配置时，可运行 `node .agents/skills/home-website/scripts/init.mjs --home . --title "项目进展"`，再编辑配置并激活。
+2. 激活补齐网站模板，并迁移展示范围内可从旧日志恢复且缺少新 JSON 的项目。它核对范围内各项目的 checkout 和 Git 节点，为缺失或有增量的项目生成冻结区间。
+3. 回执为 `needs-analysis` 时，读取 `review`。激活 `home-project-changelog`，对每个可核实的 snapshot 调用 `evidence`，按日志方法核对提交和实际改动，整理候选并用 `apply` 保存。独立处理可完成的项目，保留不可路由或无法取证的具体原因。提交标题用来定位改动，任务需要 Git 证据。
+4. 重跑激活。缺少站点依赖时，激活在网站工程目录执行 `npm ci`，随后刷新。以 `built` 或 `unchanged` 回执核对公开项目、条目、统计与排除项。若配置范围仍有缺项，按实际回执报告。
+
+已有日志和依赖时，网站工程可独立构建。`node .agents/home/website/scripts/site.mjs sources` 可只读检查 `eligible`、`needsGeneration` 和 `excluded`。`needsGeneration` 只列尚无项目文件的项目。已存在但损坏或无成功区间的文件，由日志技能核对原件。
+
 ## 打开已构建的网站
 
-双击 `.agents/home/website/dist/index.html` 即可离线浏览。浏览器允许本地脚本时，项目导航、筛选、搜索和主题切换都可使用。移动或分享制品时，保留整个 `dist/` 目录。
+双击 `.agents/home/website/dist/index.html` 可离线浏览。浏览器允许本地脚本时可以筛选、搜索和切换主题。移动或分享制品时保留整个 `dist/`。
 
-验证托管路径或 HTTP 404 时，从 Home 根运行：
+验证托管路径和 HTTP 404 时，从 Home 根运行：
 
-~~~powershell
+~~~sh
 npm --prefix .agents/home/website run preview
 ~~~
 
-在浏览器打开终端输出的地址。默认是 `http://127.0.0.1:4173/`，配置了 `base` 的站点会显示对应的路径。终端保持运行，按 `Ctrl+C` 结束预览。
-
-端口被占用时，运行 `node .agents/home/website/scripts/site.mjs preview --port 4174` 改用 4174。
-
-## 初始化与构建
-
-在确认的 Home 根运行以下命令。单装网站技能即可，工程生成后也可以独立构建。记录中的 `repos.json` 由 home-setup 提供。
-
-~~~sh
-node .agents/skills/home-website/scripts/init.mjs --home .
-npm --prefix .agents/home/website ci
-npm --prefix .agents/home/website run build
-~~~
-
-构建回执包含 `built` 或 `unchanged`、站点前缀、公开项目数、条目数、统计和输入诊断。重新初始化只补缺并报告与模板不同的文件，保留本地内容。
-
-## 更新已有模板
-
-更新已安装的 `home-website` 技能后，从实际 Home 根在临时目录生成一份新模板。将原网站的脚本和站点源文件备份，再比较两个版本。以下为 PowerShell 示例。
-
-~~~powershell
-$atlasSite = (Resolve-Path .agents/home/website).Path
-$atlasScratch = Join-Path ([IO.Path]::GetTempPath()) ('home-atlas-' + [guid]::NewGuid())
-New-Item -ItemType Directory -Path $atlasScratch | Out-Null
-node .agents/skills/home-website/scripts/init.mjs --home $atlasScratch
-$atlasNew = Join-Path $atlasScratch '.agents/home/website'
-$atlasBackup = Join-Path $atlasScratch 'backup'
-New-Item -ItemType Directory -Path $atlasBackup | Out-Null
-Copy-Item -LiteralPath "$atlasSite/scripts","$atlasSite/site" -Destination $atlasBackup -Recurse
-git diff --no-index -- "$atlasSite/scripts" "$atlasNew/scripts"
-git diff --no-index -- "$atlasSite/site" "$atlasNew/site"
-~~~
-
-`git diff --no-index` 返回 1 表示找到差异。逐文件应用模板变更，原样使用模板的文件可直接从新版本复制，改过的文件合并差异。`site.config.json` 和 Home 的登记、日志及状态沿用手头版本。此版使用原有依赖锁定，缺依赖时在实际网站目录运行 `npm ci`。执行 `node .agents/home/website/scripts/site.mjs refresh` 并核对排除项、统计与原文链接。需要撤回时，用备份恢复刚合入的文件并重新刷新，上一份成功制品也留在 `.cache/previous-dist/`。
+打开终端给出的地址。默认是 `http://127.0.0.1:4173/`，配置了 `base` 的站点带部署前缀。按 `Ctrl+C` 结束预览。端口被占用时运行 `node .agents/home/website/scripts/site.mjs preview --port 4174`。
 
 ## 公开字段与数据来源
 
-修改网站工程中的 `site.config.json`。`title` 是网站标题，`base` 为 `/` 或以斜线结尾的部署前缀，例如 `/portfolio/`。`scope` 为 `all`。`publicGroups` 缺省为空。`overrides` 以登记项目 ID 为键，可设置 `displayName`、`summary`、`docsUrl`、`repoUrl`、`hidden` 或 `showChangelog`。
+网站配置位于 `.agents/home/website/site.config.json`。
 
-- 公开集合取当前登记、`changelogs/state.json` 中成功保存的记录和展示配置。已保存且匹配正文的零项基线有公开区间。排除无状态、仅 Markdown、撤登、`hidden: true` 或 `showChangelog: false` 的项目。目录、详情、日志、搜索、JSON 和统计使用同一集合。
-- 分组仅公开与 `publicGroups` 同名的登记值。源码与文档入口取站主明确提供的 HTTPS 地址。本机路径、内部引用和原始状态留在 Home。
-- 先按日期、区间提交数和类别数量匹配 `changelogs/<id>.md` 的成功段。新日志再逐项核对区间 `ledger.tasks` 的日期、模块、类别、标记和正文。正式数据只从成功记录和相符的 Markdown 构建。成功段有 pending、正文缺失或任务不一致时，刷新报错并保留上次制品。历史补记保留在原文页。
-- `dist/data/catalog.json` 提供 `schemaVersion: 2`、全站统计、各项目的任务量、区间提交数和 `headCommits`，以及按任务与提交月份聚合的 `months` 和按采集截止日聚合的 `windows`。月份未知的旧记录使用 `month: null`。
-- `dist/data/projects/<id>.json` 提供 `headCommits`、项目统计及 `ranges[]`。每段有日期、`stats` 和 `commitMonths`。公开 `entries[]` 含 `key/category/area/date/text/markers`，旧条目的日期与模块可为 `null`。新任务的键在排序后保持稳定。更改模块、类别或正文会改变键。项目私有提交 OID、证据和游标只保存在 Home。
+| 键 | 作用 |
+| --- | --- |
+| `title` | 站点标题 |
+| `base` | `/` 或部署前缀，例如 `/portfolio/` |
+| `scope` | 固定为 `all`，可省略 |
+| `projectIds` | 可选的登记 ID 数组，限制展示和补采范围。省略时按全部登记检查。 |
+| `publicGroups` | 允许公开的登记分组名称。省略时无公开分组。 |
+| `overrides` | 按登记 ID 设置显示名 `displayName`、简介 `summary`、公开 HTTPS 地址 `docsUrl` 或 `repoUrl`。可用 `hidden: true` 或 `showChangelog: false` 排除项目。 |
+
+目录、详情、日志、搜索和统计使用同一集合。项目须已登记、在展示范围内、未被排除且有成功的 JSON 源。零项基线仍是成功区间。已发布且仍在当前范围的项目若缺文件，刷新保留上一版制品并报告需恢复的项目。
+
+- 正式日志在 `.agents/home/website/changelogs/<repo-id>.json`。修改 `ledger.tasks` 的公开任务文字、历史 `legacy.entries` 或项目与区间 `notes` 后刷新，页面、搜索和公开 JSON 同步读取该文件。补采区间与修订任务证据由 `home-project-changelog` 负责。
+- `dist/data/catalog.json` 提供 `schemaVersion: 2`、全站统计、项目记录区间的提交数、最新已记录 HEAD 的累计提交数 `headCommits`，以及 `months` 和 `windows`。
+- 项目页的“项目日志 JSON”链接到 `dist/data/projects/<repo-id>.json`。公开区间提供日期、覆盖状态、统计、说明、`commitMonths` 及 `entries`。任务条目提供显示键、类别、模块、日期、正文和标记。历史条目的模块和日期可以是 `null`。源文件中的私有提交 OID、取证对象、无公开配置的 URL 和本机路径留在 Home。
 
 ## 时间线与统计
 
-首页可直接看到公开项目数、已记录的独立任务和区间 Git 提交数。项目卡片在进入详情前就显示已记录任务和仓库累计提交。累计取最新成功节点的可达历史数，未能核实时显示未知；从某个起点开始记录时，累计提交可以大于区间提交数。
+首页显示公开项目数、任务数、区间提交数和近期每月 Git 提交。项目卡片显示仓库累计提交和记录的任务量。累计取最新成功节点的可达历史数，缺统计时显示未知。部分历史采集时，仓库累计提交可能大于记录区间提交。
 
-跨项目页与项目详情按任务完成提交的月份倒序列出全部明细。每月 Git 提交按该月实际提交计数，包含没有单列任务的提交。一个提交完成多个任务时，任务数可以大于提交数。项目、月份、类别和关键词可组合筛选，关键词也能匹配模块。筛选显示命中任务数，月度提交保留所示项目在该月的完整提交量。
+跨项目时间线和项目详情按任务完成提交的月份倒序显示明细。一个提交可以完成多个任务，也可能没有单列任何任务。可组合项目、月份、类别和关键词查找，关键词匹配模块与任务正文。普通筛选显示命中任务数，月度提交保留所示项目在当月的完整提交量。
 
-旧日志缺少逐条日期时，页面单列“日期未记录”并链接到可核实的原区间。全站原有观测窗口仍可从公开 JSON 读取。首窗截至最早的截止日，后续窗口从上一次截止日的次日开始。窗口统计和任务月统计分别服务于采集回顾与实际变更查询。
+缺少任务日期的历史区间单列“日期未记录”，并保留可核实的原区间和统计。全站采集窗口可从公开 JSON 的 `windows` 读取。首窗截至最早截止日，后续窗口从上一次截止日的次日开始。旧记录没有可核实的月份时，公开 `months` 中使用 `month: null`。
 
-功能可含新增和预期行为变更。新日志用功能任务的 `added` 标志计算精确新增数；旧日志继续支持统计表尾部的 `新增` 列，取 0 至该段功能条数。范围含未单列新增的功能时，公开 JSON 中的 `added` 为 `null`。
+新增统计取功能任务的 `added` 或经迁移保留的 `legacy.added`。区间含未能判定新增状态的功能，公开统计为 `null`。
 
 ## 更新和安全切换
 
-完成一批登记或 Git 日志保存后，从真实 Home 根调用 `node .agents/home/website/scripts/site.mjs refresh`。修订成功区间、补记、网站展示设置或模板后也用该命令。只读查询、同节点无变化和仅清除 pending 回执没有新的展示内容。正常批次更新时独立报告各仓保存结果和网站结果。
+编辑 JSON、展示配置、模板，或完成一批登记和日志写入后，从 Home 根运行 `node .agents/home/website/scripts/site.mjs refresh`。刷新使用已保存数据，缺少新登记项目的日志时在回执列出。需要补采时执行[激活](#启用或激活网站)。分别报告各仓保存结果和网站结果。
 
-刷新按网站目录串行。构建候选在 `.cache/`，核对页面、链接和索引后才替换 `dist/`。上一个完整产物保留于 `.cache/previous-dist/`。重新构建可加 `--force`。构建输入仅使用 Home 登记、日志和站点工程，安装完成后无需子仓可用。
+刷新在网站目录串行运行。候选制品在 `.cache/`，核对页面、链接、索引和公开数据后替换 `dist/`。上一份完整制品保留于 `.cache/previous-dist/`。可用 `refresh --force` 强制重建。刷新只使用 Home 登记、成功日志和站点工程。
+
+## 更新已有模板
+
+初始化或激活时，程序逐个比对本机文件与 v0.1.49 发布模板。完整匹配的文件可自动升级。回执用 `updated` 列出自动升级的路径，用 `conflicts` 列出已有修改的文件。需要为有修改的站点脚本或页面合并更新时，在临时 Home 生成一份可比较的模板。下面以 PowerShell 为例。
+
+~~~powershell
+$website = (Resolve-Path .agents/home/website).Path
+$templateHome = Join-Path ([IO.Path]::GetTempPath()) ('home-website-' + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $templateHome | Out-Null
+node .agents/skills/home-website/scripts/init.mjs --home $templateHome
+$templateSite = Join-Path $templateHome '.agents/home/website'
+$templateBackup = Join-Path $templateHome 'backup'
+New-Item -ItemType Directory -Path $templateBackup | Out-Null
+Copy-Item -LiteralPath "$website/scripts","$website/site" -Destination $templateBackup -Recurse
+git diff --no-index -- "$website/scripts" "$templateSite/scripts"
+git diff --no-index -- "$website/site" "$templateSite/site"
+~~~
+
+`git diff --no-index` 返回 1 表示有差异。逐文件应用模板改动，合并用户编辑，沿用原工程的标题、展示设置和正式日志。应用后重新激活并检查统计与公开日志链接。需要撤回模板改动时，恢复备份并再次刷新。
 
 ## 修复本地刷新
 
-1. 缺少依赖时在网站工程运行 `npm ci`。`repos.json` 缺失先核对是否指向正确的 Home。日志 pending、损坏或正文缺失先交 home-project-changelog。
-2. 中断后核对 `.refresh.lock/owner.json` 中的主机与 PID。原进程确认结束后运行 `node .agents/home/website/scripts/site.mjs recover`，再从最新输入刷新。恢复会在需要时将上一版完整产物放回 `dist/`。
-3. 若构建或发布前预览出现需隐去的文字，回到登记、源 Markdown 或 `site.config.json` 修订并刷新。构建回执可检查本轮项目增删及日志解析诊断。
+1. 缺依赖时在网站工程运行 `npm ci`。缺 `repos.json` 时核对 Home 根。项目日志 JSON 损坏或丢失时，由 `home-project-changelog` 核对或恢复。
+2. 刷新中断时核对 `.refresh.lock/owner.json` 中的主机和 PID。确认原进程结束后运行 `node .agents/home/website/scripts/site.mjs recover`，再刷新。恢复会在需要时把上一份完整制品放回 `dist/`。
+3. 公开预览发现需隐去的文字时，编辑产生该文字的登记、项目 JSON 或展示设置，再刷新并核对该项及其搜索结果。
 
 ## 交付静态产物
 
-在部署前按目标设置 `base` 并重建。将 `dist/` 作为静态制品，供 GitHub Pages、Nginx 或其他静态主机读取。目标必须能提供目录下的 `index.html` 和真实 404。配置后用匿名访问核对站点首页、跨仓时间线、两个不同仓的深链接和未知路由。保留成功部署版本和上一版本的制品作为回退依据。
+按部署目标设置 `base` 后重建。将整个 `dist/` 交给支持目录下 `index.html` 和真实 404 的静态主机。部署后匿名访问首页、跨仓时间线、两个项目的深链接、公开 JSON 和未知路由。保留成功部署版本与上一版本的制品供回退。

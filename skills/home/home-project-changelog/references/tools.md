@@ -9,15 +9,13 @@ node scripts/changelog.mjs show --home HOME_ROOT
 node scripts/changelog.mjs show --home HOME_ROOT --repo project-a
 ~~~
 
-不传 ID 时列出已有的普通 Markdown 项目 ID。传入时按字节读取目标正文。此路径无需状态、登记、Git 或连接。
+省略 ID 时返回 `{"projects":["project-a"]}`。指定 ID 时校验并输出目标项目 JSON 的原字节。查看无需登记、Git 或网络。
 
 ## 只读数据边界
 
-按已登记项目生成目录或跨仓视图时，先取 Home 登记的稳定 `repo.id`，再读取 `changelogs/<repo-id>.md`。解除登记后正文可以继续留在磁盘，因此 `show` 枚举出的文件集合可能比当前登记多。没有 Markdown 的登记项目仍可进入目录。
+按已登记项目生成目录或跨仓视图时，先取 Home 登记的稳定 `repo.id`，再读取 `.agents/home/website/changelogs/<repoId>.json`。解除登记后日志可以留在磁盘，因此 `show` 列出的集合可能比当前登记多。没有日志的登记项目仍可进入目录。
 
-Markdown 含日期区间、提交统计、说明、任务日期和模块。新写入的区间以 `state.json` 的 `projects[id].ranges[].ledger` 保存规范化任务，与 Markdown 一同确认。每个任务有公开键 `id`、`category`、`area`、`date`、`text` 和 `markers`，内部保留完成提交 `deliveredBy`、主要提交 `commits` 与可选的历史关联。区间的 `ledger.commitMonths` 按每个唯一提交在 Home 时区的提交者月份计数。采集日期和任务日期分别使用。[区间日期与统计](git-ranges.md#区间日期) · [正文和标记](writing.md)
-
-网站按白名单输出公开字段。没有 `ledger` 的旧区间仍可按 Markdown 类别和区间统计读取，使用原观测范围；逐条日期未知。调整任务或为历史数据补日期时，使用下面的历史修订命令。人工补记可以写在分类任务清单之外。
+网站从 `ranges[].ledger` 读取结构化任务、日期、模块和月份提交数，按白名单投影公开字段。[数据契约](schema.md)说明公开字段、内部证据和 `legacy` 的展示口径。人工备注可写入项目或区间的 `notes`。
 
 ## 冻结和批量取证
 
@@ -30,7 +28,7 @@ node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --offset 0 
 node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --commit FULL_OID --patch
 ~~~
 
-`snapshot` 使用同一冻结节点并记录预期项目修订和 Markdown 字节摘要。`no-changes` 时报告零增量。`ready` 时按 `nextOffset` 读取全部提交。需要查看区间之前相关的提交时使用 `--related FULL_OID --patch`，该节点必须属于起点历史。每条证据包括作者和提交时间、主题、正文、父节点及按父节点核对的文件变化。单次补丁以一个提交为单位。
+`snapshot` 使用同一冻结节点并记录预期项目修订。`no-changes` 时报告零增量。`ready` 时按 `nextOffset` 读取全部提交。需要查看区间之前相关的提交时使用 `--related FULL_OID --patch`，该节点必须属于起点历史。每条证据包括作者和提交时间、主题、正文、父节点及按父节点核对的文件变化。单次补丁以一个提交为单位。
 
 用 `freeze --selection TMP_DIR/selection.json` 提供需要覆盖的选择。
 
@@ -44,7 +42,6 @@ node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --commit FU
 | `completeHistory` | `true` 时允许联网获取完整历史，目标仍为本次已观察的 H |
 | `changeReason` | 同仓跟踪引用发生明确变化时，记实际决定 |
 | `rebaselineReason` | 已初始化项目按明确意图重建基线并记录前一来源，必要时给出新跟踪引用 |
-| `adoptExisting` | 成功状态缺失而已有 Markdown 时，按明确意图以 `baseline` 或 `from` 接管并保留正文 |
 
 ## 候选与应用
 
@@ -61,7 +58,7 @@ node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --commit FU
 }
 ~~~
 
-条目用 `area` 指明业务模块。有多个主要提交时填写其中一个 `deliveredBy`。单证据直接采用该提交。早期无模块的候选可读取，缺少显式完成节点时采用首个主要提交；修订时逐项核实。可加 `markers`、`relatedCommits` 和功能的 `added` 布尔值。可选 `displayName` 用于新文件标题。`batches` 记录实际完成的取证覆盖。工具按最终任务统计分类，同一区间拒绝重复的类别、模块和正文。有提交且条目为空时写 `noSignificantChanges: true`。基线可以省略候选。
+条目用 `area` 指明业务模块。有多个主要提交时填写其中一个 `deliveredBy`。单证据直接采用该提交。早期无模块的候选可读取，缺少显式完成节点时采用首个主要提交，修订时逐项核实。可加 `markers`、`relatedCommits` 和功能的 `added` 布尔值。可选 `displayName` 记录新项目的展示名。`batches` 记录实际完成的取证覆盖。工具按最终任务统计分类，同一区间拒绝重复的类别、模块和正文。有提交且条目为空时写 `noSignificantChanges: true`。基线可以省略候选。
 
 ~~~sh
 node scripts/changelog.mjs apply --home HOME_ROOT --snapshot TMP_DIR/snapshot.json --candidate TMP_DIR/candidate.json
@@ -75,13 +72,11 @@ node scripts/changelog.mjs evidence --snapshot TMP_DIR/review.json --commit FULL
 node scripts/changelog.mjs revise --home HOME_ROOT --snapshot TMP_DIR/review.json --candidate TMP_DIR/candidate.json
 ~~~
 
-历史修订使用已确认的 Git 节点。可复用与本次区间一致的批次证据。对照实际 Markdown 核查原段定位，遇到重复日期、并发或正文与统计不符时按报错回读。一次成功修订替换指定区间的任务和分类行，保留其他成功区间、观测节点和人工补记。一批项目完成后统一刷新网站。
+历史修订按 `rangeId` 定位，使用已确认的 Git 节点。可复用与原区间一致的批次证据。一次成功修订替换指定区间的任务，保留其他成功区间、观测节点和人工备注。一批项目完成后统一刷新网站。
 
 ## 写入与恢复
 
-`apply` 锁外复核冻结范围、统计、候选和正文。随后获取 Home 全局短锁，重读本项目修订与实际文档。先写 state.json 的 pending，再原子替换 Markdown，最后确认成功 JSON 并回读。任何发生在 pending 或正式文件写入之后的失败都以实际磁盘状态为准。
-
-成功 JSON `formatVersion: 1` 按项目保存 `initialization`、`lastSuccessfulRangeId` 和 `ranges`。记录包含 `kind`、来源、跟踪引用、前一范围、`from`、`to`、`freshness`、`displayDates` 和 `stats`。节点包含 commit OID、Git 原始 `committedAt` 与 `observedAt`。新建全历史记录还保存 `firstCommitAt`。已有成功记录沿旧游标接续。`generatedAt` 在接受候选时记录，`savedAt` 在最终确认时记录。范围 ID 使用稳定项目、来源、前一范围、种类、引用、初始化与节点。pending 另有 `transactionId`、预期项目修订与 before/after 的存在位和文件 SHA-256。文档摘要按原始字节计算。
+`apply` 和 `revise` 在锁外核实冻结范围与候选，随后获取本项目短锁，复查快照修订和实际字节。临时文件完整写入并同步到磁盘后，首次以不可覆盖的方式创建正式 JSON，续写以原子替换生效。工具最后回读旧版或新版完整项目文件。
 
 ~~~sh
 node scripts/changelog.mjs recover --home HOME_ROOT --repo project-a
@@ -89,13 +84,20 @@ node scripts/changelog.mjs recover --home HOME_ROOT --repo project-a
 
 | 现场 | 操作 |
 | --- | --- |
-| 正文等于 beforeDocument | 清除 pending，从旧成功节点重新生成 |
-| 正文等于 afterDocument | 仅确认 JSON，随后从新成功节点续写 |
-| 正文与两者均不同 | 保留现场，由用户核对编辑或备份后恢复 |
-| 成功记录已确认 | 同候选回读 `already-saved`。正常同节点重跑回读 `no-changes` |
-| 已有成功状态但正文丢失 | 从可信 Git 或备份恢复真实 Markdown，再继续 |
-| JSON 不能解析、版本或记录无效 | 保留原件，从可信副本恢复状态。Markdown 日期不足以判断游标 |
-| `LOCK_BUSY` | 核对锁中主机、PID 和运行。运行已结束且确认同一锁仍在时，清理由崩溃留下的 `.state.lock`，再恢复该项目 |
-| 人工编辑或其他运行抢先保存 | 重新读取实际正文和项目状态，按新边界生成 |
+| 项目文件可读 | `recover` 返回 `no-pending` 和最后成功区间。按现有游标续写 |
+| 项目文件缺失 | `recover` 返回 `missing`。曾保存过日志时先从可信副本恢复 |
+| 原子替换前或后的中断 | 查看实际项目文件。相同已保存范围返回 `already-saved`，未保存时重试当前快照 |
+| JSON 格式或区间链无效 | 保留原件，从可信副本恢复 |
+| `LOCK_BUSY` 或 `lockPresent: true` | 从写入报错或 `.<repoId>.lock` 核对主机、PID 和运行。确认运行已结束且原锁仍在时清理该锁，再查项目 JSON |
+| 内容被人工编辑或其他运行抢先保存 | 重新读取实际项目 JSON，按新边界生成 |
 
-锁协调同一 Home 的写入者。不同克隆先协调并合入最新状态。正式替换前再次检查实际字节。临时文件和锁沿用 Home Git 忽略规则。
+锁按项目隔离。不同 Home 克隆先协调并合入最新 JSON。人工编辑宜在同项目写入结束后进行。崩溃遗留的隐藏临时文件可在核实原运行已结束后清理，正式日志以目标 JSON 为准。
+
+## 一次性迁移
+
+~~~sh
+node scripts/migrate.mjs --home HOME_ROOT
+node scripts/migrate.mjs --home HOME_ROOT --apply
+~~~
+
+先查看默认预检结果，再按实际范围应用迁移。迁移读取旧的 `.agents/home/changelogs/state.json` 与对应 Markdown，映射至每仓 JSON。已完成项目可重复核对。预检与应用保留原件，遇到不一致资料时依据原文件和迁移结果核查。

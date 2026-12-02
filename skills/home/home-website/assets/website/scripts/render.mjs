@@ -58,7 +58,7 @@ export function render(website, run, model) {
       +'<script setup>\nimport page from "./'+name+'.content.json";\n</script>\n\n<div v-html="page.markup"></div>\n');
     urls.push(stem+'.html');
   }
-  page('',title,'home',overview(base,projects,windows,stats));
+  page('',title,'home',overview(base,projects,stats));
   page('projects/','项目目录','projects',catalog(base,projects));
   page('changelog/','变更时间线','changelog',changelog(base,projects,windows,stats));
   urls.push('404.html');
@@ -79,7 +79,7 @@ export function render(website, run, model) {
     page(logPath(project),name+' 变更日志','projects',repositoryLog(base,project,projected.stats));
     for (const period of periods) {
       const date = rangeLabel(period);
-      if (!period.items.length) index.push({kind:'区间',name,id,title:periodTitle(period),text:period.note,date,url:logPath(project,period)});
+      if (!period.items.length || period.note) index.push({kind:'区间',name,id,title:periodTitle(period),text:period.note,date,url:logPath(project,period)});
       period.items.forEach(([category,text,markers,meta],i) => {
         index.push({kind:'变更',name,id,title:text,text:[category,meta?.area,...markers].filter(Boolean).join(' · '),
           date:meta?.date ?? date,url:logPath(project)+'#'+itemId(period,i)});

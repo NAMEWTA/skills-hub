@@ -1,0 +1,156 @@
+{
+  "title": "Home 项目变更日志",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "repoId", "initialization", "lastSuccessfulRangeId", "ranges"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "repoId": { "type": "string", "pattern": "^(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[a-z0-9][a-z0-9-]*$" },
+    "initialization": { "$ref": "#/$defs/initialization" },
+    "lastSuccessfulRangeId": { "$ref": "#/$defs/digest" },
+    "ranges": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/range" } },
+    "notes": { "$ref": "#/$defs/notes" },
+    "displayName": { "$ref": "#/$defs/line" }
+  },
+  "$defs": {
+    "oid": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" },
+    "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "line": { "type": "string", "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f]+$" },
+    "notes": { "type": "array", "items": { "type": "string", "pattern": "\\S" } },
+    "instant": { "type": "string", "format": "date-time" },
+    "date": { "type": "string", "format": "date" },
+    "count": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "optionalCount": { "anyOf": [{ "$ref": "#/$defs/count" }, { "type": "null" }] },
+    "category": { "enum": ["功能", "修复", "重构", "优化", "维护"] },
+    "markers": { "type": "array", "items": { "enum": ["破坏性", "安全", "弃用", "移除", "回退"] } },
+    "oids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/oid" } },
+    "initialization": {
+      "type": "object",
+      "required": ["mode", "base"],
+      "properties": { "mode": { "enum": ["full-history", "baseline", "from"] }, "base": true },
+      "if": { "properties": { "mode": { "const": "from" } } },
+      "then": { "properties": { "base": { "$ref": "#/$defs/oid" } } },
+      "else": { "properties": { "base": { "type": "null" } } }
+    },
+    "point": {
+      "type": "object",
+      "required": ["commit", "committedAt", "observedAt"],
+      "properties": {
+        "commit": { "$ref": "#/$defs/oid" },
+        "committedAt": { "$ref": "#/$defs/instant" },
+        "observedAt": { "$ref": "#/$defs/instant" }
+      }
+    },
+    "tracking": {
+      "type": "object",
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": { "enum": ["local-branch", "remote-branch", "revision"] },
+        "ref": { "$ref": "#/$defs/line" },
+        "remote": { "$ref": "#/$defs/line" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "remote-branch" } } }, "then": { "required": ["remote"] }, "else": { "not": { "required": ["remote"] } } },
+        { "if": { "properties": { "kind": { "const": "revision" } } },
+          "then": { "properties": { "ref": { "anyOf": [{ "$ref": "#/$defs/oid" }, { "pattern": "^refs/tags/" }] } } },
+          "else": { "properties": { "ref": { "pattern": "^refs/heads/" } } } }
+      ]
+    },
+    "stats": {
+      "type": "object",
+      "required": ["totalCommitCountAtHead", "rangeCommitCount", "linesAdded", "linesDeleted", "lineMetricScope", "unavailable"],
+      "properties": {
+        "totalCommitCountAtHead": { "$ref": "#/$defs/optionalCount" },
+        "rangeCommitCount": { "$ref": "#/$defs/count" },
+        "linesAdded": { "$ref": "#/$defs/optionalCount" },
+        "linesDeleted": { "$ref": "#/$defs/optionalCount" },
+        "lineMetricScope": { "const": "all-git-text-files" },
+        "unavailable": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "totalCommitCountAtHead": { "$ref": "#/$defs/line" },
+            "linesAdded": { "$ref": "#/$defs/line" },
+            "linesDeleted": { "$ref": "#/$defs/line" }
+          }
+        }
+      }
+    },
+    "displayDates": {
+      "type": "object", "required": ["from", "to", "timezone"],
+      "properties": {
+        "from": { "anyOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "to": { "$ref": "#/$defs/date" },
+        "timezone": { "$ref": "#/$defs/line" }
+      }
+    },
+    "task": {
+      "type": "object",
+      "required": ["id", "category", "area", "text", "date", "markers", "commits", "deliveredBy"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^task-[a-f0-9]{16}$" },
+        "category": { "$ref": "#/$defs/category" },
+        "area": { "anyOf": [{ "$ref": "#/$defs/line" }, { "type": "null" }] },
+        "text": { "$ref": "#/$defs/line" },
+        "date": { "$ref": "#/$defs/date" },
+        "markers": { "$ref": "#/$defs/markers" },
+        "commits": { "$ref": "#/$defs/oids", "minItems": 1 },
+        "deliveredBy": { "$ref": "#/$defs/oid" },
+        "relatedCommits": { "$ref": "#/$defs/oids" },
+        "added": { "type": "boolean" }
+      },
+      "if": { "required": ["added"] },
+      "then": { "properties": { "category": { "const": "功能" } } }
+    },
+    "ledger": {
+      "type": "object", "required": ["version", "commitMonths", "tasks"],
+      "properties": {
+        "version": { "const": 1 },
+        "commitMonths": {
+          "type": "object", "additionalProperties": false,
+          "patternProperties": { "^[0-9]{4}-(?:0[1-9]|1[0-2])$": { "$ref": "#/$defs/count", "minimum": 1 } }
+        },
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" } }
+      }
+    },
+    "legacy": {
+      "type": "object", "required": ["entries"], "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "type": "array", "items": {
+            "type": "object", "required": ["category", "text", "markers"],
+            "properties": { "category": { "$ref": "#/$defs/category" }, "text": { "$ref": "#/$defs/line" }, "markers": { "$ref": "#/$defs/markers" } }
+          }
+        },
+        "added": { "$ref": "#/$defs/optionalCount" }
+      }
+    },
+    "range": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "rangeId", "sourceIdentity", "tracking", "initialization", "previousRangeId", "from", "to", "freshness", "displayDates", "coverage", "stats", "generatedAt", "savedAt"],
+      "oneOf": [{ "required": ["ledger"] }, { "required": ["legacy"] }],
+      "properties": {
+        "kind": { "enum": ["full-history", "delta", "baseline", "rebaseline"] },
+        "rangeId": { "$ref": "#/$defs/digest" },
+        "sourceIdentity": { "$ref": "#/$defs/line" },
+        "tracking": { "$ref": "#/$defs/tracking" },
+        "initialization": { "$ref": "#/$defs/initialization" },
+        "previousRangeId": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "from": { "anyOf": [{ "$ref": "#/$defs/point" }, { "type": "null" }] },
+        "to": { "$ref": "#/$defs/point" },
+        "freshness": { "enum": ["local", "remote-observed", "remote-cache"] },
+        "firstCommitAt": { "$ref": "#/$defs/instant" },
+        "changeReason": { "$ref": "#/$defs/line" },
+        "previousSourceIdentity": { "$ref": "#/$defs/line" },
+        "displayDates": { "$ref": "#/$defs/displayDates" },
+        "coverage": { "enum": ["complete", "not-backfilled"] },
+        "stats": { "$ref": "#/$defs/stats" },
+        "ledger": { "$ref": "#/$defs/ledger" },
+        "legacy": { "$ref": "#/$defs/legacy" },
+        "generatedAt": { "$ref": "#/$defs/instant" },
+        "savedAt": { "$ref": "#/$defs/instant" },
+        "notes": { "$ref": "#/$defs/notes" },
+        "revisionRequest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

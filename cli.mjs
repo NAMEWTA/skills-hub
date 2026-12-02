@@ -3,7 +3,7 @@ import pc from 'picocolors';
 import stringWidth from 'string-width';
 import wrapAnsi from 'wrap-ansi';
 import { join } from 'node:path';
-import { createInstaller, select, main, readUtf8, repositoryRoot } from './install.mjs';
+import { createInstaller, select, withInstallDependencies, main, readUtf8, repositoryRoot } from './install.mjs';
 import { isNpmInstallation, checkLatestVersion, installUpdate } from './scripts/update-cli.mjs';
 import { treeSelect } from './tree-select.mjs';
 export { matchesSkillSearch } from './tree-select.mjs';
@@ -48,7 +48,7 @@ export async function interactive({ argv = [], project = process.cwd(), ui = pro
     const initialNames = installer.installedNames(skills, project);
     if (initialNames.length) ui.note(`已预选 ${initialNames.length} 个已安装技能。`, '当前项目');
     const names = await ask(choose({ skills, initialNames }));
-    const selected = select(skills, [], names);
+    const selected = withInstallDependencies(skills, select(skills, [], names));
     if (!selected.length) throw new Error('请至少勾选一个技能。');
     ui.note(formatSummary(selected.map(skill => skill.name)), `${selected.length} 个技能`);
     const domains = [...new Set(selected.map(skill => skill.domain).filter(domain => ['dev', 'system', 'ops', 'home'].includes(domain)))].sort();

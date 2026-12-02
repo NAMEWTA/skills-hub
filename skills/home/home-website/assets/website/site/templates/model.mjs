@@ -1,5 +1,16 @@
 export const categories = ['功能', '修复', '重构', '优化', '维护'];
 
+export function categoryCounts(types) {
+  const counts = Object.fromEntries(categories.map(category => [category, 0]));
+  for (const type of types) if (Object.hasOwn(counts, type)) counts[type]++;
+  return counts;
+}
+
+function addCommits(first, second) {
+  if (first == null || second == null || !Number.isSafeInteger(first + second)) return null;
+  return first + second;
+}
+
 export function timeline(projects) {
   return projects.flatMap(project => project.periods.map((period, order) => ({project, period, order})))
     .sort((a, b) => b.period.to.localeCompare(a.period.to) || a.project.id.localeCompare(b.project.id, 'en') || a.order - b.order);
@@ -77,8 +88,14 @@ export function activityMonths(projects) {
   for (const project of projects) {
     for (const period of periodsByEnd(project)) {
       if (period.commitMonths) {
-        for (const [month, count] of Object.entries(period.commitMonths)) groupAt(month,project).commits += count;
-      } else groupAt('undated',project).commits += period.commits;
+        for (const [month, count] of Object.entries(period.commitMonths)) {
+          const group = groupAt(month, project);
+          group.commits = addCommits(group.commits, count);
+        }
+      } else {
+        const group = groupAt('undated', project);
+        group.commits = addCommits(group.commits, period.commits);
+      }
       period.items.forEach((item, index) => {
         const month = period.commitMonths ? item[3].date.slice(0,7) : 'undated';
         groupAt(month,project).rows.push({period,index});
@@ -96,9 +113,15 @@ export function activityMonths(projects) {
     for (const group of groups) {
       const rowDate = ({period,index}) => period.items[index]?.[3]?.date ?? period.to;
       group.rows.sort((a,b) => rowDate(b).localeCompare(rowDate(a)));
-      changes += group.rows.filter(row => row.index >= 0).length;
-      commits += group.commits;
+      const types = group.rows.filter(row => row.index >= 0).map(({period,index}) => period.items[index][0]);
+      group.changes = types.length;
+      group.byCategory = categoryCounts(types);
+      changes += group.changes;
+      commits = addCommits(commits, group.commits);
     }
-    return {key,groups,commits,changes};
+    const byCategory = Object.fromEntries(categories.map(category => [
+      category, groups.reduce((total, group) => total + group.byCategory[category], 0),
+    ]));
+    return {key,groups,commits,changes,byCategory};
   });
 }

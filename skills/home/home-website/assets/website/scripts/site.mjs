@@ -62,11 +62,18 @@ function artifactMatches(fingerprintValue, record) {
   if (record?.fingerprint !== fingerprintValue || !Array.isArray(record.files) || !directory(dist)) return false;
   return JSON.stringify(manifest(dist)) === JSON.stringify(record.files);
 }
-function hadSavedLogs(record) {
-  if (record?.hasState !== undefined) return record.hasState;
-  if (!directory(dist)) return false;
-  const catalog = read(path.join(dist,'data','catalog.json'));
-  return catalog && JSON.parse(catalog).projects.some(project => project.ranges > 0);
+function guardSources(record, needsGeneration) {
+  if (!needsGeneration.length) return;
+  let projectIds = record?.projects;
+  if (!Array.isArray(projectIds)) {
+    const catalog = directory(dist) && directory(path.join(dist,'data')) && read(path.join(dist,'data','catalog.json'));
+    projectIds = catalog ? JSON.parse(catalog).projects.filter(project => project.ranges > 0).map(project => project.id) : [];
+  }
+  const published = new Set(projectIds);
+  const missing = needsGeneration.filter(({id}) => published.has(id));
+  if (missing.length) {
+    throw Error('已构建的项目缺少成功日志，请先恢复或用 home-project-changelog 生成：'+missing.map(({source}) => source).join('、')+'。');
+  }
 }
 function publish(candidate, record, run) {
   const tempMeta = path.join(run,'current.json');
@@ -102,13 +109,13 @@ function refresh(force) {
   try {
     restoreDist();
     const snapshot = inputs(website);
-    const {model,warnings,excluded} = snapshot;
+    const {model,warnings,excluded,needsGeneration} = snapshot;
     const before = current();
-    if (!snapshot.hasState && hadSavedLogs(before)) throw Error('已构建的网站缺少 changelogs/state.json，请先核对 Home 或恢复状态文件。');
+    guardSources(before,needsGeneration);
     const key = fingerprint(website,model);
     const projectIds = model.projects.map(project=>project.id);
     const stats = statistics(model.projects.flatMap(project=>project.periods));
-    const summary = {base:model.base,projects:projectIds.length,entries:stats.changes,stats,warnings,excluded,dist};
+    const summary = {base:model.base,projects:projectIds.length,entries:stats.changes,stats,warnings,excluded,needsGeneration,dist};
     if (!force && artifactMatches(key,before)) return {status:'unchanged', ...summary};
     const cli = path.join(website,'node_modules','vitepress','bin','vitepress.js');
     if (!fs.existsSync(cli)) throw Error('网站尚未安装依赖，请在网站目录运行 npm ci，再重试。');
@@ -127,7 +134,7 @@ function refresh(force) {
     if (after.inputRevision !== snapshot.inputRevision || fingerprint(website,after.model) !== key) {
       throw Error('构建时 Home 或网站源文件已变化，保留上次版本，请重试。');
     }
-    publish(candidate.dist,{fingerprint:key,base:model.base,projects:projectIds,hasState:snapshot.hasState,files:publishedFiles},run);
+    publish(candidate.dist,{fingerprint:key,base:model.base,projects:projectIds,files:publishedFiles},run);
     return {status:'built', ...summary,
       added:projectIds.filter(id=>!before?.projects?.includes(id)),
       removed:(before?.projects ?? []).filter(id=>!projectIds.includes(id)),
@@ -157,7 +164,11 @@ function recover() {
 const [command = 'refresh', ...args] = process.argv.slice(2);
 try {
   const {values} = parseArgs({args,options:{force:{type:'boolean'},port:{type:'string'},help:{type:'boolean'}}});
-  if (values.help) console.log('用法：node scripts/site.mjs refresh [--force] | preview [--port 4173] | recover');
+  if (values.help) console.log('用法：node scripts/site.mjs sources | refresh [--force] | preview [--port 4173] | recover');
+  else if (command === 'sources' && values.port === undefined && !values.force) {
+    const {eligible,needsGeneration,excluded} = inputs(website,{checkOnly:true});
+    console.log(JSON.stringify({status:'ready',eligible,needsGeneration,excluded},null,2));
+  }
   else if (command === 'refresh' && values.port === undefined) console.log(JSON.stringify(refresh(values.force),null,2));
   else if (command === 'recover' && values.port === undefined && !values.force) {
     mkdir(cache);

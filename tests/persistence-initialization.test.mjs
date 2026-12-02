@@ -74,7 +74,7 @@ for (const [label, args, expected] of [
     assert.ok(Array.from(content.replace(/\s/gu, '')).length <= (file === home ? 1600 : 400), file);
     if (file === home) {
       assert.ok(content.split('\n').length <= 80);
-      assert.match(content, /home-project-changelog.*\.\/changelogs\/<repo-id>\.md.*\.\/changelogs\/state\.json/u);
+      assert.match(content, /home-project-changelog.*\.\/website\/changelogs\/<repo-id>\.json/u);
     }
   }
 });

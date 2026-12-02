@@ -81,6 +81,12 @@ export function select(skills, domains = [], names = [], allSkills = false) {
   return skills.filter((skill) => allSkills || domains.includes(skill.domain) || names.includes(skill.name));
 }
 
+export function withInstallDependencies(skills, selected) {
+  if (!selected.some(skill => skill.name === 'home-website')) return selected;
+  const names = new Set([...selected.map(skill => skill.name), 'home-project-changelog', 'home-route']);
+  return select(skills, [], [...names]);
+}
+
 export function createInstaller({ repository = repositoryRoot, fsOps = fs, platform = process.platform } = {}) {
   const skillRoot = path.join(repository, 'skills');
   const upstreamRoot = path.join(repository, 'upstream-skills');
@@ -460,13 +466,14 @@ export function main(argv = process.argv.slice(2), {
     const installer = createInstaller({ repository });
     const skills = installer.catalog();
     const everything = args.all || (args.command === 'list' && !args.domains.length && !args.names.length);
-    const selected = select(skills, args.domains, args.names, everything);
-    if (!selected.length) throw new InstallError("Choose --domain, --skill, or --all. Run 'list' to see available skills.");
+    const requested = select(skills, args.domains, args.names, everything);
+    if (!requested.length) throw new InstallError("Choose --domain, --skill, or --all. Run 'list' to see available skills.");
     if (args.command === 'list') {
-      const width = Math.max(8, ...selected.map(skill => skill.domain.length));
-      for (const skill of selected) stdout(`${skill.domain.padEnd(width)} ${skill.name}`);
+      const width = Math.max(8, ...requested.map(skill => skill.domain.length));
+      for (const skill of requested) stdout(`${skill.domain.padEnd(width)} ${skill.name}`);
       return 0;
     }
+    const selected = withInstallDependencies(skills, requested);
     const actualProject = fs.realpathSync(project);
     const { actions, backup, persistence } = args.dryRun
       ? { actions: installer.plan(selected, actualProject, args.replace), backup: null, persistence: installer.persistencePlan(selected, actualProject) }

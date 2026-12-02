@@ -299,15 +299,14 @@ test('a clean Home clone directly reads all three record types and restores regi
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, '.agents/home/repos.json'), 'utf8')), registry);
 });
 
-test('Home Git tracks the two changelog files and resumes by frozen commit after cloning', t => {
+test('Home Git tracks a single project JSON that resumes the Git interval and hydrates the website after cloning', t => {
   const root = fixture(t);
   const old = path.join(root, 'old');
   const upstream = project(root, 'source');
   const remote = pathToFileURL(upstream).href;
-  const filename = '.agents/home/changelogs/alpha.md';
-  const stateFile = '.agents/home/changelogs/state.json';
-  const fixtureLock = '.agents/home/changelogs/.state.lock';
-  const fixtureTemp = '.agents/home/changelogs/.changelog-fixture.tmp';
+  const filename = '.agents/home/website/changelogs/alpha.json';
+  const fixtureLock = '.agents/home/website/changelogs/.alpha.lock';
+  const fixtureTemp = '.agents/home/website/changelogs/.alpha-fixture.tmp';
   write(old, 'AGENTS.md', '# Home\n');
   const installed = run(old, process.execPath, [installer, 'install', '--domain', 'home']);
   git(old, 'clone', '-q', remote, 'alpha');
@@ -338,8 +337,7 @@ test('Home Git tracks the two changelog files and resumes by frozen commit after
   const initialized = homeGit(old, 'init', '--home', '.', '--expect-ignore', homeGit(old, 'inspect', '--home', '.').ignoreRevision);
   assert.equal(initialized.status, 'ready');
   assert.deepEqual(initialized.missingSkills, []);
-  assert.ok(initialized.trackable.includes(filename));
-  assert.ok(initialized.trackable.includes(stateFile));
+  assert.deepEqual(initialized.trackable.filter(relative => relative.startsWith('.agents/home/website/')), [filename]);
   assert.deepEqual(git(old, 'check-ignore', '--', fixtureLock, fixtureTemp).split(/\r?\n/u), [fixtureLock, fixtureTemp]);
   fs.appendFileSync(path.join(old, '.gitignore'), `\n/${filename}\n`);
   const ignored = homeGit(old, 'inspect', '--home', '.').ignoredFiles.find(item => item.path === filename);
@@ -353,6 +351,14 @@ test('Home Git tracks the two changelog files and resumes by frozen commit after
   const show = run(home, process.execPath, [path.join(home, '.agents/skills', changelog), 'show', '--home', '.', '--repo', 'alpha']);
   assert.equal(show, fs.readFileSync(path.join(home, filename), 'utf8'));
   assert.equal(show.replaceAll('\r\n', '\n'), sourceDocument.replaceAll('\r\n', '\n'));
+  const website = '.agents/home/website';
+  assert.deepEqual(fs.readdirSync(path.join(home, website)), ['changelogs']);
+  const initializedSite = tool(home, 'home-website/scripts/init.mjs', ['--home', '.', '--title', '克隆后的 Home']);
+  assert.equal(initializedSite.status,'initialized');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(home, website, 'site.config.json'))).title,'克隆后的 Home');
+  assert.equal(fs.readFileSync(path.join(home, filename),'utf8'),show);
+  const sources = JSON.parse(run(home,process.execPath,[path.join(home,website,'scripts/site.mjs'),'sources']));
+  assert.deepEqual(sources.eligible,[{id:'alpha',source:filename,status:'saved'}]);
   write(upstream, 'new.txt', 'new\n');
   git(upstream, 'add', 'new.txt');
   git(upstream, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'new content');
@@ -367,9 +373,11 @@ test('Home Git tracks the two changelog files and resumes by frozen commit after
   }));
   assert.equal(tool(home, changelog, ['apply', '--home', '.', '--snapshot', nextFile, '--candidate', input]).status, 'saved');
   const updated = fs.readFileSync(path.join(home, filename), 'utf8');
-  assert.match(updated, /补充新文档/u);
-  assert.equal(updated.match(/\r?\n/u)?.[0], show.match(/\r?\n/u)?.[0]);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(home, stateFile))).projects.alpha.ranges.length, 2);
+  const projectLog = JSON.parse(updated);
+  assert.equal(projectLog.ranges.length, 2);
+  assert.deepEqual(projectLog.ranges[0],JSON.parse(show).ranges[0]);
+  assert.equal(projectLog.ranges[1].ledger.tasks[0].text, '补充新文档。');
+  assert.equal(projectLog.lastSuccessfulRangeId, next.record.rangeId);
 });
 
 test('branch refresh uses the registered worktree, never writes on preview or no-op and protects failed observations', t => {

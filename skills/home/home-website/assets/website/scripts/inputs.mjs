@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { parseMarkdown, validDay } from '../site/templates/project-logs.mjs';
-import { statistics } from '../site/templates/model.mjs';
+import { validDay } from '../site/templates/project-logs.mjs';
+import { categories, statistics } from '../site/templates/model.mjs';
 
-const idPattern = /^[a-z0-9][a-z0-9-]*$/u;
+const projectId = value => typeof value === 'string' && /^[a-z0-9][a-z0-9-]*$/u.test(value)
+  && !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/u.test(value);
 const plain = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const line = value => typeof value === 'string' && value.trim() && !/[\x00-\x1f\x7f]/u.test(value);
 const decode = value => new TextDecoder('utf-8', { fatal: true }).decode(value);
@@ -45,15 +46,17 @@ function https(value) {
 }
 
 function config(value) {
-  checkKeys(value, ['title', 'base', 'scope', 'publicGroups', 'overrides'], 'site.config.json');
-  const {title, base, scope = 'all', publicGroups = [], overrides = {}} = value;
+  checkKeys(value, ['title', 'base', 'scope', 'projectIds', 'publicGroups', 'overrides'], 'site.config.json');
+  const {title, base, scope = 'all', projectIds, publicGroups = [], overrides = {}} = value;
   if (!line(title) || typeof base !== 'string' || !/^\/(?:[a-zA-Z0-9_-][a-zA-Z0-9._-]*\/)*$/u.test(base) || scope !== 'all') {
     throw Error('设置需要 title、以 / 包围的 base、scope 为 all。');
   }
   if (!Array.isArray(publicGroups) || !publicGroups.every(line) || !plain(overrides)) throw Error('publicGroups 或 overrides 格式错误。');
+  if (projectIds !== undefined && (!Array.isArray(projectIds) || !projectIds.every(projectId)
+    || new Set(projectIds).size !== projectIds.length)) throw Error('projectIds 需要无重复的项目 ID 数组。');
   const byId = new Map();
   for (const [id, item] of Object.entries(overrides)) {
-    if (!idPattern.test(id)) throw Error('overrides 使用登记项目 ID。');
+    if (!projectId(id)) throw Error('overrides 使用登记项目 ID。');
     checkKeys(item, ['hidden','showChangelog','displayName','summary','docsUrl','repoUrl'], id);
     for (const key of ['hidden','showChangelog']) {
       if (Object.hasOwn(item,key) && typeof item[key] !== 'boolean') throw Error(id+' 的 '+key+' 应为布尔值。');
@@ -63,52 +66,20 @@ function config(value) {
     }
     byId.set(id, {...item, ...(item.docsUrl !== undefined ? {docsUrl:https(item.docsUrl)} : {}), ...(item.repoUrl !== undefined ? {repoUrl:https(item.repoUrl)} : {})});
   }
-  return {title, base, publicGroups, byId};
+  return {title, base, projectIds:projectIds === undefined ? null : new Set(projectIds), publicGroups, byId};
 }
 
 function records(value) {
   if (!plain(value) || ![1,2].includes(value.formatVersion) || !Array.isArray(value.repos)) throw Error('repos.json 只支持 v1/v2 的 repos 数组。');
   const seen = new Set();
   for (const repo of value.repos) {
-    if (!plain(repo) || typeof repo.id !== 'string' || !idPattern.test(repo.id) || seen.has(repo.id) || !line(repo.purpose)) {
+    if (!plain(repo) || !projectId(repo.id) || seen.has(repo.id) || !line(repo.purpose)) {
       throw Error('repos.json 含无效或重复的项目 ID，或缺少单行用途。');
     }
     if (repo.groups !== undefined && (!Array.isArray(repo.groups) || !repo.groups.every(line))) throw Error(repo.id+' 的登记分组格式错误。');
     seen.add(repo.id);
   }
   return value.repos;
-}
-
-function readState(value) {
-  if (value === undefined) return {};
-  if (!plain(value) || value.formatVersion !== 1 || !plain(value.projects)) throw Error('changelogs/state.json 格式错误，请用 home-project-changelog 核对。');
-  for (const [id, project] of Object.entries(value.projects)) {
-    if (!idPattern.test(id) || !plain(project) || !plain(project.initialization) || !Array.isArray(project.ranges)
-      || project.lastSuccessfulRangeId !== (project.ranges.at(-1)?.rangeId ?? null)
-      || (Object.hasOwn(project,'pending') && !plain(project.pending))
-      || !project.ranges.length && !project.pending) {
-      throw Error('changelogs/state.json 中 '+id+' 的记录无效，请用 home-project-changelog 核对。');
-    }
-    const ids = new Set();
-    let previous = null;
-    for (const range of project.ranges) {
-      const dates = range?.displayDates;
-      const commits = range?.stats?.rangeCommitCount;
-      const head = range?.stats?.totalCommitCountAtHead;
-      const baseline = ['baseline','rebaseline'].includes(range?.kind);
-      if (!plain(range) || !line(range.rangeId) || ids.has(range.rangeId) || range.previousRangeId !== previous
-        || typeof range.savedAt !== 'string' || !Number.isFinite(Date.parse(range.savedAt))
-        || !['full-history','delta','baseline','rebaseline'].includes(range.kind)
-        || !plain(dates) || !validDay(dates.to) || (dates.from !== null && (!validDay(dates.from) || dates.from > dates.to))
-        || !Number.isSafeInteger(commits) || commits < 0 || (baseline && (dates.from !== null || commits !== 0))
-        || (head != null && (!Number.isSafeInteger(head) || head < commits))) {
-        throw Error('changelogs/state.json 中 '+id+' 的成功区间无效，请用 home-project-changelog 核对。');
-      }
-      ids.add(range.rangeId);
-      previous = range.rangeId;
-    }
-  }
-  return value.projects;
 }
 
 function publicText(value, privateValues) {
@@ -119,80 +90,95 @@ function publicText(value, privateValues) {
   return text.replace(/(?:https?:\/\/|git:\/\/|ssh:\/\/|file:\/\/|ftp:\/\/|mailto:|www\.)[^\s<>，。；、））]+/giu, '〔链接〕')
     .replace(/[\w.-]+@[\w.-]+:[^\s<>，。；、]+/gu,'〔链接〕')
     .replace(/(?:\b[A-Za-z]:[\\/]|(?:\.\.?[\\/])+|(?<![\p{L}\d/])\/(?=[\w.-]+\/)|\\\\(?=[\w.-]+\\))[^\s<>，。；、）]+/gu, '〔本地路径〕')
+    .replace(/\b(?:[a-f0-9]{40}|[a-f0-9]{64}|(?=[a-f0-9]*\d)(?=[a-f0-9]*[a-f])[a-f0-9]{7,39})\b/giu, '〔提交标识〕')
     .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/gu, ' ');
 }
 
-function savedPeriods(id, parsed, dated, saved, warnings) {
-  const blocks = parsed.periods.map((legacy,index) => ({legacy, dated:dated?.periods[index]}));
-  const oldest = [...blocks].reverse();
-  const bodyFor = (block, range) => range.ledger ? block.dated : block.legacy;
-  function matches(block, range) {
-    const period = bodyFor(block,range);
-    const {from,to} = range.displayDates;
-    const legacyStart = range.kind === 'full-history' && from === null;
-    const baseline = range.kind === 'baseline' || range.kind === 'rebaseline';
-    return period.verified && period.to === to && (legacyStart || period.from === from)
-      && period.commits === range.stats.rangeCommitCount && period.baseline === baseline;
-  }
-  function ordered(ranges, periods) {
-    const found = [];
-    let index = 0;
-    for (const range of ranges) {
-      while (index < periods.length && !matches(periods[index],range)) index += 1;
-      if (index === periods.length) throw Error(id+' 的成功区间无法核对 Markdown 日期、提交数或统计：'+range.displayDates.to+'。');
-      found.push(periods[index++]);
+const publicMarkers = ['破坏性', '安全', '弃用', '移除', '回退'];
+const oid = value => typeof value === 'string' && /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/u.test(value);
+const oidList = values => Array.isArray(values) && values.every(oid) && new Set(values).size === values.length;
+const notesList = value => Array.isArray(value) && value.every(note => typeof note === 'string' && note.trim());
+const validEntry = entry => plain(entry) && categories.includes(entry.category) && line(entry.text)
+  && Array.isArray(entry.markers) && entry.markers.every(marker => publicMarkers.includes(marker));
+
+function readProject(id, saved) {
+  const fail = label => { throw Error(id+' 的 '+label+' 无效，请用 home-project-changelog 核对。'); };
+  if (!plain(saved) || saved.schemaVersion !== 1 || saved.repoId !== id || !plain(saved.initialization) || !Array.isArray(saved.ranges)
+    || !saved.ranges.length
+    || saved.lastSuccessfulRangeId !== (saved.ranges.at(-1)?.rangeId ?? null)
+    || saved.notes !== undefined && !notesList(saved.notes)
+    || saved.displayName !== undefined && !line(saved.displayName)) fail('项目 JSON');
+  if (Object.hasOwn(saved,'pending')) throw Error(id+' 的日志有待确认写入，请先用 home-project-changelog 恢复。');
+  let previous = null;
+  const rangeIds = new Set();
+  const taskIds = new Set();
+  for (const range of saved.ranges) {
+    const dates = range?.displayDates;
+    const count = range?.stats?.rangeCommitCount;
+    const head = range?.stats?.totalCommitCountAtHead;
+    const baseline = ['baseline','rebaseline'].includes(range?.kind);
+    if (!plain(range) || !line(range.rangeId) || rangeIds.has(range.rangeId) || range.previousRangeId !== previous
+      || typeof range.savedAt !== 'string' || !Number.isFinite(Date.parse(range.savedAt))
+      || !['full-history','delta','baseline','rebaseline'].includes(range.kind)
+      || range.coverage !== (baseline ? 'not-backfilled' : 'complete')
+      || !plain(dates) || !validDay(dates.to) || (dates.from !== null && (!validDay(dates.from) || dates.from > dates.to))
+      || !Number.isSafeInteger(count) || (baseline ? (dates.from !== null || count !== 0) : count <= 0)
+      || (head !== null && (!Number.isSafeInteger(head) || head < count))
+      || range.notes !== undefined && !notesList(range.notes)
+      || Object.hasOwn(range,'ledger') === Object.hasOwn(range,'legacy')) fail('成功区间');
+    rangeIds.add(range.rangeId);
+    previous = range.rangeId;
+
+    if (Object.hasOwn(range,'legacy')) {
+      const {legacy} = range;
+      if (!plain(legacy) || !Array.isArray(legacy.entries) || !legacy.entries.every(validEntry)
+        || baseline && legacy.entries.length
+        || legacy.added != null && (!Number.isSafeInteger(legacy.added) || legacy.added < 0
+          || legacy.added > legacy.entries.filter(entry => entry.category === '功能').length)) fail('历史补记');
+      continue;
     }
-    return found;
+    const {ledger} = range;
+    if (!plain(ledger) || ledger.version !== 1 || !plain(ledger.commitMonths) || !Array.isArray(ledger.tasks)) fail('任务明细');
+    const months = Object.entries(ledger.commitMonths);
+    if (!months.every(([month,amount]) => validDay(month+'-01') && Number.isSafeInteger(amount) && amount > 0)
+      || months.reduce((total,[,amount]) => total + amount,0) !== count
+      || baseline && ledger.tasks.length) fail('任务明细');
+    for (const task of ledger.tasks) {
+      if (!validEntry(task) || typeof task.id !== 'string' || !/^task-[0-9a-f]{16}$/u.test(task.id) || taskIds.has(task.id)
+        || !validDay(task.date) || !Object.hasOwn(ledger.commitMonths,task.date.slice(0,7))
+        || task.area !== null && !line(task.area) || !oidList(task.commits) || !task.commits.includes(task.deliveredBy)
+        || task.relatedCommits !== undefined && !oidList(task.relatedCommits)
+        || task.added !== undefined && (task.category !== '功能' || typeof task.added !== 'boolean')) fail('任务明细');
+      taskIds.add(task.id);
+    }
   }
-  // 两个方向分别找最早和最晚的配对。两者都相同时，已保存区间的有序配对才唯一。
-  const forward = ordered(saved.ranges,oldest);
-  const backward = ordered([...saved.ranges].reverse(),blocks).reverse();
-  if (forward.some((period,index) => period !== backward[index])) throw Error(id+' 的成功区间与 Markdown 有多种配对，请先核对原文。');
-  if (forward.length !== parsed.periods.length) warnings.push(id+' 有未匹配的日期段，保留在 Home。');
-  if (parsed.legacy) warnings.push(id+' 含历史补记，保留在单仓页。');
-  const paired = forward.map((block,index) => ({period:bodyFor(block,saved.ranges[index]),range:saved.ranges[index]}));
-  for (const {period} of paired) {
-    if (period.notes.some(note => /^### |^[-*+] /u.test(note))) warnings.push(id+' '+period.key+' 含额外正文，保留在区间说明。');
-  }
-  return paired.reverse();
+  return saved;
 }
 
-function publicPeriod(id, period, range, text) {
-  const { ledger } = range;
-  let items, commitMonths;
-  if (ledger === undefined) {
-    items = period.items.map(([category, value, markers]) => [category, text(value), markers]);
-  } else {
-    const fail = () => { throw Error(id+' 的任务明细与成功记录不一致，请用 home-project-changelog 修订该区间。'); };
-    if (ledger?.version !== 1 || !plain(ledger.commitMonths) || !Array.isArray(ledger.tasks)
-      || ledger.tasks.length !== period.items.length) fail();
-    commitMonths = {};
-    let total = 0;
-    for (const [month,count] of Object.entries(ledger.commitMonths)) {
-      if (!validDay(month+'-01') || !Number.isSafeInteger(count) || count <= 0) fail();
-      total += count;
-      commitMonths[month] = count;
-    }
-    if (total !== period.commits) fail();
-    const ids = new Set();
-    items = period.items.map(([category,value,markers,meta],index) => {
-      const task = ledger.tasks[index];
-      if (!plain(task) || typeof task.id !== 'string' || !/^task-[0-9a-f]{16}$/u.test(task.id) || ids.has(task.id)
-        || !validDay(task.date) || !commitMonths[task.date.slice(0,7)] || task.date !== meta?.date
-        || task.area !== meta.area || (task.area !== null && !line(task.area))
-        || task.category !== category || task.text !== value || JSON.stringify(task.markers) !== JSON.stringify(markers)) fail();
-      ids.add(task.id);
-      return [category,text(value),markers,{id:task.id,date:task.date,area:task.area && text(task.area)}];
-    });
-    const features = ledger.tasks.filter(task => task.category === '功能');
-    const added = features.every(task => typeof task.added === 'boolean') ? features.filter(task => task.added).length : null;
-    if (period.added !== added) fail();
-  }
-  const notes = period.notes.map(text);
-  return {...period,items,notes,note:notes.join('\n'),commitMonths};
+function publicPeriods(project, text) {
+  const occurrences = new Map();
+  return project.ranges.map(range => {
+    const { from, to } = range.displayDates;
+    const pair = (from ?? 'single')+'_'+to;
+    const occurrence = (occurrences.get(pair) ?? 0) + 1;
+    occurrences.set(pair,occurrence);
+    const notes = (range.notes ?? []).map(text);
+    const entries = range.ledger?.tasks ?? range.legacy.entries;
+    const items = entries.map(({id,category,text:body,markers,date,area}) => range.ledger
+      ? [category,text(body),markers,{id,date,area:area === null ? null : text(area)}]
+      : [category,text(body),markers]);
+    const features = entries.filter(entry => entry.category === '功能');
+    const added = range.ledger
+      ? (features.every(entry => typeof entry.added === 'boolean') ? features.filter(entry => entry.added).length : null)
+      : (Object.hasOwn(range.legacy,'added') ? range.legacy.added : features.length ? null : 0);
+    return {
+      key:pair+'-'+occurrence,from,to,items,notes,note:notes.join('\n'),commits:range.stats.rangeCommitCount,added,
+      coverage:range.coverage,baseline:range.coverage === 'not-backfilled',commitMonths:range.ledger?.commitMonths,
+    };
+  }).reverse();
 }
 
-export function inputs(website) {
+export function inputs(website, {checkOnly = false} = {}) {
   const home = path.dirname(website);
   const sources = [];
   function take(filename, required = false) {
@@ -209,11 +195,9 @@ export function inputs(website) {
   };
   const settings = config(parse(take(path.join(website,'site.config.json'),true),'site.config.json'));
   const registered = records(parse(take(path.join(home,'repos.json'),true),'repos.json'));
-  const logs = path.join(home,'changelogs');
+  const logs = path.join(website,'changelogs');
   directory(logs);
-  const stateBytes = take(path.join(logs,'state.json'));
-  const state = readState(stateBytes ? parse(stateBytes,'state.json') : undefined);
-  const warnings = [], excluded = [];
+  const warnings = [], excluded = [], eligible = [], needsGeneration = [];
   const privateValues = [...new Set(registered.flatMap(repo => [
     repo.localPath, repo.remote, repo.backgroundRef,
     ...(Array.isArray(repo.remotes) ? repo.remotes.flatMap(remote => [...(remote?.urls ?? []), ...(remote?.pushUrls ?? [])]) : []),
@@ -222,30 +206,35 @@ export function inputs(website) {
   const projects = [];
   for (const repo of registered) {
     const {id} = repo;
+    if (settings.projectIds && !settings.projectIds.has(id)) { excluded.push({id,reason:'outside-scope'}); continue; }
     const override = settings.byId.get(id) ?? {};
-    if (override.hidden) { excluded.push({id, reason:'hidden'}); continue; }
+    if (override.hidden) { excluded.push({id,reason:'hidden'}); continue; }
     if (override.showChangelog === false) { excluded.push({id,reason:'changelog-disabled'}); continue; }
-    const saved = Object.hasOwn(state,id) ? state[id] : undefined;
-    if (!saved) { excluded.push({id,reason:'no-state'}); continue; }
-    if (saved.pending) throw Error(id+' 的日志有待确认写入，请先用 home-project-changelog 恢复。');
-    const bytes = take(path.join(logs,id+'.md'));
-    if (!bytes) throw Error(id+' 的日志正文缺失，请先恢复 Markdown。');
-    let body;
-    try { body = decode(bytes); } catch { throw Error(id+' 的日志正文需要可读的 UTF-8 Markdown。'); }
-    const dated = saved.ranges.some(range=>range.ledger) ? parseMarkdown(body,{datedOnly:true}) : null;
-    const parsed = saved.ranges.some(range=>!range.ledger) ? parseMarkdown(body) : dated;
-    const periods = savedPeriods(id,parsed,dated,saved,warnings).map(({period,range}) => publicPeriod(id,period,range,text));
+    const filename = id+'.json';
+    const source = '.agents/home/website/changelogs/'+filename;
+    const bytes = take(path.join(logs,filename));
+    const saved = bytes && readProject(id,parse(bytes,filename));
+    const status = saved ? 'saved' : 'missing';
+    eligible.push({id,source,status});
+    if (status !== 'saved') {
+      needsGeneration.push({id,source,reason:status});
+      excluded.push({id,reason:'no-changelog'});
+      continue;
+    }
+    if (checkOnly) continue;
+    const periods = publicPeriods(saved,text);
+    if (saved.ranges.some(range => range.legacy)) warnings.push(id+' 含缺少任务证据的历史区间，保留原统计。');
     const index = projects.length;
     projects.push({
-      id, name:text(override.displayName ?? id), purpose:text(override.summary ?? repo.purpose),
+      id, name:text(override.displayName ?? saved.displayName ?? id),purpose:text(override.summary ?? repo.purpose),
       groups:(repo.groups ?? []).filter(group => settings.publicGroups.includes(group)).map(text),
-      color:colors[index % colors.length], mark:marks[index % marks.length], repoUrl:override.repoUrl, docsUrl:override.docsUrl,
-      periods, stats:statistics(periods), headCommits:saved.ranges.at(-1).stats.totalCommitCountAtHead ?? null,
-      legacy:text(parsed.legacy),
+      color:colors[index % colors.length],mark:marks[index % marks.length],repoUrl:override.repoUrl,docsUrl:override.docsUrl,
+      periods,stats:statistics(periods),headCommits:saved.ranges.at(-1).stats.totalCommitCountAtHead,
+      legacy:(saved.notes ?? []).map(text).join('\n'),
     });
   }
   return {
     model:{title:text(settings.title),base:settings.base,projects},
-    inputRevision:JSON.stringify(sources), hasState:Boolean(stateBytes), warnings, excluded
+    inputRevision:JSON.stringify(sources),eligible,needsGeneration,warnings,excluded,
   };
 }

@@ -16,8 +16,8 @@
 | Home 根 AGENTS 的短指针及实际宿主接入 | home-setup | 完整初始化合并或复用，普通安装与局部配置保留根；遵循 knowledge 入口规范 |
 | Home AGENTS 首次创建 | 安装器及 `scripts/persistence/home.md` 模板 | 仅补缺，技能升级保留已有入口 |
 | `history/`、`archive/history/`、事件与历史查询入口 | home-history | 记录当时理由和结果，不以摘要替代当前任务状态 |
-| `changelogs/<repo-id>.md`、`changelogs/state.json`、Git 区间与恢复 | home-project-changelog | route 提供当前项目身份。串行或按现有派遣取证，由日志 owner 校验覆盖并确认成功节点 |
-| `website/` 工程、公开投影、刷新与静态制品 | home-website | setup 与 project-changelog 在保存成功后按批调用同一网站入口，站点读取登记和日志 |
+| `website/changelogs/<repo-id>.json`、Git 区间、最小任务与提交依据 | home-project-changelog | route 提供项目身份，取证可按仓或冻结批次并行。日志负责人核对覆盖并原子更新该仓 JSON |
+| `website/` 工程、公开投影、刷新与静态制品 | home-website | 激活时经 route 和 project-changelog 检查数据、补采缺口。页面直接从登记和分仓 JSON 构建，发布目录为 `dist/` |
 | 联合验证执行者、组合条件和真实结果核对 | home-integrate | 执行和原件归实际项目；Home 协调摘要由 workflow 保持 |
 | 导航、登记、路径、结构和链接的只读检查 | home-doctor | 报告准确缺口，修复交所属 owner，不重复知识语义判断 |
 | 实际投递、终端/会话、原始回执、恢复与清理 | 用户在当地选用的派遣方法 | Home 按原方法调用并核查投递结果 |

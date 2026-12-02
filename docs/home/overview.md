@@ -107,7 +107,9 @@ Home 从 `./.agents/home/context/preferences.md` 跟随相对链接读取派遣�
 
 ## 查看和更新项目变更
 
-“整理项目 A 和项目 B 自上次记录以来的变更”会用各项目的实际跟踪引用冻结 Git 节点。日志位于 `.agents/home/changelogs/<repo-id>.md`，独立项目状态集中在同目录 `state.json`。查看只读 Markdown。更新可逐项目取证，或按已有授权派遣后统一验收。项目各自维护其发布变更日志、历史事件、现行知识和任务状态。用法见 [Home 项目变更日志](../../skills/home/home-project-changelog/SKILL.md)。
+“整理项目 A 和项目 B 自上次记录以来的变更”会按实际 Git 引用冻结各仓节点，在 `.agents/home/website/changelogs/<repo-id>.json` 追加成功区间。每条任务记录可独立验收的行为、分类和完成依据。这个 JSON 可单独维护、查询和随 Home 同步。[元数据格式](../../skills/home/home-project-changelog/references/schema.md)
+
+“构建项目展示站”会初始化网站、检查展示范围内的数据和新增提交，再从分仓 JSON 构建。初次可指定站名，省略时使用 HomeRepo。受众可以按项目和月份看提交趋势、分类统计，点开某月或某个项目即可读具体任务。只需调整展示或重绘数据时可以直接刷新。[网站操作](../../skills/home/home-website/references/website.md)
 
 ## 项目知识与关系
 
@@ -142,7 +144,7 @@ SOUL 缺省合法，已有 profile/preferences 的角色、语言或运行默认
 
 ## 展示项目与变更
 
-先用 `home-project-changelog` 从 Git 差异识别可独立验收的任务，为每项保留模块、类别、完成日期和来源提交。用 `home-website` 将已登记且有成功日志的项目构建为静态展示站。首页和目录可直接读任务量和提交数，项目详情与跨仓时间线按月份列出具体工作，条目可返回单仓原文。网站启用后，整批保存只刷新一次，产物位于 `.agents/home/website/dist/`。[安装、配置与预览](../../skills/home/home-website/references/website.md)
+展示站和分仓 JSON 共用 `.agents/home/website/`。首页按项目显示提交趋势，项目页和跨仓页按月份展示分类统计和可展开的任务。网站只部署 `dist/`，其中的分仓 JSON 可供外部读者下载。[安装、配置与预览](../../skills/home/home-website/references/website.md)
 
 ## 验证与维护
 

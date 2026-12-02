@@ -9,8 +9,8 @@ import { apply, evidence, freeze, reopen, revise, snapshot } from '../skills/hom
 import { openStore } from '../skills/home/home-project-changelog/scripts/storage.mjs';
 
 const cli = fileURLToPath(new URL('../skills/home/home-project-changelog/scripts/changelog.mjs', import.meta.url));
-const statePath = home => path.join(home, '.agents/home/changelogs/state.json');
-const documentPath = (home, id) => path.join(home, '.agents/home/changelogs', `${id}.md`);
+const projectPath = (home, id) => path.join(home, '.agents/home/website/changelogs', id + '.json');
+const oldPath = home => path.join(home, '.agents/home/changelogs');
 
 function fixture(t) {
   const root = temporary(t, 'home-changelog-');
@@ -43,9 +43,8 @@ function fixture(t) {
     return { id, localPath: path.relative(home, checkout).replaceAll('\\', '/'), remotes, primaryRemote, intent: 'reference' };
   }
   const route = (id, checkout, ...args) => routeRepo(home, registration(id, checkout, ...args), { branchOnly: true });
-  const readState = () => JSON.parse(fs.readFileSync(statePath(home)));
-  const readDoc = id => fs.readFileSync(documentPath(home, id), 'utf8');
-  return { root, home, git, init, configure, commit, route, registration, readState, readDoc };
+  const readProject = id => JSON.parse(fs.readFileSync(projectPath(home, id)));
+  return { root, home, git, init, configure, commit, route, registration, readProject };
 }
 
 function planned(home, route, selection) {
@@ -66,7 +65,7 @@ function finding(plan, text = '整理了项目中的已提交变更。', categor
 
 test('starts at the root, continues two frozen increments, preserves edited bytes and produces no writes on repeat', t => {
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-01T00:15:00+08:00') });
-  const { home, init, commit, route, readDoc, readState, git } = fixture(t);
+  const { home, init, commit, route, readProject, git } = fixture(t);
   const checkout = init('alpha');
   const root = commit(checkout, { 'guide.txt': 'one\n', 'defaults.txt': 'mode=local\n' }, 'init', '2025-01-01T20:03:04-04:00');
   let plan = planned(home, route('alpha', checkout), { timezone: 'Asia/Taipei' });
@@ -79,9 +78,12 @@ test('starts at the root, continues two frozen increments, preserves edited byte
   assert.deepEqual(evidence(plan).evidence[0].parents, []);
   const initialEntries = [...finding(plan, '新增使用指南。'), ...finding(plan, '提供默认运行模式。', '功能')];
   assert.equal(apply(home, plan, candidate(plan, initialEntries)).status, 'saved');
-  assert.match(readDoc('alpha'), /\| 2 \| 1 \| 0 \| 0 \| 0 \| 1 \| 1 \|/u);
-  const note = '\r\n人工备注及 [本地资料](./notes.md)。\r\n';
-  fs.appendFileSync(documentPath(home, 'alpha'), note);
+  assert.equal(readProject('alpha').ranges[0].ledger.tasks.length, 2);
+  const note = '人工备注及 [本地资料](./notes.md)。';
+  const edited = readProject('alpha');
+  edited.notes = [note];
+  edited.ranges[0].ledger.tasks[0].text = '人工重写默认运行模式。';
+  write(projectPath(home, 'alpha'), JSON.stringify(edited));
 
   const second = commit(checkout, { 'guide.txt': 'two\nthree\n' }, 'docs: extend');
   const frozen = freeze(home, route('alpha', checkout));
@@ -106,31 +108,32 @@ test('starts at the root, continues two frozen increments, preserves edited byte
   assert.equal(thirdPlan.record.from.commit, second);
   assert.deepEqual(thirdPlan.record.displayDates, { from: '2026-12-01', to: '2026-12-02', timezone: 'Asia/Taipei' });
   apply(home, thirdPlan, candidate(thirdPlan, finding(thirdPlan, '提供项目设置。', '功能')));
-  const document = readDoc('alpha');
-  assert.ok(document.endsWith(note));
-  assert.ok(document.indexOf('提供项目设置') < document.indexOf('补充使用指南'));
-  assert.deepEqual(document.match(/^## .*$/gmu), [
-    '## 2026-12-01 至 2026-12-02', '## 2026-12-01 至 2026-12-01', '## 2025-01-02 至 2026-12-01',
-  ]);
-  assert.match(document, /\| 1 \| 1 \| 0 \| 0 \| 0 \| 0 \| 1 \|/u);
-  assert.doesNotMatch(document, /项目累计提交|新增文本行|删除文本行/u);
-  assert.doesNotMatch(document, /[a-f0-9]{40}|<!--|rangeId|https?:\/\//u);
-  const state = fs.readFileSync(statePath(home));
-  assert.equal(readState().projects.alpha.ranges.length, 3);
+  const project = readProject('alpha');
+  const bytes = fs.readFileSync(projectPath(home, 'alpha'));
+  assert.deepEqual(project.notes, [note]);
+  assert.deepEqual(project.ranges.map(range => range.displayDates.from), ['2025-01-02', '2026-12-01', '2026-12-01']);
+  assert.equal(project.ranges[0].ledger.tasks[0].text, '人工重写默认运行模式。');
+  assert.equal(project.ranges[2].ledger.tasks[0].text, '提供项目设置。');
+  assert.equal(project.lastSuccessfulRangeId, thirdPlan.record.rangeId);
+  assert.equal(fs.existsSync(oldPath(home)), false);
+  assert.deepEqual(fs.readdirSync(path.dirname(projectPath(home, 'alpha'))), ['alpha.json']);
+  const shown = command(process.execPath, [cli, 'show', '--home', home, '--repo', 'alpha']);
+  assert.equal(shown.status, 0, shown.stderr);
+  assert.deepEqual(JSON.parse(shown.stdout), project);
+  assert.equal(apply(home, plan, secondCandidate).status, 'already-saved');
   const noChanges = planned(home, route('alpha', checkout));
   assert.equal(noChanges.status, 'no-changes');
   assert.deepEqual(noChanges.stats, { totalCommitCountAtHead: 3, rangeCommitCount: 0, linesAdded: 0, linesDeleted: 0,
     lineMetricScope: 'all-git-text-files', unavailable: {} });
-  assert.deepEqual(fs.readFileSync(statePath(home)), state);
-  assert.equal(readDoc('alpha'), document);
+  assert.deepEqual(fs.readFileSync(projectPath(home, 'alpha')), bytes);
   assert.deepEqual([git(checkout, ['status', '--porcelain=v1']), git(checkout, ['write-tree']), git(checkout, ['rev-parse', 'HEAD'])], gitBefore);
   t.diagnostic(JSON.stringify({ source: 'refs/heads/local', nodes: [root, second, third],
-    ranges: readState().projects.alpha.ranges.map(range => range.stats), repeat: noChanges.stats }));
+    ranges: readProject('alpha').ranges.map(range => range.stats), repeat: noChanges.stats }));
 });
 
 test('validates initial tag and SHA, same-node tracking change and detached or unborn HEAD', t => {
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-01T15:00:00+08:00') });
-  const { home, init, commit, route, git, readDoc, readState } = fixture(t);
+  const { home, init, commit, route, git, readProject } = fixture(t);
   const checkout = init('project');
   assert.throws(() => freeze(home, route('project', checkout)), { code: 'NO_COMMITS' });
   const base = commit(checkout, { 'a': 'a\n' });
@@ -140,15 +143,14 @@ test('validates initial tag and SHA, same-node tracking change and detached or u
   assert.deepEqual(explicit.commits, [head]);
   assert.equal(explicit.record.from.commit, base);
   apply(home, explicit, candidate(explicit, finding(explicit)));
-  assert.match(readDoc('project'), /^## 2026-11-29 至 2026-12-01$/mu);
-  assert.match(readDoc('project'), /指定起点之前的变更未回填/u);
+  assert.equal(readProject('project').ranges[0].displayDates.from, '2026-11-29');
   git(checkout, ['branch', 'other', head]);
   const tracking = { kind: 'local-branch', ref: 'refs/heads/other' };
   assert.throws(() => planned(home, route('project', checkout), { tracking }), { code: 'TRACKING_CHANGED' });
   const change = planned(home, route('project', checkout), { tracking, changeReason: '明确跟踪另一分支。' });
   assert.equal(change.record.kind, 'rebaseline');
   apply(home, change);
-  const records = readState().projects.project.ranges;
+  const records = readProject('project').ranges;
   assert.equal(records.length, 2);
   assert.equal(records[1].previousRangeId, records[0].rangeId);
   assert.equal(records[1].previousSourceIdentity, records[0].sourceIdentity);
@@ -160,13 +162,12 @@ test('validates initial tag and SHA, same-node tracking change and detached or u
   assert.equal(same.record.initialization.base, head);
   assert.equal(same.record.stats.linesAdded, null);
   apply(home, same);
-  assert.match(readDoc('detached'), /所选初始区间为空/u);
-  assert.match(readDoc('detached'), /\| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \|/u);
+  assert.deepEqual(readProject('detached').ranges[0].ledger, { version: 1, commitMonths: {}, tasks: [] });
 });
 
 test('uses the oldest reachable root time and continues from a format v1 cursor without it', t => {
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-01T10:00:00+08:00') });
-  const { home, init, commit, route, git, readDoc, readState } = fixture(t);
+  const { home, init, commit, route, git, readProject } = fixture(t);
   const checkout = init('multiple-roots');
   commit(checkout, { 'current.txt': 'current\n' }, 'current root', '2024-05-01T00:00:00Z');
   git(checkout, ['switch', '--orphan', 'archived']);
@@ -179,14 +180,15 @@ test('uses the oldest reachable root time and continues from a format v1 cursor 
   const plan = planned(home, locate(), { timezone: 'Asia/Taipei' });
   assert.equal(plan.record.firstCommitAt, oldest);
   apply(home, plan, candidate(plan, []));
-  assert.match(readDoc('multiple-roots'), /^## 2021-08-10 至 2026-12-01$/mu);
-  assert.match(readDoc('multiple-roots'), /\| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \| 4 \|/u);
-
-  const legacy = readState();
-  const [previous] = legacy.projects['multiple-roots'].ranges;
+  const legacy = readProject('multiple-roots');
+  const [previous] = legacy.ranges;
+  assert.equal(previous.displayDates.from, '2021-08-10');
+  assert.equal(previous.stats.rangeCommitCount, 4);
   delete previous.firstCommitAt;
   previous.displayDates.from = null;
-  write(statePath(home), JSON.stringify(legacy));
+  delete previous.ledger;
+  previous.legacy = { entries: [] };
+  write(projectPath(home, 'multiple-roots'), JSON.stringify(legacy));
   const next = commit(checkout, { 'next.txt': 'next\n' });
   t.mock.timers.setTime(Date.parse('2026-12-03T10:00:00+08:00'));
   const delta = planned(home, locate());
@@ -196,7 +198,7 @@ test('uses the oldest reachable root time and continues from a format v1 cursor 
 });
 
 test('counts merged DAG, root, same-title commits, renames, binary and SHA-256 objects', t => {
-  const { home, init, commit, route, git, readDoc } = fixture(t);
+  const { home, init, commit, route, git, readProject } = fixture(t);
   const checkout = init('dag', ['--object-format=sha256']);
   const base = commit(checkout, { 'old name.txt': 'a\nb\nc\nd\n', 'shared.txt': 'base\n' });
   assert.equal(base.length, 64);
@@ -227,11 +229,11 @@ test('counts merged DAG, root, same-title commits, renames, binary and SHA-256 o
     { category: '修复', text: '统一两个分支采用的共享值。', commits: [merged] },
     { category: '重构', text: '调整文档文件名。', commits: [local] },
   ]));
-  assert.match(readDoc('dag'), /### 重构/u);
+  assert.equal(readProject('dag').ranges.at(-1).ledger.tasks.find(task => task.deliveredBy === local)?.category, '重构');
 });
 
 test('retains complete coverage for add and revert, and keeps cross-range links internal', t => {
-  const { home, init, commit, route, git, readDoc } = fixture(t);
+  const { home, init, commit, route, git, readProject } = fixture(t);
   const checkout = init('reverts');
   commit(checkout, { 'readme.txt': 'initial\n' });
   apply(home, planned(home, route('reverts', checkout), { mode: 'baseline' }));
@@ -242,7 +244,7 @@ test('retains complete coverage for add and revert, and keeps cross-range links 
   assert.equal(plan.record.stats.linesAdded, 0);
   assert.equal(plan.record.stats.linesDeleted, 0);
   apply(home, plan, candidate(plan, []));
-  assert.match(readDoc('reverts'), /本次没有需单列的变更/u);
+  assert.deepEqual(readProject('reverts').ranges.at(-1).ledger.tasks, []);
   const feature = commit(checkout, { 'flag.txt': 'change\n' }, 'feat: opt-in setting');
   plan = planned(home, route('reverts', checkout));
   apply(home, plan, candidate(plan, [{ category: '功能', text: '新增配置开关。', commits: [feature] }]));
@@ -254,12 +256,14 @@ test('retains complete coverage for add and revert, and keeps cross-range links 
   apply(home, plan, candidate(plan, [{
     category: '修复', text: '撤回新增的配置开关。', markers: ['回退'], commits: [reversal], relatedCommits: [feature],
   }]));
-  assert.match(readDoc('reverts'), /\*\*\[回退\]\*\* 撤回新增的配置开关/u);
-  assert.doesNotMatch(readDoc('reverts'), new RegExp(feature));
+  const [task] = readProject('reverts').ranges.at(-1).ledger.tasks;
+  assert.deepEqual(task.markers, ['回退']);
+  assert.deepEqual(task.relatedCommits, [feature]);
+  assert.doesNotMatch(task.text, new RegExp(feature));
 });
 
 test('uses the actual selected history for squash merges and cherry-picks', t => {
-  const { home, init, commit, route, git, readDoc } = fixture(t);
+  const { home, init, commit, route, git, readProject } = fixture(t);
   const checkout = init('integration');
   const base = commit(checkout, { 'content.txt': 'start\n' });
   apply(home, planned(home, route('integration', checkout), { mode: 'baseline' }));
@@ -280,7 +284,7 @@ test('uses the actual selected history for squash merges and cherry-picks', t =>
     { category: '功能', text: '合入新功能的两部分行为。', commits: [squash] },
     { category: '修复', text: '恢复使用项目配置的取值。', commits: [cherry] },
   ]));
-  assert.equal(readDoc('integration').match(/^- /gmu).length, 2);
+  assert.equal(readProject('integration').ranges.flatMap(range => range.ledger.tasks).length, 2);
 });
 
 test('rejects incomplete batches, foreign candidates, edited statistics and disallowed display evidence', t => {
@@ -296,8 +300,8 @@ test('rejects incomplete batches, foreign candidates, edited statistics and disa
   assert.throws(() => apply(home, plan, { ...valid, entries: finding(plan, `更新日志 ${first}`) }), { code: 'DISPLAY' });
   assert.throws(() => apply(home, plan, { ...valid, entries: finding(plan, '修复[对应问题](https://example.invalid/issues/2)。') }), { code: 'DISPLAY' });
   assert.throws(() => apply(home, { ...plan, record: { ...plan.record, stats: { ...plan.record.stats, linesAdded: 99 } } }, valid), { code: 'SNAPSHOT' });
-  assert.equal(fs.existsSync(statePath(home)), false);
-  assert.equal(fs.existsSync(documentPath(home, 'alpha')), false);
+  assert.equal(fs.existsSync(oldPath(home)), false);
+  assert.equal(fs.existsSync(projectPath(home, 'alpha')), false);
 });
 
 function remoteFixture(t) {
@@ -315,7 +319,7 @@ function remoteFixture(t) {
 }
 
 test('tracks custom remote default rather than checkout, freezes an observed ref and revalidates live identity', t => {
-  const { root, home, bare, seed, url, remote, push, initial, git, commit, route, configure, readState } = remoteFixture(t);
+  const { root, home, bare, seed, url, remote, push, initial, git, commit, route, configure, readProject } = remoteFixture(t);
   push();
   const checkout = path.join(root, 'client');
   git(root, ['clone', '-q', '--origin', 'board', url, checkout]);
@@ -344,22 +348,22 @@ test('tracks custom remote default rather than checkout, freezes an observed ref
   git(checkout, ['fetch', '-q', 'board']);
   fs.renameSync(bare, path.join(root, 'offline.git'));
   assert.throws(() => freeze(home, locate()), { code: 'REMOTE_UNAVAILABLE' });
-  assert.equal(readState().projects.client.ranges.at(-1).to.commit, next);
+  assert.equal(readProject('client').ranges.at(-1).to.commit, next);
   const cached = planned(home, locate(), { offline: true });
   assert.deepEqual(cached.commits, [later]);
   assert.equal(cached.record.freshness, 'remote-cache');
   const saved = apply(home, cached, candidate(cached, finding(cached)));
-  assert.match(fs.readFileSync(documentPath(home, 'client'), 'utf8'), /远端新鲜度未验证/u);
+  assert.equal(readProject('client').ranges.at(-1).freshness, 'remote-cache');
   assert.doesNotMatch(saved.record.sourceIdentity, /remote\.git|file:\/\//u);
 
   const stale = locate();
   git(checkout, ['remote', 'set-url', 'board', mirror.urls[0]]);
   assert.throws(() => freeze(home, stale), { code: 'IDENTITY' });
-  assert.equal(readState().projects.client.ranges.at(-1).to.commit, later);
+  assert.equal(readProject('client').ranges.at(-1).to.commit, later);
 });
 
 test('rejects incomplete shallow history, retains optional total as unknown, and detects a forced rewind', t => {
-  const { root, home, bare, seed, url, remote, push, initial, git, commit, route, readState } = remoteFixture(t);
+  const { root, home, bare, seed, url, remote, push, initial, git, commit, route, readProject } = remoteFixture(t);
   const boundary = commit(seed, { 'b': 'b\n' });
   push();
   const checkout = path.join(root, 'shallow');
@@ -382,11 +386,11 @@ test('rejects incomplete shallow history, retains optional total as unknown, and
   assert.equal(complete.record.stats.totalCommitCountAtHead, 3);
   git(bare, ['update-ref', 'refs/heads/development', initial]);
   assert.throws(() => planned(home, locate()), { code: 'DIVERGED' });
-  assert.equal(readState().projects.shallow.ranges.at(-1).to.commit, head);
+  assert.equal(readProject('shallow').ranges.at(-1).to.commit, head);
   const reset = planned(home, locate(), { rebaselineReason: '已核实并接受跟踪分支回退。' });
   assert.equal(reset.record.kind, 'rebaseline');
   apply(home, reset);
-  assert.equal(readState().projects.shallow.ranges.at(-1).to.commit, initial);
+  assert.equal(readProject('shallow').ranges.at(-1).to.commit, initial);
 });
 
 test('disambiguates aliases with existing registry semantics and protects Home identity', t => {
@@ -404,295 +408,170 @@ test('disambiguates aliases with existing registry semantics and protects Home i
   assert.throws(() => snapshot(root, freeze(home, route('alpha', a))), { code: 'IDENTITY' });
 });
 
-function interruptAt(count, after = false) {
-  let writes = 0;
-  return {
-    ...fs,
-    renameSync(from, to) {
-      if (++writes !== count) return fs.renameSync(from, to);
-      if (after) fs.renameSync(from, to);
-      throw Object.assign(new Error('fixture interruption'), { code: 'INTERRUPTED' });
-    },
-  };
-}
 
-test('reopens exact Git objects and revises one same-day section while preserving notes and the successful cursor', t => {
-  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-01T00:15:00+08:00') });
-  const { home, init, commit, route, readDoc, readState, root } = fixture(t);
+test('revises one same-day range and preserves the cursor, notes and edited JSON', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-01T10:00:00+08:00') });
+  const { home, init, commit, route, readProject } = fixture(t);
   const checkout = init('alpha');
-  const source = route.bind(null, 'alpha', checkout);
-  commit(checkout, { one: 'root\n' });
-  apply(home, planned(home, source(), { mode: 'baseline', timezone: 'Asia/Taipei' }));
-  const target = commit(checkout, { one: 'second\n' });
-  let plan = planned(home, source());
-  const first = apply(home, plan, candidate(plan, finding(plan, '同日第一段。'))).record;
-  const tip = commit(checkout, { one: 'third\n' });
-  plan = planned(home, source());
-  const latest = apply(home, plan, candidate(plan, finding(plan, '同日第二段。'))).record;
-  const note = '\r\n- 人工附注\r\n\r\n```markdown\r\n## 2026-12-01 至 2026-12-01\r\n### 功能\r\n- 保留围栏内记录\r\n```\r\n';
-  const original = readDoc('alpha').replace(/同日第一段。\r?\n/u, match => `${match}${note}`);
-  write(documentPath(home, 'alpha'), original);
+  const locate = () => route('alpha', checkout);
+  commit(checkout, { a: 'root\n' });
+  apply(home, planned(home, locate(), { mode: 'baseline', timezone: 'Asia/Taipei' }));
+  const middleCommit = commit(checkout, { a: 'middle\n' });
+  let plan = planned(home, locate());
+  const middle = apply(home, plan, candidate(plan, finding(plan, 'Original range.'))).record;
+  commit(checkout, { a: 'latest\n' });
+  plan = planned(home, locate());
+  const latest = apply(home, plan, candidate(plan, finding(plan, 'Latest range.'))).record;
+  assert.deepEqual(middle.displayDates, latest.displayDates);
 
-  const savedRoute = path.join(root, 'route.json');
-  const savedSnapshot = path.join(root, 'reopened.json');
-  const savedCandidate = path.join(root, 'candidate.json');
-  write(savedRoute, JSON.stringify(source()));
-  let result = command(process.execPath, [cli, 'reopen', '--home', home, '--route', savedRoute, '--range', first.rangeId, '--output', savedSnapshot]);
-  assert.equal(result.status, 0, result.stderr);
-  const reopened = JSON.parse(fs.readFileSync(savedSnapshot, 'utf8'));
-  assert.equal(reopened.purpose, 'revision');
-  assert.deepEqual(reopened.commits, [target]);
-  assert.deepEqual(evidence(reopened).evidence.map(item => item.commit), [target]);
-  const next = candidate(reopened, [{ ...finding(reopened, '修订首段功能。', '功能')[0], area: '控制台', added: true }]);
-  write(savedCandidate, JSON.stringify(next));
-  result = command(process.execPath, [cli, 'revise', '--home', home, '--snapshot', savedSnapshot, '--candidate', savedCandidate]);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(JSON.parse(result.stdout).status, 'saved');
-  assert.ok(readDoc('alpha').includes(note));
-  assert.equal(readDoc('alpha').split('## 2026-12-01 至 2026-12-01', 2)[1], original.split('## 2026-12-01 至 2026-12-01', 2)[1]);
-  assert.match(readDoc('alpha'), /控制台 · 修订首段功能。/u);
-  assert.doesNotMatch(readDoc('alpha'), /同日第一段/u);
-  assert.deepEqual(readState().projects.alpha.ranges.at(-1), latest);
-  assert.equal(readState().projects.alpha.lastSuccessfulRangeId, latest.rangeId);
-  assert.equal(planned(home, source()).to.commit, tip);
-  assert.equal(revise(home, reopened, next).status, 'already-saved');
-  assert.throws(() => revise(home, reopened, candidate(reopened, finding(reopened, '较旧候选。'))), { code: 'STALE_CANDIDATE' });
+  const project = readProject('alpha');
+  project.notes = ['Project note'];
+  project.ranges[1].notes = ['Range note'];
+  write(projectPath(home, 'alpha'), JSON.stringify(project));
+  const historical = reopen(home, locate(), middle.rangeId);
+  assert.deepEqual(historical.commits, [middleCommit]);
+  const replacement = candidate(historical, finding(historical, 'Revised range.', '功能'));
+  assert.equal(revise(home, historical, replacement).status, 'saved');
+  const revised = readProject('alpha');
+  assert.deepEqual(revised.notes, ['Project note']);
+  assert.deepEqual(revised.ranges[1].notes, ['Range note']);
+  assert.equal(revised.ranges[1].ledger.tasks[0].text, 'Revised range.');
+  assert.deepEqual(revised.ranges[2], latest);
+  assert.equal(revised.lastSuccessfulRangeId, latest.rangeId);
+  const bytes = fs.readFileSync(projectPath(home, 'alpha'));
+  assert.equal(revise(home, historical, replacement).status, 'already-saved');
+  assert.deepEqual(fs.readFileSync(projectPath(home, 'alpha')), bytes);
 
-  const stateBefore = fs.readFileSync(statePath(home));
-  const stateMtime = fs.statSync(statePath(home)).mtimeMs;
-  const documentMtime = fs.statSync(documentPath(home, 'alpha')).mtimeMs;
-  const identical = reopen(home, source(), first.rangeId);
-  assert.equal(revise(home, identical, next).status, 'already-saved');
-  assert.deepEqual(fs.readFileSync(statePath(home)), stateBefore);
-  assert.equal(fs.statSync(statePath(home)).mtimeMs, stateMtime);
-  assert.equal(fs.statSync(documentPath(home, 'alpha')).mtimeMs, documentMtime);
-
-  const edited = readDoc('alpha').replace('修订首段功能。', '人工改写首段功能。');
-  write(documentPath(home, 'alpha'), edited);
-  assert.throws(() => revise(home, identical, next), { code: 'STALE_CANDIDATE' });
-  const afterEdit = reopen(home, source(), first.rangeId);
-  assert.throws(() => revise(home, afterEdit, next), { code: 'DOCUMENT_FORMAT' });
-  assert.equal(readDoc('alpha'), edited);
-  assert.deepEqual(fs.readFileSync(statePath(home)), stateBefore);
-  write(documentPath(home, 'alpha'), edited.replace('人工改写首段功能。', '修订首段功能。'));
-
-  const repeat = reopen(home, source(), first.rangeId);
-  assert.equal(revise(home, repeat, candidate(repeat, finding(repeat, '再改分类。', '优化'))).status, 'saved');
-  assert.match(readDoc('alpha'), /再改分类。/u);
-  assert.doesNotMatch(readDoc('alpha'), /\| 新增 \|/u);
-  assert.ok(readDoc('alpha').includes(note));
-
-  const actualState = readState();
-  const task = actualState.projects.alpha.ranges[1].ledger.tasks[0];
-  assert.equal(task.date, '2026-11-29');
-  task.date = '2026-11-30';
-  write(statePath(home), JSON.stringify(actualState));
-  assert.throws(() => reopen(home, source(), first.rangeId), { code: 'GIT_RANGE_CHANGED' });
-  task.date = '2026-12-01';
-  write(statePath(home), JSON.stringify(actualState));
-  assert.throws(() => reopen(home, source(), first.rangeId), { code: 'STATE_FORMAT' });
-  task.date = '2026-11-31';
-  write(statePath(home), JSON.stringify(actualState));
-  assert.throws(() => reopen(home, source(), first.rangeId), { code: 'STATE_FORMAT' });
+  const stale = reopen(home, locate(), middle.rangeId);
+  revised.ranges[1].ledger.tasks[0].text = 'Manually edited revision.';
+  write(projectPath(home, 'alpha'), JSON.stringify(revised));
+  assert.throws(() => revise(home, stale, replacement), { code: 'STALE_CANDIDATE' });
+  assert.throws(() => revise(home, historical, replacement), { code: 'STALE_CANDIDATE' });
+  const fresh = reopen(home, locate(), middle.rangeId);
+  assert.equal(fresh.record.ledger.tasks[0].text, 'Manually edited revision.');
+  assert.deepEqual(fresh.commits, [middleCommit]);
 });
 
-test('upgrades a readable legacy full-history segment and recovers a targeted revision across pending interruptions', t => {
-  const { home, init, commit, route, readDoc, readState } = fixture(t);
+test('reopens migrated legacy evidence, upgrades to a ledger and keeps the current cursor', t => {
+  const { home, init, commit, route, readProject } = fixture(t);
   const checkout = init('alpha');
-  const source = route.bind(null, 'alpha', checkout);
-  commit(checkout, { one: 'root\n' }, 'root', '2025-01-01T20:03:04-04:00');
-  let plan = planned(home, source(), { timezone: 'Asia/Taipei' });
-  const first = apply(home, plan, candidate(plan, finding(plan, '历史首段。'))).record;
-  commit(checkout, { one: 'second\n' });
-  plan = planned(home, source());
-  const latest = apply(home, plan, candidate(plan, finding(plan, '后续保留。'))).record;
-  const state = readState();
-  const legacy = state.projects.alpha.ranges[0];
+  const locate = () => route('alpha', checkout);
+  const root = commit(checkout, { a: 'first\n' });
+  let plan = planned(home, locate(), { timezone: 'Asia/Taipei' });
+  const first = apply(home, plan, candidate(plan, finding(plan))).record;
+  commit(checkout, { a: 'second\n' });
+  plan = planned(home, locate());
+  const latest = apply(home, plan, candidate(plan, finding(plan))).record;
+  const project = readProject('alpha');
+  const legacy = project.ranges[0];
   delete legacy.ledger;
   delete legacy.firstCommitAt;
   legacy.displayDates.from = null;
-  write(statePath(home), JSON.stringify(state));
-  const original = readDoc('alpha').replace(/- 2025-01-02 · — · 历史首段。/u, '- 历史首段。');
-  write(documentPath(home, 'alpha'), original);
+  legacy.legacy = { entries: [{ category: '维护', text: 'Imported entry.', markers: [] }] };
+  legacy.notes = ['Imported range note'];
+  write(projectPath(home, 'alpha'), JSON.stringify(project));
 
-  const opened = reopen(home, source(), first.rangeId);
-  const next = candidate(opened, finding(opened, '重新核实首段。'));
-  assert.throws(() => revise(home, opened, next, { filesystem: interruptAt(2) }), { code: 'INTERRUPTED' });
-  assert.equal(readState().projects.alpha.pending.rangeId, first.rangeId);
-  assert.equal(openStore(home).recover('alpha').status, 'cleared');
-  assert.equal(readDoc('alpha'), original);
-  assert.deepEqual(readState().projects.alpha.ranges.at(-1), latest);
-
-  assert.throws(() => revise(home, opened, next, { filesystem: interruptAt(3) }), { code: 'INTERRUPTED' });
-  assert.equal(openStore(home).recover('alpha').status, 'confirmed');
-  assert.equal(revise(home, opened, next).status, 'already-saved');
-  assert.match(readDoc('alpha'), /## 2025-01-02 至 /u);
-  assert.equal(readState().projects.alpha.ranges[0].firstCommitAt, first.firstCommitAt);
-  assert.equal(readState().projects.alpha.ranges[0].displayDates.from, '2025-01-02');
-  assert.deepEqual(readState().projects.alpha.ranges.at(-1), latest);
-
-  const reopened = reopen(home, source(), first.rangeId);
-  const other = candidate(reopened, finding(reopened, '竞争者的摘要。'));
-  const competingOutcomes = [];
-  const racing = {
-    ...fs,
-    renameSync(from, to) {
-      assert.throws(() => revise(home, reopened, other), error => {
-        competingOutcomes.push(error.code);
-        return ['LOCK_BUSY', 'PENDING'].includes(error.code);
-      });
-      fs.renameSync(from, to);
-    },
-  };
-  assert.equal(revise(home, reopened, candidate(reopened, finding(reopened, '并发候选中先保存的摘要。')), { filesystem: racing }).status, 'saved');
-  assert.deepEqual(competingOutcomes, ['LOCK_BUSY', 'PENDING', 'PENDING']);
-  assert.throws(() => revise(home, reopened, other), { code: 'STALE_CANDIDATE' });
-  assert.match(readDoc('alpha'), /后续保留。/u);
+  const historical = reopen(home, locate(), first.rangeId);
+  assert.deepEqual(historical.commits, [root]);
+  const result = revise(home, historical, candidate(historical, finding(historical, 'Rebuilt tasks.')));
+  assert.equal(result.status, 'saved');
+  assert.deepEqual(result.record.notes, legacy.notes);
+  assert.equal(result.record.legacy, undefined);
+  assert.equal(result.record.firstCommitAt, first.firstCommitAt);
+  assert.deepEqual(readProject('alpha').ranges.at(-1), latest);
 });
 
-test('baseline revision has zero Git coverage and refuses an ambiguous generated section without writing', t => {
-  const { home, init, commit, route, readDoc, readState } = fixture(t);
-  const checkout = init('alpha');
-  const source = route.bind(null, 'alpha', checkout);
-  const initial = commit(checkout, { one: 'root\n' });
-  const record = apply(home, planned(home, source(), { mode: 'baseline' })).record;
-  const legacy = readState();
-  delete legacy.projects.alpha.ranges[0].ledger;
-  write(statePath(home), JSON.stringify(legacy));
-  commit(checkout, { one: 'second\n' });
-  const first = reopen(home, source(), record.rangeId);
-  assert.deepEqual(first.commits, []);
-  assert.equal(first.record.to.commit, initial);
-  assert.deepEqual(evidence(first).evidence, []);
-  const original = readDoc('alpha');
-  const next = candidate(first, []);
-  assert.throws(() => revise(home, first, next, { filesystem: interruptAt(2) }), { code: 'INTERRUPTED' });
-  assert.equal(openStore(home).recover('alpha').status, 'confirmed');
-  assert.equal(readDoc('alpha'), original);
-  assert.equal(revise(home, first, next).status, 'already-saved');
-
-  const ambiguous = `${original}\n${original.slice(original.indexOf('## '))}`;
-  write(documentPath(home, 'alpha'), ambiguous);
-  const second = reopen(home, source(), record.rangeId);
-  const state = readState();
-  assert.throws(() => revise(home, second, candidate(second, [])), { code: 'DOCUMENT_FORMAT' });
-  assert.equal(readDoc('alpha'), ambiguous);
-  assert.deepEqual(readState(), state);
-});
-
-test('recovers all four interruptions without guessing a cursor or appending a section twice', async t => {
-  for (const scenario of [
-    { name: 'before pending', step: 1, recovery: 'no-pending' },
-    { name: 'after pending', step: 2, recovery: 'cleared' },
-    { name: 'after Markdown replacement', step: 3, recovery: 'confirmed', replaced: true },
-    { name: 'after state confirmation', step: 3, after: true, recovery: 'no-pending', replaced: true },
-  ]) {
-    await t.test(scenario.name, sub => {
-      const { home, init, commit, route, readDoc, readState } = fixture(sub);
+test('keeps the complete previous or new JSON on either side of atomic replacement', async t => {
+  for (const after of [false, true]) {
+    await t.test(after ? 'after replacement' : 'before replacement', sub => {
+      const { home, init, commit, route, readProject } = fixture(sub);
       const checkout = init('alpha');
-      const initial = commit(checkout, { 'one': 'initial\n' });
-      apply(home, planned(home, route('alpha', checkout), { mode: 'baseline' }));
-      const original = readDoc('alpha');
-      const oldState = fs.readFileSync(statePath(home));
-      const tip = commit(checkout, { 'two': 'change\n' });
-      const frozen = freeze(home, route('alpha', checkout));
-      const plan = snapshot(home, frozen);
-      const response = candidate(plan, finding(plan, '保存当前范围。'));
-      assert.throws(() => apply(home, plan, response, { filesystem: interruptAt(scenario.step, scenario.after) }), { code: 'INTERRUPTED' });
-      const state = readState().projects.alpha;
-      assert.equal(state.ranges.at(-1).to.commit, scenario.after ? tip : initial);
-      assert.equal(readDoc('alpha') !== original, Boolean(scenario.replaced));
-      if (scenario.step === 1) assert.deepEqual(fs.readFileSync(statePath(home)), oldState);
-      if (state.pending) {
-        assert.throws(() => freeze(home, route('alpha', checkout)), { code: 'PENDING' });
-        assert.throws(() => snapshot(home, frozen), { code: 'PENDING' });
-        assert.throws(() => apply(home, plan, response), { code: 'PENDING' });
-      }
-      assert.equal(openStore(home).recover('alpha').status, scenario.recovery);
-      if (!scenario.replaced) assert.equal(apply(home, plan, response).status, 'saved');
-      else assert.equal(apply(home, plan, response).status, 'already-saved');
-      assert.equal(readDoc('alpha').match(/保存当前范围/g).length, 1);
-      assert.equal(readState().projects.alpha.ranges.at(-1).to.commit, tip);
+      const locate = () => route('alpha', checkout);
+      const first = commit(checkout, { a: 'first\n' });
+      apply(home, planned(home, locate(), { mode: 'baseline' }));
+      const bytes = fs.readFileSync(projectPath(home, 'alpha'));
+      const tip = commit(checkout, { a: 'next\n' });
+      const plan = planned(home, locate());
+      const entries = candidate(plan, finding(plan));
+      const filesystem = {
+        ...fs,
+        renameSync(from, to) {
+          if (after) fs.renameSync(from, to);
+          throw new Error('interrupted');
+        },
+      };
+      assert.throws(() => apply(home, plan, entries, { filesystem }), /interrupted/u);
+      assert.equal(readProject('alpha').ranges.at(-1).to.commit, after ? tip : first);
+      if (!after) assert.deepEqual(fs.readFileSync(projectPath(home, 'alpha')), bytes);
+      assert.equal(openStore(home).recover('alpha').status, 'no-pending');
+      assert.equal(apply(home, plan, entries).status, after ? 'already-saved' : 'saved');
+      assert.equal(readProject('alpha').ranges.length, 2);
+      assert.deepEqual(fs.readdirSync(path.dirname(projectPath(home, 'alpha'))), ['alpha.json']);
     });
   }
 });
 
-test('compares actual bytes at write and isolates pending conflict from another project', t => {
-  const { home, init, commit, route, readState, readDoc } = fixture(t);
-  const a = init('alpha');
-  const b = init('beta');
-  commit(a, { 'a': 'a\n' });
-  commit(b, { 'b': 'b\n' });
-  const stale = planned(home, route('alpha', a));
-  const nextB = planned(home, route('beta', b));
-  const aCandidate = candidate(stale, finding(stale));
-  assert.throws(() => apply(home, stale, aCandidate, { filesystem: interruptAt(3) }), { code: 'INTERRUPTED' });
-  write(documentPath(home, 'alpha'), '# Manual edit\n');
-  assert.throws(() => openStore(home).recover('alpha'), { code: 'RECOVERY_CONFLICT' });
-  assert.equal(apply(home, nextB, candidate(nextB, finding(nextB))).status, 'saved');
-  assert.ok(readState().projects.alpha.pending);
-  assert.equal(readState().projects.beta.ranges.length, 1);
-  assert.equal(readDoc('alpha'), '# Manual edit\n');
-
-  commit(b, { 'c': 'c\n' });
-  const fresh = planned(home, route('beta', b));
-  const other = snapshot(home, fresh.frozen);
-  fs.appendFileSync(documentPath(home, 'beta'), '\nManual edit.\n');
-  assert.throws(() => apply(home, other, candidate(other, finding(other))), { code: 'STALE_CANDIDATE' });
-  commit(b, { 'd': 'd\n' });
-  const corrected = planned(home, route('beta', b));
-  apply(home, corrected, candidate(corrected, finding(corrected, '本次只写这个项目。')));
-  assert.throws(() => apply(home, fresh, candidate(fresh, finding(fresh, '旧候选。'))), { code: 'STALE_CANDIDATE' });
-  assert.match(readDoc('beta'), /Manual edit/u);
-  assert.ok(readState().projects.alpha.pending);
+test('rejects stale JSON snapshots before or during writes and allows other projects through a lock', t => {
+  const { home, init, commit, route, readProject } = fixture(t);
+  const alpha = init('alpha');
+  const beta = init('beta');
+  commit(alpha, { a: 'first\n' });
+  commit(beta, { a: 'second\n' });
+  const loc = () => route('alpha', alpha);
+  apply(home, planned(home, loc(), { mode: 'baseline' }));
+  commit(alpha, { a: 'new\n' });
+  const alphaPlan = planned(home, loc());
+  const betaPlan = planned(home, route('beta', beta), { mode: 'baseline' });
+  const entries = candidate(alphaPlan, finding(alphaPlan));
+  const edited = readProject('alpha');
+  edited.notes = ['Edit during write'];
+  let flushes = 0;
+  const filesystem = {
+    ...fs,
+    fsyncSync(fd) {
+      fs.fsyncSync(fd);
+      if (++flushes !== 2) return;
+      assert.throws(() => apply(home, alphaPlan, entries), { code: 'LOCK_BUSY' });
+      assert.equal(openStore(home).recover('alpha').lockPresent, true);
+      assert.equal(apply(home, betaPlan).status, 'saved');
+      write(projectPath(home, 'alpha'), JSON.stringify(edited));
+    },
+  };
+  assert.throws(() => apply(home, alphaPlan, entries, { filesystem }), { code: 'STALE_CANDIDATE' });
+  assert.throws(() => apply(home, alphaPlan, entries), { code: 'STALE_CANDIDATE' });
+  assert.deepEqual(readProject('alpha'), edited);
+  assert.equal(readProject('beta').ranges.length, 1);
 });
 
-test('handles missing, malformed, locked, symlinked and orphaned Home files', t => {
-  const { home, root, init, commit, route, readDoc, readState } = fixture(t);
-  const checkout = init('alpha');
-  const head = commit(checkout, { 'r': 'first\n' });
-  const localRoute = route('alpha', checkout);
-  write(documentPath(home, 'alpha'), '');
-  assert.throws(() => freeze(home, localRoute), { code: 'ORPHAN_DOCUMENT' });
-  const adopted = planned(home, localRoute, { mode: 'baseline', adoptExisting: true });
-  assert.deepEqual(adopted.expected.document, { exists: true, sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' });
-  const lock = path.join(path.dirname(statePath(home)), '.state.lock');
-  write(lock, JSON.stringify({ token: 'another-writer' }));
-  assert.throws(() => apply(home, adopted), { code: 'LOCK_BUSY' });
-  assert.equal(fs.readFileSync(lock, 'utf8'), '{"token":"another-writer"}');
-  fs.unlinkSync(lock);
-  apply(home, adopted);
-  const document = readDoc('alpha');
-  const state = fs.readFileSync(statePath(home));
-  write(statePath(home), '<<<<<<< HEAD\n');
-  assert.throws(() => freeze(home, localRoute), { code: 'STATE_FORMAT' });
-  const result = command(process.execPath, [cli, 'show', '--home', home, '--repo', 'alpha']);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, document);
-  write(statePath(home), state);
-  fs.unlinkSync(documentPath(home, 'alpha'));
-  assert.throws(() => freeze(home, localRoute), { code: 'DOCUMENT_MISSING' });
-  assert.equal(readState().projects.alpha.ranges.at(-1).to.commit, head);
-  const outside = write(path.join(root, 'outside.txt'), 'outside');
-  try { fs.symlinkSync(outside, documentPath(home, 'alpha'), 'file'); }
+test('handles missing, malformed, mismatched and symlinked projects', t => {
+  const { home, root } = fixture(t);
+  const store = openStore(home);
+  assert.equal(store.recover('alpha').status, 'missing');
+  const target = projectPath(home, 'alpha');
+  write(target, '<<<<<<< HEAD\n');
+  assert.throws(() => store.show('alpha'), { code: 'PROJECT_FORMAT' });
+  write(target, JSON.stringify({ schemaVersion: 1, repoId: 'wrong', ranges: [] }));
+  assert.throws(() => store.recover('alpha'), { code: 'PROJECT_FORMAT' });
+  const outside = path.join(root, 'outside.json');
+  write(outside, 'outside');
+  fs.unlinkSync(target);
+  try { fs.symlinkSync(outside, target, 'file'); }
   catch (error) {
-    if (!['EPERM', 'EACCES', 'ENOSYS'].includes(error.code)) throw error;
-    t.diagnostic('The host did not allow a file symlink.');
+    if (error.code !== 'EPERM') throw error;
+    t.diagnostic('File symlinks require a Windows privilege.');
     return;
   }
-  assert.throws(() => openStore(home).show('alpha'), { code: 'UNSAFE_PATH' });
-  assert.throws(() => freeze(home, localRoute), { code: 'UNSAFE_PATH' });
+  assert.throws(() => store.show('alpha'), { code: 'UNSAFE_PATH' });
   assert.equal(fs.readFileSync(outside, 'utf8'), 'outside');
 });
 
 test('refuses redirected Home changelog directories', t => {
-  const { root, home } = fixture(t);
+  const { home, root } = fixture(t);
+  const logs = path.dirname(projectPath(home, 'alpha'));
   const outside = path.join(root, 'outside');
-  const logs = path.dirname(statePath(home));
-  write(path.join(outside, 'alpha.md'), 'private fixture\n');
+  fs.mkdirSync(outside);
   fs.mkdirSync(path.dirname(logs), { recursive: true });
   fs.symlinkSync(outside, logs, process.platform === 'win32' ? 'junction' : 'dir');
   assert.throws(() => openStore(home).show('alpha'), { code: 'UNSAFE_PATH' });
   assert.throws(() => openStore(home).recover('alpha'), { code: 'UNSAFE_PATH' });
-  assert.equal(fs.readFileSync(path.join(outside, 'alpha.md'), 'utf8'), 'private fixture\n');
 });

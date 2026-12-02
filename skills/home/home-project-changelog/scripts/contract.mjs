@@ -126,8 +126,8 @@ function validRecord(id, entry, previous, initialization, saved) {
   const complete = ['delta', 'full-history'].includes(entry.kind);
   if (entry.coverage !== (complete ? 'complete' : 'not-backfilled') || !validStats(entry.stats, entry.coverage)) return false;
   if (hasOwn(entry, 'ledger') && !validLedger(entry.ledger, entry.stats.rangeCommitCount)) return false;
-  if ((hasOwn(entry, 'revisionRequest') || hasOwn(entry, 'revisionDocument'))
-      && (!isDigest(entry.revisionRequest) || !isDigest(entry.revisionDocument))) return false;
+  if (hasOwn(entry, 'revisionRequest') && !isDigest(entry.revisionRequest)) return false;
+  if (hasOwn(entry, 'revisionDocument') && (!isDigest(entry.revisionDocument) || !isDigest(entry.revisionRequest))) return false;
   if (entry.kind === 'delta') {
     if (!validPoint(entry.from) || entry.from.commit === entry.to.commit) return false;
     if (previous) {
@@ -162,6 +162,41 @@ function sameRevisionRange(before, after) {
   return isDeepStrictEqual(stable(before), stable(after));
 }
 
+export function validateProjectFile(project, id) {
+  const message = `${id} 的项目 JSON 版本、身份或区间无法核对。`;
+  const validNotes = notes => Array.isArray(notes) && notes.every(note => typeof note === 'string' && note.trim());
+  expectKeys(project, ['schemaVersion', 'repoId', 'initialization', 'lastSuccessfulRangeId', 'ranges', 'notes', 'displayName'],
+    'PROJECT_FORMAT', message);
+  requireThat(isId(id) && project.repoId === id && project.schemaVersion === 1
+    && validInitialization(project.initialization) && Array.isArray(project.ranges)
+    && (!hasOwn(project, 'notes') || validNotes(project.notes))
+    && (!hasOwn(project, 'displayName') || isLine(project.displayName)), 'PROJECT_FORMAT', message);
+  const ids = new Set();
+  let previous = null;
+  for (const range of project.ranges) {
+    expectKeys(range, ['kind', 'sourceIdentity', 'tracking', 'initialization', 'previousRangeId', 'from', 'to',
+      'freshness', 'firstCommitAt', 'changeReason', 'previousSourceIdentity', 'displayDates', 'coverage', 'stats',
+      'rangeId', 'ledger', 'legacy', 'generatedAt', 'savedAt', 'notes', 'revisionRequest'], 'PROJECT_FORMAT', message);
+    requireThat(validRecord(id, range, previous, project.initialization, true)
+      && !ids.has(range.rangeId)
+      && (!hasOwn(range, 'notes') || validNotes(range.notes)), 'PROJECT_FORMAT', message);
+    const { legacy } = range;
+    requireThat(hasOwn(range, 'ledger') !== hasOwn(range, 'legacy'), 'PROJECT_FORMAT', message);
+    if (hasOwn(range, 'legacy')) {
+      expectKeys(legacy, ['entries', 'added'], 'PROJECT_FORMAT', message);
+      requireThat(Array.isArray(legacy.entries) && legacy.entries.every(entry => isObject(entry)
+        && categories.includes(entry.category) && isLine(entry.text) && Array.isArray(entry.markers)
+        && entry.markers.every(marker => markers.includes(marker)))
+        && (!hasOwn(legacy, 'added') || legacy.added === null || nonnegative(legacy.added)
+          && legacy.added <= legacy.entries.filter(entry => entry.category === '功能').length), 'PROJECT_FORMAT', message);
+    }
+    ids.add(range.rangeId);
+    previous = range;
+  }
+  requireThat(previous !== null && project.lastSuccessfulRangeId === previous.rangeId, 'PROJECT_FORMAT', message);
+  return project;
+}
+
 export function validateState(state) {
   requireThat(isObject(state) && state.formatVersion === 1 && isObject(state.projects), 'STATE_FORMAT', 'state.json 的版本或 projects 无法核对。');
   for (const [id, project] of Object.entries(state.projects)) {
@@ -169,7 +204,8 @@ export function validateState(state) {
     requireThat(isId(id) && isObject(project) && validInitialization(project.initialization) && Array.isArray(project.ranges), 'STATE_FORMAT', message);
     let previous = null;
     for (const range of project.ranges) {
-      requireThat(validRecord(id, range, previous, project.initialization, true), 'STATE_FORMAT', message);
+      requireThat(validRecord(id, range, previous, project.initialization, true)
+        && hasOwn(range, 'revisionRequest') === hasOwn(range, 'revisionDocument'), 'STATE_FORMAT', message);
       previous = range;
     }
     requireThat(project.lastSuccessfulRangeId === (previous?.rangeId ?? null)

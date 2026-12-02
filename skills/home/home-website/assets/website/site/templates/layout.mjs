@@ -70,12 +70,8 @@ export function projectMetrics(project, className, stats = project.stats) {
 }
 
 export function categoryBreakdown(stats) {
-  if (!stats.changes) return '';
-  const active = categories.filter(category => stats.byCategory?.[category] > 0);
-  return `<div class="task-breakdown"><div class="mix-bar" aria-hidden="true">${active.map(category =>
-    `<i data-kind="${category}" style="flex-grow:${stats.byCategory[category]}"></i>`).join('')}</div>
-    <dl aria-label="任务分类" class="mix-legend">${active.map(category => `<div data-kind="${category}" data-stat="${category}"><dt>${category}</dt><dd>${formatCount(stats.byCategory[category])}</dd></div>`).join('')}
-    ${stats.added != null && stats.byCategory['功能'] > 0 ? `<div><dt>功能中新增</dt><dd>${formatCount(stats.added)}</dd></div>` : ''}</dl></div>`;
+  return `<dl aria-label="任务分类" class="mix-legend">${categories.map(category => `<div data-kind="${category}" data-stat="${category}"><dt>${category}</dt><dd>${formatCount(stats.byCategory?.[category])}</dd></div>`).join('')}
+    ${stats.added != null && stats.byCategory?.['功能'] > 0 ? `<div><dt>功能中新增</dt><dd>${formatCount(stats.added)}</dd></div>` : ''}</dl>`;
 }
 
 export function statStrip(stats, commitLabel = '记录区间提交') {

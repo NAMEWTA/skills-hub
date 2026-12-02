@@ -3,32 +3,30 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import {
-  dateAt, digest, documentStamp, expectId, expectKeys, isDigest, isInstant, isLine, isOid, isRevisionRef,
-  lineMetricScope, rangeIdFor, requireThat, revisionOf, sameStamp, sameTracking, validTracking,
+  dateAt, digest, expectId, expectKeys, isDigest, isInstant, isLine, isOid, isRevisionRef,
+  lineMetricScope, rangeIdFor, requireThat, revisionOf, sameTracking, validTracking,
 } from './contract.mjs';
 import {
   commitEvidence, firstCommitAt, headCount, isReachable, listCommits, measureLines, observeTarget, openFrozenSource, openRoutedSource,
   point, resolveInitialBase, shallowBoundaries,
 } from './git.mjs';
 import { openStore } from './storage.mjs';
-import { candidateEntries, renderNext } from './summary.mjs';
-import { revisionSnapshot, rewriteRange, upgradeRange } from './revision.mjs';
+import { candidateEntries } from './summary.mjs';
+import { revisionSnapshot, upgradeRange } from './revision.mjs';
 import { taskLedger } from './tasks.mjs';
 
 function checkSelection(selection, view) {
-  expectKeys(selection, ['tracking', 'mode', 'base', 'timezone', 'offline', 'completeHistory', 'adoptExisting',
+  expectKeys(selection, ['tracking', 'mode', 'base', 'timezone', 'offline', 'completeHistory',
     'changeReason', 'rebaselineReason'], 'ARGUMENT', '选择文件包含未知字段或格式无效。');
-  requireThat(!view.project?.pending, 'PENDING', '该项目有待恢复写入，先执行 recover。');
   requireThat(selection.tracking === undefined || validTracking(selection.tracking), 'ARGUMENT', '跟踪引用无效。');
-  for (const key of ['offline', 'completeHistory', 'adoptExisting']) {
+  for (const key of ['offline', 'completeHistory']) {
     requireThat(selection[key] === undefined || typeof selection[key] === 'boolean', 'ARGUMENT', `${key} 使用布尔值。`);
   }
   for (const key of ['timezone', 'changeReason', 'rebaselineReason']) {
     requireThat(selection[key] === undefined || isLine(selection[key]), 'ARGUMENT', `${key} 使用单行值。`);
   }
   if (view.previous) {
-    requireThat(view.document !== null, 'DOCUMENT_MISSING', '成功记录对应的 Markdown 丢失，先恢复实际正文。');
-    requireThat(selection.mode === undefined && selection.base === undefined && !selection.adoptExisting,
+    requireThat(selection.mode === undefined && selection.base === undefined,
       'ARGUMENT', '此项目已初始化。按既有节点续写，或明确提供重建基线的理由。');
     return;
   }
@@ -36,10 +34,6 @@ function checkSelection(selection, view) {
   requireThat(['full-history', 'from', 'baseline'].includes(mode) && (mode === 'from' ? isRevisionRef(selection.base) : selection.base === undefined)
     && selection.changeReason === undefined && selection.rebaselineReason === undefined,
   'ARGUMENT', '首次采用全历史、指定起点或只建基线。');
-  if (view.document !== null) {
-    requireThat(selection.adoptExisting && mode !== 'full-history', 'ORPHAN_DOCUMENT',
-      '已有 Markdown 缺少成功状态。先恢复 JSON，或按明确意图保留原文并接管。');
-  } else requireThat(!selection.adoptExisting, 'ARGUMENT', '没有待接管的 Markdown。');
 }
 
 export function freeze(home, route, selection = {}) {
@@ -65,8 +59,8 @@ function checkFrozen(frozen, view) {
     && isLine(frozen.timezone) && validTracking(frozen.tracking)
     && (frozen.expectedProjectRevision === null || isDigest(frozen.expectedProjectRevision)),
   'FROZEN', '需要本次 freeze 的完整结果。');
-  checkSelection(frozen.selection, view);
   requireThat(frozen.expectedProjectRevision === revisionOf(view.project), 'STALE_CANDIDATE', '项目的成功状态已变化，重新冻结。');
+  checkSelection(frozen.selection, view);
   const { tracking, binding, freshness, selection } = frozen;
   requireThat((selection.mode === 'from' ? isOid(frozen.base) : frozen.base === null)
     && (!selection.tracking || sameTracking(selection.tracking, tracking))
@@ -134,7 +128,7 @@ function collect(frozen, view, git) {
     stats: statistics(git, to.commit, shallow, commits.length, metrics),
   };
   return { status: 'ready', repoId, frozen, record: { ...record, rangeId: rangeIdFor(repoId, record) }, commits,
-    expected: { projectRevision: frozen.expectedProjectRevision, document: documentStamp(view.document) } };
+    expected: { projectRevision: frozen.expectedProjectRevision } };
 }
 
 export function snapshot(home, frozen) {
@@ -179,21 +173,20 @@ export function apply(home, input, candidate, { filesystem } = {}) {
   const store = openStore(home, filesystem);
   requireThat(input.frozen.homeRoot === store.root, 'IDENTITY', '冻结节点来自另一 Home。');
   const view = store.view(input.repoId);
-  requireThat(!view.project?.pending, 'PENDING', '该项目有待恢复写入，先执行 recover。');
-  if (view.previous?.rangeId === input.record.rangeId) {
-    requireThat(view.document !== null, 'DOCUMENT_MISSING', '成功记录对应的 Markdown 丢失，先恢复正文。');
-    return { status: 'already-saved', record: view.previous };
-  }
+  const prior = view.project?.ranges.find(range => range.rangeId === input.record.rangeId);
+  if (prior) return { status: 'already-saved', record: prior };
   checkFrozen(input.frozen, view);
-  requireThat(sameStamp(documentStamp(view.document), input.expected?.document), 'STALE_CANDIDATE', 'Markdown 已变化，重读后重新生成。');
   const git = openFrozenSource(input.frozen);
   const actual = collect(input.frozen, view, git);
   requireThat(isDeepStrictEqual(input, actual), 'SNAPSHOT', '实际范围、统计或写入基线与 snapshot 不一致。');
   const entries = candidateEntries(candidate, actual, git);
   const ledger = taskLedger(actual, entries, git);
   const record = { ...actual.record, ledger, generatedAt: new Date().toISOString(), savedAt: null };
-  const document = renderNext(view.document, actual.repoId, candidate?.displayName, record, ledger.tasks);
-  return store.commit(actual.repoId, actual.expected, record, document);
+  return store.commit(actual.repoId, actual.expected, record, { displayName: candidate?.displayName });
+}
+
+function revisionRequest(input, candidate, ledger) {
+  return digest(JSON.stringify([input, candidate, ledger]));
 }
 
 export function revise(home, input, candidate, { filesystem } = {}) {
@@ -202,24 +195,24 @@ export function revise(home, input, candidate, { filesystem } = {}) {
   const store = openStore(home, filesystem);
   requireThat(input.frozen.homeRoot === store.root, 'IDENTITY', '冻结结果来自另一个 Home。');
   const view = store.view(input.repoId);
-  requireThat(!view.project?.pending, 'PENDING', '该项目存在待恢复写入，先执行 recover。');
-  const request = digest(JSON.stringify([input, candidate]));
   const prior = view.project?.ranges.find(range => range.rangeId === input.record.rangeId);
-  const stamp = documentStamp(view.document);
-  if (prior?.revisionRequest === request && prior.revisionDocument === stamp.sha256) {
+  if (prior?.revisionRequest && prior.revisionRequest === revisionRequest(input, candidate, prior.ledger)) {
     return { status: 'already-saved', record: prior };
   }
-  requireThat(input.expected?.projectRevision === revisionOf(view.project) && sameStamp(stamp, input.expected.document),
-    'STALE_CANDIDATE', '项目状态或 Markdown 已变化，重新打开区间后再处理。');
+  requireThat(input.expected?.projectRevision === revisionOf(view.project),
+    'STALE_CANDIDATE', '项目 JSON 已变化，重新打开区间后再处理。');
   const git = openFrozenSource(input.frozen);
   const actual = revisionSnapshot(view, input.frozen, git, input.record.rangeId);
   requireThat(isDeepStrictEqual(input, actual), 'SNAPSHOT', '实际历史区间与输入快照不同。');
   const entries = candidateEntries(candidate, actual, git);
   const ledger = taskLedger(actual, entries, git);
-  const record = { ...upgradeRange(actual.record, actual.historyStart), ledger, generatedAt: new Date().toISOString(), savedAt: null };
-  const document = rewriteRange(view.document, view.project.ranges, actual.record, record);
-  return store.commit(actual.repoId, actual.expected,
-    { ...record, revisionRequest: request, revisionDocument: digest(document) }, document, { revision: true });
+  const { legacy, ...upgraded } = upgradeRange(actual.record, actual.historyStart);
+  if (isDeepStrictEqual(upgraded, actual.record) && isDeepStrictEqual(ledger, prior.ledger)) {
+    return { status: 'already-saved', record: prior };
+  }
+  const record = { ...upgraded, ledger, revisionRequest: revisionRequest(input, candidate, ledger),
+    generatedAt: new Date().toISOString(), savedAt: null };
+  return store.commit(actual.repoId, actual.expected, record, { revision: true });
 }
 
 const commands = {
@@ -241,7 +234,7 @@ function json(filename) {
 export function main(argv = process.argv.slice(2)) {
   try {
     if (argv.length === 1 && argv[0] === '--help') {
-      console.log('用法：node changelog.mjs freeze | snapshot | evidence | apply | reopen | revise | recover | show\n各命令使用 --help 查看参数。正式资料在指定 Home 的 .agents/home/changelogs/。');
+      console.log('用法：node changelog.mjs freeze | snapshot | evidence | apply | reopen | revise | recover | show\n各命令使用 --help 查看参数。正式资料在指定 Home 的 .agents/home/website/changelogs/。');
       return 0;
     }
     const [command, ...args] = argv;
@@ -273,7 +266,7 @@ export function main(argv = process.argv.slice(2)) {
         const store = openStore(values.home);
         if (values.repo === undefined) { result = { projects: store.list() }; break; }
         const bytes = store.show(values.repo);
-        requireThat(bytes !== null, 'DOCUMENT_MISSING', '未找到此项目的 Markdown。');
+        requireThat(bytes !== null, 'PROJECT_MISSING', '未找到此项目的 JSON。');
         process.stdout.write(bytes);
         return 0;
       }
