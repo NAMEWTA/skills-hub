@@ -12,4 +12,4 @@
 
 2026-12-02 在实际 Home 重建并验证同窗 5 个项目、5 段、641 条。随后核对 npm 与 GitHub 发布的 v0.1.48 安装包。[本机验收](../../archive/changes/implemented/feature_2026-12-02-home-atlas-timeline/evidence.md) · [发布记录](../../deploy/npm/releases/0.1.48.md)
 
-同日按上述任务口径复核相同 Git 区间，五个公开项目得到 1,375 项任务和 2,861 次提交，分布在九个自然月。项目详情与跨仓明细均在初次加载时显示任务原文。[细化与网页验收](../../archive/changes/implemented/feature_2026-12-02-home-task-changelog/evidence.md)
+同日按上述任务口径复核相同 Git 区间，五个公开项目得到 1,375 项任务和 2,861 次提交，分布在九个自然月。项目详情与跨仓明细均在初次加载时显示任务原文。[细化与网页验收](../../archive/changes/implemented/feature_2026-12-02-home-task-changelog/evidence.md) · [v0.1.49 发布记录](../../deploy/npm/releases/0.1.49.md)
