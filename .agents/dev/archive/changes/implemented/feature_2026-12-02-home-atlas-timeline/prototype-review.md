@@ -9,7 +9,7 @@
 - 双击 `prototype/index.html`，默认进入变更时间线。虚构样例含 6 个合格项目、3 个窗口、10 段和 25 条变更。CSS 和交互脚本为同目录文件。[打开虚构样例](prototype/index.html)
 - 打开本机验证目录中的 `home/index.html`。Home 快照含 5 个真实项目、5 段、641 条，显示为“截至 2026.12.01”一个窗口。输入取自经当前网站投影并与现有分仓 JSON 核对的公开字段。
 - 虚构原型共 5 个文件，目录指纹为 `e5b0082906afe4b9c2367aa0da53a7385c6f5e652e72d65d47b79e1aed56c1d3`。本机 `fiction-version/` 保留该版本副本。真实样例的 3 个页面资源指纹为 `c52a0ab36470106c40a0c2aa3542bf97b927492c3ceb27c77665df145b5816b4`。
-- 视觉沿用现行 Atlas 的纸白与墨蓝、细分隔线、日期等宽字和目录卡片。窗口保留现行密集日志样式，把项目名提到组标题，类别和正文仍逐行可扫读。[现行样式](../../../../skills/home/home-website/assets/website/site/public/home-assets/site.css) · [原型样式](prototype/atlas.css)
+- 视觉沿用现行 Atlas 的纸白与墨蓝、细分隔线、日期等宽字和目录卡片。窗口保留现行密集日志样式，把项目名提到组标题，类别和正文仍逐行可扫读。[现行样式](../../../../../../skills/home/home-website/assets/website/site/public/home-assets/site.css) · [原型样式](prototype/atlas.css)
 
 ## 可自行走查的路径
 

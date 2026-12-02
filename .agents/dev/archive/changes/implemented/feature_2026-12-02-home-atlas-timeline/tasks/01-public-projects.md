@@ -4,7 +4,7 @@
 
 ## 实施入口
 
-[网站输入](../../../../../skills/home/home-website/assets/website/scripts/inputs.mjs) 的 `inputs`、`readState`、`savedPeriods` 集中读取身份、状态和正文。先确定候选资格，再映射已保存记录与原段。生产输入的 pending 签名和恢复由 writer 维护。交回 02 的产物为含合格项目和已核对原段的模型，保留原段键及条目顺序。[writer](../../../../../skills/home/home-project-changelog/scripts/storage.mjs) · [站点刷新](../../../../../skills/home/home-website/assets/website/scripts/site.mjs) · [虚构目录](../prototype/index.html#catalog)
+[网站输入](../../../../../../../skills/home/home-website/assets/website/scripts/inputs.mjs) 的 `inputs`、`readState`、`savedPeriods` 集中读取身份、状态和正文。先确定候选资格，再映射已保存记录与原段。生产输入的 pending 签名和恢复由 writer 维护。交回 02 的产物为含合格项目和已核对原段的模型，保留原段键及条目顺序。[writer](../../../../../../../skills/home/home-project-changelog/scripts/storage.mjs) · [站点刷新](../../../../../../../skills/home/home-website/assets/website/scripts/site.mjs) · [虚构目录](../prototype/index.html#catalog)
 
 ## 验收
 

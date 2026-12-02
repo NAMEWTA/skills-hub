@@ -1,6 +1,6 @@
 # Change 归档索引
 
-本索引覆盖 2026-12-02 整理的 41 个 Change，保留原创建日期。每行链接到该 Change 的结果证据。现行做法和仍有价值的取舍从[项目知识](../notes/index.md)进入。
+本索引覆盖截至 2026-12-02 已归档的 42 个 Change，保留原创建日期。每行链接到该 Change 的结果证据。现行做法和仍有价值的取舍从[项目知识](../notes/index.md)进入。
 
 | 原标识 | 主类型 | 归档结果 |
 | --- | --- | --- |
@@ -45,3 +45,4 @@
 | 2026-11-30-ops-deployment-registry-index | architecture | 环境手册、运维 run 和派生索引的归属已落地。 [归档记录](changes/implemented/architecture_2026-11-30-ops-deployment-registry-index/evidence.md) |
 | 2026-12-01-home-project-changelog | feature | 可续写的每仓变更日志和恢复游标已交付并发布。 [归档记录](changes/implemented/feature_2026-12-01-home-project-changelog/evidence.md) |
 | 2026-12-02-home-website | feature | Home 网站技能、用户确认的 V2 体验和本机静态制品已交付。线上发布由实际托管目标决定。 [归档记录](changes/implemented/feature_2026-12-02-home-website/evidence.md) |
+| 2026-12-02-home-atlas-timeline | feature | 跨仓观测窗口、合格项目目录和各层统计已在实际 Home 验收，并随 v0.1.48 发布。 [归档记录](changes/implemented/feature_2026-12-02-home-atlas-timeline/evidence.md) |

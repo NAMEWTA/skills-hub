@@ -13,9 +13,9 @@
 
 ## 当前站点为什么看起来不同
 
-现行时间线从解析后的 Markdown 段读取日期，用完整起止日期对建组。登记与公开设置决定项目目录，日志状态用于发现待恢复写入和成功正文缺失。没有日志的登记项目仍进入模型，因而也有卡片、详情、搜索记录和分仓 JSON。[时间线分组实现](../../../../skills/home/home-website/assets/website/site/templates/ledger.mjs) · [项目输入](../../../../skills/home/home-website/assets/website/scripts/inputs.mjs) · [产物生成](../../../../skills/home/home-website/assets/website/scripts/render.mjs)
+现行时间线从解析后的 Markdown 段读取日期，用完整起止日期对建组。登记与公开设置决定项目目录，日志状态用于发现待恢复写入和成功正文缺失。没有日志的登记项目仍进入模型，因而也有卡片、详情、搜索记录和分仓 JSON。[时间线分组实现](../../../../../../skills/home/home-website/assets/website/site/templates/ledger.mjs) · [项目输入](../../../../../../skills/home/home-website/assets/website/scripts/inputs.mjs) · [产物生成](../../../../../../skills/home/home-website/assets/website/scripts/render.mjs)
 
-本次只读核对本机 Home 的登记、日志状态、公开 Markdown 投影与已构建的 `website/dist/`。登记有 11 项，状态有 7 项，交集有 5 项。这 5 份已保存日志共 641 条，原文起始日各异，均截至 2026-12-01，当前制品显示为 5 个日期组。另 6 个登记项无对应状态。撤登的 `cde-base` 和 `cde-monorepo` 还留有状态和 Markdown，沿用登记约束才能继续排除它们。完整数据和核对脚本存于本机验证目录。[现有设计沿革](../../notes/context/home-website.md) · [前一版已确认原型](../../archive/changes/implemented/feature_2026-12-02-home-website/prototype-review.md)
+本次只读核对本机 Home 的登记、日志状态、公开 Markdown 投影与已构建的 `website/dist/`。登记有 11 项，状态有 7 项，交集有 5 项。这 5 份已保存日志共 641 条，原文起始日各异，均截至 2026-12-01，当前制品显示为 5 个日期组。另 6 个登记项无对应状态。撤登的 `cde-base` 和 `cde-monorepo` 还留有状态和 Markdown，沿用登记约束才能继续排除它们。完整数据和核对脚本存于本机验证目录。[现有设计沿革](../../../../notes/context/home-website.md) · [前一版已确认原型](../feature_2026-12-02-home-website/prototype-review.md)
 
 ## 交付和接续
 

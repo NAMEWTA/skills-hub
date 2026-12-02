@@ -28,11 +28,11 @@
 | 撤登、`hidden: true` 或 `showChangelog: false` | 下次成功切换完整制品后，各入口同时移除该项目。旧地址按站点缺页路径处理 |
 | 合法空清单或首次未建状态且合格集合为空 | 生成可浏览空态和空导出。已知成功快照依赖的状态文件突然缺失时报告缺少输入并保留旧产物 |
 
-在生成前完成现有字段投影和内容去敏。访客只接触公开 ID、名称、用途、允许的分组和公开链接、日期、统计、标记及正文内容。状态、恢复信息、Git 取证和本机字段留在原归属。候选构建以同一次输入快照产生所有产物，校验和输入复读通过后整体替换。[当前公开模型](../../../../skills/home/home-website/assets/website/site/templates/project-logs.mjs) · [刷新与切换](../../../../skills/home/home-website/assets/website/scripts/site.mjs)
+在生成前完成现有字段投影和内容去敏。访客只接触公开 ID、名称、用途、允许的分组和公开链接、日期、统计、标记及正文内容。状态、恢复信息、Git 取证和本机字段留在原归属。候选构建以同一次输入快照产生所有产物，校验和输入复读通过后整体替换。[当前公开模型](../../../../../../skills/home/home-website/assets/website/site/templates/project-logs.mjs) · [刷新与切换](../../../../../../skills/home/home-website/assets/website/scripts/site.mjs)
 
 ## 正文和锚点
 
-保留每仓 Markdown 正文，日志 writer 独占续写状态和恢复，网站构建派生只读的公开模型。时间窗口定义属于网站投影。复用现有项目路由、原段日期对与从旧至新同对序号、段内条目序号。正常头部追加时，已有段与条目的键仍可复用。人工重排的永久书签需要单独的稳定 ID 契约。单仓详情按日期倒序，正文内部保留原文件顺序。[D3](decisions.md#d3-正文的写入归属) · [锚点生成](../../../../skills/home/home-website/assets/website/site/templates/project-logs.mjs)
+保留每仓 Markdown 正文，日志 writer 独占续写状态和恢复，网站构建派生只读的公开模型。时间窗口定义属于网站投影。复用现有项目路由、原段日期对与从旧至新同对序号、段内条目序号。正常头部追加时，已有段与条目的键仍可复用。人工重排的永久书签需要单独的稳定 ID 契约。单仓详情按日期倒序，正文内部保留原文件顺序。[D3](decisions.md#d3-正文的写入归属) · [锚点生成](../../../../../../skills/home/home-website/assets/website/site/templates/project-logs.mjs)
 
 ## 统计
 

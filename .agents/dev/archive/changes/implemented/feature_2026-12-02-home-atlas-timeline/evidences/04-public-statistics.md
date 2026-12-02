@@ -13,4 +13,4 @@
 
 浏览器实测首页、时间线、观测窗口、全部项目详情和全文、每段 HTML，对照公开 JSON 值一致。筛选命中 1 条时全站和窗口总量仍为 641。隔离样例验证两个项目在同窗各显式新增 1 条，合计为 2。零项基线显示 0，与未单列的旧区间一起汇总时，缺值用 `null` 表示。超过功能条数的显式新增无法发布该成功段。
 
-自动核对读取 `temp/dev/2026-12-02-home-atlas-timeline/integration/implementation/real-statistics.json`、`fixture-results.json` 和 `browser-checks.json`。站点可沿用旧日志。如果需要旧历史准确的独立新增数，可依据原证据编辑每段的可选列。[维护说明](../../../../../skills/home/home-website/references/website.md#时间线与统计)
+自动核对读取 `temp/dev/2026-12-02-home-atlas-timeline/integration/implementation/real-statistics.json`、`fixture-results.json` 和 `browser-checks.json`。站点可沿用旧日志。如果需要旧历史准确的独立新增数，可依据原证据编辑每段的可选列。[维护说明](../../../../../../../skills/home/home-website/references/website.md#时间线与统计)

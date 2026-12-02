@@ -4,7 +4,7 @@
 
 ## 实施入口
 
-[页面与索引生成](../../../../../skills/home/home-website/assets/website/scripts/render.mjs) 实现 HTML、目录、分仓 JSON 和搜索索引的共同派生。[制品检查](../../../../../skills/home/home-website/assets/website/scripts/artifact.mjs) 与 [整站切换](../../../../../skills/home/home-website/assets/website/scripts/site.mjs) 已有路径校验、输入复读与候选切换，应在这些入口核对新的集合、内容和定位规则。
+[页面与索引生成](../../../../../../../skills/home/home-website/assets/website/scripts/render.mjs) 实现 HTML、目录、分仓 JSON 和搜索索引的共同派生。[制品检查](../../../../../../../skills/home/home-website/assets/website/scripts/artifact.mjs) 与 [整站切换](../../../../../../../skills/home/home-website/assets/website/scripts/site.mjs) 已有路径校验、输入复读与候选切换，应在这些入口核对新的集合、内容和定位规则。
 
 ## 验收
 
