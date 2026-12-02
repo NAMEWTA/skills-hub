@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import {
-  dateAt, documentStamp, expectId, expectKeys, isDigest, isInstant, isLine, isOid, isRevisionRef,
+  dateAt, digest, documentStamp, expectId, expectKeys, isDigest, isInstant, isLine, isOid, isRevisionRef,
   lineMetricScope, rangeIdFor, requireThat, revisionOf, sameStamp, sameTracking, validTracking,
 } from './contract.mjs';
 import {
@@ -12,6 +12,8 @@ import {
 } from './git.mjs';
 import { openStore } from './storage.mjs';
 import { candidateEntries, renderNext } from './summary.mjs';
+import { revisionSnapshot, rewriteRange, upgradeRange } from './revision.mjs';
+import { taskLedger } from './tasks.mjs';
 
 function checkSelection(selection, view) {
   expectKeys(selection, ['tracking', 'mode', 'base', 'timezone', 'offline', 'completeHistory', 'adoptExisting',
@@ -143,6 +145,15 @@ export function snapshot(home, frozen) {
   return collect(frozen, view, openFrozenSource(frozen));
 }
 
+export function reopen(home, route, rangeId) {
+  expectId(route?.repoId);
+  requireThat(isDigest(rangeId), 'ARGUMENT', '提供完整的成功区间 ID。');
+  const store = openStore(home);
+  const view = store.view(route.repoId);
+  const { binding, git } = openRoutedSource(store.root, route);
+  return revisionSnapshot(view, { homeRoot: store.root, repoId: route.repoId, binding }, git, rangeId);
+}
+
 export function evidence(input, { offset = 0, limit = 25, commit, related, patch = false } = {}) {
   requireThat(input?.status === 'ready' && Array.isArray(input.commits) && input.record?.rangeId === rangeIdFor(input.repoId, input.record),
     'SNAPSHOT', '取证需要完整的 snapshot 结果。');
@@ -163,7 +174,7 @@ export function evidence(input, { offset = 0, limit = 25, commit, related, patch
 }
 
 export function apply(home, input, candidate, { filesystem } = {}) {
-  requireThat(input?.status === 'ready' && input.repoId === input.frozen?.repoId
+  requireThat(input?.status === 'ready' && input.purpose === undefined && input.repoId === input.frozen?.repoId
     && isDigest(input.record?.rangeId), 'SNAPSHOT', '写入需要待保存的完整 snapshot。');
   const store = openStore(home, filesystem);
   requireThat(input.frozen.homeRoot === store.root, 'IDENTITY', '冻结节点来自另一 Home。');
@@ -179,9 +190,36 @@ export function apply(home, input, candidate, { filesystem } = {}) {
   const actual = collect(input.frozen, view, git);
   requireThat(isDeepStrictEqual(input, actual), 'SNAPSHOT', '实际范围、统计或写入基线与 snapshot 不一致。');
   const entries = candidateEntries(candidate, actual, git);
-  const record = { ...actual.record, generatedAt: new Date().toISOString(), savedAt: null };
-  const document = renderNext(view.document, actual.repoId, candidate?.displayName, record, entries);
+  const ledger = taskLedger(actual, entries, git);
+  const record = { ...actual.record, ledger, generatedAt: new Date().toISOString(), savedAt: null };
+  const document = renderNext(view.document, actual.repoId, candidate?.displayName, record, ledger.tasks);
   return store.commit(actual.repoId, actual.expected, record, document);
+}
+
+export function revise(home, input, candidate, { filesystem } = {}) {
+  requireThat(input?.status === 'ready' && input.purpose === 'revision' && input.repoId === input.frozen?.repoId
+    && isDigest(input.record?.rangeId), 'SNAPSHOT', '提供 reopen 生成的历史区间快照。');
+  const store = openStore(home, filesystem);
+  requireThat(input.frozen.homeRoot === store.root, 'IDENTITY', '冻结结果来自另一个 Home。');
+  const view = store.view(input.repoId);
+  requireThat(!view.project?.pending, 'PENDING', '该项目存在待恢复写入，先执行 recover。');
+  const request = digest(JSON.stringify([input, candidate]));
+  const prior = view.project?.ranges.find(range => range.rangeId === input.record.rangeId);
+  const stamp = documentStamp(view.document);
+  if (prior?.revisionRequest === request && prior.revisionDocument === stamp.sha256) {
+    return { status: 'already-saved', record: prior };
+  }
+  requireThat(input.expected?.projectRevision === revisionOf(view.project) && sameStamp(stamp, input.expected.document),
+    'STALE_CANDIDATE', '项目状态或 Markdown 已变化，重新打开区间后再处理。');
+  const git = openFrozenSource(input.frozen);
+  const actual = revisionSnapshot(view, input.frozen, git, input.record.rangeId);
+  requireThat(isDeepStrictEqual(input, actual), 'SNAPSHOT', '实际历史区间与输入快照不同。');
+  const entries = candidateEntries(candidate, actual, git);
+  const ledger = taskLedger(actual, entries, git);
+  const record = { ...upgradeRange(actual.record, actual.historyStart), ledger, generatedAt: new Date().toISOString(), savedAt: null };
+  const document = rewriteRange(view.document, view.project.ranges, actual.record, record);
+  return store.commit(actual.repoId, actual.expected,
+    { ...record, revisionRequest: request, revisionDocument: digest(document) }, document, { revision: true });
 }
 
 const commands = {
@@ -189,6 +227,8 @@ const commands = {
   snapshot: { strings: ['home', 'frozen', 'output'], required: ['home', 'frozen'] },
   evidence: { strings: ['snapshot', 'offset', 'limit', 'commit', 'related', 'output'], bools: ['patch'], required: ['snapshot'] },
   apply: { strings: ['home', 'snapshot', 'candidate'], required: ['home', 'snapshot'] },
+  reopen: { strings: ['home', 'route', 'range', 'output'], required: ['home', 'route', 'range'] },
+  revise: { strings: ['home', 'snapshot', 'candidate'], required: ['home', 'snapshot', 'candidate'] },
   recover: { strings: ['home', 'repo'], required: ['home', 'repo'] },
   show: { strings: ['home', 'repo'], required: ['home'] },
 };
@@ -201,7 +241,7 @@ function json(filename) {
 export function main(argv = process.argv.slice(2)) {
   try {
     if (argv.length === 1 && argv[0] === '--help') {
-      console.log('用法：node changelog.mjs freeze | snapshot | evidence | apply | recover | show\n各命令使用 --help 查看参数。正式资料在指定 Home 的 .agents/home/changelogs/。');
+      console.log('用法：node changelog.mjs freeze | snapshot | evidence | apply | reopen | revise | recover | show\n各命令使用 --help 查看参数。正式资料在指定 Home 的 .agents/home/changelogs/。');
       return 0;
     }
     const [command, ...args] = argv;
@@ -226,6 +266,8 @@ export function main(argv = process.argv.slice(2)) {
         commit: values.commit, related: values.related, patch: values.patch,
       }); break;
       case 'apply': result = apply(values.home, json(values.snapshot), values.candidate ? json(values.candidate) : undefined); break;
+      case 'reopen': result = reopen(values.home, json(values.route), values.range); break;
+      case 'revise': result = revise(values.home, json(values.snapshot), json(values.candidate)); break;
       case 'recover': result = openStore(values.home).recover(values.repo); break;
       case 'show': {
         const store = openStore(values.home);

@@ -27,11 +27,19 @@ export function candidateEntries(candidate, snapshot, git) {
   requireThat(!commits.length || candidate.entries.length > 0 || candidate.noSignificantChanges === true,
     'CANDIDATE', '没有需单列的变更时，在候选中确认已复核范围。');
   for (const entry of candidate.entries) {
-    expectKeys(entry, ['category', 'text', 'commits', 'markers', 'relatedCommits'], 'CANDIDATE', '条目需提供分类、描述和主要证据。');
+    expectKeys(entry, ['category', 'area', 'text', 'commits', 'deliveredBy', 'markers', 'relatedCommits', 'added'],
+      'CANDIDATE', '条目需提供分类、描述和主要证据。');
     requireThat(categories.includes(entry.category) && displayLine(entry.text),
       'DISPLAY', '条目使用精简分类和单行描述，证据身份单独提供。');
     requireThat(Array.isArray(entry.commits) && entry.commits.length > 0 && entry.commits.every(oid => wanted.has(oid)),
       'COVERAGE', '条目的主要证据须在冻结范围内。');
+    requireThat((entry.deliveredBy !== undefined || !entry.area || entry.commits.length === 1)
+      && (entry.deliveredBy === undefined || entry.commits.includes(entry.deliveredBy)),
+      'COVERAGE', '任务完成节点须属于该条目的主要证据。');
+    requireThat(entry.area === undefined || displayLine(entry.area) && entry.area.trim() !== '—' && !/[·*`]/u.test(entry.area),
+      'DISPLAY', '模块使用可公开的单行名称，避开 Markdown 标记和中点分隔符。');
+    requireThat(entry.added === undefined || entry.category === '功能' && typeof entry.added === 'boolean',
+      'CANDIDATE', '仅功能条目可标明是否新增能力。');
     requireThat(entry.markers === undefined || Array.isArray(entry.markers) && entry.markers.every(marker => markers.includes(marker)),
       'DISPLAY', '使用已定义的影响标识。');
     requireThat(entry.relatedCommits === undefined || Array.isArray(entry.relatedCommits)
@@ -45,7 +53,7 @@ function oneLine(text) {
   return text.trim().replace(/[[\]]/gu, '\\$&');
 }
 
-function section(record, entries) {
+export function section(record, entries) {
   const { displayDates: { from, to }, kind, stats } = record;
   const parts = [`## ${from ? `${from} 至 ${to}` : to}`];
   if (kind === 'delta') {
@@ -60,6 +68,11 @@ function section(record, entries) {
   for (const entry of entries) byCategory.get(entry.category).push(entry);
   const columns = ['变更总数', ...categories, '本次提交'];
   const counts = [entries.length, ...categories.map(category => byCategory.get(category).length), stats.rangeCommitCount];
+  const features = byCategory.get('功能');
+  if (features.length && features.every(entry => typeof entry.added === 'boolean')) {
+    columns.push('新增');
+    counts.push(features.filter(entry => entry.added).length);
+  }
   const row = cells => `| ${cells.join(' | ')} |`;
   parts.push([
     row(columns),
@@ -69,7 +82,8 @@ function section(record, entries) {
   for (const [category, group] of byCategory) {
     const items = group.map(entry => {
       const impacts = [...new Set(entry.markers)].map(marker => `**[${marker}]**`).join(' ');
-      return `- ${impacts ? `${impacts} ` : ''}${oneLine(entry.text)}`;
+      const source = entry.date ? `${entry.date} · ${entry.area ? oneLine(entry.area) : '—'} · ` : '';
+      return `- ${source}${impacts ? `${impacts} ` : ''}${oneLine(entry.text)}`;
     });
     if (items.length) parts.push(`### ${category}`, items.join('\n'));
   }

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { parseMarkdown, validDay } from '../site/templates/project-logs.mjs';
+import { statistics } from '../site/templates/model.mjs';
 
 const idPattern = /^[a-z0-9][a-z0-9-]*$/u;
 const plain = value => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -93,12 +94,14 @@ function readState(value) {
     for (const range of project.ranges) {
       const dates = range?.displayDates;
       const commits = range?.stats?.rangeCommitCount;
+      const head = range?.stats?.totalCommitCountAtHead;
       const baseline = ['baseline','rebaseline'].includes(range?.kind);
       if (!plain(range) || !line(range.rangeId) || ids.has(range.rangeId) || range.previousRangeId !== previous
         || typeof range.savedAt !== 'string' || !Number.isFinite(Date.parse(range.savedAt))
         || !['full-history','delta','baseline','rebaseline'].includes(range.kind)
         || !plain(dates) || !validDay(dates.to) || (dates.from !== null && (!validDay(dates.from) || dates.from > dates.to))
-        || !Number.isSafeInteger(commits) || commits < 0 || (baseline && (dates.from !== null || commits !== 0))) {
+        || !Number.isSafeInteger(commits) || commits < 0 || (baseline && (dates.from !== null || commits !== 0))
+        || (head != null && (!Number.isSafeInteger(head) || head < commits))) {
         throw Error('changelogs/state.json 中 '+id+' 的成功区间无效，请用 home-project-changelog 核对。');
       }
       ids.add(range.rangeId);
@@ -119,9 +122,12 @@ function publicText(value, privateValues) {
     .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/gu, ' ');
 }
 
-function savedPeriods(id, parsed, saved, warnings) {
-  const oldest = [...parsed.periods].reverse();
-  function matches(period, range) {
+function savedPeriods(id, parsed, dated, saved, warnings) {
+  const blocks = parsed.periods.map((legacy,index) => ({legacy, dated:dated?.periods[index]}));
+  const oldest = [...blocks].reverse();
+  const bodyFor = (block, range) => range.ledger ? block.dated : block.legacy;
+  function matches(block, range) {
+    const period = bodyFor(block,range);
     const {from,to} = range.displayDates;
     const legacyStart = range.kind === 'full-history' && from === null;
     const baseline = range.kind === 'baseline' || range.kind === 'rebaseline';
@@ -140,14 +146,50 @@ function savedPeriods(id, parsed, saved, warnings) {
   }
   // 两个方向分别找最早和最晚的配对。两者都相同时，已保存区间的有序配对才唯一。
   const forward = ordered(saved.ranges,oldest);
-  const backward = ordered([...saved.ranges].reverse(),parsed.periods).reverse();
+  const backward = ordered([...saved.ranges].reverse(),blocks).reverse();
   if (forward.some((period,index) => period !== backward[index])) throw Error(id+' 的成功区间与 Markdown 有多种配对，请先核对原文。');
   if (forward.length !== parsed.periods.length) warnings.push(id+' 有未匹配的日期段，保留在 Home。');
   if (parsed.legacy) warnings.push(id+' 含历史补记，保留在单仓页。');
-  for (const period of forward) {
+  const paired = forward.map((block,index) => ({period:bodyFor(block,saved.ranges[index]),range:saved.ranges[index]}));
+  for (const {period} of paired) {
     if (period.notes.some(note => /^### |^[-*+] /u.test(note))) warnings.push(id+' '+period.key+' 含额外正文，保留在区间说明。');
   }
-  return forward.reverse();
+  return paired.reverse();
+}
+
+function publicPeriod(id, period, range, text) {
+  const { ledger } = range;
+  let items, commitMonths;
+  if (ledger === undefined) {
+    items = period.items.map(([category, value, markers]) => [category, text(value), markers]);
+  } else {
+    const fail = () => { throw Error(id+' 的任务明细与成功记录不一致，请用 home-project-changelog 修订该区间。'); };
+    if (ledger?.version !== 1 || !plain(ledger.commitMonths) || !Array.isArray(ledger.tasks)
+      || ledger.tasks.length !== period.items.length) fail();
+    commitMonths = {};
+    let total = 0;
+    for (const [month,count] of Object.entries(ledger.commitMonths)) {
+      if (!validDay(month+'-01') || !Number.isSafeInteger(count) || count <= 0) fail();
+      total += count;
+      commitMonths[month] = count;
+    }
+    if (total !== period.commits) fail();
+    const ids = new Set();
+    items = period.items.map(([category,value,markers,meta],index) => {
+      const task = ledger.tasks[index];
+      if (!plain(task) || typeof task.id !== 'string' || !/^task-[0-9a-f]{16}$/u.test(task.id) || ids.has(task.id)
+        || !validDay(task.date) || !commitMonths[task.date.slice(0,7)] || task.date !== meta?.date
+        || task.area !== meta.area || (task.area !== null && !line(task.area))
+        || task.category !== category || task.text !== value || JSON.stringify(task.markers) !== JSON.stringify(markers)) fail();
+      ids.add(task.id);
+      return [category,text(value),markers,{id:task.id,date:task.date,area:task.area && text(task.area)}];
+    });
+    const features = ledger.tasks.filter(task => task.category === '功能');
+    const added = features.every(task => typeof task.added === 'boolean') ? features.filter(task => task.added).length : null;
+    if (period.added !== added) fail();
+  }
+  const notes = period.notes.map(text);
+  return {...period,items,notes,note:notes.join('\n'),commitMonths};
 }
 
 export function inputs(website) {
@@ -188,18 +230,18 @@ export function inputs(website) {
     if (saved.pending) throw Error(id+' 的日志有待确认写入，请先用 home-project-changelog 恢复。');
     const bytes = take(path.join(logs,id+'.md'));
     if (!bytes) throw Error(id+' 的日志正文缺失，请先恢复 Markdown。');
-    let parsed;
-    try { parsed = parseMarkdown(decode(bytes)); } catch { throw Error(id+' 的日志正文需要可读的 UTF-8 Markdown。'); }
-    const periods = savedPeriods(id,parsed,saved,warnings).map(period => ({
-      ...period, items:period.items.map(([type, value, tags]) => [type,text(value),tags]),
-      notes:period.notes.map(text), note:period.notes.map(text).join('\n'),
-    }));
+    let body;
+    try { body = decode(bytes); } catch { throw Error(id+' 的日志正文需要可读的 UTF-8 Markdown。'); }
+    const dated = saved.ranges.some(range=>range.ledger) ? parseMarkdown(body,{datedOnly:true}) : null;
+    const parsed = saved.ranges.some(range=>!range.ledger) ? parseMarkdown(body) : dated;
+    const periods = savedPeriods(id,parsed,dated,saved,warnings).map(({period,range}) => publicPeriod(id,period,range,text));
     const index = projects.length;
     projects.push({
       id, name:text(override.displayName ?? id), purpose:text(override.summary ?? repo.purpose),
       groups:(repo.groups ?? []).filter(group => settings.publicGroups.includes(group)).map(text),
       color:colors[index % colors.length], mark:marks[index % marks.length], repoUrl:override.repoUrl, docsUrl:override.docsUrl,
-      periods, legacy:text(parsed.legacy),
+      periods, stats:statistics(periods), headCommits:saved.ranges.at(-1).stats.totalCommitCountAtHead ?? null,
+      legacy:text(parsed.legacy),
     });
   }
   return {

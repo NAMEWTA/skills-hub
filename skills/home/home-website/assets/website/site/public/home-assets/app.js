@@ -74,127 +74,97 @@
   }
 
   function initTimeline() {
-    const select = one('#timeline-project');
-    if (!select) return;
-    const category = one('#timeline-category'), input = one('#timeline-query'), expand = one('#expand-ledger');
-    const fields = [['repo',select],['category',category],['q',input]];
-    const count = one('#timeline-count'), empty = one('#timeline-empty');
-    const windows = all('.ledger-window').map(section => ({
-      section, count:section.querySelector('.window-count'),
-      groups:[...section.querySelectorAll('.ledger-group')].map(group => ({
-        group, id:group.dataset.ledgerRepo,
-        periods:[...group.querySelectorAll('.ledger-period')].map(period => ({
-          period,
-          more:period.querySelector('.more-entries'),
-          rows:[...period.querySelectorAll('[data-kind]')].map(row => ({
-            row, category:row.dataset.kind, text:normalize(row.querySelector('.change-cell').textContent),
-            entry:row.hasAttribute('data-entry'),
-          })),
+    const input = one('#timeline-query');
+    if (!input) return;
+    const project = one('#timeline-project');
+    const month = one('#timeline-month');
+    const category = one('#timeline-category');
+    const fields = [['repo', project], ['month', month], ['category', category], ['q', input]].filter(([, field]) => field);
+    const number = value => value.toLocaleString('zh-CN');
+    const months = all('.ledger-window').map(section => ({
+      section,
+      key: section.dataset.month,
+      count: section.querySelector('.window-count'),
+      groups: [...section.querySelectorAll('.ledger-group')].map(group => ({
+        group,
+        id: group.dataset.ledgerRepo,
+        projectText: normalize(group.dataset.ledgerRepo + ' ' + group.dataset.repoName),
+        commits: Number(group.dataset.commits),
+        rows: [...group.querySelectorAll('[data-kind]')].map(row => ({
+          row,
+          category: row.dataset.kind,
+          text: normalize(row.textContent),
+          task: row.hasAttribute('data-entry'),
         })),
       })),
     }));
-    let requestedAll = false;
 
     function restore() {
-      const args = new URL(location.href).searchParams;
-      const openAll = args.get('view') === 'all';
-      const changed = openAll !== requestedAll;
-      requestedAll = openAll;
-      for (const [key,field] of fields) {
-        field.value = args.get(key) ?? '';
+      const params = new URL(location.href).searchParams;
+      for (const [key, field] of fields) {
+        field.value = params.get(key) ?? '';
         if (field.tagName === 'SELECT' && field.selectedIndex < 0) field.value = '';
       }
-      return changed;
     }
 
-    function syncExpand() {
-      const visible = all('.more-entries').filter(detail => !detail.closest('[hidden]'));
-      const expanded = visible.length > 0 && visible.every(detail => detail.open);
-      expand.textContent = expanded ? '收起全部' : '展开全部';
-      expand.setAttribute('aria-pressed',String(expanded));
-      expand.disabled = visible.length === 0;
-      return visible;
-    }
-
-    function render(resetOpen = false) {
-      const query = normalize(input.value);
-      const filtered = Boolean(select.value || category.value || query);
+    function render() {
+      const tokens = normalize(input.value).split(/\s+/u).filter(Boolean);
       const projects = new Set();
-      let windowCount = 0, periodCount = 0, entryCount = 0;
-      for (const window of windows) {
-        let groupCount = 0, periods = 0, entries = 0;
-        for (const group of window.groups) {
-          const matchProject = !select.value || select.value === group.id;
-          let matches = 0;
-          for (const {period,more,rows} of group.periods) {
-            const visible = rows.filter(item => {
-              item.row.hidden = !matchProject || Boolean(category.value && category.value !== item.category)
-                || Boolean(query && !item.text.includes(query));
-              return !item.row.hidden;
-            });
-            period.hidden = !visible.length;
-            if (visible.length) {
-              matches += 1;
-              entries += visible.filter(item => item.entry).length;
-            }
-            if (more) {
-              const remaining = visible.filter(item => more.contains(item.row)).length;
-              more.hidden = remaining === 0;
-              more.querySelector('[data-more-count]').textContent = remaining;
-              if (resetOpen) more.open = requestedAll || Boolean(remaining && (query || category.value));
-            }
-          }
-          group.group.hidden = matches === 0;
-          if (matches) {
-            groupCount += 1;
-            periods += matches;
-            projects.add(group.id);
-          }
+      let dated = 0, undated = false, tasks = 0;
+      for (const entry of months) {
+        let groups = 0, entries = 0, commits = 0;
+        for (const group of entry.groups) {
+          const matchesScope = (!project?.value || project.value === group.id) && (!month.value || month.value === entry.key);
+          const visible = group.rows.filter(item => {
+            item.row.hidden = !matchesScope || (category.value !== '' && category.value !== item.category)
+              || !tokens.every(token => item.text.includes(token) || group.projectText.includes(token));
+            return !item.row.hidden;
+          });
+          const commitOnly = !group.rows.length && !category.value && tokens.every(token => group.projectText.includes(token));
+          group.group.hidden = !matchesScope || (!visible.length && !commitOnly);
+          if (group.group.hidden) continue;
+          groups++;
+          projects.add(group.id);
+          entries += visible.filter(item => item.task).length;
+          commits += group.commits;
         }
-        window.section.hidden = groupCount === 0;
-        window.count.textContent = `${filtered ? '匹配 ' : ''}${groupCount} 个项目 · ${periods} 段 · ${entries} 条变更`;
-        if (groupCount) windowCount += 1;
-        periodCount += periods;
-        entryCount += entries;
+        entry.section.hidden = groups === 0;
+        if (!groups) continue;
+        if (entry.key === 'undated') undated = true;
+        else dated++;
+        tasks += entries;
+        const commitLabel = category.value || tokens.length
+          ? `所示项目共 ${number(commits)} 次 Git 提交`
+          : `${number(commits)} 次 Git 提交`;
+        entry.count.textContent = `${number(entries)} 项任务 · ${commitLabel}`;
       }
-      count.textContent = `${filtered ? '匹配 ' : ''}${windowCount} 个窗口 · ${projects.size} 个项目 · ${periodCount} 段 · ${entryCount} 条变更`;
-      empty.hidden = windowCount !== 0;
-      syncExpand();
+      const monthCount = dated ? `${dated} 个月${undated ? '及日期未记录条目' : ''}` : undated ? '日期未记录条目' : '0 个月';
+      const projectCount = project ? ` · ${projects.size} 个项目` : '';
+      one('#timeline-count').textContent = `${monthCount}${projectCount} · ${number(tasks)} 项任务`;
+      one('#timeline-empty').hidden = dated > 0 || undated;
     }
 
-    one('.ledger').addEventListener('toggle', event => {
-      if (!event.target.matches('.more-entries')) return;
-      if (requestedAll && !event.target.open && !event.target.closest('[hidden]')) {
-        requestedAll = false;
-        setQueryParam('view','');
-      }
-      syncExpand();
-    },true);
-    expand.addEventListener('click', () => {
-      const next = expand.getAttribute('aria-pressed') !== 'true';
-      requestedAll = next;
-      setQueryParam('view',next ? 'all' : '');
-      for (const detail of syncExpand()) detail.open = next;
-      syncExpand();
-    });
-    for (const [key,field] of fields) field.addEventListener(field === input ? 'input' : 'change', () => {
-      setQueryParam(key,field.value);
-      render(true);
+    for (const [key, field] of fields) field.addEventListener(field === input ? 'input' : 'change', () => {
+      setQueryParam(key, field.value);
+      render();
     });
     one('#reset-timeline').addEventListener('click', () => {
-      for (const [key,field] of fields) { field.value = ''; setQueryParam(key,''); }
-      requestedAll = false;
-      setQueryParam('view','');
-      render(true);
+      for (const [key, field] of fields) {
+        field.value = '';
+        setQueryParam(key, '');
+      }
+      render();
       input.focus();
     });
     window.addEventListener('pageshow', event => {
-      if (event.persisted) render(restore());
+      if (event.persisted) {
+        restore();
+        render();
+      }
     });
     restore();
-    render(true);
+    render();
   }
-
   function addHighlighted(parent, value, needle) {
     // The source index is text. Insert text nodes even when a phrase looks like markup.
     const position = needle ? value.toLocaleLowerCase('zh-CN').indexOf(needle) : -1;

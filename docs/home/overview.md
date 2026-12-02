@@ -142,7 +142,7 @@ SOUL 缺省合法，已有 profile/preferences 的角色、语言或运行默认
 
 ## 展示项目与变更
 
-用 `home-website` 在 Home 中初始化静态站。项目总览、目录和跨仓时间线从同一份公开数据构建，每条变更可以直达单仓正文；项目文档可配置公开链接。网站启用后，登记与 Git 日志任务在整批保存后刷新一次，产物位于 `.agents/home/website/dist/`。[安装、配置与预览](../../skills/home/home-website/references/website.md)
+先用 `home-project-changelog` 从 Git 差异识别可独立验收的任务，为每项保留模块、类别、完成日期和来源提交。用 `home-website` 将已登记且有成功日志的项目构建为静态展示站。首页和目录可直接读任务量和提交数，项目详情与跨仓时间线按月份列出具体工作，条目可返回单仓原文。网站启用后，整批保存只刷新一次，产物位于 `.agents/home/website/dist/`。[安装、配置与预览](../../skills/home/home-website/references/website.md)
 
 ## 验证与维护
 

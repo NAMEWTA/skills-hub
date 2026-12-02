@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { command, snapshot, temporary, write } from './helpers.mjs';
+import { command, isolatedGitEnvironment, snapshot, temporary, write } from './helpers.mjs';
+import { apply, freeze, snapshot as gitSnapshot } from '../skills/home/home-project-changelog/scripts/changelog.mjs';
+import { routeRepo } from '../skills/home/home-route/scripts/route.mjs';
 import { inputs } from '../skills/home/home-website/assets/website/scripts/inputs.mjs';
 import { render } from '../skills/home/home-website/assets/website/scripts/render.mjs';
 import { parseMarkdown } from '../skills/home/home-website/assets/website/site/templates/project-logs.mjs';
@@ -160,4 +162,77 @@ test('website renders page-relative assets and preserves prefixed HTTP links', a
   const notFound = config.transformHtml(assets+'<div id="app"></div>','',{page:'404.md'});
   assert.ok(notFound.startsWith(assets));
   assert.match(notFound,/页面不存在/u);
+});
+
+test('real Git tasks feed the public monthly ledger while cards use the repository total', t => {
+  const root = temporary(t,'home-website-tasks-');
+  const home = path.join(root,'home'), checkout = path.join(root,'project');
+  fs.mkdirSync(home);
+  fs.mkdirSync(checkout);
+  assert.equal(command(process.execPath,[init,'--home',home]).status,0);
+  const env = isolatedGitEnvironment(path.join(root,'config'));
+  function git(args, time) {
+    const result = command('git',['-C',checkout,...args],{env:{...env,
+      ...(time ? {GIT_AUTHOR_DATE:time,GIT_COMMITTER_DATE:time} : {})}});
+    assert.equal(result.status,0,result.stderr);
+    return result.stdout.trim();
+  }
+  function commit(name, time) {
+    write(path.join(checkout,name),name);
+    git(['add','--',name]);
+    git(['commit','-qm',name],time);
+    return git(['rev-parse','HEAD']);
+  }
+  git(['init','-q','-b','main']);
+  git(['config','user.name','Fixture']);
+  git(['config','user.email','fixture@example.invalid']);
+  const base = commit('base','2025-08-10T12:00:00Z');
+  const added = commit('create-and-edit','2025-08-31T17:59:00Z');
+  const fixed = commit('validation','2025-10-06T11:00:00Z');
+  commit('housekeeping','2025-11-12T01:00:00Z');
+  const repo = {id:'datasets',purpose:'管理数据集',localPath:'../project',remote:''};
+  writeJson(path.join(home,'.agents/home/repos.json'),{formatVersion:1,repos:[repo]});
+  const route = routeRepo(home,repo,{branchOnly:true});
+  const plan = gitSnapshot(home,freeze(home,route,{mode:'from',base,timezone:'Asia/Taipei'}));
+  const candidate = {repoId:repo.id,rangeId:plan.record.rangeId,batches:[plan.commits],entries:[
+    {category:'功能',area:'数据集',text:'创建数据集',commits:[added],added:true},
+    {category:'功能',area:'数据集',text:'编辑数据集名称',commits:[added],added:true},
+    {category:'修复',area:'申请表',text:'阻止提交空名称',commits:[added,fixed],deliveredBy:fixed},
+  ]};
+  assert.equal(apply(home,plan,candidate).status,'saved');
+  const website = path.join(home,'.agents/home/website');
+  const {model} = inputs(website);
+  const {source,expectedData} = render(website,path.join(root,'output'),model);
+  const catalog = JSON.parse(expectedData.get('data/catalog.json'));
+  assert.deepEqual(catalog.months.map(m=>[m.month,m.changes,m.commits]),[
+    ['2025-11',0,1],['2025-10',1,1],['2025-09',2,1],
+  ]);
+  assert.equal(catalog.projects[0].headCommits,4);
+  assert.equal(catalog.projects[0].commits,3);
+  const {ranges:[period]} = JSON.parse(expectedData.get('data/projects/datasets.json'));
+  assert.equal(period.stats.added,2);
+  const task = period.entries.find(entry=>entry.category==='修复');
+  assert.equal(task.area,'申请表');
+  assert.equal(task.date,'2025-10-06');
+  const html = rel => JSON.parse(fs.readFileSync(path.join(source,rel,'index.content.json'))).markup;
+  assert.ok(html('projects').includes('<dt>仓库累计提交</dt><dd>4</dd>'));
+  for (const route of ['changelog','projects/datasets']) {
+    assert.match(html(route),/创建数据集/u);
+    assert.match(html(route),/编辑数据集名称/u);
+    assert.ok(html(route).includes('#'+task.key));
+    assert.doesNotMatch(html(route),/<details\b/u);
+  }
+  assert.ok(html('projects/datasets/changelog').includes('id="'+task.key+'"'));
+  for (const bytes of expectedData.values()) {
+    for (const oid of plan.commits) assert.ok(!bytes.includes(oid));
+  }
+  const md = path.join(home,'.agents/home/changelogs/datasets.md');
+  const before = fs.readFileSync(md,'utf8');
+  write(md,'---\nprivate: INTERNAL_METADATA\n---\n'+before+'\n- 人工附注\n<!-- PRIVATE comment\n## 2099-01-01\n-->\n');
+  const annotated = inputs(website).model.projects[0];
+  assert.equal(annotated.stats.changes,3);
+  assert.ok(annotated.periods[0].notes.includes('- 人工附注'));
+  assert.doesNotMatch(JSON.stringify(annotated),/PRIVATE|INTERNAL_METADATA|2099-01-01/u);
+  write(md,before.replace('编辑数据集名称','重复统计同一任务'));
+  assert.throws(()=>inputs(website),/任务明细与成功记录不一致/u);
 });

@@ -7,6 +7,7 @@ export const logPath = (project, period) => projectPath(project) + 'changelog/' 
 export const availableGroups = (projects) => [...new Set(projects.flatMap(project => project.groups))];
 export const arrow = '<span aria-hidden="true" class="arrow">→</span>';
 export const external = '<span aria-hidden="true" class="external-arrow">↗</span>';
+export const formatCount = value => value == null ? '未核实' : value.toLocaleString('zh-CN');
 
 export function symbol(name) {
   return `<span class="symbol sym-${name}" aria-hidden="true"><i></i></span>`;
@@ -21,7 +22,7 @@ export function projectChip(project) {
 }
 
 function header(root, section, siteTitle) {
-  const nav = [['home', '总览', ''], ['projects', '项目目录', 'projects/'], ['changelog', '变更时间线', 'changelog/']];
+  const nav = [['home', '总览', ''], ['projects', '项目目录', 'projects/'], ['changelog', '跨项目变更', 'changelog/']];
   return `<header class="masthead"><div class="wrap mast-inner">
     <a class="brand" href="${root}" aria-label="${escapeHtml(siteTitle)} 总览"><span class="brand-stamp" aria-hidden="true"><i></i><b></b></span><span>${escapeHtml(siteTitle)}</span></a>
     <nav aria-label="主导航" class="main-nav">${nav.map(([id,label,path]) => `<a href="${root}${path}"${section === id ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
@@ -54,25 +55,36 @@ ${searchDialog()}</div>`;
 
 export function projectCard(root, project) {
   const recent = periodsByEnd(project)[0];
-  return `<a class="project-card tone-${project.color}" data-project="${project.id}" data-groups="${escapeHtml(JSON.stringify(project.groups))}"
-    href="${root}${projectPath(project)}" aria-label="查看 ${escapeHtml(project.name)}（${project.id}）">
-    <div class="card-top">${mark(project)}${project.groups.length ? `<span class="group-tag">${escapeHtml(project.groups.join(" · "))}</span>` : ''}</div>
-    <h3>${escapeHtml(project.name)}</h3><span class="repo-id">${project.id}</span>
-    <p>${escapeHtml(project.purpose)}</p><div class="card-foot"><span>${recent ? `${symbol('clock')} <time datetime="${recent.to}">${recent.to.replaceAll('-', '.')}</time>` : `${symbol('clock')} 尚无已记录变更`}</span>${arrow}</div>
-  </a>`;
+  return `<article class="project-card tone-${project.color}" data-project="${escapeHtml(project.id)}" data-groups="${escapeHtml(JSON.stringify(project.groups))}">
+    <div class="card-identity">${mark(project)}<div><h3><a href="${escapeHtml(root + projectPath(project))}">${escapeHtml(project.name)}</a></h3>
+    ${project.id !== project.name ? `<span class="repo-id">${escapeHtml(project.id)}</span>` : ''}
+    ${project.groups.length ? `<span class="detail-group">${escapeHtml(project.groups.join(" · "))}</span>` : ''}</div></div>
+    <p>${escapeHtml(project.purpose)}</p>${projectMetrics(project, 'card-stats')}<div class="card-foot"><span>${recent ? `最近记录 <time datetime="${recent.to}">${recent.to.replaceAll('-', '.')}</time>` : '暂无变更记录'}</span>${arrow}</div>
+  </article>`;
 }
 
-export function statStrip(stats, commitLabel = '提交数') {
-  const metrics = [
-    ['changes','变更总数',stats.changes], ['commits',commitLabel,stats.commits],
-    ...categories.map(category => [category,category === '功能' ? '功能（含新增能力）' : category,stats.byCategory?.[category]]),
-    ['added','新增',stats.added],
-  ];
-  return `<dl class="stat-strip">${metrics.map(([key,label,count]) => `<div data-stat="${key}"><dt>${label}</dt><dd>${count == null ? (key === 'added' ? '未单列' : '未核实') : count.toLocaleString('zh-CN')}</dd></div>`).join('')}</dl>`;
+export function projectMetrics(project, className, stats = project.stats) {
+  const rangeCount = className === 'detail-stats' && project.headCommits !== stats?.commits
+    ? `<div><dt>记录区间提交</dt><dd>${formatCount(stats?.commits)}</dd></div>` : '';
+  return `<dl class="${className}"><div><dt>仓库累计提交</dt><dd>${formatCount(project.headCommits)}</dd></div><div><dt>已记录任务</dt><dd>${formatCount(stats?.changes)}</dd></div>${rangeCount}</dl>`;
+}
+
+export function categoryBreakdown(stats) {
+  if (!stats.changes) return '';
+  const active = categories.filter(category => stats.byCategory?.[category] > 0);
+  return `<div class="task-breakdown"><div class="mix-bar" aria-hidden="true">${active.map(category =>
+    `<i data-kind="${category}" style="flex-grow:${stats.byCategory[category]}"></i>`).join('')}</div>
+    <dl aria-label="任务分类" class="mix-legend">${active.map(category => `<div data-kind="${category}" data-stat="${category}"><dt>${category}</dt><dd>${formatCount(stats.byCategory[category])}</dd></div>`).join('')}
+    ${stats.added != null && stats.byCategory['功能'] > 0 ? `<div><dt>功能中新增</dt><dd>${formatCount(stats.added)}</dd></div>` : ''}</dl></div>`;
+}
+
+export function statStrip(stats, commitLabel = '记录区间提交') {
+  return `<dl class="stat-strip"><div data-stat="changes"><dt>已记录任务</dt><dd>${formatCount(stats.changes)}</dd></div>
+    <div data-stat="commits"><dt>${commitLabel}</dt><dd>${formatCount(stats.commits)}</dd></div></dl>${categoryBreakdown(stats)}`;
 }
 
 export function statSummary(id, title, stats, scope) {
-  return `<section class="stat-summary" id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${title}</h2><p>${scope} 提交数为区间提交数合计。</p>${statStrip(stats)}</section>`;
+  return `<section class="stat-summary" id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${title}</h2>${scope ? `<p>${scope}</p>` : ''}${statStrip(stats)}</section>`;
 }
 
 export function intervalCount(period) {

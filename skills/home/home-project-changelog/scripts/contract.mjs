@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 
 export const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 export const isLine = value => typeof value === 'string' && Boolean(value.trim()) && !/[\x00-\x1f\x7f]/u.test(value);
@@ -77,6 +78,28 @@ function validStamp(stamp) {
 
 const validPoint = value => isObject(value) && isOid(value.commit) && isInstant(value.committedAt) && isInstant(value.observedAt);
 const nonnegative = value => Number.isSafeInteger(value) && value >= 0;
+function validDay(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+}
+
+function validLedger(ledger, count) {
+  if (!isObject(ledger) || ledger.version !== 1 || !isObject(ledger.commitMonths) || !Array.isArray(ledger.tasks)) return false;
+  const months = Object.entries(ledger.commitMonths);
+  if (!months.every(([month, value]) => /^\d{4}-(?:0[1-9]|1[0-2])$/u.test(month) && nonnegative(value) && value > 0)
+      || months.reduce((total, [, value]) => total + value, 0) !== count) return false;
+  const oidList = values => Array.isArray(values) && values.every(isOid) && new Set(values).size === values.length;
+  return new Set(ledger.tasks.map(task => task?.id)).size === ledger.tasks.length
+    && (count > 0 || ledger.tasks.length === 0)
+    && ledger.tasks.every(task => isObject(task) && typeof task.id === 'string' && /^task-[a-f0-9]{16}$/u.test(task.id)
+      && categories.includes(task.category) && isLine(task.text) && (task.area === null || isLine(task.area))
+      && validDay(task.date) && hasOwn(ledger.commitMonths, task.date.slice(0, 7))
+      && oidList(task.commits) && task.commits.includes(task.deliveredBy)
+      && Array.isArray(task.markers) && task.markers.every(marker => markers.includes(marker))
+      && (!hasOwn(task, 'added') || task.category === '功能' && typeof task.added === 'boolean')
+      && (!hasOwn(task, 'relatedCommits') || oidList(task.relatedCommits)));
+}
 
 function validStats(stats, coverage) {
   if (!isObject(stats) || stats.lineMetricScope !== lineMetricScope || !nonnegative(stats.rangeCommitCount)) return false;
@@ -102,6 +125,9 @@ function validRecord(id, entry, previous, initialization, saved) {
   if (entry.tracking.kind === 'remote-branch' ? entry.freshness === 'local' : entry.freshness !== 'local') return false;
   const complete = ['delta', 'full-history'].includes(entry.kind);
   if (entry.coverage !== (complete ? 'complete' : 'not-backfilled') || !validStats(entry.stats, entry.coverage)) return false;
+  if (hasOwn(entry, 'ledger') && !validLedger(entry.ledger, entry.stats.rangeCommitCount)) return false;
+  if ((hasOwn(entry, 'revisionRequest') || hasOwn(entry, 'revisionDocument'))
+      && (!isDigest(entry.revisionRequest) || !isDigest(entry.revisionDocument))) return false;
   if (entry.kind === 'delta') {
     if (!validPoint(entry.from) || entry.from.commit === entry.to.commit) return false;
     if (previous) {
@@ -124,6 +150,18 @@ function validRecord(id, entry, previous, initialization, saved) {
   } catch { return false; }
 }
 
+function sameRevisionRange(before, after) {
+  const stable = entry => {
+    const { ledger, generatedAt, savedAt, revisionRequest, revisionDocument, ...range } = entry;
+    if (range.kind === 'full-history' && !before.firstCommitAt) {
+      const { firstCommitAt, ...legacy } = range;
+      return { ...legacy, displayDates: { ...legacy.displayDates, from: null } };
+    }
+    return range;
+  };
+  return isDeepStrictEqual(stable(before), stable(after));
+}
+
 export function validateState(state) {
   requireThat(isObject(state) && state.formatVersion === 1 && isObject(state.projects), 'STATE_FORMAT', 'state.json 的版本或 projects 无法核对。');
   for (const [id, project] of Object.entries(state.projects)) {
@@ -142,11 +180,17 @@ export function validateState(state) {
     }
     const pending = project.pending;
     const { pending: ignored, ...success } = project;
+    const revision = pending?.operation === 'revision';
+    const target = revision && project.ranges.findIndex(range => range.rangeId === pending.rangeId);
     requireThat(isObject(pending) && isLine(pending.transactionId)
+      && (revision || !hasOwn(pending, 'operation'))
       && pending.expectedProjectRevision === revisionOf(previous ? success : null)
       && validStamp(pending.beforeDocument) && validStamp(pending.afterDocument)
-      && pending.afterDocument.exists && !sameStamp(pending.beforeDocument, pending.afterDocument)
-      && validRecord(id, pending.nextRecord, previous, project.initialization, false)
+      && pending.afterDocument.exists && (revision ? pending.beforeDocument.exists : !sameStamp(pending.beforeDocument, pending.afterDocument))
+      && (!revision || target >= 0)
+      && validRecord(id, pending.nextRecord, revision ? project.ranges[target - 1] ?? null : previous, project.initialization, false)
+      && (!revision || (sameRevisionRange(project.ranges[target], pending.nextRecord)
+        && pending.nextRecord.revisionDocument === pending.afterDocument.sha256))
       && pending.rangeId === pending.nextRecord.rangeId, 'STATE_FORMAT', message);
   }
   return state;

@@ -264,6 +264,21 @@ export function headCount(git, to, shallow) {
   return count;
 }
 
+// Read dates for the entire frozen set in one Git call, including commits with no reportable task.
+export function commitDates(git, record) {
+  if (record.coverage !== 'complete') return new Map();
+  const revision = record.from ? `${record.from.commit}..${record.to.commit}` : record.to.commit;
+  const rows = lines(value(git, ['log', '--topo-order', '--reverse', '--no-notes', '--no-show-signature',
+    '--format=%H%x09%cI', revision, '--']));
+  const dates = new Map();
+  for (const row of rows) {
+    const [oid, time] = row.split('\t');
+    requireThat(isOid(oid) && isInstant(time) && !dates.has(oid), 'GIT_DATE', '无法核对区间的提交日期。');
+    dates.set(oid, time);
+  }
+  return dates;
+}
+
 function emptyTree(git) {
   const oid = value(git, ['hash-object', '-t', 'tree', '--stdin'], { input: '' });
   requireThat(isOid(oid), 'GIT_READ', '无法取得当前对象格式的空树。');

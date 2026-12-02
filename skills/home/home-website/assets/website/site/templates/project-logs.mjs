@@ -21,16 +21,19 @@ function tableAt(lines, i) {
 }
 function entry(category, body) {
   const markers = [];
-  let text = body;
+  const dated = /^(\d{4}-\d{2}-\d{2}) · (.+?) · (.+)$/u.exec(body);
+  const unescape = value => value.replace(/\\([\[\]])/gu,'$1');
+  const meta = dated && validDay(dated[1]) ? {date:dated[1],area:dated[2] === '—' ? null : unescape(dated[2])} : null;
+  let text = meta ? dated[3] : body;
   while (true) {
     const match = /^\*\*\[([^\]]+)\]\*\*\s+/u.exec(text);
     if (!match || !tags.includes(match[1])) break;
     markers.push(match[1]);
     text = text.slice(match[0].length);
   }
-  return [category,text.replace(/\\([\[\]])/gu,'$1'),markers];
+  return meta ? [category,unescape(text),markers,meta] : [category,unescape(text),markers];
 }
-function parsePeriod(title, lines) {
+function parsePeriod(title, lines, datedOnly) {
   let group = '', totals = null, originalTable = '', fence = '';
   const items = [], notes = [];
   for (let i=0; i<lines.length; i++) {
@@ -49,7 +52,9 @@ function parsePeriod(title, lines) {
       group = line.slice(4);
       if (!categories.includes(group)) notes.push(line);
     } else if (categories.includes(group) && line.startsWith('- ')) {
-      items.push(entry(group,line.slice(2)));
+      const task = entry(group,line.slice(2));
+      if (datedOnly && !task[3]) notes.push(line);
+      else items.push(task);
     } else notes.push(line);
   }
   const from = title[2] ? title[1] : null, to = title[2] ?? title[1];
@@ -64,15 +69,23 @@ function parsePeriod(title, lines) {
   };
 }
 
-export function parseMarkdown(body) {
+export function parseMarkdown(body, {datedOnly = false} = {}) {
   const ranges = [], legacy = [];
-  let header = null, block = [], fence = '';
+  let header = null, block = [], fence = '', comment = false;
   function flush() {
-    if (header) ranges.push(parsePeriod(header,block));
+    if (header) ranges.push(parsePeriod(header,block,datedOnly));
     else legacy.push(...block);
     block = [];
   }
-  for (const line of body.replace(/^\uFEFF/u,'').split(/\r?\n/u)) {
+  const visibleBody = body.replace(/^\uFEFF/u,'').replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/u,'');
+  for (let line of visibleBody.split(/\r?\n/u)) {
+    if (!fence && (comment || /^ {0,3}<!--/u.test(line))) {
+      const end = line.indexOf('-->');
+      comment = end < 0;
+      if (comment) continue;
+      line = line.slice(end + 3);
+      if (!line.trim()) continue;
+    }
     const fenceStart = /^\s*(\x60{3,}|~{3,})/u.exec(line);
     if (fenceStart) {
       if (!fence) fence = fenceStart[1];
@@ -100,14 +113,17 @@ export function parseMarkdown(body) {
 
 export function publicProject(project) {
   return {
-    schemaVersion:1,id:project.id,name:project.name,purpose:project.purpose,
+    schemaVersion:2,id:project.id,name:project.name,purpose:project.purpose,headCommits:project.headCommits,
     groups:project.groups, ...(project.docsUrl ? {docsUrl:project.docsUrl} : {}), ...(project.repoUrl ? {repoUrl:project.repoUrl} : {}),
     stats:statistics(project.periods),
     ranges:project.periods.map(period=>({
       key:period.key,from:period.from,to:period.to,baseline:!!period.baseline,
       stats:statistics([period]),
       notes:period.notes ?? (period.note ? [period.note] : []),
-      entries:period.items.map(([category,text,markers=[]],i)=>({key:itemId(period,i),category,text,markers})),
+      commitMonths:period.commitMonths ?? null,
+      entries:period.items.map(([category,text,markers=[],meta],i)=>({
+        key:itemId(period,i),category,text,markers,date:meta?.date ?? null,area:meta?.area ?? null,
+      })),
     })),
     ...(project.legacy ? {legacy:project.legacy} : {}),
   };

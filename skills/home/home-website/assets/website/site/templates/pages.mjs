@@ -1,35 +1,17 @@
-import { categories, distinctRangeLabel, itemId, periodsByEnd, rangeLabel, periodTitle, statistics, timeline } from './model.mjs';
-import { arrow, availableGroups, crumbs, escapeHtml as esc, external, intervalCount, logPath, mark, projectCard, projectChip, projectPath, shortDate, statStrip, statSummary, symbol } from './layout.mjs';
+import { activityMonths, categories, distinctRangeLabel, itemId, periodTitle, statistics, timeline } from './model.mjs';
+import { arrow, availableGroups, categoryBreakdown, crumbs, escapeHtml as esc, external, formatCount, logPath, mark, projectCard, projectChip, projectMetrics, projectPath, statStrip, statSummary, symbol } from './layout.mjs';
+import { impactLabels, monthlyLedger, monthLabel } from './ledger.mjs';
 
-import { impactLabels } from './ledger.mjs';
-const endDate = date => `<time datetime="${date}">${date.replaceAll('-', '.')}</time>`;
-const day = 86400000;
-const chartDay = (asOf, offset) => new Date(Date.parse(asOf) + offset * day).toISOString().slice(0,10);
-
-function chartLane(root, project, asOf) {
-  const periods = project.periods.filter(period => period.to >= chartDay(asOf, -13) && period.to <= asOf);
-  if (!periods.length) return '';
-  const byDate = new Map();
-  for (const period of periods) {
-    if (!byDate.has(period.to)) byDate.set(period.to, []);
-    byDate.get(period.to).push(period);
-  }
-  const x = date => 3 + 94 * Math.min(13, Math.max(0, (Date.parse(date) - Date.parse(chartDay(asOf, -13))) / day)) / 13;
-  const bars = periods.filter(period => period.from && period.from !== period.to).map(period => `<i class="range-bar" style="--left:${x(period.from).toFixed(2)}%;--width:${(x(period.to) - x(period.from)).toFixed(2)}%"></i>`).join('');
-  const dots = [...byDate].map(([date, same]) => {
-    const label = `${project.id}，${date}，${same.length} 个区间。${periodTitle(same[0])}`;
-    return `<a class="plot-point${same[0].baseline ? ' baseline-point' : ''}${same.length > 1 ? ' multiple' : ''}" href="${root}${logPath(project, same[0])}" style="--x:${x(date).toFixed(2)}%" aria-label="${esc(label)}" title="${esc(label)}"><i></i></a>`;
-  }).join('');
-  return `<div class="chart-lane tone-${project.color}"><a href="${root}${projectPath(project)}" class="lane-name">${project.id}</a><div class="lane-track">${bars}${dots}</div></div>`;
-}
-
-function activityChart(root, projects, asOf) {
-  if (!asOf) return '';
-  const dayLabel = offset => shortDate(chartDay(asOf, offset));
-  return `<figure class="activity-figure"><figcaption><span class="chart-label">${symbol('activity')}仓库活动</span><span class="chart-window">${dayLabel(-13)} — ${dayLabel(0)}</span></figcaption>
-  <div class="lane-list">${projects.map(project => chartLane(root, project, asOf)).join('')}</div>
-  <div class="chart-axis"><span>${dayLabel(-13)}</span><span>${dayLabel(-7)}</span><span>${dayLabel(0)}</span></div>
-  <div class="chart-key"><span><i class="key-line"></i>记录区间</span><span><i class="key-dot"></i>区间结束</span><span><i class="key-multi"></i>同日多段</span><span><i class="key-ring"></i>基线</span></div></figure>`;
+function activitySummary(root, projects) {
+  const months = activityMonths(projects).filter(({key}) => key !== 'undated').slice(0, 4);
+  if (!months.length) return projects.some(project => project.periods.length || project.legacy)
+    ? `<div class="activity-figure"><p>已有记录保留在变更明细中。</p><a class="text-link" href="${root}changelog/#month-undated">查看变更明细 ${arrow}</a></div>`
+    : '';
+  const maximum = Math.max(1,...months.map(month => month.changes));
+  return `<figure class="activity-figure"><figcaption class="chart-label">近期项目活动</figcaption>
+    <table class="activity-table"><thead><tr><th scope="col">月份</th><th scope="col">任务</th><th scope="col">Git 提交</th></tr></thead>
+    <tbody>${months.map(({key, changes, commits}) => `<tr><th scope="row"><a href="${root}changelog/#month-${key}">${monthLabel(key)}</a></th><td><span class="activity-value"><i aria-hidden="true" style="--share:${(100*changes/maximum).toFixed(1)}%"></i>${formatCount(changes)}</span></td><td>${formatCount(commits)}</td></tr>`).join('')}</tbody></table>
+    <a class="text-link" href="${root}changelog/">查看全部月份 ${arrow}</a></figure>`;
 }
 
 function sectionHeading(title, url, label) {
@@ -37,32 +19,25 @@ function sectionHeading(title, url, label) {
 }
 
 export function overview(root, projects, windows, stats) {
-  const records = timeline(projects);
-  const asOf = records[0]?.period.to;
-  const recent = records.slice(0, 5);
-  return `<section class="overview-hero" aria-labelledby="hero-title"><div class="hero-copy">
-    <div class="hero-date"><i></i>${asOf ? '截至 '+endDate(asOf) : '项目与日志'}</div><h1 id="hero-title">项目总览</h1><p>我维护的项目、公开文档与各仓库的 Git 变更记录。</p>
-    <dl class="hero-stats"><div><dt>公开项目</dt><dd>${projects.length}</dd></div><div><dt>观测窗口</dt><dd>${windows.length}</dd></div><div><dt>记录区间</dt><dd>${records.length}</dd></div></dl>
-    </div>${activityChart(root, projects, asOf)}</section>
-  ${statSummary('site-statistics','全部公开变更',stats,'汇总各项目所有公开区间。')}
-  <div class="overview-columns"><section class="home-catalog" aria-label="项目目录预览">
-    ${sectionHeading('项目目录', root + 'projects/', '全部项目')}
-    <div class="project-grid home-grid">${projects.length ? projects.slice(0,4).map(p => projectCard(root,p)).join('') : '<p>暂无公开项目</p>'}</div></section>
-    <section class="recent-panel" aria-label="最近变更"><div class="recent-heading"><span class="section-accent"></span><h2>最近变更</h2></div>
-    <ol class="recent-list">${recent.map(({project,period}) => `<li class="tone-${project.color}"><a href="${root}${logPath(project,period)}"><div class="recent-meta"><time datetime="${period.to}">${shortDate(period.to)}</time>${projectChip(project)}</div><strong>${esc(periodTitle(period))}</strong><span class="recent-sub">${esc(rangeLabel(period))} · ${intervalCount(period)}</span></a></li>`).join('')}</ol>
-    <a class="text-link recent-all" href="${root}changelog/">完整时间线 ${arrow}</a></section></div>`;
+  const asOf = timeline(projects)[0]?.period.to;
+  const activity = activitySummary(root, projects);
+  return `<section class="overview-hero${activity ? '' : ' hero-no-activity'}" aria-labelledby="hero-title"><div class="hero-copy">
+    ${asOf ? `<div class="hero-date"><i></i>记录截至 <time datetime="${asOf}">${asOf.replaceAll('-', '.')}</time></div>` : ''}
+    <h1 id="hero-title">项目进展总览</h1>
+    <dl class="hero-stats"><div><dt>公开项目</dt><dd>${formatCount(projects.length)}</dd></div><div><dt>记录区间提交</dt><dd>${formatCount(stats.commits)}</dd></div><div><dt>已记录任务</dt><dd>${formatCount(stats.changes)}</dd></div></dl>
+    </div>${activity}</section>
+    <section class="home-catalog" aria-label="项目进展">
+      ${sectionHeading('项目进展', root + 'projects/', '查找项目')}
+      <div class="project-grid home-grid">${projects.length ? projects.map(project => projectCard(root, project)).join('') : '<p>暂无公开项目</p>'}</div>
+    </section>`;
 }
 
 export function catalog(root, projects) {
-  return `${crumbs(root,[['项目目录']])}<header class="page-head"><h1>项目目录</h1><p>共 ${projects.length} 个公开项目。选择项目查看倒序日志区间。</p></header>
+  return `${crumbs(root,[['项目目录']])}<header class="page-head"><h1>项目目录</h1><p>共 ${projects.length} 个公开项目。打开项目可按月份查看任务和提交。</p></header>
   <section aria-label="项目筛选"><div class="filter-bar enhanced-only"><div class="filter-pills" aria-label="选择项目分组">${['全部',...availableGroups(projects)].map((g,i) => `<button type="button" data-group-filter="${i ? esc(g) : ''}" aria-pressed="${i === 0}">${esc(g)}</button>`).join('')}</div>
   <label class="field search-field">${symbol('search')}<input id="catalog-query" type="search" aria-label="筛选项目" placeholder="名称、ID 或简介" autocomplete="off"></label></div>
   <p id="catalog-count" class="list-count" aria-live="polite">显示 ${projects.length} 个项目</p><div id="project-grid" class="project-grid catalog-grid">${projects.map(project => projectCard(root,project)).join('')}</div>
   <div class="empty-panel" id="catalog-empty"${projects.length ? ' hidden' : ''}><h2>没有匹配的项目</h2><p>${projects.length ? '换个关键词，或清除当前筛选。' : '暂无已保存且可公开的项目日志。'}</p><button type="button" class="secondary-button enhanced-only" id="reset-catalog">清除筛选</button></div></section>`;
-}
-
-function timelineRow(root, project, period) {
-  return `<a class="timeline-row" data-repo="${project.id}" href="${root}${logPath(project,period)}">${mark(project,true)}<div class="row-copy"><h3>${esc(distinctRangeLabel(project,period))}</h3><span class="range-caption">${esc(periodTitle(period))}</span></div><span class="row-count">${intervalCount(period)}</span>${arrow}</a>`;
 }
 
 function resourceButtons(project) {
@@ -71,18 +46,25 @@ function resourceButtons(project) {
 }
 
 export function detail(root, project, stats) {
-  const periods = periodsByEnd(project);
-  return `${crumbs(root,[['项目目录','projects/'],[project.name]])}<header class="detail-head tone-${project.color}"><div class="detail-intro">${mark(project)}<div>${project.groups.length ? `<span class="detail-group">${esc(project.groups.join(" · "))}</span>` : ''}<h1>${esc(project.name)}</h1><span class="repo-id">${project.id}</span></div></div>
-  <p>${esc(project.purpose)}</p><div class="button-row"><a class="primary-button" href="${root}${logPath(project)}">阅读完整日志 ${arrow}</a>${resourceButtons(project)}</div></header>
-  ${statSummary('project-statistics','本项目统计',stats,`汇总本项目 ${periods.length} 个公开区间。`)}
-  <section class="detail-recent"><div class="section-heading"><h2>记录区间</h2><a class="text-link" href="${root}changelog/?repo=${project.id}">在时间线中查看 ${arrow}</a></div>
-  ${periods.map(period => timelineRow(root,project,period)).join('')}</section>`;
+  return `${crumbs(root,[['项目目录','projects/'],[project.name]])}<header class="detail-head tone-${project.color}"><div class="detail-intro">${mark(project)}<div>${project.groups.length ? `<span class="detail-group">${esc(project.groups.join(' · '))}</span>` : ''}<h1>${esc(project.name)}</h1>${project.id !== project.name ? `<span class="repo-id">${esc(project.id)}</span>` : ''}</div></div>
+  <p>${esc(project.purpose)}</p>${projectMetrics(project, 'detail-stats', stats)}${categoryBreakdown(stats)}
+  <div class="button-row"><a class="secondary-button" href="${root}${logPath(project)}">项目日志原文 ${arrow}</a>${resourceButtons(project)}</div></header>
+  ${monthlyLedger(root, [project], {showProject:false})}`;
 }
 
 function logPeriod(project, period) {
+  const groups = categories.map(category => {
+    const entries = period.items.map(([type, text, markers, meta], index) => {
+      if (type !== category) return '';
+      const date = meta?.date ? `<time datetime="${esc(meta.date)}">${esc(meta.date)}</time>` : '';
+      const area = meta?.area ? `<span>${esc(meta.area)}</span>` : '';
+      return `<li class="log-entry" id="${esc(itemId(period, index))}">${impactLabels(markers)}${esc(text)}${date || area ? `<div class="entry-context">${date}${area}</div>` : ''}</li>`;
+    }).join('');
+    return entries ? `<section class="category-block"><h3>${category}</h3><ul>${entries}</ul></section>` : '';
+  }).join('');
   return `<article id="range-${period.key}" class="log-period tone-${project.color}"><div class="period-heading">${projectChip(project)}<span>${period.baseline ? '基线' : 'Git 区间'}</span></div><h2>${esc(distinctRangeLabel(project,period))}</h2><p class="period-title">${esc(periodTitle(period))}</p>
     ${period.note ? `<p class="period-note">${esc(period.note)}</p>` : ''}${statStrip(statistics([period]),'本次提交')}
-    ${categories.map(category => {const items=period.items.map(([c,text,markers],i)=>({c,text,markers,i})).filter(item=>item.c===category);return items.length ? `<section class="category-block"><h3>${category}</h3><ul>${items.map(({text,markers,i})=>`<li class="log-entry" id="${itemId(period,i)}">${impactLabels(markers)}${esc(text)}</li>`).join('')}</ul></section>` : '';}).join('')}</article>`;
+    ${groups}</article>`;
 }
 
 export function repositoryLog(root, project, stats) {

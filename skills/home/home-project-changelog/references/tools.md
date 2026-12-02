@@ -15,9 +15,9 @@ node scripts/changelog.mjs show --home HOME_ROOT --repo project-a
 
 按已登记项目生成目录或跨仓视图时，先取 Home 登记的稳定 `repo.id`，再读取 `changelogs/<repo-id>.md`。解除登记后正文可以继续留在磁盘，因此 `show` 枚举出的文件集合可能比当前登记多。没有 Markdown 的登记项目仍可进入目录。
 
-Markdown 是可维护的展示正文。一段包含完整日期标题、区间统计、适用说明以及按类别排列的单行条目。时间归属到段，每个条目保留类别、影响标记和文字。续写从该仓上次成功观测覆盖至本次观测，首次采集和基线按各自的日期规则解释。保留起止相同的多次成功段。旧记录的左端可能只出现在已修订的 Markdown 标题里。[区间日期与统计](git-ranges.md#区间日期) · [正文和标记](writing.md)
+Markdown 含日期区间、提交统计、说明、任务日期和模块。新写入的区间以 `state.json` 的 `projects[id].ranges[].ledger` 保存规范化任务，与 Markdown 一同确认。每个任务有公开键 `id`、`category`、`area`、`date`、`text` 和 `markers`，内部保留完成提交 `deliveredBy`、主要提交 `commits` 与可选的历史关联。区间的 `ledger.commitMonths` 按每个唯一提交在 Home 时区的提交者月份计数。采集日期和任务日期分别使用。[区间日期与统计](git-ranges.md#区间日期) · [正文和标记](writing.md)
 
-候选 JSON 用于核对切片和提交覆盖。`state.json` 保存游标、区间证据和写入恢复信息。静态 JSON、CSV 或 TSV 可以由读者从正文派生。修订展示内容仍回到项目 Markdown，调整既有段落时按原区间核对并保存。[调整已有段落](workflow.md#调整已有段落)
+网站按白名单输出公开字段。没有 `ledger` 的旧区间仍可按 Markdown 类别和区间统计读取，使用原观测范围；逐条日期未知。调整任务或为历史数据补日期时，使用下面的历史修订命令。人工补记可以写在分类任务清单之外。
 
 ## 冻结和批量取证
 
@@ -56,16 +56,26 @@ node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --commit FU
   "rangeId": "<snapshot.record.rangeId>",
   "batches": [["<完整提交 OID>"]],
   "entries": [
-    {"category":"修复","text":"重新打开项目后恢复已选分支","commits":["<完整提交 OID>"]}
+    {"category":"修复","area":"项目设置","text":"重新打开项目后恢复已选分支","commits":["<完整提交 OID>"]}
   ]
 }
 ~~~
 
-条目可加 `markers` 和 `relatedCommits`。可选 `displayName` 用于新文件标题。`batches` 记录实际完成的取证覆盖。`entries` 每项渲染为一行，分类与总数由工具从 `entries` 计算。有提交且条目为空时写 `noSignificantChanges: true`。基线可以省略候选。
+条目用 `area` 指明业务模块。有多个主要提交时填写其中一个 `deliveredBy`。单证据直接采用该提交。早期无模块的候选可读取，缺少显式完成节点时采用首个主要提交；修订时逐项核实。可加 `markers`、`relatedCommits` 和功能的 `added` 布尔值。可选 `displayName` 用于新文件标题。`batches` 记录实际完成的取证覆盖。工具按最终任务统计分类，同一区间拒绝重复的类别、模块和正文。有提交且条目为空时写 `noSignificantChanges: true`。基线可以省略候选。
 
 ~~~sh
 node scripts/changelog.mjs apply --home HOME_ROOT --snapshot TMP_DIR/snapshot.json --candidate TMP_DIR/candidate.json
 ~~~
+
+## 修订成功区间
+
+~~~sh
+node scripts/changelog.mjs reopen --home HOME_ROOT --route TMP_DIR/route.json --range RANGE_ID --output TMP_DIR/review.json
+node scripts/changelog.mjs evidence --snapshot TMP_DIR/review.json --commit FULL_OID --patch
+node scripts/changelog.mjs revise --home HOME_ROOT --snapshot TMP_DIR/review.json --candidate TMP_DIR/candidate.json
+~~~
+
+历史修订使用已确认的 Git 节点。可复用与本次区间一致的批次证据。对照实际 Markdown 核查原段定位，遇到重复日期、并发或正文与统计不符时按报错回读。一次成功修订替换指定区间的任务和分类行，保留其他成功区间、观测节点和人工补记。一批项目完成后统一刷新网站。
 
 ## 写入与恢复
 

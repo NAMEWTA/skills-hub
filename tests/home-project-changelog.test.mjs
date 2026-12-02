@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { command, isolatedGitEnvironment, temporary, write } from './helpers.mjs';
 import { routeRepo, selectRepos } from '../skills/home/home-route/scripts/route.mjs';
-import { apply, evidence, freeze, snapshot } from '../skills/home/home-project-changelog/scripts/changelog.mjs';
+import { apply, evidence, freeze, reopen, revise, snapshot } from '../skills/home/home-project-changelog/scripts/changelog.mjs';
 import { openStore } from '../skills/home/home-project-changelog/scripts/storage.mjs';
 
 const cli = fileURLToPath(new URL('../skills/home/home-project-changelog/scripts/changelog.mjs', import.meta.url));
@@ -61,7 +61,7 @@ function candidate(plan, entries) {
 }
 
 function finding(plan, text = '整理了项目中的已提交变更。', category = '维护') {
-  return [{ category, text, commits: plan.commits }];
+  return [{ category, text, commits: plan.commits, deliveredBy: plan.commits.at(-1) }];
 }
 
 test('starts at the root, continues two frozen increments, preserves edited bytes and produces no writes on repeat', t => {
@@ -415,6 +415,170 @@ function interruptAt(count, after = false) {
     },
   };
 }
+
+test('reopens exact Git objects and revises one same-day section while preserving notes and the successful cursor', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-01T00:15:00+08:00') });
+  const { home, init, commit, route, readDoc, readState, root } = fixture(t);
+  const checkout = init('alpha');
+  const source = route.bind(null, 'alpha', checkout);
+  commit(checkout, { one: 'root\n' });
+  apply(home, planned(home, source(), { mode: 'baseline', timezone: 'Asia/Taipei' }));
+  const target = commit(checkout, { one: 'second\n' });
+  let plan = planned(home, source());
+  const first = apply(home, plan, candidate(plan, finding(plan, '同日第一段。'))).record;
+  const tip = commit(checkout, { one: 'third\n' });
+  plan = planned(home, source());
+  const latest = apply(home, plan, candidate(plan, finding(plan, '同日第二段。'))).record;
+  const note = '\r\n- 人工附注\r\n\r\n```markdown\r\n## 2026-12-01 至 2026-12-01\r\n### 功能\r\n- 保留围栏内记录\r\n```\r\n';
+  const original = readDoc('alpha').replace(/同日第一段。\r?\n/u, match => `${match}${note}`);
+  write(documentPath(home, 'alpha'), original);
+
+  const savedRoute = path.join(root, 'route.json');
+  const savedSnapshot = path.join(root, 'reopened.json');
+  const savedCandidate = path.join(root, 'candidate.json');
+  write(savedRoute, JSON.stringify(source()));
+  let result = command(process.execPath, [cli, 'reopen', '--home', home, '--route', savedRoute, '--range', first.rangeId, '--output', savedSnapshot]);
+  assert.equal(result.status, 0, result.stderr);
+  const reopened = JSON.parse(fs.readFileSync(savedSnapshot, 'utf8'));
+  assert.equal(reopened.purpose, 'revision');
+  assert.deepEqual(reopened.commits, [target]);
+  assert.deepEqual(evidence(reopened).evidence.map(item => item.commit), [target]);
+  const next = candidate(reopened, [{ ...finding(reopened, '修订首段功能。', '功能')[0], area: '控制台', added: true }]);
+  write(savedCandidate, JSON.stringify(next));
+  result = command(process.execPath, [cli, 'revise', '--home', home, '--snapshot', savedSnapshot, '--candidate', savedCandidate]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).status, 'saved');
+  assert.ok(readDoc('alpha').includes(note));
+  assert.equal(readDoc('alpha').split('## 2026-12-01 至 2026-12-01', 2)[1], original.split('## 2026-12-01 至 2026-12-01', 2)[1]);
+  assert.match(readDoc('alpha'), /控制台 · 修订首段功能。/u);
+  assert.doesNotMatch(readDoc('alpha'), /同日第一段/u);
+  assert.deepEqual(readState().projects.alpha.ranges.at(-1), latest);
+  assert.equal(readState().projects.alpha.lastSuccessfulRangeId, latest.rangeId);
+  assert.equal(planned(home, source()).to.commit, tip);
+  assert.equal(revise(home, reopened, next).status, 'already-saved');
+  assert.throws(() => revise(home, reopened, candidate(reopened, finding(reopened, '较旧候选。'))), { code: 'STALE_CANDIDATE' });
+
+  const stateBefore = fs.readFileSync(statePath(home));
+  const stateMtime = fs.statSync(statePath(home)).mtimeMs;
+  const documentMtime = fs.statSync(documentPath(home, 'alpha')).mtimeMs;
+  const identical = reopen(home, source(), first.rangeId);
+  assert.equal(revise(home, identical, next).status, 'already-saved');
+  assert.deepEqual(fs.readFileSync(statePath(home)), stateBefore);
+  assert.equal(fs.statSync(statePath(home)).mtimeMs, stateMtime);
+  assert.equal(fs.statSync(documentPath(home, 'alpha')).mtimeMs, documentMtime);
+
+  const edited = readDoc('alpha').replace('修订首段功能。', '人工改写首段功能。');
+  write(documentPath(home, 'alpha'), edited);
+  assert.throws(() => revise(home, identical, next), { code: 'STALE_CANDIDATE' });
+  const afterEdit = reopen(home, source(), first.rangeId);
+  assert.throws(() => revise(home, afterEdit, next), { code: 'DOCUMENT_FORMAT' });
+  assert.equal(readDoc('alpha'), edited);
+  assert.deepEqual(fs.readFileSync(statePath(home)), stateBefore);
+  write(documentPath(home, 'alpha'), edited.replace('人工改写首段功能。', '修订首段功能。'));
+
+  const repeat = reopen(home, source(), first.rangeId);
+  assert.equal(revise(home, repeat, candidate(repeat, finding(repeat, '再改分类。', '优化'))).status, 'saved');
+  assert.match(readDoc('alpha'), /再改分类。/u);
+  assert.doesNotMatch(readDoc('alpha'), /\| 新增 \|/u);
+  assert.ok(readDoc('alpha').includes(note));
+
+  const actualState = readState();
+  const task = actualState.projects.alpha.ranges[1].ledger.tasks[0];
+  assert.equal(task.date, '2026-11-29');
+  task.date = '2026-11-30';
+  write(statePath(home), JSON.stringify(actualState));
+  assert.throws(() => reopen(home, source(), first.rangeId), { code: 'GIT_RANGE_CHANGED' });
+  task.date = '2026-12-01';
+  write(statePath(home), JSON.stringify(actualState));
+  assert.throws(() => reopen(home, source(), first.rangeId), { code: 'STATE_FORMAT' });
+  task.date = '2026-11-31';
+  write(statePath(home), JSON.stringify(actualState));
+  assert.throws(() => reopen(home, source(), first.rangeId), { code: 'STATE_FORMAT' });
+});
+
+test('upgrades a readable legacy full-history segment and recovers a targeted revision across pending interruptions', t => {
+  const { home, init, commit, route, readDoc, readState } = fixture(t);
+  const checkout = init('alpha');
+  const source = route.bind(null, 'alpha', checkout);
+  commit(checkout, { one: 'root\n' }, 'root', '2025-01-01T20:03:04-04:00');
+  let plan = planned(home, source(), { timezone: 'Asia/Taipei' });
+  const first = apply(home, plan, candidate(plan, finding(plan, '历史首段。'))).record;
+  commit(checkout, { one: 'second\n' });
+  plan = planned(home, source());
+  const latest = apply(home, plan, candidate(plan, finding(plan, '后续保留。'))).record;
+  const state = readState();
+  const legacy = state.projects.alpha.ranges[0];
+  delete legacy.ledger;
+  delete legacy.firstCommitAt;
+  legacy.displayDates.from = null;
+  write(statePath(home), JSON.stringify(state));
+  const original = readDoc('alpha').replace(/- 2025-01-02 · — · 历史首段。/u, '- 历史首段。');
+  write(documentPath(home, 'alpha'), original);
+
+  const opened = reopen(home, source(), first.rangeId);
+  const next = candidate(opened, finding(opened, '重新核实首段。'));
+  assert.throws(() => revise(home, opened, next, { filesystem: interruptAt(2) }), { code: 'INTERRUPTED' });
+  assert.equal(readState().projects.alpha.pending.rangeId, first.rangeId);
+  assert.equal(openStore(home).recover('alpha').status, 'cleared');
+  assert.equal(readDoc('alpha'), original);
+  assert.deepEqual(readState().projects.alpha.ranges.at(-1), latest);
+
+  assert.throws(() => revise(home, opened, next, { filesystem: interruptAt(3) }), { code: 'INTERRUPTED' });
+  assert.equal(openStore(home).recover('alpha').status, 'confirmed');
+  assert.equal(revise(home, opened, next).status, 'already-saved');
+  assert.match(readDoc('alpha'), /## 2025-01-02 至 /u);
+  assert.equal(readState().projects.alpha.ranges[0].firstCommitAt, first.firstCommitAt);
+  assert.equal(readState().projects.alpha.ranges[0].displayDates.from, '2025-01-02');
+  assert.deepEqual(readState().projects.alpha.ranges.at(-1), latest);
+
+  const reopened = reopen(home, source(), first.rangeId);
+  const other = candidate(reopened, finding(reopened, '竞争者的摘要。'));
+  const competingOutcomes = [];
+  const racing = {
+    ...fs,
+    renameSync(from, to) {
+      assert.throws(() => revise(home, reopened, other), error => {
+        competingOutcomes.push(error.code);
+        return ['LOCK_BUSY', 'PENDING'].includes(error.code);
+      });
+      fs.renameSync(from, to);
+    },
+  };
+  assert.equal(revise(home, reopened, candidate(reopened, finding(reopened, '并发候选中先保存的摘要。')), { filesystem: racing }).status, 'saved');
+  assert.deepEqual(competingOutcomes, ['LOCK_BUSY', 'PENDING', 'PENDING']);
+  assert.throws(() => revise(home, reopened, other), { code: 'STALE_CANDIDATE' });
+  assert.match(readDoc('alpha'), /后续保留。/u);
+});
+
+test('baseline revision has zero Git coverage and refuses an ambiguous generated section without writing', t => {
+  const { home, init, commit, route, readDoc, readState } = fixture(t);
+  const checkout = init('alpha');
+  const source = route.bind(null, 'alpha', checkout);
+  const initial = commit(checkout, { one: 'root\n' });
+  const record = apply(home, planned(home, source(), { mode: 'baseline' })).record;
+  const legacy = readState();
+  delete legacy.projects.alpha.ranges[0].ledger;
+  write(statePath(home), JSON.stringify(legacy));
+  commit(checkout, { one: 'second\n' });
+  const first = reopen(home, source(), record.rangeId);
+  assert.deepEqual(first.commits, []);
+  assert.equal(first.record.to.commit, initial);
+  assert.deepEqual(evidence(first).evidence, []);
+  const original = readDoc('alpha');
+  const next = candidate(first, []);
+  assert.throws(() => revise(home, first, next, { filesystem: interruptAt(2) }), { code: 'INTERRUPTED' });
+  assert.equal(openStore(home).recover('alpha').status, 'confirmed');
+  assert.equal(readDoc('alpha'), original);
+  assert.equal(revise(home, first, next).status, 'already-saved');
+
+  const ambiguous = `${original}\n${original.slice(original.indexOf('## '))}`;
+  write(documentPath(home, 'alpha'), ambiguous);
+  const second = reopen(home, source(), record.rangeId);
+  const state = readState();
+  assert.throws(() => revise(home, second, candidate(second, [])), { code: 'DOCUMENT_FORMAT' });
+  assert.equal(readDoc('alpha'), ambiguous);
+  assert.deepEqual(readState(), state);
+});
 
 test('recovers all four interruptions without guessing a cursor or appending a section twice', async t => {
   for (const scenario of [

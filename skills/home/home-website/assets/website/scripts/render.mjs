@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { frame, logPath, projectPath } from '../site/templates/layout.mjs';
-import { itemId, observationWindows, periodTitle, rangeLabel, statistics } from '../site/templates/model.mjs';
+import { activityMonths, itemId, observationWindows, periodTitle, rangeLabel, statistics } from '../site/templates/model.mjs';
 import { overview, catalog, detail, repositoryLog } from '../site/templates/pages.mjs';
 import { changelog } from '../site/templates/ledger.mjs';
 import { publicProject } from '../site/templates/project-logs.mjs';
@@ -63,7 +63,10 @@ export function render(website, run, model) {
   page('changelog/','变更时间线','changelog',changelog(base,projects,windows,stats));
   urls.push('404.html');
   const index = [];
-  const catalogData = {schemaVersion:1,stats,projects:[],windows:windows.map(({from,to,groups,rangeCount,stats}) => ({
+  const catalogData = {schemaVersion:2,stats,projects:[],months:activityMonths(projects).map(({key,changes,commits,groups}) => ({
+    month:key === 'undated' ? null : key,changes,commits,
+    projects:groups.map(({project,commits,rows}) => ({id:project.id,commits,changes:rows.filter(row=>row.index >= 0).length})),
+  })),windows:windows.map(({from,to,groups,rangeCount,stats}) => ({
     from, to, projects:groups.map(({project}) => project.id), rangeCount, stats,
   }))};
   const expectedData = new Map();
@@ -77,13 +80,15 @@ export function render(website, run, model) {
     for (const period of periods) {
       const date = rangeLabel(period);
       if (!period.items.length) index.push({kind:'区间',name,id,title:periodTitle(period),text:period.note,date,url:logPath(project,period)});
-      period.items.forEach(([category,text,markers],i) => {
-        index.push({kind:'变更',name,id,title:text,text:[category,...markers].join(' · '),date,url:logPath(project)+'#'+itemId(period,i)});
+      period.items.forEach(([category,text,markers,meta],i) => {
+        index.push({kind:'变更',name,id,title:text,text:[category,meta?.area,...markers].filter(Boolean).join(' · '),
+          date:meta?.date ?? date,url:logPath(project)+'#'+itemId(period,i)});
       });
     }
     if (legacy) index.push({kind:'补记',name,id,title:'历史补记',text:legacy,url:logPath(project)+'#legacy'});
     expectedData.set('data/'+data,json(projected));
-    catalogData.projects.push({id,name,purpose,ranges:periods.length,entries:projected.stats.changes,data});
+    catalogData.projects.push({id,name,purpose,ranges:periods.length,entries:projected.stats.changes,
+      commits:projected.stats.commits,headCommits:project.headCommits,data});
   }
   expectedData.set('data/catalog.json',json(catalogData));
   expectedData.set('home-assets/search-index.js','window.homeSearchIndex = '+JSON.stringify(index).replaceAll('<','\\u003c')+';\n');

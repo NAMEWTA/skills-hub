@@ -62,5 +62,43 @@ export function distinctRangeLabel(project, period) {
 }
 
 export function itemId(period, index) {
-  return 'entry-' + period.key + '-' + (index + 1);
+  return period.items[index]?.[3]?.id ?? 'entry-' + period.key + '-' + (index + 1);
+}
+
+// Tasks use the Git date of the change. A legacy observation window has no known task dates.
+export function activityMonths(projects) {
+  const months = new Map();
+  function groupAt(key, project) {
+    if (!months.has(key)) months.set(key, new Map());
+    const month = months.get(key);
+    if (!month.has(project.id)) month.set(project.id, {project, commits:0, rows:[]});
+    return month.get(project.id);
+  }
+  for (const project of projects) {
+    for (const period of periodsByEnd(project)) {
+      if (period.commitMonths) {
+        for (const [month, count] of Object.entries(period.commitMonths)) groupAt(month,project).commits += count;
+      } else groupAt('undated',project).commits += period.commits;
+      period.items.forEach((item, index) => {
+        const month = period.commitMonths ? item[3].date.slice(0,7) : 'undated';
+        groupAt(month,project).rows.push({period,index});
+      });
+      if (!period.items.length && (!period.commitMonths || period.baseline)) {
+        groupAt('undated',project).rows.push({period,index:-1});
+      }
+    }
+    if (project.legacy) groupAt('undated',project);
+  }
+  const keys = [...months.keys()].sort((a,b) => a === b ? 0 : a === 'undated' ? 1 : b === 'undated' ? -1 : b.localeCompare(a));
+  return keys.map(key => {
+    const groups = [...months.get(key).values()];
+    let commits = 0, changes = 0;
+    for (const group of groups) {
+      const rowDate = ({period,index}) => period.items[index]?.[3]?.date ?? period.to;
+      group.rows.sort((a,b) => rowDate(b).localeCompare(rowDate(a)));
+      changes += group.rows.filter(row => row.index >= 0).length;
+      commits += group.commits;
+    }
+    return {key,groups,commits,changes};
+  });
 }

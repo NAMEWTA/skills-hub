@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import {
   documentStamp, expectId, hasOwn, isId, requireThat, revisionOf, sameStamp, validateState,
 } from './contract.mjs';
@@ -138,36 +139,53 @@ export function openStore(home, filesystem = fs) {
   function confirm(id, state, stateBytes, project, record) {
     const { pending, ...success } = project;
     const saved = { ...record, savedAt: new Date().toISOString() };
-    const next = { ...success, ranges: [...success.ranges, saved], lastSuccessfulRangeId: saved.rangeId };
+    const ranges = pending.operation === 'revision'
+      ? success.ranges.map(range => range.rangeId === saved.rangeId ? saved : range)
+      : [...success.ranges, saved];
+    const next = { ...success, ranges, lastSuccessfulRangeId: ranges.at(-1).rangeId };
     const hasExpectedDocument = () => requireThat(sameStamp(documentStamp(read(documentName(id))), pending.afterDocument),
       'DOCUMENT_CHANGED', 'Markdown 在最终确认前已变化，保留 pending。');
     saveState({ ...state, projects: { ...state.projects, [id]: next } }, stateBytes, hasExpectedDocument);
     const result = view(id);
-    requireThat(result.previous?.rangeId === saved.rangeId && !result.project.pending
+    const persisted = result.project?.ranges.find(range => range.rangeId === saved.rangeId);
+    requireThat(isDeepStrictEqual(persisted, saved) && !result.project.pending
       && sameStamp(documentStamp(result.document), pending.afterDocument), 'READ_CONFLICT', '成功记录或 Markdown 回读不一致。');
-    return result.previous;
+    return persisted;
   }
 
-  function commit(id, expected, record, document) {
+  function commit(id, expected, record, document, { revision = false } = {}) {
     return withLock(() => {
       const current = view(id);
       requireThat(!current.project?.pending, 'PENDING', '该项目存在待恢复写入，先执行 recover。');
-      if (current.previous?.rangeId === record.rangeId) {
+      const prior = current.project?.ranges.find(range => range.rangeId === record.rangeId);
+      if (revision && prior && prior.revisionRequest === record.revisionRequest
+          && sameStamp(documentStamp(current.document), documentStamp(document))) {
+        return { status: 'already-saved', record: prior };
+      }
+      if (!revision && current.previous?.rangeId === record.rangeId) {
         requireThat(current.document !== null, 'DOCUMENT_MISSING', '成功记录对应的 Markdown 丢失，先恢复正文。');
         return { status: 'already-saved', record: current.previous };
       }
       requireThat(revisionOf(current.project) === expected.projectRevision
         && sameStamp(documentStamp(current.document), expected.document), 'STALE_CANDIDATE', '项目状态或 Markdown 已变化，重读后重新生成。');
+      if (revision && prior && prior.firstCommitAt === record.firstCommitAt
+          && isDeepStrictEqual(prior.displayDates, record.displayDates) && isDeepStrictEqual(prior.ledger, record.ledger)
+          && sameStamp(expected.document, documentStamp(document))) {
+        return { status: 'already-saved', record: prior };
+      }
       const pending = {
         transactionId: randomUUID(), rangeId: record.rangeId, expectedProjectRevision: expected.projectRevision,
         beforeDocument: expected.document, afterDocument: documentStamp(document), nextRecord: record,
+        ...(revision ? { operation: 'revision' } : {}),
       };
       const project = {
         ...(current.project ?? { initialization: record.initialization, ranges: [], lastSuccessfulRangeId: null }), pending,
       };
       const state = { ...current.state, projects: { ...current.state.projects, [id]: project } };
       const intentBytes = saveState(state, current.stateBytes);
-      replace(documentName(id), document, pending.beforeDocument, 'DOCUMENT_CHANGED');
+      if (!sameStamp(pending.beforeDocument, pending.afterDocument)) {
+        replace(documentName(id), document, pending.beforeDocument, 'DOCUMENT_CHANGED');
+      }
       requireThat(sameStamp(documentStamp(read(documentName(id))), pending.afterDocument), 'DOCUMENT_CHANGED', 'Markdown 写入回读不一致，保留 pending。');
       return { status: 'saved', record: confirm(id, state, intentBytes, project, record) };
     });
