@@ -74,7 +74,7 @@ export function render(website, run, model) {
     const {id,name,purpose,groups,periods,legacy} = project;
     const data = 'projects/'+id+'.json';
     const projected = publicProject(project);
-    page(projectPath(project),name,'projects',detail(base,project,projected.stats));
+    page(projectPath(project),name,'projects',detail(base,project,projected.stats,projects));
     index.push({kind:'项目',name,id,title:name,text:purpose,group:groups.join(' '),url:projectPath(project)});
     page(logPath(project),name+' 变更日志','projects',repositoryLog(base,project,projected.stats));
     for (const period of periods) {

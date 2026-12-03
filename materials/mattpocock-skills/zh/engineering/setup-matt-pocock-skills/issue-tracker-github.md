@@ -45,6 +45,6 @@ GitHub 的问题与 PR 共用编号空间，因此单独的 `#42` 可能是任�
 - **地图**：一张带有 `wayfinder:map` 标签的问题，正文包含 Notes / Decisions-so-far / Fog。`gh issue create --label wayfinder:map`。
 - **子工单**：通过 GitHub 子问题关系链接到地图的问题（见**将问题设为父问题的子问题**）。未启用子问题时，把子工单加入地图正文的任务列表，并在子工单正文顶部写 `Part of #<map>`。标签：`wayfinder:<type>`（`research`/`prototype`/`grilling`/`task`）。认领后，将工单指派给负责推进的开发者。
 - **阻塞**：见约定中的**阻塞**。
-- **前沿查询**：列出地图下未关闭的子项（`gh issue list --state open`，限定在地图子问题/任务列表范围），排除仍有未关闭阻塞项（见**统计未关闭的阻塞项**，或 `Blocked by` 行中未关闭的问题）或已有指派人的工单；地图顺序中最靠前的获选。
+- **前沿查询**：按地图顺序列出尚未关闭、尚未指派且没有未关闭阻塞项的子问题，选择第一项。`gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`。没有子问题功能时，从地图的任务列表读取子项，排除已指派的项和 `Blocked by` 行中有未关闭问题的项。
 - **认领**：`gh issue edit <n> --add-assignee @me`，这是会话中的第一次写入。
 - **解决**：`gh issue comment <n> --body "<answer>"`，然后 `gh issue close <n>`，再向地图的 Decisions-so-far 追加上下文指针（要旨 + 链接）。

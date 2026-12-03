@@ -11,7 +11,7 @@
 | `initialization` | 必填，初始采集意图。含 `mode` 和 `base`。`mode` 为 `full-history`、`baseline` 或 `from`；`base` 在 `from` 模式为解析后的提交 OID，其余为 `null` |
 | `lastSuccessfulRangeId` | 必填，最后一个成功区间的 ID，指向 `ranges` 的尾项 |
 | `ranges` | 必填，自最早成功区间起顺序保存，至少一项。后续采集基于当前尾项 |
-| `displayName` | 可选，项目展示名 |
+| `displayName` | 可选，源文件自带的备用展示名。用户指定的首选名称保存在 Home 的 `repos.json` 顶层 `projectNames`。 |
 | `notes` | 可选，项目人工备注，内容为非空字符串数组，可保留多行 |
 
 ## 成功区间

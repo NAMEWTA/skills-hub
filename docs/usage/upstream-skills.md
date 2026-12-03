@@ -64,9 +64,9 @@ npx @namewta/skills-hub@latest install --skill dev-architecture zh-archify zh-mo
 
 ## 运行前提与中文边界
 
-**Archify。** 当前运行包采用 `d6b0f71` 的 3.3.2。本地 Node 工具、渲染资源、示例、字体及 Code Analysis 随包安装。`finalize` 的浏览器检查需要可启动的 Chrome/Chromium。中文更新使用 skills-hub 安装命令，图表 viewer locale 与说明语言分别设置。Code Analysis 可通过 `prepare` 生成独立 HTML，通过 `--base`、`--head` 比较本地 Git 提交。JS/TS 默认使用内置 TypeScript SDK，显式加载项目 SDK 需确认该 SDK 可信。外部诊断导入读取已有报告。`pr build` 构建本地图包，远端发布由 `pr attach` 单独执行，需要对应平台权限。 [Code Analysis 用法](../../upstream-skills/zh-archify/modules/code-analysis/docs/USAGE.md) [PR 图包](../../upstream-skills/zh-archify/references/pr-review.md)
+**Archify。** 当前运行包采用 `3dccf81` 的 3.3.4。本地 Node 工具、渲染资源、示例、字体及 Code Analysis 随包安装。`finalize` 的浏览器检查需要可启动的 Chrome/Chromium。中文更新使用 skills-hub 安装命令，图表 viewer locale 与说明语言分别设置。讲解页默认使用 `offer` 模式，用户接受提议后生成。Code Analysis 的 `prepare` 生成独立 HTML，也能通过 `--base`、`--head` 比较本地 Git 提交。`verify-change` 可从当前仓库的保留历史中找回任务对应的分析快照。显式传入无法核实归属的旧基线时，回执标为不可比。JS/TS 默认使用内置 TypeScript SDK，显式加载项目 SDK 需确认该 SDK 可信。外部诊断导入读取已有报告。`pr build` 构建本地图包，远端发布由 `pr attach` 单独执行，需要对应平台权限。[Code Analysis 用法](../../upstream-skills/zh-archify/modules/code-analysis/docs/USAGE.md) · [PR 图包](../../upstream-skills/zh-archify/references/pr-review.md)
 
-**Modern Web Guidance。** 入口和随包静态指南为中文，搜索、检索及版本检查继续使用 `npx -y modern-web-guidance@latest ...`。首次取得 CLI 通常需要网络，最新响应可能是英文。先遵循原有 search/retrieve 与策略检查，再按相同指南 ID 使用本地中文资料；有冲突时以本次 CLI 结果为准，并用中文解释。本地译文不替代最新检索或浏览器支持策略。
+**Modern Web Guidance。** 入口和随包静态指南为中文。使用 `npx -y modern-web-guidance@latest ...` 搜索、检索并核对技能版本。此版入口的搜索参数为 `--skill-version 2026_11_26-0b45137d`。首次取得 CLI 通常需要网络，搜索用本地模型和 BM25 匹配，响应可能是英文。按相同指南 ID 查中文资料，遇到更新以本次检索结果及项目浏览器支持策略为准。实际应用了检索到的指南时，在交付摘要中用一行注明 Modern Web Guidance。新指南覆盖 GPU 上的自定义模型推理、数据并行计算和大型场景渲染。[中文运行入口](../../upstream-skills/zh-modern-web-guidance/SKILL.md)
 
 **Chrome Extensions。** 入口与参考资料为中文，Chrome API、Manifest 字段和可执行代码保持真实语义。实际制作和测试扩展仍需要对应浏览器与环境，安装技能不自动配置它们。
 

@@ -1,6 +1,6 @@
 ---
 name: home-setup
-description: 初始化 Home 及其主要入口、给已有 Home 补 Git 或白名单、换机后按登记恢复项目。用于「把这里作为 Home 管理项目」、新增或变更登记、刷新已登记项目的当前分支、查看或导出清单，以及保存 Home 偏好、默认派遣方式和 team。查询项目实际在哪里用 home-route；入口文档组织或长期合作原则用 home-knowledge；单独诊断异常用 home-doctor。
+description: 初始化 Home 及其主要入口、给已有 Home 补 Git 或白名单、换机后按登记恢复项目。用于「把这里作为 Home 管理项目」、给已登记或有日志的项目指定名称、维护仓库登记、刷新分支、查看或导出清单，以及保存 Home 偏好、默认派遣方式和 team。查询项目实际在哪里用 home-route；入口文档组织或长期合作原则用 home-knowledge；单独诊断异常用 home-doctor。
 ---
 
 # 接入 Home 与用户配置
@@ -14,6 +14,7 @@ description: 初始化 Home 及其主要入口、给已有 Home 补 Git 或白�
 | 任务 | 必读方法 | 产物 |
 | --- | --- | --- |
 | 完整初始化 Home，含已有 `.git` 的目录 | [Git 基线与换机恢复](references/git.md)、[根导航与交付](references/registry.md#根导航与交付)、[派遣与团队初始化](references/dispatch.md)，有项目时读[登记方法](references/registry.md) | 本地 Git、跟踪校验、根短入口、默认派遣方式与 team、适用的登记 |
+| 给登记项目、子模块或仅有日志的项目命名或改名 | [项目首选名称](references/registry.md#项目首选名称) | `repos.json` 的 `projectNames`，已有网站按现有日志刷新 |
 | 给已有 Home 补 Git、检查跟踪范围、克隆 Home 后恢复项目 | [Git 基线与换机恢复](references/git.md) | 可提交的 Home 基线或逐项目恢复结果 |
 | 只补初始化派遣 | [派遣与团队初始化](references/dispatch.md) | 默认派遣方式与 Home team |
 | 登记、移址、解除登记、刷新当前分支或查看、导出项目清单 | [登记与入口](references/registry.md) | repos.json、逐项目分支刷新结果、按需地图 |

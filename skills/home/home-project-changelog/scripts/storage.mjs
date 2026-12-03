@@ -19,11 +19,11 @@ export function openStore(home, filesystem = fs) {
   requireThat(regularDirectory(info(requested)), 'UNSAFE_HOME', 'Home 根必须是已有普通目录。');
   const root = filesystem.realpathSync.native(requested);
 
-  function directory(create = false) {
+  function directory(create = false, segments = ['.agents', 'home', 'website', 'changelogs']) {
     requireThat(regularDirectory(info(requested)) && filesystem.realpathSync.native(requested) === root,
       'UNSAFE_HOME', 'Home 根在操作期间发生变化。');
     let current = root;
-    for (const segment of ['.agents', 'home', 'website', 'changelogs']) {
+    for (const segment of segments) {
       current = path.join(current, segment);
       let entry = info(current);
       if (!entry) {
@@ -42,8 +42,8 @@ export function openStore(home, filesystem = fs) {
     return id + '.json';
   }
 
-  function read(name) {
-    const base = directory();
+  function read(name, segments) {
+    const base = directory(false, segments);
     if (base === null) return null;
     const target = path.join(base, name);
     const entry = info(target);
@@ -54,7 +54,7 @@ export function openStore(home, filesystem = fs) {
       const opened = filesystem.fstatSync(fd);
       requireThat(opened.isFile() && sameFile(opened, entry), 'UNSAFE_PATH', name + ' 已被替换。');
       const bytes = filesystem.readFileSync(fd);
-      const current = directory() === base && info(target);
+      const current = directory(false, segments) === base && info(target);
       requireThat(current?.isFile() && sameFile(current, opened),
         'READ_CONFLICT', name + ' 在读取期间发生变化。');
       return bytes;
@@ -191,5 +191,30 @@ export function openStore(home, filesystem = fs) {
       .map(entry => entry.name.slice(0, -5)).sort();
   }
 
-  return { root, view, commit, createProject, recover, list, show: id => view(id).bytes };
+  function resolveId(query) {
+    const tracked = list();
+    if (tracked.includes(query)) return query;
+    const bytes = read('repos.json', ['.agents', 'home']);
+    const registry = bytes ? JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes)) : {repos:[]};
+    requireThat(Array.isArray(registry.repos), 'INVALID_REGISTRY', 'repos.json 缺少项目登记数组。');
+    const registered = new Map(registry.repos.map(repo => [repo.id, repo]));
+    if (registered.has(query)) return query;
+    const names = new Map(Object.entries(registry.projectNames ?? {}));
+    const knownIds = new Set([...tracked, ...registered.keys()]);
+    const unchecked = [query, ...[...names].filter(([, name]) => name === query).map(([id]) => id)]
+      .filter(id => isId(id) && !knownIds.has(id));
+    if (unchecked.length) {
+      const config = read('site.config.json', ['.agents', 'home', 'website']);
+      const bindings = config && JSON.parse(config).overrides;
+      for (const id of unchecked) if (registered.has(bindings?.[id]?.submoduleOf)) knownIds.add(id);
+      if (knownIds.has(query)) return query;
+    }
+    const matches = [...knownIds].filter(id => names.get(id) === query || registered.get(id)?.aliases?.includes(query));
+    requireThat(matches.length <= 1, 'AMBIGUOUS_PROJECT', '项目名称重名，请使用准确 ID：' + matches.join('、'));
+    if (matches.length) return matches[0];
+    requireThat(isId(query), 'PROJECT_MISSING', '未找到该名称对应的项目。');
+    return query;
+  }
+
+  return { root, view, commit, createProject, recover, list, resolveId, show: id => view(id).bytes };
 }

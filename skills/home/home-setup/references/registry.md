@@ -4,6 +4,7 @@
 
 - 识别现有资料
 - 登记合同
+- 项目首选名称
 - 原地接入和可恢复编辑
 - 批量刷新当前分支
 - 按需查看与显式导出地图
@@ -39,6 +40,7 @@ Home 是用户选定的工作入口仓库，可以是现有 Git 仓库。默认�
 ```json
 {
   "formatVersion": 2,
+  "projectNames": {"project-a": "结算平台"},
   "repos": [
     {
       "id": "project-a",
@@ -65,6 +67,21 @@ Home 是用户选定的工作入口仓库，可以是现有 Git 仓库。默认�
 旧 v1 的 `remote` 与裸相对路径继续读取，不触发隐式改写。需要修改该登记时先实际核查各项 remote，再形成完整 v2 候选。旧远端不可核实时保留旧文件，报告未迁移范围。保存工具拒绝 v1 候选，不自动将单 URL 命名为 origin。
 
 不把默认 CLI、模型、派遣方式、凭据、PID 或运行状态放进登记。`AGENTS.md`、`.agents/`、`.agents/skills/` 是统一入口，不在每条登记维护宿主配置清单。
+
+## 项目首选名称
+
+用户说“以后叫它结算平台”时，将首选名称保存到 `repos.json` 顶层的 `projectNames`，键为稳定项目 ID。已登记仓库和已有 `website/changelogs/<id>.json` 的项目共用这份映射。已在网站配置中声明且父仓已登记的子模块，在首次生成日志前即可单独命名。
+
+```sh
+node <本技能目录>/scripts/registry.mjs name --home . --repo project-a --name "结算平台"
+node <本技能目录>/scripts/registry.mjs name --home . --input names.json
+```
+
+批量输入使用 `{"project-a":"结算平台","billing-api":"结算接口"}`。工具先核对整批 ID，再一次合并到登记。重传相同名称返回 `unchanged`。改名使用同一命令。用户只给出旧称时，先通过 `home-route` 确认稳定 ID，遇到重名时列出候选。
+
+既有网站上已经确定要沿用的显示名也可迁入这份映射。核对刷新结果后，可清理 `site.config.json` 中已被取代的 `displayName`。项目地图单列已命名但无独立登记的项目。
+
+`repos[].aliases` 可保存一个已登记仓库的其他日常称呼。网站展示首选名称，项目网址、日志和派遣均使用稳定 ID。已有网站时运行 `node .agents/home/website/scripts/site.mjs refresh`，让卡片、月度明细和搜索索引一起更新。
 
 ## 原地接入和可恢复编辑
 

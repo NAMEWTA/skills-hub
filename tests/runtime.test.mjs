@@ -234,6 +234,30 @@ test("状态图帮助不需要 Java；非空目标和缺少模型工具均不覆
   assert.deepEqual(fs.readdirSync(folder).filter((name) => name.includes("statechart-")), []);
 });
 
+test("状态图按输入分派选项，Lean 真实入口只执行已核对的提取器", (t) => {
+  const folder = temporary(t);
+  const lean = path.join(folder, "Example.lean");
+  const tla = path.join(folder, "Example.tla");
+  const out = path.join(folder, "result");
+  fs.writeFileSync(lean, "theorem demo : True := True.intro\n");
+  fs.writeFileSync(tla, "---- MODULE Example ----\n====\n");
+  const env = { ...process.env, STATECHART_LEAN_EXTRACTOR: lean, STATECHART_LEAN_REPLAY: folder };
+  const help = run(chart, ["--help"], { env });
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /FILE\.lean THEOREM/);
+  for (const [args, reason] of [
+    [[lean], /目标定理/], [[tla, "--tactics"], /只适用于 .lean/],
+    [[lean, "demo", "--config", tla], /只适用于 .tla/],
+    [[path.join(folder, "model.mjs")], /JavaScript 模型/],
+    [[lean, "demo"], /SHA-256 不符/],
+  ]) {
+    const result = run(chart, [...args, "--out", out], { env });
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, reason);
+    assert.equal(fs.existsSync(out), false);
+  }
+});
+
 test("状态图只终止本次创建的分离子进程组", { timeout: 10_000 }, async (t) => {
   const worker = spawn(process.execPath, ["-e", 'setInterval(()=>{},1000);console.log("ready")'], { detached: true, stdio: ["ignore", "pipe", "ignore"] });
   t.after(async () => { if (worker.exitCode === null && worker.signalCode === null) await killGroup(worker.pid); });

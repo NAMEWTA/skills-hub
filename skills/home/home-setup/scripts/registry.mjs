@@ -29,9 +29,17 @@ function checkRemote(remote, label) {
   }
 }
 
+function validateProjectNames(names) {
+  if (!plain(names) || Object.entries(names).some(([id, name]) =>
+    !/^[a-z0-9][a-z0-9-]*$/u.test(id) || !text(name) || name.trim() !== name)) {
+    fail('INVALID_PROJECT_NAMES', 'projectNames 需要稳定项目 ID 与无首尾空白的单行名称。');
+  }
+}
+
 export function validateRegistry(value) {
   if (!plain(value) || ![1, 2].includes(value.formatVersion) || !Array.isArray(value.repos)) fail('REGISTRY_VERSION', '只读取 formatVersion: 1 或 2 与 repos 数组；未知版本不改写。');
-  ownKeys(value, ['formatVersion', 'repos'], '登记');
+  ownKeys(value, ['formatVersion', 'repos', 'projectNames'], '登记');
+  if (value.projectNames !== undefined) validateProjectNames(value.projectNames);
   const ids = new Set();
   for (const repo of value.repos) {
     if (!plain(repo)) fail('INVALID_REPO', '每项登记必须是对象。');
@@ -115,13 +123,18 @@ export function renderMap(registry, { homeRoot, registryRevision } = {}) {
   validateRegistry(registry);
   const root = path.resolve(homeRoot || '.');
   const mapDir = path.join(root, '.agents/home');
+  const names = new Map(Object.entries(registry.projectNames ?? {}));
+  const registered = new Set(registry.repos.map(repo => repo.id));
+  const otherNames = [...names].filter(([id]) => !registered.has(id)).map(([id, name]) => `| ${id} | ${md(name)} |`);
+  const namedProjects = otherNames.length ? '\n## 其他已命名项目\n\n| 项目 ID | 首选名称 |\n| --- | --- |\n' + otherNames.join('\n') + '\n' : '';
   const rows = registry.repos.map(repo => {
     const target = linkPath(path.relative(mapDir, path.resolve(root, repo.localPath)) || '.');
     const background = repo.backgroundRef ? `[背景页](${linkPath(path.relative(mapDir, path.resolve(root, repo.backgroundRef)))})` : '未单列';
     const remoteSummary = registry.formatVersion === 1 ? repo.remote || '本地独有' : repo.remotes.map(remote => `${remote.name}${remote.name === repo.primaryRemote ? '（主）' : ''}: ${remote.urls.join('、')}${remote.pushUrls.length ? `；push: ${remote.pushUrls.join('、')}` : ''}`).join('；') || '本地独有';
-    return `| ${repo.id} | ${md(repo.purpose)} | ${md((repo.aliases || []).join('、'))} | ${md((repo.groups || []).join('、'))} | ${repo.intent} | [${md(repo.localPath)}](${target}) | ${md(remoteSummary)} | ${background} |`;
+    const label = names.has(repo.id) ? `${repo.id}（${md(names.get(repo.id))}）` : repo.id;
+    return `| ${label} | ${md(repo.purpose)} | ${md((repo.aliases || []).join('、'))} | ${md((repo.groups || []).join('、'))} | ${repo.intent} | [${md(repo.localPath)}](${target}) | ${md(remoteSummary)} | ${background} |`;
   });
-  return `${MARKER}\n<!-- registry-revision: ${registryRevision || revision(`${JSON.stringify(registry, null, 2)}\n`)} -->\n# 项目地图\n\n本页按需从 repos.json 生成，保存登记不会自动维护此导出。相对链接以 .agents/home/ 为基准；本机路径覆盖见 local.json，实际任务先用 home-route 解析。\n\n| repo ID | 一句话用途 | 别名 | 分组 | 用途 | 默认位置 | Git remote | Home 背景 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}${rows.length ? '\n' : ''}\n涉及项目内部功能、代码、永久知识或验证时，由进入该项目实际 checkout 的 Agent 读取本地 AGENTS.md、有关 .agents 资料与所需 SKILL。地图指针不代表资料已读取或获得执行授权。\n`;
+  return `${MARKER}\n<!-- registry-revision: ${registryRevision || revision(`${JSON.stringify(registry, null, 2)}\n`)} -->\n# 项目地图\n\n本页按需从 repos.json 生成，保存登记不会自动维护此导出。相对链接以 .agents/home/ 为基准；本机路径覆盖见 local.json，实际任务先用 home-route 解析。\n\n| repo ID | 一句话用途 | 别名 | 分组 | 用途 | 默认位置 | Git remote | Home 背景 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}${rows.length ? '\n' : ''}\n涉及项目内部功能、代码、永久知识或验证时，由进入该项目实际 checkout 的 Agent 读取本地 AGENTS.md、有关 .agents 资料与所需 SKILL。地图指针不代表资料已读取或获得执行授权。\n${namedProjects}`;
 }
 
 export function inspectRegistry(home, { includeMap = true } = {}) {
@@ -221,19 +234,61 @@ export function saveRegistry(home, registry, { expectedRevision, expectedMapRevi
   return { status: plans.length ? 'saved' : 'unchanged', registryRevision: revision(registryText), ...(mapOnly ? { mapRevision: revision(mapText) } : {}), files: plans.map(plan => plan.filename), identityVerified: false, note: mapOnly ? '已显式导出地图；登记真源保持原样。' : '仅保存登记；Git 身份由 home-route 核实，地图按需查看或显式导出。' };
 }
 
+export function setProjectNames(home, names) {
+  validateProjectNames(names);
+  const ids = Object.keys(names);
+  if (!ids.length) fail('INVALID_PROJECT_NAMES', '至少指定一个项目名称。');
+  const current = inspectRegistry(home, { includeMap: false });
+  const registered = new Set(current.registry.repos.map(repo => repo.id));
+  const unregistered = ids.filter(id => !registered.has(id));
+  if (unregistered.length) {
+    const website = path.join(current.domainRoot, 'website');
+    const logs = path.join(website, 'changelogs');
+    for (const directory of [website, logs]) {
+      const entry = fs.lstatSync(directory, { throwIfNoEntry: false });
+      if (entry && !entry.isDirectory()) fail('UNSAFE_PARENT', '项目日志须位于 Home 内的普通目录。');
+    }
+    let overrides;
+    for (const id of unregistered) {
+      const source = readText(path.join(logs, id + '.json'));
+      if (source !== null) {
+        const project = decode(source, id + '.json');
+        if (project?.schemaVersion !== 1 || project.repoId !== id) fail('INVALID_REPO', id + ' 的日志身份不符。');
+        continue;
+      }
+      overrides ??= decode(readText(path.join(website, 'site.config.json')) ?? '{}', 'site.config.json')?.overrides ?? {};
+      const binding = Object.hasOwn(overrides, id) && overrides[id];
+      const subpath = binding?.submodulePath ?? id;
+      if (!registered.has(binding?.submoduleOf) || overrides[binding.submoduleOf]?.submoduleOf ||
+        !text(subpath) || !subpath.split('/').every(part => /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/u.test(part))) {
+        fail('UNKNOWN_REPO', '找不到该 ID 的仓库登记、项目日志或已声明的子模块：' + id);
+      }
+    }
+  }
+  const projectNames = { ...current.registry.projectNames, ...names };
+  if (ids.every(id => Object.hasOwn(current.registry.projectNames ?? {}, id) && current.registry.projectNames[id] === names[id])) {
+    return {status:'unchanged', names, registryRevision:current.registryRevision};
+  }
+  const content = JSON.stringify({...current.registry, projectNames}, null, 2) + '\n';
+  const plan = { filename:current.registryFile, before:current.registryText, after:content };
+  commitFiles(home, [plan], [plan]);
+  return {status:'saved', names, registryRevision:revision(content)};
+}
+
 export function main(argv = process.argv.slice(2)) {
   try {
     const command = argv[0];
     if (!command || command === '--help') {
-      console.log('用法：registry.mjs inspect --home HOME\nregistry.mjs validate --input JSON [--local LOCAL_JSON]\nregistry.mjs save --home HOME --input JSON --expect REV\nregistry.mjs map --home HOME\nregistry.mjs map --home HOME --write --expect REV --expect-map REV\ninspect/validate/map 默认只读；save 仅保存 v2 登记，map --write 显式导出 repos.md。');
+      console.log('用法：registry.mjs inspect --home HOME\nregistry.mjs validate --input JSON [--local LOCAL_JSON]\nregistry.mjs save --home HOME --input JSON --expect REV\nregistry.mjs name --home HOME --repo ID --name 名称（批量使用 --input 名称映射.json）\nregistry.mjs map --home HOME\nregistry.mjs map --home HOME --write --expect REV --expect-map REV\ninspect/validate/map 默认只读；save 仅保存 v2 登记，map --write 显式导出 repos.md。');
       return 0;
     }
-    if (!['inspect', 'validate', 'save', 'map'].includes(command)) fail('USAGE', '未知子命令。');
+    if (!['inspect', 'validate', 'save', 'map', 'name'].includes(command)) fail('USAGE', '未知子命令。');
+    const allowed = command === 'name' ? ['--home', '--input', '--repo', '--name'] : ['--home', '--input', '--local', '--expect', '--expect-map'];
     const options = {};
     for (let index = 1; index < argv.length; index += 1) {
       const key = argv[index];
       if (key === '--write' && command === 'map' && options[key] === undefined) { options[key] = true; continue; }
-      if (!['--home', '--input', '--local', '--expect', '--expect-map'].includes(key) || !argv[index + 1] || argv[index + 1].startsWith('--') || options[key] !== undefined) fail('USAGE', `未知、重复或缺值参数：${key}`);
+      if (!allowed.includes(key) || !argv[index + 1] || argv[index + 1].startsWith('--') || options[key] !== undefined) fail('USAGE', `未知、重复或缺值参数：${key}`);
       options[key] = argv[++index];
     }
     let result;
@@ -244,7 +299,12 @@ export function main(argv = process.argv.slice(2)) {
       result = { status: 'valid', repos: registry.repos.length, identityVerified: false };
     } else {
       if (!options['--home']) fail('USAGE', '需要显式 --home，不从 cwd 猜 Home。');
-      if (command === 'inspect') {
+      if (command === 'name') {
+        const { '--repo': id, '--name': name, '--input': input } = options;
+        if (input ? id || name : !id || !name) fail('USAGE', '指定 --repo ID --name 名称，批量命名使用 --input 名称映射.json。');
+        const names = input ? decode(fs.readFileSync(input, 'utf8').replace(/^\uFEFF/u, ''), '名称映射') : { [id]: name };
+        result = setProjectNames(options['--home'], names);
+      } else if (command === 'inspect') {
         const { registryText, mapText, ...view } = inspectRegistry(options['--home']);
         result = view;
       } else if (command === 'map' && !options['--write']) {

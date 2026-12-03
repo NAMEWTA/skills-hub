@@ -12,6 +12,6 @@ disable-model-invocation: true
 
 定期运行类型检查，定期运行单个测试文件，并在最后运行一次完整测试套件。
 
-完成后，使用 Skill 工具调用 `code-review` 审查工作。
+完成后，将工作提交到当前分支。
 
-将工作提交到当前分支。
+随后使用 Skill 工具调用 `code-review` 审查工作。把需要的修正作为后续提交。

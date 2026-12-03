@@ -92,7 +92,7 @@ pstack 为 Cursor 构建，也可通过 `/plugin marketplace add cursor/plugins`
 | 让验证技能及其功能图重新符合应用 | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
 | 形式化验证竞态、不变量及测试难以触达的属性 | [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
 | 覆盖代码变化后同步形式化验证，并判断失败属于漂移还是缺陷 | [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) |
-| 向产品经理或设计师展示经 TLA+ 模型检查的用户行为图，以及到达每个违规状态的最短路径 | [`/statechart`](../statechart/SKILL.md) |
+| 以 Mermaid 图展示 TLA+ 模型或 Lean 4 证明，并给出通往每处规则违反或未证明缺口的最短路径 | [`/statechart`](../statechart/SKILL.md) |
 | 报告或依据性能数字行动前审查它 | [`/benchmark-checklist`](../benchmark-checklist/SKILL.md) |
 | 执行大型、跨领域或离开后回来审查的变更 | [`/figure-it-out`](../figure-it-out/SKILL.md) |
 | 执行中保存决定日志，随后复核 | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |

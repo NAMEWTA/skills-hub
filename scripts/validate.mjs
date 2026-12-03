@@ -111,14 +111,19 @@ function npmTarballs(text) {
   return result;
 }
 
-export function runtimeIssues(text, { allowServicePrefixes = false, npmLockfile = false } = {}) {
+// 这是 Lean 已校验的可运行组件地址，安装说明中的实际取件命令需要它。
+const leanExtractorUrl = 'https://raw.githubusercontent.com/cursor/plugins/2c2c4f1991c216e7e861971c072ce52c1fb5a8e0/harness/pstack/claude-code/skills/statechart/scripts/lean/Extract.lean';
+
+export function runtimeIssues(text, { allowServicePrefixes = false, clashOverride = false, npmLockfile = false, leanToolGuide = false } = {}) {
   const failures = [];
-  const source = text.match(provenance);
+  const source = (leanToolGuide ? text.replaceAll(leanExtractorUrl, '') : text).match(provenance);
   if (source) failures.push(`source attribution/name belongs outside skills: ${source[0]}`);
   const tarballs = npmLockfile ? npmTarballs(text) : new Set();
   for (const url of new Set(unescapeHtml(text).match(webUrl) ?? [])) {
     const servicePrefix = allowServicePrefixes && (url === 'https://github.com/' || url.startsWith('https://github.com/${'));
-    if (!operationalExample(url) && !servicePrefix && !tarballs.has(url)) failures.push(`external URL in runtime package: ${url}`);
+    const clashEndpoint = clashOverride && ['https://1.1.1.1/dns-query', 'https://www.gstatic.com/generate_204'].includes(url);
+    const pinnedExtractor = leanToolGuide && url === leanExtractorUrl;
+    if (!operationalExample(url) && !servicePrefix && !clashEndpoint && !pinnedExtractor && !tarballs.has(url)) failures.push(`external URL in runtime package: ${url}`);
   }
   for (const destination of markdownDestinations(text)) {
     try {
@@ -153,11 +158,12 @@ export function localTarget(document, destination, boundary) {
   return { target, error: null };
 }
 
-function filesUnder(directory, { ignore = ignoredDirectories } = {}) {
+function filesUnder(directory, { skipRootTemp = false } = {}) {
   const files = [];
   function visit(parent) {
     for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
-      if (ignore.has(entry.name)) continue;
+      if (ignoredDirectories.has(entry.name)) continue;
+      if (skipRootTemp && parent === directory && entry.isDirectory() && entry.name === 'temp') continue;
       const filename = path.join(parent, entry.name);
       if (entry.isDirectory()) visit(filename);
       else if (entry.isFile()) files.push(filename);
@@ -169,7 +175,7 @@ function filesUnder(directory, { ignore = ignoredDirectories } = {}) {
 
 export function checkScriptFormats(root = repositoryRoot) {
   const failures = [];
-  for (const filename of filesUnder(root)) {
+  for (const filename of filesUnder(root, { skipRootTemp: true })) {
     const relative = path.relative(root, filename).split(path.sep).join('/');
     if (relative.startsWith('materials/') || relative.startsWith('licenses/') || relative.startsWith('upstream-skills/')) continue;
     const disallowedExtension = /\.(?:py|sh|bash|ts|tsx|cjs|ps1|bat|cmd)$/i.test(filename);
@@ -269,8 +275,12 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
       let content;
       try { content = readUtf8(filename); }
       catch (error) { if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA') continue; throw error; }
-      const options = {allowServicePrefixes:['.js', '.mjs'].includes(path.extname(filename)),
-        npmLockfile:path.basename(filename)==='package-lock.json'};
+      const options = {
+        allowServicePrefixes: ['.js', '.mjs'].includes(path.extname(filename)),
+        clashOverride: relative.split(path.sep).join('/') === 'skills/system/system-clash-proxy-config/assets/clash-override.js',
+        npmLockfile: path.basename(filename) === 'package-lock.json',
+        leanToolGuide: relative.split(path.sep).join('/') === 'skills/dev/dev-statechart/references/runtime.md',
+      };
       for (const issue of runtimeIssues(content, options)) failures.push(`${relative}: ${issue}`);
     }
   }
@@ -278,7 +288,7 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
   const graph = new Map();
   // Only root materials/<project>/{upstream,zh}/ trees are passive source data.
   // Keep materials/README.md navigation, incoming links, and skill-local names.
-  const markdown = filesUnder(root).filter((filename) => filename.endsWith('.md')
+  const markdown = filesUnder(root, { skipRootTemp: true }).filter((filename) => filename.endsWith('.md')
     && !/^materials\/[^/]+\/(?:upstream|zh)\//.test(path.relative(root, filename).split(path.sep).join('/')));
   for (const document of markdown) {
     const content = readUtf8(document);

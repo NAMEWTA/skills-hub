@@ -151,6 +151,8 @@ CJK characters count as two units
 
 对于 architecture，`validate architecture <input.json> --layout-json` 会暴露解析后的组件框、边界框、连接点和标签位置。可测量但被拒绝的布局也会返回这些字段，以及 `ok: false`、`contract: "archify-architecture-layout-v1"`、诊断，并以状态 1 退出。这是修复证据，不是制品验收；它不写 HTML。输入格式错误或实现失败时，保留普通失败回执，不含布局。每种原生图类型都接受 `validate <type> <input.json> --layout-json`；各报告包含 `ok`、`diagram_type`、`viewBox` 及该类型测量后的元素几何（workflow、sequence、dataflow、lifecycle 为节点和边路由；其余类型为实体、类型、片段或条形）。
 
+工具如果需要同时获取候选稿的两个结果，可以运行 `validate <type> <input.json> --json --with-layout`。通过时，回执包含 `--json` 的判定和 `layout` 下的同一布局报告，只渲染一次。候选稿失败时，返回普通失败回执，不带 `layout`。要取得被拒布局的证据，单独使用 `--layout-json`。讲解页文档没有布局报告，也不接受这个选项。
+
 对 `layout/boundary-out-of-bounds`，使用实测失败侧。左／上负坐标需要向内移动；增加 viewBox 宽／高只能解决右／下溢出。边界可以跨行包围成员。移动成员时保留真实成员关系，并复查相连路由。
 
 自动 Architecture 画布包括路由点，以及节点、框和标签。作者指定 viewBox 保持权威。Showcase 中，`layout/route-out-of-bounds` 指出被裁切的路由点；负坐标需要向内路由，右／下溢出也可通过更大作者指定画布解决。扩大画布后重新检查桌面可读性。

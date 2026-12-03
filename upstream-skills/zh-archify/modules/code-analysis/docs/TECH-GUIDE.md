@@ -406,7 +406,7 @@ IR 中组件的 `sources` 指定文件；路径包含该文件的最深模块认
 
 按钮向 `/analyze` 发起 POST。请求必须来自服务提供的页面（检查 `Origin` 头），且携带为本进程生成的令牌；其他请求一律拒绝，因此另一标签页中的页面无法启动分析或选择路径。第一次接受请求时，服务器以子进程启动 `bin/analyze-run.mjs`。它通过 stdin 以 JSON 传入 `analyzeRepository` 选项，并读回一行 JSON：回执或结构化诊断。extract → graphs → evaluate → overlay 都在该进程中运行，因此大型仓库不会阻塞服务器事件循环。
 
-每次运行写入 `<out>/analysis.next-<random>`。只有成功后才交换目录：当前 `<out>/analysis` 移至 `<out>/analysis.previous`，新目录变为 `<out>/analysis`。失败运行的目录会删除。当前 `findings.json` 作为 `previous` 传入，因此每次运行都携带与上一次的比较。响应是分析页面。并发点击共享同一次运行；之后的点击直接返回最新结果，不再重复运行。
+每次运行写入 `<out>/analysis.next-<random>`。只有成功后才交换目录，当前 `<out>/analysis` 移到 `<out>/analysis.previous`，新目录成为 `<out>/analysis`。失败运行的目录会移除。当前的 `findings.json` 作为 `previous` 传入，报告概览据此与上一次运行比较。本地运行还会暂存有容量上限的发现结果历史，供任务验证使用。回执将任务指定的捕获结果与当前捕获结果比较，重复的捕获共用一个历史位置。响应是分析页面。并行点击共用同一次运行，后续点击直接返回最新结果。
 
 <a id="re-analysis"></a>
 ### 重新分析

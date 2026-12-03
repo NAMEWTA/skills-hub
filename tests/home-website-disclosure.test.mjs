@@ -41,7 +41,7 @@ test('month and project summaries expose all categories before any task is opene
   const task = groups[0][3].match(/<li[^>]*data-entry[^>]*>.*?<\/li>/su)[0];
   assert.match(task, /data-search="修复 申请表 2026-11-03"/u);
   assert.match(task, /href="\/demo\/projects\/Alpha\/changelog\/#task-alpha">阻止空名称<\/a>/u);
-  assert.equal(task.replace(/<[^>]+>/gu, '').trim(), '阻止空名称');
+  assert.equal(task.replace(/<[^>]+>/gu, '').trim(), '修复阻止空名称');
 });
 
 test('project and raw-data pages expose native months, JSON, and task anchors', () => {
@@ -63,14 +63,11 @@ test('overview uses site title and charts four consecutive months by project Git
   assert.deepEqual([...chart.matchAll(/<time datetime="([^"]+)">/gu)].map(([, month]) => month), [
     '2026-08','2026-09','2026-10','2026-11',
   ]);
-  for (const [name, plottedMonths] of [['Alpha', [90, 210]], ['Beta', [30, 210]]]) {
-    const row = chart.match(new RegExp(`<h3><a href="/demo/projects/${name}/">${name}</a></h3>(.*?)</ul>`, 'su'))[1];
-    assert.match(row, /<svg class="activity-trend"/u);
-    assert.deepEqual([...row.matchAll(/<circle cx="([^"]+)"/gu)].map(([, position]) => Number(position)), plottedMonths);
-    assert.doesNotMatch(row, /<path d="[^"]*L/u);
-    assert.match(row, /2026 年 10 月 <\/span><span aria-hidden="true">—<\/span><span class="sr">无月度数据/u);
+  assert.equal(chart.match(/<svg /gu)?.length, 1);
+  for (const [name, positions] of [['Alpha',[166,398]], ['Beta',[50,398]]]) {
+    const line = chart.match(new RegExp('data-series="' + name + '">(.*?)</g>', 'su'))[1];
+    assert.deepEqual([...line.matchAll(/<circle cx="([^"]+)"/gu)].map(([, x]) => Number(x)), positions);
+    assert.doesNotMatch(line, /<path d="[^"]*L/u);
   }
-  assert.match(chart, /2026 年 11 月 <\/span>5<\/li>/u);
-  assert.match(chart, /2026 年 11 月 <\/span>2<\/li>/u);
-  assert.doesNotMatch(chart, /<table|阻止空名称|浏览进度/u);
+  assert.match(chart, /<th scope="row">Alpha<\/th><td>—<\/td><td>1<\/td><td>—<\/td><td>5<\/td>/u);
 });

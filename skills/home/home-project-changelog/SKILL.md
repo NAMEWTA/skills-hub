@@ -7,7 +7,7 @@ description: 把指定项目的 Git 变更拆成可独立验收的最小任务�
 
 先读取实际 Home 的 `.agents/home/AGENTS.md` 和本次有关的偏好。按稳定项目 ID 采集，先核对冻结 Git 区间，再按独立结果拆分任务。每个项目的全部成功区间、任务、Git 依据和统计保存在 `.agents/home/website/changelogs/<repoId>.json`。
 
-- **查看**按[工具接口](references/tools.md#查看)枚举或读取项目 JSON。汇总或生成静态视图时遵循[只读数据边界](references/tools.md#只读数据边界)。查看可独立于 Git 和网络完成。
+- **查看**按[工具接口](references/tools.md#查看)枚举项目，或按稳定 ID、用户指定的首选名称或登记别名读取原始 JSON。汇总或生成静态视图时遵循[只读数据边界](references/tools.md#只读数据边界)。查看可独立于 Git 和网络完成。
 - **更新或初始化**从 [执行方法](references/workflow.md) 选择项目并核对各自 checkout。按 [Git 区间与来源](references/git-ranges.md) 冻结目标，读取和验证整个范围。按 [摘要与展示](references/writing.md) 归并变化，再用 [工具接口](references/tools.md) 校验候选并保存。
 - **细化已有日志**按[调整已有区间](references/workflow.md#调整已有区间)用 `reopen` 重开原 Git 区间，用 `revise` 更新指定区间的任务。
 - **恢复或迁移**按[写入与恢复](references/tools.md#写入与恢复)核对磁盘上的项目 JSON。旧的双文件资料按[一次性迁移](references/tools.md#一次性迁移)处理。

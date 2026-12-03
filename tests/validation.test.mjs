@@ -15,6 +15,15 @@ test('packaged npm lockfiles recognize only integrity-pinned canonical tarball U
   assert.ok(runtimeIssues(lockfile({...metadata,integrity:''}),{npmLockfile:true}).length);
   assert.ok(runtimeIssues(lockfile({...metadata,resolved:resolved.replace('1.2.3','2.0.0')}),{npmLockfile:true}).length);
 });
+
+test('only the Lean tool guide may give the pinned extractor download command', () => {
+  const fixed = 'https://raw.githubusercontent.com/cursor/plugins/2c2c4f1991c216e7e861971c072ce52c1fb5a8e0/harness/pstack/claude-code/skills/statechart/scripts/lean/Extract.lean';
+  const opts = { leanToolGuide: true };
+  assert.deepEqual(runtimeIssues('curl --output Extract.lean '+fixed, opts), []);
+  assert.ok(runtimeIssues(fixed).length);
+  assert.ok(runtimeIssues(fixed.replace(/\/[0-9a-f]{40}\//, '/main/'), opts).length);
+  assert.ok(runtimeIssues('pstack '+fixed, opts).length);
+});
 test('only root material source twins are excluded from Markdown closure; navigation and incoming links remain checked', t => {
   const root = temporary(t);
   const entry = write(path.join(root, 'skills/dev/dev-sample/SKILL.md'), '---\nname: dev-sample\ndescription: 示例任务。\n---\n# 示例\n');
@@ -75,6 +84,22 @@ test('upstream packages preserve metadata, licenses and dynamic guides while sti
   assert.match(inspect().join('\n'), /duplicate metadata/);
 });
 
+test('repository checks skip root temp preparations and still inspect skill-local temp directories', t => {
+  const root = temporary(t);
+  write(path.join(root, 'LICENSE'), '许可\n');
+  for (const name of licenseBundleFiles) write(path.join(root, 'licenses', name), '许可\n');
+  const skill = path.join(root, 'skills/dev/dev-sample');
+  write(path.join(skill, 'SKILL.md'), '---\nname: dev-sample\ndescription: 本地示例。\n---\n[说明](temp/note.md)\n');
+  for (const directory of [path.join(root, 'temp/dev/prepare'), path.join(skill, 'temp')]) {
+    write(path.join(directory, 'sample.ts'), 'export {};\n');
+    write(path.join(directory, 'note.md'), '[示例](missing.md)\n');
+  }
+  const failures = check(root, { output() {} }).map(message => message.replaceAll('\\', '/'));
+  assert.equal(failures.length, 2, failures.join('\n'));
+  assert.ok(failures.some(message => message.startsWith('skills/dev/dev-sample/temp/sample.ts:')));
+  assert.ok(failures.some(message => message.startsWith('skills/dev/dev-sample/temp/note.md:')));
+});
+
 test('a full local Chinese resource is resolvable', (t) => {
   const f = fixture(t);
   const destinations = markdownDestinations('参见 [完整说明](references/完整说明.md#设计)。');
@@ -110,6 +135,16 @@ test('loopback and reserved operational examples are not document dependencies',
 test('provenance is rejected even without a link', () => {
   assert.ok(runtimeIssues('此方法来自 Matt Pocock。').length > 0);
   assert.deepEqual(runtimeIssues('使用本地完整参考，按规格完成实现后验证。'), []);
+});
+
+test('only the Clash override may use its two network service URLs', () => {
+  const options = { clashOverride: true };
+  for (const url of ['https://1.1.1.1/dns-query', 'https://www.gstatic.com/generate_204']) {
+    assert.deepEqual(runtimeIssues('const endpoint = "' + url + '";', options), []);
+    assert.ok(runtimeIssues(url).length);
+    assert.ok(runtimeIssues('[外部资料](' + url + ')', options).length);
+    assert.ok(runtimeIssues(url + '/other', options).length);
+  }
 });
 test('a URL parser origin does not allow external document dependencies', () => {
   const literal = 'const origin = "https://github.com/";';

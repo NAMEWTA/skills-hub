@@ -7,7 +7,7 @@ import { persistenceIssues, check } from '../scripts/check-persistence-roots.mjs
 
 test('dev and system records use separate domain roots', () => {
   assert.deepEqual(persistenceIssues('skills/dev/dev-spec/SKILL.md', '.agents/dev/changes/demo/'), []);
-  assert.deepEqual(persistenceIssues('skills/system/system-config/SKILL.md', '.agents/system/workstation/config.md'), []);
+  assert.deepEqual(persistenceIssues('skills/system/system-clash-proxy-config/SKILL.md', '.agents/system/workstation/config.md'), []);
   assert.deepEqual(persistenceIssues('skills/dev/dev-spec/SKILL.md', '.agents/skills/dev-spec/SKILL.md'), []);
   assert.deepEqual(persistenceIssues('skills/system/system-herdr/SKILL.md', 'temp/system/herdr/topic/t7/task01/'), []);
 });

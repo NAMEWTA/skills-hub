@@ -79,6 +79,23 @@ test('Home website upgrades the pristine v0.1.49 title with either default or re
   }
 });
 
+test('selected parent publishes its declared submodule once and respects visibility', t => {
+  const home = temporary(t,'home-submodule-');
+  const website = path.join(home,'website');
+  const settings = {title:'站点',base:'/',projectIds:['parent'],overrides:{child:{submoduleOf:'parent'}}};
+  for (const id of ['parent','child','archive']) writeJson(path.join(website,'changelogs',id+'.json'),savedProject(id,[duplicateRange]));
+  const registry = path.join(home,'repos.json');
+  writeJson(registry,{formatVersion:1,repos:[{id:'parent',purpose:'父仓'}]});
+  const config = path.join(website,'site.config.json');
+  writeJson(config,settings);
+  assert.deepEqual(inputs(website).model.projects.map(p=>p.id),['parent','child']);
+  writeJson(registry,{formatVersion:1,repos:[{id:'parent',purpose:'父仓'},{id:'child',purpose:'子仓'}]});
+  assert.deepEqual(inputs(website).eligible.map(p=>p.id),['parent','child']);
+  settings.overrides.parent = {hidden:true};
+  writeJson(config,settings);
+  assert.deepEqual(inputs(website).model.projects,[]);
+});
+
 test('website accepts only eligible projects with saved JSON and keeps duplicate date ranges independently addressable', t => {
   const root = temporary(t,'home-website-inputs-');
   const home = path.join(root,'.agents','home');

@@ -1,0 +1,4 @@
+interface:
+  display_name: "行为规格"
+  short_description: "把已有共识写成可实施和验收的 spec.md"
+  default_prompt: "请使用 $dev-spec 在当前 Change 创建或更新 spec.md，写明行为、边界和可观察验收，就近引用来源和已确认决定。"

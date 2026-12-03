@@ -46,6 +46,8 @@ node .agents/skills/home-setup/scripts/restore.mjs --home . --apply
 
 `repos.json` 是项目登记真源。v2 保存每个 checkout 的完整 remote 名称、有序 URL 和显式 push URL，并用 `primaryRemote` 指定主身份；无 remote 的本地仓库也可登记。路由按主 remote 的首 fetch URL 核验，同时检查 Git URL 重写后的实际目标。跨仓库重写报身份冲突，其他远端变化单独报告，镜像匹配不能替代主身份核验。
 
+用户为项目指定首选名称时，`home-setup` 在 `repos.json` 顶层的 `projectNames` 按稳定 ID 保存。登记仓库、子模块和仅有日志的项目都可以命名。随后可用这个名称定位项目、查看历史或在展示站搜索。
+
 共享 `localPath` 新写入为 Home 根相对的 `./project-a` 或 `../repos/project-a`。本机绝对路径用默认忽略的 `local.json` 覆盖。旧 v1 登记与裸相对路径继续读取，迁到 v2 前先核实实际 checkout，不从旧地址猜 remote 名称。
 
 登记时记录当前 checkout 的分支。换机前运行 `node .agents/skills/home-setup/scripts/refresh-branches.mjs --home .` 预览全部，再用 `--write --expect <registryRevision>` 保存变更。脚本只读本机 Git；分支记录不携带未推送提交、未提交工作和 stash。

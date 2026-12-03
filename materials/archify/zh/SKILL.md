@@ -1,6 +1,6 @@
 ---
 name: archify
-description: "创建经过校验、可探索的独立 HTML 架构图、工作流图、时序图、数据流图、生命周期/状态图、ERD、类图、树图、时间线和瀑布图，支持深浅主题、动态效果及图片/SVG/WebM 导出。接受需求或 Mermaid；为基于代码的图检查仓库证据。还可用有源码依据的 Code Analysis 调查本地仓库的架构健康度、耦合和重构范围。适用于可视化系统、API 调用、流水线、schema、历史、时序，以及日常步骤、组成、关系和状态。当用户要求页面、讲解页或可分享的答案（做成一页、用页面讲）时，也可把答案制作成结论在先、包含结构化面板、原生图和图表的一页讲解；对于复杂流程、诊断、比较或测试报告，默认也会主动生成；规则行 [archify explainer: on-demand] 可限制为仅在请求时生成。可选为已有原生图添加引导演示和视频导出。不适用于仪表板。"
+description: "创建经过校验、可探索的独立 HTML 架构图、工作流图、时序图、数据流图、生命周期/状态图、ERD、类图、树图、时间线和瀑布图，支持深浅主题、动态效果与图片/SVG/WebM 导出。接受需求或 Mermaid；为基于代码的图追踪仓库证据。适用于可视化系统、API 调用、流水线、schema、历史、时序，以及日常步骤和关系。使用 Code Analysis 调查仓库架构、耦合与重构范围。为原生图添加引导演示和视频。用户要求页面或讲解页（做成一页、用页面讲）时，将答案做成结论在先、包含结构化面板、原生图和图表的一页讲解页。复杂流程、诊断、比较、测试或评审报告默认只简短提议，收到请求后才生成。用 [archify explainer: on-demand] 关闭提议，或用 [archify explainer: proactive] 对符合条件的答案自动生成。不适用于仪表板。"
 license: Apache-2.0
 metadata:
   version: "3.3"
@@ -10,8 +10,6 @@ metadata:
 <a id="archify"></a>
 
 # Archify
-
-创建经过检查的 HTML，形式可以是原生图、讲解页、故事或独立的 Code Analysis 工作台。
 
 从工作目录运行命令。除非用户指定其他位置，否则为每次新的产物请求，在工作目录中建立独立的 `.archify/<type>-<slug>-<YYYYMMDD-HHMMSS>/` 文件夹（使用当地时间，只选择一次）：将候选文件和 `<slug>.html` 保存在其中，修复时复用该目录。原生图表使用 `candidate.json`，其中 `meta.output` 相对于工作目录；解释页可以使用 `candidate.archify.md` 和可移植的输出文件名。之后的新请求使用新文件夹。把所有命令中的 `bin/archify.mjs` 替换为已安装包的绝对路径，或相对于工作目录的路径；CLI 的输入和输出路径都从该工作目录解析。
 
@@ -25,14 +23,14 @@ metadata:
 - 需要调查本地仓库架构健康度、模块耦合、循环、分层违规、大文件、复杂度热点或重构方向时，使用下方 Code Analysis；由 agent 处理命令，不需要架构 JSON。
 - 要在一个或多个原生图上制作引导演示、动画/静态双主题 SVG、交互舞台播放器或 1080p MP4/WebM 视频，阅读[故事编写](references/story-authoring.md)。用 `story draft`/`attach` 为原生 Viewer 添加播放；用 `story validate`/`svg`/`stage`/`video` 进行声明式组件编排。
 - 仅当用户明确要求解释或可视化拉取请求、分支变更或 `git diff`，要求将变更图附到 PR，或点名已安装的配套技能 `archify-pr` 时，先阅读 [PR 审查编写](references/pr-review.md)：它涵盖三点差异、带变更标记的合并超集视图，以及 `pr validate` / `pr build` / `pr attach` 循环。
-- 用户要求用页面呈现答案时使用 `explainer`：页面、一页、讲解页、可分享内容（“做成一页”“用页面讲”“answer with a page”）。
-- Explainer 模式默认为 `proactive`。上下文中的规则行 `[archify explainer: <mode>]` 可选择其他模式；对话中的指令在本次对话内覆盖该规则。
-  - `proactive`（默认，无需规则行）：如果答案属于复杂流程或过程、诊断或排障结果、选项比较、取舍或决策、测试或审查报告，或计划，并且需要表格、步骤或多个章节才能清晰阅读，即使用户没提要求，也生成页面。
-  - `on-demand`：只在用户要求时生成页面；否则用文字回答，或绘制所请求的图。
-  - `always-on`（必须主动选择）：每个得出结论的回复都附一个最多四个面板的紧凑页面。
-- 所有模式下，页面都需要有结论及其支撑结构。闲聊、简短或单行回答、例行状态更新（“完成，测试通过”）、原始命令输出、用户请求的原生图，以及用户要求只用文字或不要页面的回复（“只要文字”“不用做页面”），均不生成页面。每次回复最多一页；用户点名其他页面工具，或其他技能已为该回复制作页面时，不再生成。
-- 只有用户要求改变模式时（“只在我要求时做页面”“always make a page”），才在当前 agent 的全局规则文件（如 `~/.codex/AGENTS.md`、`~/.claude/CLAUDE.md` 或 `~/.config/devin/AGENTS.md`）写入或替换一行 `[archify explainer: <mode>]`，并说明文件名，例如 `[archify explainer: on-demand] Make Archify explainer pages only when I ask for one.`；删除该行会恢复 `proactive`。绝不能在用户未要求时切换为 `always-on`。
-- 使用 `explainer` 时，阅读[讲解页编写](references/explainer-authoring.md)，了解结论、理由、范围、面板布局和可选原生图。先写完整草稿，再运行 `finalize explainer` 完成校验、原子交付和制品检查。局部内容修订使用 panel patch。
+- 用户要求页面或讲解页（“做成一页”“用页面讲”“answer with a page”）时，直接使用 `explainer`，跳过提议。制作任何讲解页时，阅读[讲解页编写](references/explainer-authoring.md)，写完完整草稿，再运行 `finalize explainer` 校验、原子交付并检查产物。局部修改使用 panel patch。
+- 讲解页默认为 `offer` 模式。上下文中的 `[archify explainer: <mode>]` 规则行可选择其他模式，对话中的指令在当前对话内覆盖该规则。
+  - `offer`（默认，无需规则行）。用户未请求时不生成页面。如果复杂流程、诊断或排障结果、选项比较、取舍或决策、测试或评审报告、结构化计划需要表格、步骤或多个章节才能读清，先用文字回答。在回复末尾简短提议提供可离线分享的一页讲解，结论在先，配交互图和结构化面板，每次对话最多提议一次。说明提出讲解页请求即可直接生成，并给出自动生成或关闭提议的规则行。此后同一对话不再提议。
+  - `on-demand`。只在用户要求时制作页面，始终不作提议。
+  - `proactive`（须主动启用）。符合 `offer` 条件的复杂结构化答案，即使用户未请求也制作页面。
+  - `always-on`（须主动启用）。每个符合条件且有结论的回复都附一个最多四个面板的紧凑页面。
+- 所有模式均不为闲聊、简短或单行回答、普通代码改动或修复、例行状态更新（“完成，测试通过”）、原始命令输出、用户请求的原生图或只要文字或不要页面的请求（“只要文字”“不用做页面”）生成或提议页面。用户点名其他页面工具或其他技能已为该回复制作页面时，也适用这些排除条件。每次回复最多制作一页。
+- 只有用户要求切换模式时，才在当前 agent 的全局规则文件（如 `~/.codex/AGENTS.md`、`~/.claude/CLAUDE.md` 或 `~/.config/devin/AGENTS.md`）写入或替换一行 `[archify explainer: <mode>]`，并说明文件名。“关闭 explainer 提示”或“only make pages when I ask”使用 `[archify explainer: on-demand]`，“以后复杂问答默认自动生成”或“auto-make explainer pages for complex answers”使用 `[archify explainer: proactive]`，“always make a page”使用 `[archify explainer: always-on]`。删除规则行恢复 `offer`。用户未要求时，绝不切换到 `proactive` 或 `always-on`。
 
 <a id="existing-candidate-handoff"></a>
 
@@ -184,3 +182,5 @@ node bin/archify.mjs demo <output-directory>
 示例：`Created [Checkout request timing](/abs/path/checkout-timing.html). Durations are illustrative, not measured.`
 
 对于讲解页，即使不打开页面，回复也必须清楚：先用一至三行说明结论，包括关键原因、数值或建议，然后把使用用户语言的描述性 Markdown 链接放在最后一行，例如 `[查看测试报告](/abs/path/test-report.html)` 或 `[Open the test report](...)`。使用绝对路径，含空格时以 `<...>` 包裹，不使用 `file://`；任何更新通知都放在链接之前。绝不以目录、终端日志或自动打开（`--open`）代替链接。`finalize explainer` 失败或渲染器不可用时，用文字回答，以一行说明页面未生成，不提供页面链接。仅在有门禁失败或仍有写入警告时提及门禁；不要粘贴草稿。
+
+在 `offer` 模式下，用用户的语言在回复末尾加一句提议。例如，“如需结论在先、带交互图与面板、可离线分享的一页讲解，请直接提出。设为 `[archify explainer: proactive]` 可为复杂答案自动生成，设为 `[archify explainer: on-demand]` 可关闭提议。”

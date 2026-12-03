@@ -154,7 +154,7 @@ Claude Code 从仓库根目录下的 [`harness/pstack/`](https://github.com/curs
 | [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | 验证技能的功能映射已经与应用发生漂移。进行一轮源码调查和一次真实运行，最多产出一个 PR，包含已被证明的修正。 |
 | [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | 测试无法触达会破坏竞态、重试、状态机、解析器或不安全代码的情况。它使用合适的工具验证一个属性，生成项目本地技能，在每次改动时重新检查。 |
 | [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | 自上次检查以来，形式化验证覆盖的代码发生了变化。它更新模型、验证框架或属性，使之匹配代码，重新运行，并说明每项失败究竟是验证内容漂移，还是代码中的缺陷。 |
-| [`/statechart`](./skills/statechart/SKILL.md) | 对行为负责的人需要看见它，而非阅读规格。它检查 TLA+ 模型，用 Mermaid 状态图画出用户所见，标记每个违反规则的状态，并给出到达每个状态的最短路径。 |
+| [`/statechart`](./skills/statechart/SKILL.md) | 对行为或证明负责的人需要看见它，阅读规格并不能满足这个需求。它检查 TLA+ 模型或 Lean 4 证明，用 Mermaid 绘图，标出每处规则违反或未证明的缺口，并给出通往各处的最短路径。 |
 | [`/unslop`](./skills/unslop/SKILL.md) | 正在整理文字。它去掉 AI 写作痕迹。 |
 | [`/bro`](./skills/bro/SKILL.md) | 希望用朴素的人类语言重述上一条消息，不用术语。 |
 | [`/technical-writing`](./skills/technical-writing/SKILL.md) | 用于文档、RFC、README、PR 描述和提交消息的分层文档标准：Diátaxis + Google 开发者风格 + STE + Global English。 |

@@ -91,7 +91,11 @@ node bin/archify.mjs code-analysis prepare /path/to/repo --out out/project-analy
 
 只有存在相关图，或明确要求对齐已编写的架构边界时，才使用 `--ir architecture.json`。不要仅为解锁分析而编写 JSON。每次运行处理一个适配器，并披露其他语言；根据源码数量选择适配器。工具前置要求和首次安装影响准备时间，因此应报告实际测得的延迟，而非承诺固定速度。
 
-`prepare` 与 `serve` 共享提取、规则、任务和原子输出轮换，然后退出。JSON 回执给出所选范围的计数、覆盖、优先调查线索，以及 `html`（`out/project-analysis/analysis/repo.analysis.html`）；没有 IR 时 `diagram` 为 null，否则指向未修改的已交付图。直接打开 HTML：工作台和 Atlas 已可离线使用，包含捕获任务、源码摘录、架构简报和手动复制回退方式。
+`prepare` 与 `serve` 共用提取、规则、任务和结果发布机制，完成后退出。JSON 回执给出所选范围的计数、覆盖范围、优先调查线索和 `html`（`out/project-analysis/analysis/repo.analysis.html`）。没有 IR 时 `diagram` 为 null，否则指向未修改的已交付图。直接打开该 HTML 即可离线使用工作台与 Atlas，其中包含捕获任务、源码摘录、架构简报及手动复制的回退方式。
+
+报告发布和工作台的审阅保存共用输出目录锁。重试确认写入进程已经退出时，会在发布前清除其暂存内容。Linux 上，重试先核对本次系统启动及进程命名空间，再解释 PID。如果仍能看到同一 PID 且其身份可比较，重试还会检查进程启动时间。
+
+锁持有者仍在活动或身份无法核实时，`analysis/output-busy` 会保留该锁。空锁也会保留，因为另一个进程可能正在写入锁持有者身份。在创建锁的短暂窗口内崩溃时，重试前可能需要手工检查。需要独立重试的容器或机器应使用不同的 `--out`；遇到早于锁持有者检查机制的遗留锁时也应如此。出现 `analysis/output-recovery-required` 后，应把输出、移动计划和备份一起留作恢复。
 
 在 **Recheck after edits** 下复制保存的启动命令，并在生成报告的机器上运行。命令保留语言、区域设置、配置、基线，以及可选 IR/map。没有 IR 时，打开打印 URL 即开始分析并与捕获结果比较；有 IR 时，点击 Code Analysis。后续编辑使用 **Re-analyze**。报告绝不会自动运行命令。当前源码验证之前，任务始终是捕获快照。
 
@@ -107,12 +111,12 @@ Atlas 在右侧栏显示关系图和四个带标签的仓库总数。**Map** 与
 ## 编辑后验证先前任务
 
 1. 编辑前，打开发现结果的 **Task preview and download**，再点击 **Download task JSON**。使用 Markdown 或复制操作把任务交给开发者或编程代理。
-2. 完成变更，单独运行项目检查，并在实时工作台中 **Re-analyze**，或以相同输出目录再次运行 `prepare`。保留紧邻的上一次捕获；再次运行分析会轮换这对捕获。
+2. 完成改动，单独运行项目检查，在实时工作台中选择 **Re-analyze**，或用相同的输出目录再次运行 `prepare`。按需在更新后的报告中重新打开发现结果。
 3. 在 **Verify a previous task** 下选择任务 JSON，预览分析观察。要记录项目检查，请下载检查模板，输入简短检查名称及其状态（`passed`、`failed`、`skipped` 或 `not-run`），再加载并重新预览。**Download verification JSON** 导出合并回执。准备好的 HTML 可离线工作；这些文件在浏览器中读取，绝不会发送到本地服务。
 
 回执区分观察到的发现结果变化与用户报告的检查。它不运行测试、不验证测试执行，也不证明修复。新增发现结果按捕获范围计数，不归因于该任务。在适用情况下，受限比较、证据缺失和未变化的导入报告会标为无法得出结论。重新分析前，使用原始工具和设置刷新外部报告；仅字节不同仍不能证明工具针对捕获源码运行过。不要把命令、日志或秘密放进检查名称。
 
-要以无界面方式执行相同流程，将 `verify-change` 指向 `prepare` 或 `serve` 的 `analysis/` 目录。它读取旁边的 `analysis.previous/` 捕获。在包目录下的示例：
+要用无界面方式执行相同流程，将 `verify-change` 指向 `prepare` 或 `serve` 的 `analysis/` 目录。两种界面都使用任务原始的分析捕获。分析工作树时，复用输出目录可在 4 MiB 历史容量内保留最多六份不同的早期发现结果。只有仓库归属相符时，才能使用相邻的 `analysis.previous/` 捕获。PR 分析不保留该历史，验证可以使用固定的 merge base，在 PR 和固定提交均匹配时也可以使用相邻的上一 PR head。具有相同任务身份的捕获共用一个历史位置，即使补充证据的字节不同。保留的历史与规范化后的本地仓库目录及其文件系统身份绑定。目录创建后第一秒内完成的捕获，或没有可用文件系统身份的捕获，仍无归属。不能自动采用缺少归属元数据的旧输出，因为保存的命令相同不能证明该路径处的检出目录延续至今。对应任务需要独立验证过的早期捕获。若取不到此类证据，重新准备任务。能够无歧义地匹配捕获时，早期任务 JSON 仍可使用。新导出的任务包含 `source.analysisSha256`，不识别这个可选字段的旧严格校验器会拒绝它。目前的校验器仍接受缺少该字段的任务。旧捕获已轮换出去时，将验证指向仍保存该捕获的输出目录。与其他分析产物一样，保留的发现结果可能包含本地证据。输出目录应保留在本地。以下示例从包目录运行：
 
 ```sh
 node bin/archify.mjs code-analysis verify-change out/project-analysis/analysis --task task.json --checks-template > checks.json
@@ -121,6 +125,8 @@ node bin/archify.mjs code-analysis verify-change out/project-analysis/analysis -
 ```
 
 省略 `--checks` 则只记录分析观察。使用原始任务 JSON：其 ID 必须匹配所选发现结果。退出码 0 表示回执已生成（即使项目检查失败或比较无法得出结论）；退出码 2 在 stdout 返回 JSON 错误，带有 `status: "error"` 与 `diagnostics`，而不是回执。`task --verify` 仍是独立的当前源码证据检查。
+
+若要查看已保存但缺少归属的工作树基线，同时避免自动将其视为可信，可把 `--unverified-baseline /path/to/old/findings.json` 和原始任务一起传给 `verify-change`。在后续运行轮换相邻目录前先保存旧文件。该文件必须是有效的发现结果文档，大小不得超过 64 MiB，且任务必须与其捕获的发现结果匹配。回执始终将 `analysis.comparable` 设为 false，记录 `legacy-owner-unverified`，将选定结果全部标为无法得出结论，且不统计新增发现结果。该基线不会并入可信历史。路径、任务或保存的命令匹配时，仍需另行调查来源，确认仓库是否连续。本选项不适用于固定提交的 PR 比较或浏览器报告。
 
 <a id="review-architecture-drift-between-two-commits"></a>
 ## 审阅两个提交之间的架构漂移
@@ -381,13 +387,40 @@ node bin/archify.mjs code-analysis check "/path/to/project" --baseline analysis-
 | --- | --- |
 | `--fail-on error\|warning\|info\|never` | 未关闭发现结果达到该级别时失败（默认 `warning`）。 |
 | `--baseline file` | 已接受发现结果不会使运行失败，除非其代码变化。 |
-| `--out dir` | 写入 `raw-facts`、`module-graph`、`findings`、`review` 和 `overview` JSON。自动与该目录中上一份 `findings.json` 比较。 |
+| `--out dir` | 一起发布 `raw-facts`、`module-graph`、`findings`、`review` 和 `overview` JSON。自动与该目录上一次完整运行的 `findings.json` 比较。 |
 | `--compare findings.json` | 改为与指定的较早运行比较。 |
 | `--new-only` | 仅因相对于比较对象新增的发现结果失败，适合拉取请求门禁。没有上次运行可比较时，每条未关闭结果都视为新增，因此缺失比较产物不能通过门禁。 |
 | `--update-baseline [--reason text]` | 写入基线，而不执行门禁检查。 |
 | `--json` | 打印机器可读回执，代替摘要。 |
 
 退出码：`0` 通过，`1` 门禁失败，`2` 分析无法运行（诊断说明原因）。未使用 `--baseline` 的失败运行会提供将当前发现结果记录到 `analysis-baseline.json` 的命令，适用于首次运行或规则变严之后。如果基线或深入查看命令包含控制字符，摘要会指向 `--json` 回执中 `gate.adopt` 或 `investigation.drillDown` 下的精确命令。打印摘要以 `path:line` 和 ID 列出导致失败的发现结果、比较计数，以及过时基线条目。
+
+<a id="keep-the-pr-comparison-fixed-across-retries"></a>
+### PR 重试沿用固定的比较基线
+
+退出码为 `1` 的分析也可能发布报告。同一输出目录上的后续运行会将该报告用于自动比较。重试 PR 门禁时，显式传入原比较文件。
+
+从 PR 事件记录 base 和 head 提交。在 `BASE_TREE` 中检出两者的 merge base，在 `HEAD_TREE` 中检出所记录的 head。两条命令使用相同的 `ARCHIFY_CLI`（`bin/archify.mjs` 路径）、`ANALYSIS_LANGUAGE` 和 `ANALYSIS_CONFIG`（共享配置路径）。输出目录放在两个检出目录之外。
+
+为这对提交生成一次比较报告。
+
+```sh
+node "$ARCHIFY_CLI" code-analysis check "$BASE_TREE" \
+  --language "$ANALYSIS_LANGUAGE" --config "$ANALYSIS_CONFIG" \
+  --out "$BASE_OUT" --fail-on never --json
+```
+
+命令以 `0` 退出后，保存 `BASE_OUT/findings.json`、比较所用的提交 ID 和工具配置。每次尝试都恢复同一文件，使用新的 `ATTEMPT_OUT`。
+
+```sh
+mkdir -p "$ATTEMPT_OUT" || exit 2
+node "$ARCHIFY_CLI" code-analysis check "$HEAD_TREE" \
+  --language "$ANALYSIS_LANGUAGE" --config "$ANALYSIS_CONFIG" \
+  --compare "$BASE_OUT/findings.json" --new-only --fail-on warning \
+  --out "$ATTEMPT_OUT" --json > "$ATTEMPT_OUT/receipt.json"
+```
+
+步骤结束时保留 CLI 退出状态。退出码为 `0` 或 `1` 时保存该次尝试的报告与回执，发现结果阻断门禁时也一样。退出码为 `2` 时保存错误回执。传给 `--compare` 的文件缺失或无效时，退出码为 `2`。
 
 <a id="config-files"></a>
 ## 配置文件

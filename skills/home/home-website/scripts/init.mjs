@@ -29,6 +29,18 @@ const previousTemplates = new Map([
   ['site/templates/project-logs.mjs', '05d734759f98d8438104bf3e76654be3ee29e01075671c0771b38f985b8f22fb'],
 ]);
 
+const dashboardTemplates = new Map([
+  ['site/templates/pages.mjs','db02173515f7055dc8eb6f0d9fbd6d6275eb1145032e65611e4558eb641126c0'],
+  ['site/templates/ledger.mjs','c888afd7661ba620ead532b79ca26856e1b87f2b0d24f085b9af21db9f386b7b'],
+  ['site/public/home-assets/site.css','702403de016adfbd37425611b551f15a06fb4ee0bf72d7606f6c0d0e6585c9d8'],
+]);
+
+const comparisonTemplates = new Map([
+  ['scripts/inputs.mjs',['66b35105f259fafa18fcae009d1fe85c12608b4d2a2da286f06bcaca0609b450','6574f7558b7a83b746b0cd39040ce3737a66f402c4a57121895fddb3e6849791']],
+  ['scripts/render.mjs',['7b748f6f31ece9dad9af728e62c39d75b5288fd4e3db7b1fd3bafb426ec78830']],
+  ['site/templates/pages.mjs',['8cd03cc0ceb81f938ea238710278ca372e1bc46731aee3746a4cf04b345222cb']],
+]);
+
 const normalized = bytes => bytes.toString('utf8').replace(/\r\n/gu,'\n');
 
 function updatePristine(target, before, expected, mode) {
@@ -85,7 +97,7 @@ function initialize(home, title) {
           const before = fs.readFileSync(target);
           if (expected.equals(before) || previousTemplates.has(label) && normalized(expected) === normalized(before)) {
             existing.push(label);
-          } else if (previousTemplates.get(label) === createHash('sha256').update(normalized(before)).digest('hex')) {
+          } else if ([previousTemplates.get(label), dashboardTemplates.get(label), ...(comparisonTemplates.get(label) ?? [])].includes(createHash('sha256').update(normalized(before)).digest('hex'))) {
             updatePristine(target,before,expected,current.mode);
             updated.push(label);
           } else {

@@ -11,7 +11,7 @@ node .agents/skills/home-website/scripts/activate.mjs --home . --title "项目�
 `--title` 为新站命名，省略时使用 `HomeRepo`。未改过的 v0.1.49 默认配置升级时采用同一命名规则。用户改过的配置沿用当前标题和其他设置。已有 `website/changelogs/` 时可直接初始化，日志随工程保留。
 
 1. 有指定项目范围时，先在 `.agents/home/website/site.config.json` 设置 `projectIds`。首次需先生成配置时，可运行 `node .agents/skills/home-website/scripts/init.mjs --home . --title "项目进展"`，再编辑配置并激活。
-2. 激活补齐网站模板，并迁移展示范围内可从旧日志恢复且缺少新 JSON 的项目。它核对范围内各项目的 checkout 和 Git 节点，为缺失或有增量的项目生成冻结区间。
+2. 激活补齐网站模板，并迁移展示范围内可从旧日志恢复且缺少新 JSON 的项目。它核对有仓库登记或子模块关系的项目 checkout 和 Git 节点，为缺失或有增量的项目生成冻结区间。
 3. 回执为 `needs-analysis` 时，读取 `review`。激活 `home-project-changelog`，对每个可核实的 snapshot 调用 `evidence`，按日志方法核对提交和实际改动，整理候选并用 `apply` 保存。独立处理可完成的项目，保留不可路由或无法取证的具体原因。提交标题用来定位改动，任务需要 Git 证据。
 4. 重跑激活。缺少站点依赖时，激活在网站工程目录执行 `npm ci`，随后刷新。以 `built` 或 `unchanged` 回执核对公开项目、条目、统计与排除项。若配置范围仍有缺项，按实际回执报告。
 
@@ -38,21 +38,27 @@ npm --prefix .agents/home/website run preview
 | `title` | 站点标题 |
 | `base` | `/` 或部署前缀，例如 `/portfolio/` |
 | `scope` | 固定为 `all`，可省略 |
-| `projectIds` | 可选的登记 ID 数组，限制展示和补采范围。省略时按全部登记检查。 |
+| `projectIds` | 可选的稳定 ID 数组，限制展示和补采范围，也可点名仅有日志的项目。省略时检查登记项目和显式关联的子模块。 |
 | `publicGroups` | 允许公开的登记分组名称。省略时无公开分组。 |
-| `overrides` | 按登记 ID 设置显示名 `displayName`、简介 `summary`、公开 HTTPS 地址 `docsUrl` 或 `repoUrl`。可用 `hidden: true` 或 `showChangelog: false` 排除项目。 |
+| `overrides` | 按稳定 ID 设置备用显示名 `displayName`、简介 `summary`、公开 HTTPS 地址 `docsUrl` 或 `repoUrl`。可用 `hidden: true` 或 `showChangelog: false` 排除项目。 |
 
-目录、详情、日志、搜索和统计使用同一集合。项目须已登记、在展示范围内、未被排除且有成功的 JSON 源。零项基线仍是成功区间。已发布且仍在当前范围的项目若缺文件，刷新保留上一版制品并报告需恢复的项目。
+展示名依次取 `repos.json` 顶层的 `projectNames[id]`、站点备用 `displayName`、日志中的 `displayName` 和稳定 ID。修改首选名称由 `home-setup` 负责，然后执行 `site.mjs refresh`。读者可按首选名称或 ID 搜索。其他登记别名只用于 Home 的项目查询。
+
+目录、详情、日志、搜索和统计使用同一集合。展示项目须在配置范围内、未被排除且有成功的 JSON 源。零项基线仍是成功区间。已发布且仍在当前范围的项目若缺文件，刷新保留上一版制品并报告需恢复的项目。
 
 - 正式日志在 `.agents/home/website/changelogs/<repo-id>.json`。修改 `ledger.tasks` 的公开任务文字、历史 `legacy.entries` 或项目与区间 `notes` 后刷新，页面、搜索和公开 JSON 同步读取该文件。补采区间与修订任务证据由 `home-project-changelog` 负责。
 - `dist/data/catalog.json` 提供 `schemaVersion: 2`、全站统计、项目记录区间的提交数、最新已记录 HEAD 的累计提交数 `headCommits`，以及 `months` 和 `windows`。
 - 项目页的“项目日志 JSON”链接到 `dist/data/projects/<repo-id>.json`。公开区间提供日期、覆盖状态、统计、说明、`commitMonths` 及 `entries`。任务条目提供显示键、类别、模块、日期、正文和标记。历史条目的模块和日期可以是 `null`。源文件中的私有提交 OID、取证对象、无公开配置的 URL 和本机路径留在 Home。
 
+### 展示 Git 子模块
+
+在 `site.config.json` 的 `overrides` 中为子模块设置 `submoduleOf`（已登记父项目的 ID）。检出路径默认使用子模块 ID，目录不同时设置 `submodulePath`。例如 `"backend": {"submoduleOf":"platform","submodulePath":"modules/backend"}`。选择父项目会纳入显式配置的子模块；每个仓只计一次。父子详情页互相链接。离线刷新读取各自的 JSON，激活时按父仓 HEAD 的 Git 登记和已初始化的检出核对来源。独立存档要公开时将稳定 ID 加入 `projectIds`。没有 checkout 绑定的存档由激活回执 `storedOnly` 列出，直接使用已保存的日志。仅为存档设置名称不会将其加入网站。
+
 ## 时间线与统计
 
 首页显示公开项目数、任务数、区间提交数和近期每月 Git 提交。项目卡片显示仓库累计提交和记录的任务量。累计取最新成功节点的可达历史数，缺统计时显示未知。部分历史采集时，仓库累计提交可能大于记录区间提交。
 
-跨项目时间线和项目详情按任务完成提交的月份倒序显示明细。一个提交可以完成多个任务，也可能没有单列任何任务。可组合项目、月份、类别和关键词查找，关键词匹配模块与任务正文。普通筛选显示命中任务数，月度提交保留所示项目在当月的完整提交量。
+首页在同一张折线图中按月比较各项目的 Git 提交量，共用坐标轴，缺少数据的月份留空。图例标明项目，可展开查看准确数值。跨项目时间线和项目详情按任务完成提交的月份倒序显示明细，每行在正文前标明任务类别。一个提交可以完成多个任务，也可能没有单列任何任务。可组合项目、月份、类别和关键词查找，关键词匹配模块与任务正文。普通筛选显示命中任务数，月度提交保留所示项目在当月的完整提交量。
 
 缺少任务日期的历史区间单列“日期未记录”，并保留可核实的原区间和统计。全站采集窗口可从公开 JSON 的 `windows` 读取。首窗截至最早截止日，后续窗口从上一次截止日的次日开始。旧记录没有可核实的月份时，公开 `months` 中使用 `month: null`。
 

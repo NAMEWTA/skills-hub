@@ -2,7 +2,9 @@
 
 ## 输入与选择
 
-读取 Home 的 `.agents/home/repos.json`；当前新登记为 `formatVersion: 2`，继续读取旧 v1；完整写入校验归 `home-setup`。未知版本明确失败。精确 repo ID 优先于同名 alias，别名可同时命中多个项目，返回其 ID、用途和默认路径，让用户或已有上下文消解。分组必须显式请求，不将名称相似视为同组。
+读取 Home 的 `.agents/home/repos.json`；当前新登记为 `formatVersion: 2`，继续读取旧 v1；完整写入校验归 `home-setup`。未知版本明确失败。`--repo` 先精确匹配登记或日志的稳定 ID，再匹配 `projectNames` 中的首选名称及登记项 `aliases`。同一项目只返回一次，多个匹配返回 `ambiguous` 和候选 ID。显式 `--group` 只匹配登记分组。
+
+只有分仓 JSON 时，普通查询返回 `changelog_only`、稳定 ID 和日志路径，可直接查看历史。已配置 `submoduleOf` 的项目，根据父仓 HEAD 的 gitlink、`.gitmodules` 路径和本地初始化的 remote 核验子模块，返回 `resolved` 和实际 checkout。派遣、查询分支和补采 Git 均需要已核实的 checkout。
 
 本机覆盖只接受：
 

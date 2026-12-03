@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 用仓库内已捕获输出检查当前交付的状态图算法；不运行新的 TLC 求解。
+// 回放仓库内的 TLC 输出与 Lean 事实。
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -8,6 +8,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { pathToFileURL } from "node:url";
 import { readMaterials, queryMaterials, resolveMaterialPath } from "./materials-manifest.mjs";
+import { replayLeanCorpus } from "./check-lean-replay.mjs";
 
 const ROOT = path.dirname(import.meta.dirname);
 const PREFIX = "claude-code/skills/statechart/scripts/test/corpus/";
@@ -105,7 +106,8 @@ export async function main({ materialsRoot = ROOT, runtimeRoot = ROOT } = {}) {
       }
     }
     await Promise.all(Array.from({ length: Math.min(4, cases.length) }, worker));
-    console.log(JSON.stringify({ kind: "captured-output replay", new_tlc_run: false, cases: results.length, passed: results.length, results }, null, 2));
+    const lean = await replayLeanCorpus({ materialsRoot, runtimeRoot });
+    console.log(JSON.stringify({ kind: "captured-output replay", new_tlc_run: false, cases: results.length, passed: results.length, results, lean }, null, 2));
     return 0;
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
 }

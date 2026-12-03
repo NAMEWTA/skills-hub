@@ -1,4 +1,0 @@
-interface:
-  display_name: "Clash TUN 防直连"
-  short_description: "配置和排查 Linux 的 Clash TUN 公网出口，保留内网直连和节点选择"
-  default_prompt: "使用 $system-clash-tun-egress 检查这台 Linux 主机的 Clash TUN 出口，定位应用连通故障，并验证内网 SSH 和公网防直连。"

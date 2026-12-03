@@ -53,16 +53,23 @@ export async function activate(home, title) {
     for (const name of converted.unpaired) blocked.push({id:name.slice(0,-3),message:'旧日志缺少成功游标，请先核实旧原件。'});
     if (converted.projects.length) selection = nodeJson(site,['sources'],website);
   }
-  if (selection.eligible.length) {
-    const {readRegistry,readLocalPaths,routeRepo} = await sibling('home-route','route.mjs');
+  const storedOnly = selection.eligible.filter(project => project.sourceOnly && project.status === 'saved').map(project => project.id);
+  for (const project of selection.eligible.filter(project => project.sourceOnly && project.status === 'missing')) {
+    blocked.push({id:project.id, message:'项目没有已保存的日志。要采集 Git，请先登记仓库或声明其子模块路径。'});
+  }
+  const routed = selection.eligible.filter(project => !project.sourceOnly);
+  if (routed.length) {
+    const {readRegistry,readLocalPaths,routeRepo,routeSubmodule} = await sibling('home-route','route.mjs');
     const {freeze,snapshot} = await sibling('home-project-changelog','changelog.mjs');
     const registry = readRegistry(root), localPaths = readLocalPaths(root,registry);
     const byId = new Map(registry.repos.map(repo=>[repo.id,repo]));
     let work;
-    for (const {id} of selection.eligible) {
+    for (const {id,parent,submodulePath} of routed) {
       if (blocked.some(item=>item.id === id)) continue;
       try {
-        const route = routeRepo(root,byId.get(id),{localPaths,branchOnly:true});
+        const route = parent
+          ? routeSubmodule(root,registry,id,{parent,submodulePath},{localPaths,branchOnly:true})
+          : routeRepo(root,byId.get(id),{localPaths,branchOnly:true});
         const plan = snapshot(root,freeze(root,route));
         if (plan.status === 'no-changes') { checked.push(id); continue; }
         if (plan.status !== 'ready') throw Error('未知 Git 取证状态 '+plan.status);
@@ -73,10 +80,10 @@ export async function activate(home, title) {
       } catch (error) { blocked.push({id,message:error.message}); }
     }
   }
-  if (review.length || blocked.length) return {status:review.length?'needs-analysis':'blocked',website,checked,review,blocked,
+  if (review.length || blocked.length) return {status:review.length?'needs-analysis':'blocked',website,checked,storedOnly,review,blocked,
     next:'按 home-project-changelog 的 evidence 与 apply 核对、保存各冻结区间，然后重跑 activate。'};
   ensureBuildDependencies(website);
-  return {...nodeJson(site,['refresh'],website), website, checked, blocked};
+  return {...nodeJson(site,['refresh'],website), website, checked, storedOnly, blocked};
 }
 
 function isDirectInvocation() {

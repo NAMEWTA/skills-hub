@@ -18,7 +18,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 | --- | --- | --- |
 | `npm run check` | 入口预算、包结构、本地链接、持久化路径与来源清单 | 本地源码 |
 | `npm run check:full` | 上述内容、递归发现的 Node 隔离测试、有限状态示例与真实故障注入 | 已安装依赖、Git |
-| `npm run check:statechart` | 已捕获 TLC 输出的解析、投影、规则和反例回放 | 本地材料夹具；不需新运行 TLC |
+| `npm run check:statechart` | TLC 输出和 Lean 事实的固定捕获回放 | 本地材料夹具，无需启动 Java、TLC 或 Lean |
 | `npm run check:package` | 实际 npm tarball 的清单、完整性、消费端命令、安装和重复安装 | npm 及包依赖可取得 |
 | `npm run check:upstream` | 已安装 Archify 的 doctor、中文 locale 图表和完整 finalize | 可启动的 Chrome/Chromium |
 | `node scripts/check-skill-quality.mjs --report` | 每个自有技能入口的行数和非空白 Unicode 字符 | 本地源码 |
@@ -37,9 +37,11 @@ npm ci --ignore-scripts --no-audit --no-fund
 
 完整检查递归发现 `tests/` 下的 `.test.mjs` 和 `.test.js`，在隔离位置验证安装选择、冲突、备份、失败恢复、命令接口和工具边界。有限状态示例实际修改临时副本、捕获反例后恢复，结论只覆盖示例声明的状态和不变量。
 
-状态图回放先从父清单固定的 statechart corpus 复制全部夹具到临时目录，调用本项目状态图工具。有 `view.mjs` 的用例会通过 `--view` 加载该投影配置；适配器提供已经捕获的输出，不启动真实 Java/TLC。此明确维护入口不扩展为执行任意材料脚本。
+状态图回放按 pstack 材料子清单从两个固定语料目录复制夹具到临时目录，调用本项目状态图工具。TLC 的 33 组捕获使用适配器提供既有输出，核对退出码、规则顺序、图边、状态标记和反例。已登记的 `view.mjs` 通过 `--view` 加载，沿用固定夹具的投影配置。
 
-回放逐项检查全部捕获用例，包括退出码、规则顺序、图、状态标记和反例。最多并行 4 项，每项 Windows 上限 120 秒，其他平台 45 秒。日志记录用例开始、完成耗时，异常包含用例、耗时、上限及原始错误。超时不会跳过断言，也不把捕获输出回放视为新的 TLC 求解。
+TLC 最多并行 4 项，每项 Windows 上限 120 秒，其他平台 45 秒。日志记录用例开始、完成耗时，异常包含用例、耗时、上限及原始错误。超时会使回放失败。
+
+Lean 的 10 组捕获只复制 `facts.json`、退出码、报告和预期图。回放核对文件摘要、事实版本、定理、完整公理、证明目标、疑点路径和图的结构。图的结构检查包含形状、边和信任类别，中文标签和配色可以独立维护。Lean 回放不加载来源的项目代码、测试脚本或视图。汇总分别报告 TLC 与 Lean 的结果。两者只验证捕获数据到报告和图的处理，新的 TLC 求解、Lean 定理 elaboration 与 SVG 渲染各需通过实际入口验收。
 
 npm 包检查先实际打包，再在临时消费者中解析依赖并运行包内命令，按字节核对所选资源和法律文件。它验证发布制品的安装能力，不证明 npm 已公开这个版本。
 

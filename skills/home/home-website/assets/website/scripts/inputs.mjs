@@ -57,13 +57,15 @@ function config(value) {
   const byId = new Map();
   for (const [id, item] of Object.entries(overrides)) {
     if (!projectId(id)) throw Error('overrides 使用登记项目 ID。');
-    checkKeys(item, ['hidden','showChangelog','displayName','summary','docsUrl','repoUrl'], id);
+    checkKeys(item, ['hidden','showChangelog','displayName','summary','docsUrl','repoUrl','submoduleOf','submodulePath'], id);
     for (const key of ['hidden','showChangelog']) {
       if (Object.hasOwn(item,key) && typeof item[key] !== 'boolean') throw Error(id+' 的 '+key+' 应为布尔值。');
     }
     for (const key of ['displayName','summary']) {
       if (Object.hasOwn(item,key) && !line(item[key])) throw Error(id+' 的 '+key+' 应为单行文字。');
     }
+    if (item.submoduleOf !== undefined && (!projectId(item.submoduleOf) || item.submoduleOf === id)) throw Error(id+' 的父项目 ID 无效。');
+    if (item.submodulePath !== undefined && (!item.submoduleOf || !line(item.submodulePath) || !item.submodulePath.split('/').every(part => /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/u.test(part)))) throw Error(id+' 的子模块相对路径无效。');
     byId.set(id, {...item, ...(item.docsUrl !== undefined ? {docsUrl:https(item.docsUrl)} : {}), ...(item.repoUrl !== undefined ? {repoUrl:https(item.repoUrl)} : {})});
   }
   return {title, base, projectIds:projectIds === undefined ? null : new Set(projectIds), publicGroups, byId};
@@ -194,7 +196,11 @@ export function inputs(website, {checkOnly = false} = {}) {
     try { return JSON.parse(decode(bytes)); } catch { throw Error(name+' 无法读取为 UTF-8 JSON。'); }
   };
   const settings = config(parse(take(path.join(website,'site.config.json'),true),'site.config.json'));
-  const registered = records(parse(take(path.join(home,'repos.json'),true),'repos.json'));
+  const registry = parse(take(path.join(home,'repos.json'),true),'repos.json');
+  const registered = records(registry);
+  if (registry.projectNames !== undefined && (!plain(registry.projectNames) || Object.entries(registry.projectNames)
+    .some(([id, name]) => !/^[a-z0-9][a-z0-9-]*$/u.test(id) || !line(name) || name.trim() !== name))) throw Error('repos.json 的 projectNames 需要稳定 ID 与单行首选名称。');
+  const names = new Map(Object.entries(registry.projectNames ?? {}));
   const logs = path.join(website,'changelogs');
   directory(logs);
   const warnings = [], excluded = [], eligible = [], needsGeneration = [];
@@ -204,9 +210,22 @@ export function inputs(website, {checkOnly = false} = {}) {
   ]).filter(value => typeof value === 'string' && value.length >= 3))].sort((a,b) => b.length-a.length);
   const text = value => publicText(value, privateValues);
   const projects = [];
-  for (const repo of registered) {
+  const registeredIds = new Set(registered.map(repo => repo.id));
+  const candidates = [...registered];
+  for (const [id, item] of settings.byId) {
+    if (!item.submoduleOf) continue;
+    if (!registeredIds.has(item.submoduleOf) || settings.byId.get(item.submoduleOf)?.submoduleOf) throw Error(id+' 需要已登记的顶层父项目。');
+    if (!registeredIds.has(id)) candidates.push({id,purpose:item.summary ?? item.submoduleOf+' 的 Git 子模块'});
+  }
+  for (const id of settings.projectIds ?? []) {
+    if (!registeredIds.has(id) && !settings.byId.get(id)?.submoduleOf) candidates.push({id,purpose:'',sourceOnly:true});
+  }
+  for (const repo of candidates) {
     const {id} = repo;
-    if (settings.projectIds && !settings.projectIds.has(id)) { excluded.push({id,reason:'outside-scope'}); continue; }
+    const parent = settings.byId.get(id)?.submoduleOf;
+    const parentSettings = settings.byId.get(parent);
+    if (parentSettings?.hidden || parentSettings?.showChangelog === false) { excluded.push({id,reason:'parent-hidden'}); continue; }
+    if (settings.projectIds && !settings.projectIds.has(id) && !settings.projectIds.has(parent)) { excluded.push({id,reason:'outside-scope'}); continue; }
     const override = settings.byId.get(id) ?? {};
     if (override.hidden) { excluded.push({id,reason:'hidden'}); continue; }
     if (override.showChangelog === false) { excluded.push({id,reason:'changelog-disabled'}); continue; }
@@ -215,7 +234,7 @@ export function inputs(website, {checkOnly = false} = {}) {
     const bytes = take(path.join(logs,filename));
     const saved = bytes && readProject(id,parse(bytes,filename));
     const status = saved ? 'saved' : 'missing';
-    eligible.push({id,source,status});
+    eligible.push({id,source,status,...(repo.sourceOnly && {sourceOnly:true}),...(parent && {parent,submodulePath:override.submodulePath ?? id})});
     if (status !== 'saved') {
       needsGeneration.push({id,source,reason:status});
       excluded.push({id,reason:'no-changelog'});
@@ -226,7 +245,7 @@ export function inputs(website, {checkOnly = false} = {}) {
     if (saved.ranges.some(range => range.legacy)) warnings.push(id+' 含缺少任务证据的历史区间，保留原统计。');
     const index = projects.length;
     projects.push({
-      id, name:text(override.displayName ?? saved.displayName ?? id),purpose:text(override.summary ?? repo.purpose),
+      id, parent, name:text(names.get(id) ?? override.displayName ?? saved.displayName ?? id),purpose:text(override.summary ?? repo.purpose),
       groups:(repo.groups ?? []).filter(group => settings.publicGroups.includes(group)).map(text),
       color:colors[index % colors.length],mark:marks[index % marks.length],repoUrl:override.repoUrl,docsUrl:override.docsUrl,
       periods,stats:statistics(periods),headCommits:saved.ranges.at(-1).stats.totalCommitCountAtHead,

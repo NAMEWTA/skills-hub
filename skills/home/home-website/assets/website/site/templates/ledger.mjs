@@ -10,7 +10,7 @@ function row(root, project, {period, index}) {
   ];
   const url = root + logPath(project) + (item ? '#' + itemId(period, index) : '#range-' + period.key);
   return `<li class="ledger-entry" data-kind="${esc(category)}"${item ? ' data-entry' : ''} data-search="${esc([category, meta?.area, meta?.date, ...(markers ?? [])].filter(Boolean).join(' '))}">
-    <a class="change-cell" href="${esc(url)}">${esc(text)}</a></li>`;
+    ${item ? `<span class="task-category">${esc(category)}</span>` : ''}<a class="change-cell" href="${esc(url)}">${esc(text)}</a></li>`;
 }
 
 function ledgerStats({changes, commits, byCategory}) {

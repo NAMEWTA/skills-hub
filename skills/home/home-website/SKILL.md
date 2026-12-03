@@ -10,12 +10,14 @@ description: 创建、刷新、预览或部署 Home 的多项目静态展示站�
 | 要做的事 | 入口 |
 | --- | --- |
 | 首次启用、显式激活或初始化时选用网站 | 运行 `node .agents/skills/home-website/scripts/activate.mjs --home .`，按回执补采缺失日志和增量，再重跑至成功构建。可用 `--title` 为新站命名。 |
-| 已有日志或展示配置变更 | 在 Home 根运行 `node .agents/home/website/scripts/site.mjs refresh`。 |
+| 已有日志、项目首选名称或展示配置变更 | 在 Home 根运行 `node .agents/home/website/scripts/site.mjs refresh`。 |
 | 浏览已构建的网站 | 双击 `dist/index.html`，或运行 `npm --prefix .agents/home/website run preview` 打开输出的 HTTP 地址。 |
 | 上次构建中断或启动失败 | 按[修复本地刷新](references/website.md#修复本地刷新)核对进程并恢复。 |
 | 发布到指定目标 | 部署已验证的 `dist/`，按托管目标回读线上版本。 |
 
 激活回执为 `needs-analysis` 时，按 `review` 中的冻结区间调用 `home-project-changelog` 取证、整理并保存。所有可补采项目处理后重跑激活。同一节点复用已有日志。配置了明确项目范围时，补采和展示均采用该范围。
+
+站点从 `repos.json` 的 `projectNames` 读取首选名称，目录、趋势图、日志和搜索共用该名称。发布范围按稳定 ID 配置。仅有日志的项目可用 `projectIds` 显式纳入。
 
 每仓的 `.agents/home/website/changelogs/<repo-id>.json` 保存成功区间、任务与提交统计。编辑该文件的展示文字和补记可直接重建。网站链接提供从源文件导出的[公开 JSON](references/website.md#公开字段与数据来源)。
 

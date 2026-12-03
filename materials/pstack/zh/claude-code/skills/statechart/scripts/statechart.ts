@@ -5,23 +5,26 @@ import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { killGroup } from "./kill.ts";
+import { shortName } from "./lean/ir.ts";
 import { messageOf } from "./run.ts";
 
 const USAGE = `用法：statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
+       statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]
 
-使用 TLC 检查 SPEC.tla，并把状态图绘制为 Mermaid。超过 500 个状态时，只绘制
-通向违规规则的路径；没有违规规则时，不生成 chart.mmd。
-  --config FILE  TLC 配置。默认为规格旁的 SPEC.cfg。
-  --view FILE    导出 state(vars) 的模块，还可导出 step(action, from, to)、
-                 group(vars)、colors 和 title。state() 返回字符串时生成平面图，
-                 数组生成父状态，对象生成并行区域。默认显示各状态的值。
+使用 TLC 检查 SPEC.tla 并将其状态图绘制为 Mermaid，或详解 FILE.lean 并将 THEOREM
+的引理依赖图和证明树编译为 Mermaid 流程图。
+  --config FILE  TLC 配置，仅适用于 TLA+。默认为规格旁的 SPEC.cfg。
+  --view FILE    提供易懂英文标签、标题和分组的模块。
+                 TLA+ 导出：state(vars)、step(action, from, to)、group(vars)、colors、title。
+                 state() 返回字符串画平面图，返回数组画父状态，返回对象画并行区域。
                  colors 为每个分组指定 blue、orange、purple、yellow、teal、tan 或 pink。
-  --out DIR      写入 report.md、chart.mmd、tlc.out，以及每个违规时序属性和
-                 图中未显示的违规规则的 tlc-RULE.out。目录必须新建或为空。
-                 默认为 SPEC-chart。
-退出码对应原样配置的 TLC 结果：全部规则成立为 0，规则被违反为 1，TLC 错误、
-信号终止检查或命令无法运行为 2。SIGINT 和 SIGTERM 分别返回 130 和 143。
-只有退出码 0 和 1 会写出结果。`;
+                 Lean 导出：title、lemma(info)、group(info)、branch(info)、caseLabel(tag, info)。
+  --tactics      在证明树方框中显示原始 Lean tactic 行，仅适用于 Lean。
+  --out DIR      输出目录，必须是新建或空目录。
+                 TLA+ 默认为 SPEC-chart。Lean 默认为 FILE.lean 旁的 <short-theorem>-proof。
+退出码：规则全部成立或证明通过时为 0；违反规则或证明审计有发现时为 1
+（sorry、错误、尚未解决的目标、原生计算或非标准公理）；工具或检查错误为 2；
+因 SIGINT 或 SIGTERM 终止分别为 130、143。只有 0 和 1 会写出结果。`;
 
 let stop: NodeJS.Signals | undefined;
 const stopped = new Promise<void>((resolve) => {
@@ -32,16 +35,62 @@ const stopped = new Promise<void>((resolve) => {
     });
 });
 
-let flags;
-let specFile;
+type ParsedCommand =
+  | {
+      mode: "tla";
+      specFile: string;
+      configFile: string;
+      viewFile: string | undefined;
+      out: string;
+    }
+  | {
+      mode: "lean";
+      leanFile: string;
+      theorem: string;
+      viewFile: string | undefined;
+      tactics: boolean;
+      out: string;
+    };
+
+const sanitizeDirName = (name: string) => name.replace(/[^A-Za-z0-9._-]+/g, "_");
+
+let command: ParsedCommand;
 try {
   const args = parseArgs({
     allowPositionals: true,
-    options: { config: { type: "string" }, view: { type: "string" }, out: { type: "string" } },
+    options: {
+      config: { type: "string" },
+      view: { type: "string" },
+      out: { type: "string" },
+      tactics: { type: "boolean" },
+    },
   });
-  flags = args.values;
-  [specFile] = args.positionals;
-  if (args.positionals.length !== 1) throw new Error("Give one SPEC.tla.");
+  const flags = args.values;
+  const first = args.positionals[0];
+  const isLean = first !== undefined && first.endsWith(".lean");
+  if (isLean) {
+    if (flags.config !== undefined) throw new Error("--config applies only to TLA+ specs.");
+    if (args.positionals.length !== 2) throw new Error("Give FILE.lean and THEOREM.");
+    const [leanFile, theorem] = args.positionals;
+    const out =
+      flags.out ??
+      path.join(path.dirname(leanFile), `${sanitizeDirName(shortName(theorem))}-proof`);
+    command = {
+      mode: "lean",
+      leanFile,
+      theorem,
+      viewFile: flags.view,
+      tactics: flags.tactics === true,
+      out,
+    };
+  } else {
+    if (flags.tactics === true) throw new Error("--tactics applies only to Lean files.");
+    if (args.positionals.length !== 1) throw new Error("Give one SPEC.tla.");
+    const [specFile] = args.positionals;
+    const configFile = flags.config ?? specFile.replace(/\.tla$/, ".cfg");
+    const out = flags.out ?? specFile.replace(/\.tla$/, "-chart");
+    command = { mode: "tla", specFile, configFile, viewFile: flags.view, out };
+  }
 } catch (error) {
   console.error(`${messageOf(error)}\n\n${USAGE}`);
   process.exit(2);
@@ -51,10 +100,18 @@ const codeOf = (error: unknown) =>
   error instanceof Error && "code" in error ? error.code : undefined;
 
 try {
-  const configFile = flags.config ?? specFile.replace(/\.tla$/, ".cfg");
-  if (!fs.existsSync(configFile))
-    throw new Error(`Cannot find the TLC config ${configFile}. Pass --config FILE.`);
-  const out = flags.out ?? specFile.replace(/\.tla$/, "-chart");
+  if (command.mode === "tla" && !fs.existsSync(command.configFile))
+    throw new Error(`Cannot find the TLC config ${command.configFile}. Pass --config FILE.`);
+  if (
+    command.mode === "lean" &&
+    !process.env.STATECHART_LEAN_REPLAY &&
+    !fs.existsSync(command.leanFile)
+  )
+    throw new Error(`Cannot find Lean file ${command.leanFile}.`);
+  if (command.mode === "lean" && command.viewFile && !fs.existsSync(command.viewFile))
+    throw new Error(`Cannot find the view file ${command.viewFile}.`);
+
+  const { out } = command;
   let entries: string[] = [];
   let dest: string;
   try {
@@ -98,16 +155,26 @@ try {
           "--allow-env",
         ]
       : process.execArgv;
+    const workerArgs =
+      command.mode === "lean"
+        ? [
+            "lean",
+            stage,
+            command.leanFile,
+            command.theorem,
+            command.tactics ? "1" : "0",
+            ...(command.viewFile ? [command.viewFile] : []),
+          ]
+        : [
+            "tla",
+            stage,
+            command.specFile,
+            command.configFile,
+            ...(command.viewFile ? [command.viewFile] : []),
+          ];
     const worker = spawn(
       process.execPath,
-      [
-        ...runtime,
-        path.join(import.meta.dirname, "worker.ts"),
-        stage,
-        specFile,
-        configFile,
-        ...(flags.view ? [flags.view] : []),
-      ],
+      [...runtime, path.join(import.meta.dirname, "worker.ts"), ...workerArgs],
       {
         detached: true,
         stdio: ["ignore", "inherit", "inherit"],

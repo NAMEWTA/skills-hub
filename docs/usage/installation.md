@@ -59,7 +59,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `install --domain dev system` | 安装所列领域的全部技能 |
 | `install --domain home` | 安装完整 Home 技能域，建立同仓入口与 Home 最小导航 |
 | `install --domain upstream-skills` | 安装全部独立上游中文技能 |
-| `install --skill dev-spec system-proxy zh-archify` | 按完整安装名选择，允许跨组混选 |
+| `install --skill dev-spec system-clash-proxy-config zh-archify` | 按完整安装名选择，允许跨组混选 |
 | `install --domain system --skill dev-learn` | 领域与技能选择取并集并去重 |
 | `install --all` | 安装两个运行根中的全部技能 |
 | `install … --dry-run` | 检查选择、目标及冲突，显示计划，零写入 |
@@ -194,6 +194,8 @@ node /path/to/skills-hub/install.mjs install --skill dev-status dev-status-video
 
 整组安装使用 `--domain dev`，可同时更新开发阶段和帮助入口。已有状态简报、发布记录与偏好证据保留原路径。已直接调用旧 `watch-pr` 路径的本地命令更新为 `.agents/skills/dev-pr/scripts/local-tools/watch-pr/watch-pr.mjs`。
 
+已安装 `dev-statechart` 的项目用原安装名重新激活，如 `npx @namewta/skills-hub@latest install --skill dev-statechart`。同一个入口接收 TLA+ 模型及配置，或可信 Lean 文件及目标定理。按已安装技能的运行时说明准备对应工具链。
+
 ## 开发交接入口迁移
 
 使用旧版 `dev-workflow` 的项目，一起更新调用者并安装负责交接的技能：
@@ -223,6 +225,16 @@ npx @namewta/skills-hub@latest install --skill dev-build dev-prototype
 使用过 `dev-figma-design` 的项目，改用 `dev-ui-design`。先核对旧目录中的自行修改，把需要保留的偏好与当前资源对照处理；再将旧目录移到技能扫描范围外的备份位置，安装或更新 `dev-ui-design`。
 
 只在 `.agents/skills/` 内改名仍可能让宿主发现旧入口。安装器不自动删除退役或未选中的技能，项目设计记录也不因入口合并而移动。
+
+## Clash 订阅与整机出口入口迁移
+
+`system-proxy`、`system-clash-tun-egress` 和 `system-config` 已合并。从包含新入口的源码树，在要使用技能的项目目录运行：
+
+```sh
+node /path/to/skills-hub/install.mjs install --skill system-clash-proxy-config
+```
+
+核对新包内的订阅脚本、平台方法及会话工具，按需将旧包内自行添加的白名单或节点条件迁入新覆写。按下节流程将三个旧技能移出宿主扫描目录。安装只写入项目技能和安装入口；实际订阅、主机网络和地区设置在要求激活时配置。 [新技能入口](../../skills/system/system-clash-proxy-config/SKILL.md)
 
 ## 恢复与卸载
 

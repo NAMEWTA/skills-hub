@@ -1,6 +1,6 @@
 ---
 name: home-workflow
-description: 从 Home 向一个或多个已登记项目派发工作、查询项目内部资料、接续已派任务或验收交付。用于「去项目 A 完成这件事」「继续上次派给 A 的任务」或协调多个项目的依赖与交付。查询已派任务的进度用 home-tasks，专项联合验收用 home-integrate。
+description: 从 Home 向已登记项目派发工作、查询项目内部资料、接续任务或验收交付。用于「去项目 A 查一下」「让项目 A 修改」「继续上次派给 A 的任务」和跨项目协作。每次激活必须先读实际 Home 的 .agents/home/AGENTS.md 和已安装的 home-route 入口。涉及项目调查、修改、派发或续办时，必须先用 home-route 核对目标。查询已派任务进度用 home-tasks，专项联合验收用 home-integrate。
 ---
 
 # Home 任务协调
@@ -9,7 +9,9 @@ description: 从 Home 向一个或多个已登记项目派发工作、查询项�
 
 已授权的项目变更日志可由当前执行者按项目规则读取冻结区间的 Git 证据。由 `home-project-changelog` 负责正式日志和游标。
 
-主入口已在当前上下文读取且 Home 根和版本相同时可复用；新会话、压缩后缺失、入口更新或换根时重读。入口读不到先核对根、路径和安装状态，再调用可用的 `home-doctor`；未装该技能仍可做最小只读检查，继续不依赖缺项的工作。
+## 激活后的必读入口
+
+每次激活先确定实际 Home 根，读取该根下的 `.agents/home/AGENTS.md`，再读取该 Home 已安装的 `home-route` 入口。这两项读取完成后再按意图分流。入口缺失或不可读时，指出具体路径或缺少的技能。可用时调用 `home-doctor` 诊断，也可先做最小只读检查。继续处理不依赖该入口的工作。
 
 ## 按意图选择方法
 
@@ -30,9 +32,9 @@ description: 从 Home 向一个或多个已登记项目派发工作、查询项�
 
 ## 执行
 
-1. 确定实际 Home 根，从 `./.agents/home/AGENTS.md` 读取用户约定和资料指针。按当前已安装技能的入口选择方法，再结合本次目标、范围和完成条件打开对应资料。读取失败交 `home-doctor` 核对 Home 根及安装状态。需要 Home 项目背景或长期决定时用 `home-knowledge` 按 repo ID 或主题查询。
+1. 按 Home 入口中的用户约定、本次目标、范围和完成条件选择方法并打开对应资料。需要 Home 项目背景或长期决定时用 `home-knowledge` 按 repo ID 或主题查询。
 2. 复合任务只补真实缺口，按上表调用；始终沿用同一目标和证据。缺少登记或配置时让 `home-setup` 处理有关分支，不重新做全套初始化。
-3. 向登记项目派发工作或查询项目内部资料时，读取[项目任务与多级自治](references/delegation.md)。用 `home-route` 核对 checkout，从 Home 偏好选定派遣方式和 team，按目标 repo ID 核对 CLI、模型和推理参数。
+3. 调查、修改、派发或续办具体项目的任务前，调用 `home-route` 核对每个目标的 repo ID、实际 checkout 和 Git 身份。用户给出路径时也要核对，续办时核对原任务绑定的 checkout。目标解析失败、有歧义或身份冲突时暂停该目标，并继续可独立推进的工作。路由通过后，按[项目任务与多级自治](references/delegation.md)选派遣方式和 team，按目标 repo ID 核对 CLI、模型和推理参数。
 4. 按[协调与接续](references/coordination.md)使用 `home-tasks` 管理主题、派发、回执和项目占用。核对发送前的占用与依赖后，调用选定入口。尚未能派发的工作先记录为待派。需要新派发而缺 `home-tasks` 时说明缺项。恢复既有会话时查原方法。
 5. 收到交付后核对任务范围、绑定版本、实际读取的项目上下文和验证边界；必要时交原负责人修订。项目自报完成不代替 owner 验收。跨项目组合结论交 `home-integrate`。
 6. 按任务价值和用户约定调用 `home-history` 保存实际事件、`home-knowledge` 提炼仍有效结论。允许没有值得记录的内容；history 不改当前派遣状态，知识推断不改执行默认。

@@ -8,7 +8,7 @@ import { createSkillTree, createTreePager, renderTreePage, fitTreeText, treeSele
 
 const skills = [
   ...Array.from({ length: 41 }, (_, index) => ({ domain: 'dev', name: `dev-item-${index + 1}`, description: '中文用途😀，用于分析与验证。'.repeat(20) })),
-  { domain: 'system', name: 'system-proxy', description: '网络代理' },
+  { domain: 'system', name: 'system-clash-proxy-config', description: '网络代理' },
 ];
 
 function fixture(size) {
@@ -39,7 +39,7 @@ test('shows collapsed domains first and pages 20 skills within the expanded doma
   pager.move(1); pager.toggleExpanded();
   assert.equal(pager.view().page, 0);
   assert.equal(pager.view().expanded, '@domain:system');
-  assert.deepEqual(pager.view().children.map(node => node.value), ['system-proxy']);
+  assert.deepEqual(pager.view().children.map(node => node.value), ['system-clash-proxy-config']);
   pager.move(1); pager.toggleExpanded();
   assert.equal(pager.view().rows[pager.view().cursor].value, '@domain:system');
   assert.equal(pager.view().expanded, undefined);
@@ -154,6 +154,6 @@ test('real keys reach system from collapsed tree, paginate and preserve selectio
   for (const key of [down, down, '\t', down, ' ', '\t', up, '\t', '\x1b[C', ' ', '\r']) {
     input.write(key); await new Promise(resolve => setTimeout(resolve, 10));
   }
-  assert.deepEqual(await answer, ['dev-item-1', 'dev-item-9', 'system-proxy']);
+  assert.deepEqual(await answer, ['dev-item-1', 'dev-item-9', 'system-clash-proxy-config']);
   assert.ok(rendered.includes('第 2/6 页'));
 });

@@ -261,11 +261,15 @@ export function main(argv = process.argv.slice(2)) {
       case 'apply': result = apply(values.home, json(values.snapshot), values.candidate ? json(values.candidate) : undefined); break;
       case 'reopen': result = reopen(values.home, json(values.route), values.range); break;
       case 'revise': result = revise(values.home, json(values.snapshot), json(values.candidate)); break;
-      case 'recover': result = openStore(values.home).recover(values.repo); break;
+      case 'recover': {
+        const store = openStore(values.home);
+        result = store.recover(store.resolveId(values.repo));
+        break;
+      }
       case 'show': {
         const store = openStore(values.home);
         if (values.repo === undefined) { result = { projects: store.list() }; break; }
-        const bytes = store.show(values.repo);
+        const bytes = store.show(store.resolveId(values.repo));
         requireThat(bytes !== null, 'PROJECT_MISSING', '未找到此项目的 JSON。');
         process.stdout.write(bytes);
         return 0;

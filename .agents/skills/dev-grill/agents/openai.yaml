@@ -1,0 +1,4 @@
+interface:
+  display_name: "决策访谈"
+  short_description: "逐轮保存产品取舍、用户答复和理由"
+  default_prompt: "请使用 $dev-grill 先查事实，按依赖逐轮提问，将问题、答复、理由和更正保存到 decisions.md 或对应的决策地图问题。"

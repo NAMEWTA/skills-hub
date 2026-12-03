@@ -83,10 +83,16 @@ function readJson(filename, optional = false) {
   catch (error) { fail('INVALID_JSON', `${filename} 无法读取为 JSON（${error.code || '语法错误'}）。`); }
 }
 
-export function readRegistry(homeRoot) {
+export function readRegistry(homeRoot, { optional = false } = {}) {
   homeRoot = homePath(homeRoot);
-  const value = readJson(path.join(homeRoot, '.agents/home/repos.json'));
+  const value = readJson(path.join(homeRoot, '.agents/home/repos.json'), optional);
+  if (value === undefined) return { formatVersion: 2, repos: [] };
   if (![1, 2].includes(value?.formatVersion) || !Array.isArray(value.repos)) fail('REGISTRY_VERSION', '只读取 formatVersion: 1 或 2 的 repos 数组；未知版本不猜测迁移。');
+  const names = value.projectNames;
+  if (names !== undefined && (!names || typeof names !== 'object' || Array.isArray(names) ||
+    Object.entries(names).some(([id, name]) => !/^[a-z0-9][a-z0-9-]*$/u.test(id) || !text(name) || name.trim() !== name))) {
+    fail('INVALID_REGISTRY', 'repos.json 的 projectNames 需要稳定 ID 与单行首选名称。');
+  }
   const ids = new Set();
   for (const repo of value.repos) {
     if (!repo || !/^[a-z0-9][a-z0-9-]*$/u.test(repo.id || '') || ids.has(repo.id) || !text(repo.localPath)) {
@@ -138,11 +144,41 @@ export function readLocalPaths(homeRoot, registry) {
   return value.paths;
 }
 
-export function selectRepos(registry, query, { group = false } = {}) {
+function trackedProjects(homeRoot, registry, query) {
+  const registered = new Set(registry.repos.map(repo => repo.id));
+  const ids = new Set(Object.entries(registry.projectNames ?? {})
+    .filter(([id, name]) => name === query && !registered.has(id)).map(([id]) => id));
+  if (/^[a-z0-9][a-z0-9-]*$/u.test(query) && !registered.has(query)) ids.add(query);
+  if (!ids.size) return [];
+  const website = path.join(homeRoot, '.agents/home/website');
+  const logs = path.join(website, 'changelogs');
+  function hasDirectory(directory) {
+    const entry = fs.lstatSync(directory, { throwIfNoEntry: false });
+    if (entry && !entry.isDirectory()) fail('UNSAFE_FILE', '项目日志须位于 Home 内的普通目录。');
+    return Boolean(entry);
+  }
+  if (!hasDirectory(website)) return [];
+  const hasLogs = hasDirectory(logs);
+  const site = readJson(path.join(website, 'site.config.json'), true);
+  const projects = [];
+  for (const id of ids) {
+    const entry = hasLogs && fs.lstatSync(path.join(logs, id + '.json'), {throwIfNoEntry:false});
+    if (entry && !entry.isFile()) fail('UNSAFE_FILE', '项目日志须为普通文件。');
+    const binding = site?.overrides?.[id];
+    if (entry || binding?.submoduleOf) projects.push({id, ...(entry && {changelog:'.agents/home/website/changelogs/' + id + '.json'}),
+      ...(binding?.submoduleOf && {parent:binding.submoduleOf, submodulePath:binding.submodulePath ?? id})});
+  }
+  return projects;
+}
+
+export function selectRepos(registry, query, { group = false, tracked = [] } = {}) {
   if (!text(query)) fail('MISSING_QUERY', '提供准确 repo ID、别名或显式分组。');
   if (group) return registry.repos.filter(repo => (repo.groups || []).includes(query));
-  const exact = registry.repos.find(repo => repo.id === query);
-  return exact ? [exact] : registry.repos.filter(repo => (repo.aliases || []).includes(query));
+  const candidates = new Map(tracked.map(repo => [repo.id, repo]));
+  for (const repo of registry.repos) candidates.set(repo.id, repo);
+  if (candidates.has(query)) return [candidates.get(query)];
+  const names = new Map(Object.entries(registry.projectNames ?? {}));
+  return [...candidates.values()].filter(repo => names.get(repo.id) === query || repo.aliases?.includes(query));
 }
 
 function git(cwd, args, { optional = false, missing = [], raw = false } = {}) {
@@ -265,6 +301,25 @@ export function routeRepo(homeRoot, repo, { localPaths = {}, checkout, reference
   return result;
 }
 
+export function routeSubmodule(home, registry, id, {parent, submodulePath = id}, options = {}) {
+  const owner = registry.repos.find(repo => repo.id === parent);
+  if (!owner || id === parent || !text(submodulePath) || !submodulePath.split('/').every(part => /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/u.test(part))) {
+    fail('INVALID_SUBMODULE', '子模块需要已登记的父仓和有效的相对检出路径。');
+  }
+  const base = routeRepo(home, owner, {localPaths:options.localPaths, branchOnly:true}).actualCheckout;
+  const link = git(base, ['ls-tree','HEAD','--',submodulePath]);
+  if (!link.startsWith('160000 commit ') || link.split('\t')[1] !== submodulePath) fail('INVALID_SUBMODULE', '父仓 HEAD 缺少该路径的 Git 子模块。');
+  const paths = git(base, ['config','--blob','HEAD:.gitmodules','--get-regexp','^submodule\\..*\\.path$']);
+  const entry = paths.split(/\r?\n/u).find(line => line.slice(line.indexOf(' ') + 1) === submodulePath);
+  if (!entry) fail('INVALID_SUBMODULE', '父仓 .gitmodules 缺少该子模块。');
+  const key = entry.slice(0, entry.indexOf(' ')).replace(/\.path$/u, '.url');
+  const remote = git(base, ['config','--local','--get',key]);
+  const location = resolveReference(base, submodulePath);
+  if (!remote || !location.exists || !exists(path.join(location.realTarget, '.git'))) fail('INVALID_SUBMODULE', '子模块尚未初始化。');
+  const route = routeRepo(home, {id, localPath:location.realTarget, remote}, {...options, localPaths:{}});
+  return {...route, parent, submodulePath, pathSource:options.checkout ? 'explicit-checkout' : 'submodule'};
+}
+
 function compareRemotes(registered, actual) {
   const before = new Map(registered.map(remote => [remote.name, remote]));
   const after = new Map(actual.map(remote => [remote.name, remote]));
@@ -304,7 +359,7 @@ export function main(argv = process.argv.slice(2)) {
   try {
     const options = parseArgs(argv);
     if (options.help) {
-      console.log('用法：node route.mjs --home HOME --repo ID或别名 [--checkout 路径] [--ref 相对路径] [--branch-only]\n分组：--home HOME --group 组名；接入前：--inspect 路径 [--expected-remote URL]\n克隆前：--home HOME --check-fetch URL（只检查本机 URL 展开）\n只读本机核查；远端须在用户指定且可达的实际主机运行，不启动 Agent。');
+      console.log('用法：node route.mjs --home HOME --repo ID或首选名称或别名 [--checkout 路径] [--ref 相对路径] [--branch-only]\n分组：--home HOME --group 组名；接入前：--inspect 路径 [--expected-remote URL]\n克隆前：--home HOME --check-fetch URL（只检查本机 URL 展开）\n只读本机核查；远端须在用户指定且可达的实际主机运行，不启动 Agent。');
       return 0;
     }
     if (options['check-fetch']) {
@@ -326,17 +381,30 @@ export function main(argv = process.argv.slice(2)) {
     if (options.branchOnly && (!options.repo || options.checkout || options.ref)) fail('USAGE', '--branch-only 仅用于按登记路径查询单个项目，不读取 dirty 状态。');
     if (options.group && options.checkout) fail('USAGE', '一个 --checkout 不能覆盖整组仓库；分别解析准确 ID。');
     const homeRoot = homePath(options.home);
-    const registry = readRegistry(homeRoot);
-    const localPaths = readLocalPaths(homeRoot, registry);
-    const selected = selectRepos(registry, options.repo || options.group, { group: Boolean(options.group) });
+    const registry = readRegistry(homeRoot, {optional: Boolean(options.repo)});
+    const tracked = options.repo && !registry.repos.some(repo => repo.id === options.repo) ? trackedProjects(homeRoot, registry, options.repo) : [];
+    const selected = selectRepos(registry, options.repo || options.group, { group: Boolean(options.group), tracked });
     if (!selected.length) { console.log(JSON.stringify({ status: 'not_found', query: options.repo || options.group })); return 3; }
     if (!options.group && selected.length > 1) { console.log(JSON.stringify({ status: 'ambiguous', candidates: selected.map(repo => ({ id: repo.id, purpose: repo.purpose, localPath: repo.localPath })) }, null, 2)); return 3; }
+    const checkoutOptions = { checkout:options.checkout, reference:options.ref, branchOnly:options.branchOnly };
+    const localPaths = selected.some(repo => repo.localPath || repo.parent) ? readLocalPaths(homeRoot, registry) : {};
     const results = selected.map(repo => {
-      try { return routeRepo(homeRoot, repo, { localPaths, checkout: options.checkout, reference: options.ref, branchOnly: options.branchOnly }); }
+      try {
+        const label = Object.hasOwn(registry.projectNames ?? {}, repo.id) ? {displayName:registry.projectNames[repo.id]} : {};
+        if (repo.parent) {
+          const route = routeSubmodule(homeRoot, registry, repo.id, repo, {...checkoutOptions, localPaths});
+          return {...route, ...(repo.changelog && {changelog:repo.changelog}), ...label};
+        }
+        if (!repo.changelog) return {...routeRepo(homeRoot, repo, {...checkoutOptions, localPaths}), ...label};
+        const saved = readJson(path.join(homeRoot, repo.changelog));
+        if (saved?.schemaVersion !== 1 || saved.repoId !== repo.id) fail('INVALID_CHANGELOG', '日志身份与项目 ID 不符。');
+        if (options.checkout || options.ref || options.branchOnly) fail('CHECKOUT_NOT_REGISTERED', '已找到项目日志，核对 checkout 需要登记或已声明的子模块关系。');
+        return {status:'changelog_only', repoId:repo.id, changelog:repo.changelog, ...label};
+      }
       catch (error) { return { status: 'conflict', repoId: repo.id, code: error.code || 'CHECK_FAILED', message: error.message }; }
     });
     console.log(JSON.stringify(options.group ? { status: results.every(result => result.status === 'resolved') ? 'resolved' : 'partial', results } : results[0], null, 2));
-    return results.every(result => result.status === 'resolved') ? 0 : 3;
+    return results.every(result => ['resolved','changelog_only'].includes(result.status)) ? 0 : 3;
   } catch (error) {
     console.error(JSON.stringify({ status: 'invalid', code: error.code || 'READ_FAILED', message: error.message }));
     return 2;

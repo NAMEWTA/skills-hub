@@ -157,12 +157,12 @@ test('one tree mixes a domain, a child exclusion and another domain leaf', async
   const ctx = context([]);
   ctx.choose = async ({ skills }) => {
     const tree = createSkillTree(skills);
-    tree.toggle('@domain:dev'); tree.toggle('dev-spec'); tree.toggle('system-proxy');
+    tree.toggle('@domain:dev'); tree.toggle('dev-spec'); tree.toggle('system-clash-proxy-config');
     return tree.names();
   };
   assert.equal(await interactive({ project, ...ctx }), 0);
   assert.ok(fs.existsSync(path.join(project, '.agents/skills/dev-build/SKILL.md')));
-  assert.ok(fs.existsSync(path.join(project, '.agents/skills/system-proxy/SKILL.md')));
+  assert.ok(fs.existsSync(path.join(project, '.agents/skills/system-clash-proxy-config/SKILL.md')));
   assert.ok(fs.existsSync(path.join(project, '.agents/dev/AGENTS.md')));
   assert.ok(fs.existsSync(path.join(project, '.agents/system/AGENTS.md')));
   assert.match(ctx.ui.notes.join('\n'), /\.gitignore/);
@@ -171,7 +171,7 @@ test('one tree mixes a domain, a child exclusion and another domain leaf', async
   assert.equal(fs.existsSync(path.join(project, '.agents/skills/dev-spec')), false);
   assert.equal(fs.existsSync(path.join(project, '.agents/skills/system-clean')), false);
   assert.equal(fs.existsSync(path.join(project, '.claude/skills/dev-spec')), false);
-  assert.ok(fs.lstatSync(path.join(project, '.claude/skills/system-proxy')).isSymbolicLink());
+  assert.ok(fs.lstatSync(path.join(project, '.claude/skills/system-clash-proxy-config')).isSymbolicLink());
 });
 
 test('interactive upstream installation uses the shared installer without domain initialization', async t => {
@@ -187,7 +187,7 @@ test('interactive upstream installation uses the shared installer without domain
   const installed = path.join(root, 'zh-archify', 'SKILL.md');
   fs.appendFileSync(installed, '\n本地修改\n');
   fs.mkdirSync(path.join(root, 'dev-spec'));
-  fs.symlinkSync(path.join(root, 'zh-archify'), path.join(root, 'system-proxy'), 'junction');
+  fs.symlinkSync(path.join(root, 'zh-archify'), path.join(root, 'system-clash-proxy-config'), 'junction');
   fs.mkdirSync(path.join(root, 'unknown-skill'));
   fs.writeFileSync(path.join(root, 'unknown-skill', 'SKILL.md'), '# Unknown');
   fs.mkdirSync(path.join(project, '.claude/skills/dev-intake'));

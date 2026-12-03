@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clash 订阅与整机出口"
+  short_description: "管理订阅覆写、节点与直连白名单，配置三平台 TUN、DNS、停机保护及宿主地区偏好"
+  default_prompt: "使用 $system-clash-proxy-config 按我的要求配置目标 Clash 订阅或主机，核对实际出口并保留恢复方法。"

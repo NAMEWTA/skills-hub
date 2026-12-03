@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Home 任务分流、派遣协调、直接交付和主题验收 | home-workflow | 按选定方法投递、核查并交 `home-tasks` 保存结论 |
 | `coordination/` 主题、每轮 task/report、项目占用和 TSV 视图 | home-tasks | 记录 Home 直接任务，引用原派遣证据 |
-| `repos.json`、`local.json`、按需生成或显式导出的项目登记地图 | home-setup | route 只读定位，doctor 只读检查；`repos.md` 可缺省，变更交 setup |
+| `repos.json`（含 `projectNames` 首选名称）、`local.json`、按需生成或显式导出的项目登记地图 | home-setup | route 和 changelog 用稳定 ID 或名称查询，website 读取首选名称，doctor 只读检查；`repos.md` 可缺省，变更交 setup |
 | Home Git 跟踪范围、基线与换机恢复登记项目 | home-setup | 用同仓技能读取正式资料，恢复时调用 route 核验项目身份 |
 | `context/profile.md`、`preferences.md`、`dispatch/`、`team/`、`environment.md` | home-setup | 保存独立的派遣方式、team、默认及明确关联 |
 | 实际路径、Git root/common dir、worktree、HEAD 与 remote 身份核验 | home-route | 按主 remote 首 fetch URL 核验，报告其他 remote 漂移；登记变更交 setup，不读取项目内部知识正文 |

@@ -25,9 +25,19 @@
 
 ### 整合内容的修改范围
 
+#### 双宿主审查、复验与交付方法
+
+- `dev-review` 采用 DeepSeek 的 [审查模型视角](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/.agents/skills/dsh-code-review/SKILL.md)及[推送前的双端产物核对](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/.agents/skills/dsh-pre-push-checks/SKILL.md)。在产品已承诺一致的范围内对照实际产物，核对理由和失效例外。DeepSeek 项目专用预设、包名和命令留在材料。[MIT](licenses/deepseek-harness-MIT.txt)
+- `dev-writing` 采用 Matt Pocock 的[实验性库文档站方法](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/in-progress/perfect-docs)。保留学习图、每种入口的快速入门、手工文风审查及五项检查；生成参考核对实际签名和人工说明，URL 稳定期及是否接入 CI 依目标项目约定。[MIT](licenses/mattpocock-skills-MIT.txt)
+- `dev-plan` 采用 Matt 的[父项标题与引用](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/to-tickets/SKILL.md)。`dev-issue` 采用[父项内可认领项查询](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md)的范围、次序、筛选和后备读法，单独处理缺失依赖和写入授权。`dev-build` 采用[固定实现提交并追加修正](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/implement/SKILL.md)，以已有授权和项目流程为准，同时支持只审工作区的请求。[MIT](licenses/mattpocock-skills-MIT.txt)
+- 对照 Matt 新增的 [ADR 替代方法](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/domain-modeling/ADR-FORMAT.md)。`dev-archive` 沿用显式后继关系，保留可引用的旧记录，让读者在当前资料中查看当时的理由、适用范围及替换背景。因此本次保留既有 ADR 运行采用依据。[MIT](licenses/mattpocock-skills-MIT.txt)
+- `dev-verify` 参考固定版 Archify 的[验证上下文](https://github.com/tt-a1i/archify/blob/3dccf81688933b5a019b2487c806ccf2c54e840b/archify/modules/code-analysis/lib/verification-context.mjs)与[复查实现](https://github.com/tt-a1i/archify/blob/3dccf81688933b5a019b2487c806ccf2c54e840b/archify/modules/code-analysis/lib/verification.mjs)，将原任务归属、配置、基线和观察结论纳入通用复验。`dev-pr` 按已固定的 PR base/head 引用该证据。Archify 的独立中文包继续使用原有运行映射及许可条款。[Archify 许可](#archify)
+- `dev-ui-design` 的可见焦点方法参考 Google 的[非模态浮层](https://github.com/GoogleChrome/modern-web-guidance/blob/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/modern-web-guidance/guides/ui-components/dialog.md)与[初始滚动目标](https://github.com/GoogleChrome/modern-web-guidance/blob/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/modern-web-guidance/guides/ui-behaviors/scroll-target-on-load.md)。实际按键、焦点与可见位置的取证沿用 `dev-verify`。两份源指南仍按独立中文包逐文件映射。[CC-BY 4.0](licenses/modern-web-guidance/CC-BY-4.0.txt)
+- `dev-statechart` 将 pstack 固定提交 [`2c2c4f1991c216e7e861971c072ce52c1fb5a8e0`](https://github.com/cursor/plugins/tree/2c2c4f1991c216e7e861971c072ce52c1fb5a8e0/harness/pstack/claude-code/skills/statechart) 的 Lean 事实处理、审计和两种图移植到现有 Node.js 命令，保留 TLC 模式。本地由 Lean/Lake 版本核验、隔离执行和已校验的外部 `Extract.lean` 提供真实事实；提取组件的固定来源和摘要见[运行说明](skills/dev/dev-statechart/references/runtime.md#lean-工具)。固定测试数据留在材料，用于捕获回放。实跑与捕获回放分别记录。[MIT](licenses/pstack-MIT.txt)
+
 自有领域的运行内容在完整方法基础上作中文翻译，并调整技能名称、项目路径、宿主能力与职责归属。来源语境保存在 `materials/`，本地差异记录在子清单的 `adaptation` 字段。
 
-- `dev-program` 的批次推进方法参考 Speculo 的目标计划与接续，跨 Change 交付点和 Goal 文本按本项目记录方式组织。pstack 的持续项目协调由 `dev-parallel` 承接，独立与堆叠 PR 队列由 `dev-deploy` 承接。
+- `dev-program` 的批次推进方法参考 Speculo 的目标计划与接续，跨 Change 交付点和 Goal 文本按本项目记录方式组织。pstack 的持续项目协调由 `dev-parallel` 承接，独立与堆叠 PR 队列由 `dev-pr` 承接。
 - `dev-plan` 采用 Matt Pocock 的 [to-tickets](https://github.com/mattpocock/skills/blob/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d/skills/engineering/to-tickets/SKILL.md) 垂直切片和显式阻塞方法，以及 Speculo 的 [实施切片与 Tickets](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/specdev/specdev-t-tickets/SKILL.md) 中的原型引用、覆盖检查、独立接手与进展记录约定。本项目的实施规划先保存本地票据，再汇总 DAG，外部事项可按授权链接到共享版本。
 - Dev 的三项持久化入口采用 Matt Pocock 的 [本地 Markdown 跟踪约定](https://github.com/mattpocock/skills/blob/6f7f7831a625f040a8e06a0e7954826b87ce775a/skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md)、[grill-with-docs](https://github.com/mattpocock/skills/blob/6f7f7831a625f040a8e06a0e7954826b87ce775a/skills/engineering/grill-with-docs/SKILL.md) 与 pstack 的 [追加决策轨迹](https://github.com/cursor/plugins/blob/b7b93c36be9bcc36a74db438e0fd385d660bc559/harness/pstack/claude-code/skills/show-me-your-work/SKILL.md) 和 [多阶段规划](https://github.com/cursor/plugins/blob/b7b93c36be9bcc36a74db438e0fd385d660bc559/harness/pstack/claude-code/skills/poteto-mode/playbooks/multi-phase-plan.md)。项目沿用 Change 目录，独立访谈追加 `decisions.md`，正式规格保存 `spec.md`，正式规划保存 `plan.md` 和票据，执行时按实际结果写同名报告。
 - `dev-build` 保留 Matt Pocock 的任务图实施方法，工作树创建、组合验证与集成转由 `dev-worktree` 承接。pstack 的工作树与额外磁盘清理方法及只读审计工具归 `dev-worktree`。本项目采用独立集成树生成双亲提交，并按 Git 的索引状态处理冲突。
@@ -36,7 +46,9 @@
 - `dev-prototype` 采用 Speculo 的原型证据方法、采购申请引用示例，以及 Matt/pstack 的完整探索方法。采购示例只分发必要 HTML/CSS/JS，不包含来源画廊的照片、品牌字体或图标库。
 - `system-herdr` 保留完整 CLI 方法；客户端启动示例与按 pane 的 task/report 文件通信属于本地扩展。
 - `system-herdr-core` 的运行版采用用户明确选用的触发条件，并增加客户端启动示例及按 Core 终端地址派发 task/report 的方法。许可原文与现有 Herdr Apache 2.0 文件字节相同。
-- `system-clash-tun-egress` 源于在 Linux 主机上实测的出口切换和故障验收。用 [Clash Verge Rev v2.5.2](https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/v2.5.2)、[Mihomo TUN](https://wiki.metacubex.one/en/config/inbound/tun/)、[Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)、[nftables hooks](https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks) 和 [systemd 启动目标](https://www.freedesktop.org/software/systemd/man/latest/systemd.special.html)核对组件行为。技能采用本项目编写的操作方法与验收步骤。
+- `system-clash-proxy-config` 中的 Linux 方法源于在 Linux 主机上实测的出口切换和故障验收。用 [Clash Verge Rev v2.5.2](https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/v2.5.2)、[Mihomo TUN](https://wiki.metacubex.one/en/config/inbound/tun/)、[Mihomo DNS](https://wiki.metacubex.one/en/config/dns/)、[nftables hooks](https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks) 和 [systemd 启动目标](https://www.freedesktop.org/software/systemd/man/latest/systemd.special.html)核对组件行为。技能采用本项目编写的操作方法与验收步骤。
+- 新版订阅覆写以用户提供的脚本为底稿。2026-12-03 对照了 [Clash Party 配置生成器](https://github.com/mihomo-party-org/clash-party/blob/8cf3515a20c0d73ceb077a9ab831e791fa4b8e6d/src/main/core/factory.ts)、[Verge 订阅脚本](https://www.clashverge.dev/guide/script.html)、[Mihomo 规则](https://wiki.metacubex.one/config/rules/)、[策略组](https://wiki.metacubex.one/config/proxy-groups/)和[代理集合](https://wiki.metacubex.one/config/proxy-providers/)的运行语义。系统方法参考 [Microsoft 出站规则优先级](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules)、[域名规则限制](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/dynamic-keywords)、[Apple TN3165](https://developer.apple.com/documentation/technotes/tn3165-packet-filter-is-not-api)和 [nft 手册](https://netfilter.org/projects/nftables/manpage.html)。这些依据用于区分订阅策略、主机出口限制和会话域名识别。
+- Mihomo v1.19.33 的[通配符实现](https://github.com/MetaCubeX/mihomo/blob/v1.19.33/component/wildcard/wildcard.go)、[代理集合解析](https://github.com/MetaCubeX/mihomo/blob/v1.19.33/adapter/provider/provider.go)与[健康检查请求](https://github.com/MetaCubeX/mihomo/blob/v1.19.33/adapter/adapter.go)用于核对域名匹配、筛空处理和 DNS 主备探测。
 - ops 将调查、经验和只读观测方法适配到本领域的 registry、run、项目资料与实际工具能力。领域之间不因此产生自动安装依赖。
 - home 采用 Matt 的直接负责人、上下文指针、按主题组织知识和交接资料方法，将来源中常驻会话、固定回顾频率和整套开发链改为用户按需选择的项目协作；现行知识、历史和用户配置分别由所属技能维护。nanobot 的记忆方法适配为 `.agents/home/` 下的 Markdown，保留项目当地知识归属，不接入其全局工作区、私有 history.jsonl、游标或 Dream 运行时。具体来源和研究取舍见 [Home 来源](docs/home/sources.md)。
 - Home 入口与可选合作风格的组织参考 Agent Skills、OpenAI、Claude、Gemini、Grok、GitHub 的官方发现机制，以及 Orca 的生成/用户文件生命周期和 OpenClaw 的工作区职责划分。此轮新增模板、迁移逻辑和诊断由本项目实现，没有复制这些产品的源码或网页正文，也未新增第三方代码来源单元。研究版本和采用边界见 [Home 入口研究](docs/home/sources.md#入口与宿主研究)。
@@ -48,9 +60,9 @@
 
 | 中文运行包 | 固定来源 | 逐文件对应 |
 | --- | --- | --- |
-| `zh-archify` | [tt-a1i/archify 3.3.2，d6b0f71 的 archify/](https://github.com/tt-a1i/archify/tree/d6b0f71f25a3337ed2fcd09c973cacf67be7baba/archify) | [Archify 清单](materials/archify/manifest.tsv) |
-| `zh-modern-web-guidance` | [GoogleChrome/modern-web-guidance，2b4aa13 的 skills/modern-web-guidance/](https://github.com/GoogleChrome/modern-web-guidance/tree/2b4aa13a72dd47cd135b06ce5abfccd92e19b24f/skills/modern-web-guidance) | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
-| `zh-chrome-extensions` | [同版 skills/chrome-extensions/](https://github.com/GoogleChrome/modern-web-guidance/tree/2b4aa13a72dd47cd135b06ce5abfccd92e19b24f/skills/chrome-extensions)，与上一固定版本的目录内容一致 | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
+| `zh-archify` | [tt-a1i/archify 3.3.4，3dccf81 的 archify/](https://github.com/tt-a1i/archify/tree/3dccf81688933b5a019b2487c806ccf2c54e840b/archify) | [Archify 清单](materials/archify/manifest.tsv) |
+| `zh-modern-web-guidance` | [GoogleChrome/modern-web-guidance，9eb7c28 的 skills/modern-web-guidance/](https://github.com/GoogleChrome/modern-web-guidance/tree/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/modern-web-guidance) | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
+| `zh-chrome-extensions` | [同版 skills/chrome-extensions/](https://github.com/GoogleChrome/modern-web-guidance/tree/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/chrome-extensions)，24 份来源文件沿用上一版对象 | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
 | `zh-dashboard-design` | [abdiraimov-otabek/dashboard-design-skill，57f9668 的 skills/dashboard-design/](https://github.com/abdiraimov-otabek/dashboard-design-skill/tree/57f96688862668b482f647fa1e370efb5d3ddd31/skills/dashboard-design) | [仪表盘技能清单](materials/dashboard-design-skill/manifest.tsv) |
 
 上述中文化与名称调整是本项目的修改，原作者和相关组织未因此为译文提供背书。项目补充的来源与修改说明集中在本文，技能目录不额外添加 `UPSTREAM.md` 或翻译声明段落。清单中的 `zh_path`、`runtime_paths` 和摘要可用于逐文件核对。
@@ -71,7 +83,7 @@
 
 3.3.2 新增 Code Analysis 与 Story 资源。法律原文保留在材料及运行包中，集中副本随 npm 包分发。
 
-| 随 3.3.2 分发的组件 | 原始声明 |
+| 随 3.3.4 分发的组件 | 原始声明 |
 | --- | --- |
 | Code Analysis 模块 | [MIT](licenses/archify/modules/code-analysis/LICENSE)、[NOTICE](licenses/archify/modules/code-analysis/NOTICE) |
 | Python 分析来源 Pyright | [MIT](licenses/archify/modules/code-analysis/extract/py/upstream/LICENSE.txt) |
@@ -91,7 +103,7 @@ Archify 中文材料完整翻译说明文档；程序、生成代码、内置目
 
 按其归属声明，部分文档源自 [MDN Web Docs](https://developer.mozilla.org/) 的 Mozilla Contributors，以及 [W3C](https://www.w3.org/)、[WHATWG](https://whatwg.org/) 和 [IETF](https://www.ietf.org/) 规范。两个中文包的文档和指南保留这些来源及适用许可；商店、隐私文案模板中的自然语言也翻译为中文，原占位符和结构保留。本仓库 MIT 不替代这些许可。
 
-运行包固定版本的[新版 README 许可节](https://github.com/GoogleChrome/modern-web-guidance/blob/2b4aa13a72dd47cd135b06ce5abfccd92e19b24f/README.md#license)与 `64a6d70` 的许可节逐字一致。集中副本保存的是 `64a6d70` 的完整 README。
+运行包固定版本的 README 许可节与 `64a6d70` 的许可节逐字一致。集中副本保存 `64a6d70` 的完整 README。[9eb7c28 的许可节](https://github.com/GoogleChrome/modern-web-guidance/blob/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/README.md#license)
 
 ### Dashboard Design
 

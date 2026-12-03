@@ -25,7 +25,7 @@ PowerShell 使用 `node "$SKILL_DIR\scripts\inspect.mjs" --path 'C:\'`，先确�
 
 先给基线与瓶颈假设，再给具名动作、预期收益、影响、授权、回滚和验证命令。区分缓存/用户数据/活动运行时，不能凭目录名删除。系统更新、驱动、固件、内核参数、杀毒、swap/pagefile、索引、Docker/WSL 虚拟盘与服务开关都不在一般审计授权内。
 
-后续空间清理、代理网络、区域设置或编辑器配置按实际授权分别推进。可选协作技能是 `system-cleanup`、`system-proxy`、`system-config`；没有安装时直接交付清楚的具名计划，不依赖兄弟目录。
+后续空间清理可交给 `system-cleanup`，代理网络与区域设置可交给 `system-clash-proxy-config`。编辑器配置按实际授权单独处理；没有安装时直接交付清楚的具名计划，不依赖兄弟目录。
 
 ## 完成标准
 

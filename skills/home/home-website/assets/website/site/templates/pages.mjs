@@ -4,20 +4,11 @@ import { monthlyLedger, monthLabel } from './ledger.mjs';
 
 const dataPath = (root, project) => esc(`${root}data/projects/${project.id}.json`);
 
-function activitySeries(root, {project, values}, months, maximum) {
-  const points = values.map((value, index) => value == null ? null : [(index + 0.5) * 60, 42 - 38 * value / maximum]);
-  const path = points.map((point, index) => point ? (points[index - 1] ? 'L' : 'M') + point.join(' ') : '').join(' ');
-  return `<div class="activity-lane tone-${project.color}">
-    <h3><a href="${esc(root + projectPath(project))}">${esc(project.name)}</a></h3>
-    <div class="activity-series">
-      <svg class="activity-trend" viewBox="0 0 240 46" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="${path}" vector-effect="non-scaling-stroke" />
-        ${points.map(point => point ? `<circle cx="${point[0]}" cy="${point[1]}" r="3" vector-effect="non-scaling-stroke" />` : '').join('')}
-      </svg>
-      <ul class="activity-values" role="list">${values.map((value, index) => `<li><span class="sr">${monthLabel(months[index].key)} </span>${value == null
-        ? '<span aria-hidden="true">—</span><span class="sr">无月度数据</span>' : formatCount(value)}</li>`).join('')}</ul>
-    </div>
-  </div>`;
+function activitySeries({project, values}, months, maximum) {
+  const points = values.map((value, i) => value == null ? null : [50 + i * 116, 150 - 130 * value / maximum]);
+  const line = points.map((point, i) => point ? (points[i - 1] ? 'L' : 'M') + point.join(' ') : '').join(' ');
+  return `<g class="tone-${project.color}" data-series="${esc(project.id)}"><path d="${line}"/>
+    ${points.map((point, i) => point ? `<circle cx="${point[0]}" cy="${point[1]}" r="3.5"><title>${esc(project.name)} · ${monthLabel(months[i].key)} · ${values[i]} 次提交</title></circle>` : '').join('')}</g>`;
 }
 
 function activitySummary(root, projects) {
@@ -37,9 +28,17 @@ function activitySummary(root, projects) {
   }));
   const maximum = Math.max(1, ...series.flatMap(({values}) => values.map(value => value ?? 0)));
   return `<figure class="activity-figure"><figcaption class="chart-label">项目提交趋势 <small>每月 Git 提交</small></figcaption>
-    <div class="activity-lane" aria-hidden="true"><span></span><div class="activity-values">${months.map(({key}) => `<time datetime="${key}">${key.slice(2).replace('-', '.')}</time>`).join('')}</div></div>
-    ${series.map(project => activitySeries(root, project, months, maximum)).join('')}
-    ${series.some(({values}) => values.includes(null)) ? '<p class="chart-note">— 表示无月度数据</p>' : ''}
+    <svg class="activity-trend" viewBox="0 0 436 180" role="img" aria-label="各项目最近四个月的 Git 提交量，共用纵轴">
+      ${[0, Math.ceil(maximum / 2), maximum].filter((value,i,a) => a.indexOf(value) === i).map(value => {
+        const y = 150 - 130 * value / maximum;
+        return `<line x1="48" x2="405" y1="${y}" y2="${y}"/><text x="42" y="${y+4}" text-anchor="end">${formatCount(value)}</text>`;
+      }).join('')}
+      ${months.map(({key},i) => `<text x="${50+i*116}" y="172" text-anchor="middle">${key.slice(2).replace('-', '.')}</text>`).join('')}
+      ${series.map(item => activitySeries(item, months, maximum)).join('')}
+    </svg>
+    <ul class="trend-legend" role="list">${series.map(({project}) => `<li class="tone-${project.color}"><a href="${esc(root+projectPath(project))}">${esc(project.name)}</a></li>`).join('')}</ul>
+    <details class="trend-data"><summary>查看各月提交数</summary><table><thead><tr><th>项目</th>${months.map(({key}) => `<th><time datetime="${key}">${key.slice(2).replace('-', '.')}</time></th>`).join('')}</tr></thead>
+    <tbody>${series.map(({project,values}) => `<tr><th scope="row">${esc(project.name)}</th>${values.map(value => `<td>${value == null ? '—' : formatCount(value)}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="chart-note">— 表示无月度数据</p></details>
     <a class="text-link" href="${root}changelog/">查看全部月份 ${arrow}</a></figure>`;
 }
 
@@ -75,10 +74,12 @@ function resourceButtons(project) {
     `<a class="secondary-button" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label} ${external}</a>`).join('');
 }
 
-export function detail(root, project, stats) {
+export function detail(root, project, stats, projects = []) {
+  const relatives = projects.filter(other => other.parent === project.id || other.id === project.parent);
+  const related = relatives.map(other => `<a class="secondary-button" href="${esc(root + projectPath(other))}">${other.id === project.parent ? '父项目' : '子模块'} · ${esc(other.name)}</a>`).join('');
   return `${crumbs(root,[['项目目录','projects/'],[project.name]])}<header class="detail-head tone-${project.color}"><div class="detail-intro">${mark(project)}<div>${project.groups.length ? `<span class="detail-group">${esc(project.groups.join(' · '))}</span>` : ''}<h1>${esc(project.name)}</h1>${project.id !== project.name ? `<span class="repo-id">${esc(project.id)}</span>` : ''}</div></div>
   <p>${esc(project.purpose)}</p>${projectMetrics(project, 'detail-stats', stats)}${categoryBreakdown(stats)}
-  <div class="button-row"><a class="secondary-button" href="${dataPath(root, project)}">项目日志 JSON ${arrow}</a><a class="secondary-button" href="${root}${logPath(project)}">按区间浏览日志 ${arrow}</a>${resourceButtons(project)}</div></header>
+  <div class="button-row"><a class="secondary-button" href="${dataPath(root, project)}">项目日志 JSON ${arrow}</a><a class="secondary-button" href="${root}${logPath(project)}">按区间浏览日志 ${arrow}</a>${resourceButtons(project)}${related}</div></header>
   ${monthlyLedger(root, [project], {showProject:false})}`;
 }
 

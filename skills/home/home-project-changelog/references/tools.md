@@ -4,16 +4,19 @@
 
 ## 查看
 
+`show --repo` 和 `recover --repo` 接受稳定 ID、`repos.json` 的首选名称和登记别名。重名时使用候选 ID。查看直接返回对应分仓 JSON 的原始内容。更名由 `home-setup` 在 `projectNames` 中保存，后续采集沿用原有文件和成功游标。
+
 ~~~sh
 node scripts/changelog.mjs show --home HOME_ROOT
 node scripts/changelog.mjs show --home HOME_ROOT --repo project-a
+node scripts/changelog.mjs show --home HOME_ROOT --repo "结算平台"
 ~~~
 
 省略 ID 时返回 `{"projects":["project-a"]}`。指定 ID 时校验并输出目标项目 JSON 的原字节。查看无需登记、Git 或网络。
 
 ## 只读数据边界
 
-按已登记项目生成目录或跨仓视图时，先取 Home 登记的稳定 `repo.id`，再读取 `.agents/home/website/changelogs/<repoId>.json`。解除登记后日志可以留在磁盘，因此 `show` 列出的集合可能比当前登记多。没有日志的登记项目仍可进入目录。
+按已登记项目生成目录或跨仓视图时，先取 Home 登记的稳定 `repo.id`，再读取 `.agents/home/website/changelogs/<repoId>.json`。解除登记后日志可以留在磁盘，因此 `show` 列出的集合可能比当前登记多。网站只展示有成功日志、符合公开范围的项目，已声明的子模块和 `projectIds` 显式选取的日志存档也可纳入。
 
 网站从 `ranges[].ledger` 读取结构化任务、日期、模块和月份提交数，按白名单投影公开字段。[数据契约](schema.md)说明公开字段、内部证据和 `legacy` 的展示口径。人工备注可写入项目或区间的 `notes`。
 
@@ -58,7 +61,7 @@ node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --commit FU
 }
 ~~~
 
-条目用 `area` 指明业务模块。有多个主要提交时填写其中一个 `deliveredBy`。单证据直接采用该提交。早期无模块的候选可读取，缺少显式完成节点时采用首个主要提交，修订时逐项核实。可加 `markers`、`relatedCommits` 和功能的 `added` 布尔值。可选 `displayName` 记录新项目的展示名。`batches` 记录实际完成的取证覆盖。工具按最终任务统计分类，同一区间拒绝重复的类别、模块和正文。有提交且条目为空时写 `noSignificantChanges: true`。基线可以省略候选。
+条目用 `area` 指明业务模块。有多个主要提交时填写其中一个 `deliveredBy`。单证据直接采用该提交。早期无模块的候选可读取，缺少显式完成节点时采用首个主要提交，修订时逐项核实。可加 `markers`、`relatedCommits` 和功能的 `added` 布尔值。已有源文件的 `displayName` 可作为网站的备用名称。`batches` 记录实际完成的取证覆盖。工具按最终任务统计分类，同一区间拒绝重复的类别、模块和正文。有提交且条目为空时写 `noSignificantChanges: true`。基线可以省略候选。
 
 ~~~sh
 node scripts/changelog.mjs apply --home HOME_ROOT --snapshot TMP_DIR/snapshot.json --candidate TMP_DIR/candidate.json
