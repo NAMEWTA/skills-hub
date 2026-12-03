@@ -17,7 +17,10 @@ import { taskLedger } from './tasks.mjs';
 
 function checkSelection(selection, view) {
   expectKeys(selection, ['tracking', 'mode', 'base', 'timezone', 'offline', 'completeHistory',
-    'changeReason', 'rebaselineReason'], 'ARGUMENT', '选择文件包含未知字段或格式无效。');
+    'changeReason', 'rebaselineReason', 'collectionAt'], 'ARGUMENT', '选择文件包含未知字段或格式无效。');
+  requireThat(selection.collectionAt === undefined || (isInstant(selection.collectionAt) &&
+    new Date(selection.collectionAt).toISOString() === selection.collectionAt),
+  'ARGUMENT', 'collectionAt 需要标准 UTC 时间，例如 2026-12-03T07:00:00.000Z。');
   requireThat(selection.tracking === undefined || validTracking(selection.tracking), 'ARGUMENT', '跟踪引用无效。');
   for (const key of ['offline', 'completeHistory']) {
     requireThat(selection[key] === undefined || typeof selection[key] === 'boolean', 'ARGUMENT', `${key} 使用布尔值。`);
@@ -50,6 +53,7 @@ export function freeze(home, route, selection = {}) {
   const base = selection.mode === 'from' ? resolveInitialBase(source, selection.base, target.freshness) : null;
   return {
     formatVersion: 1, homeRoot: store.root, repoId: route.repoId, binding: source.binding, selection, timezone, base,
+    collectionAt: selection.collectionAt ?? new Date(target.observedAt).toISOString(),
     expectedProjectRevision: revisionOf(view.project), ...target,
   };
 }
@@ -63,6 +67,8 @@ function checkFrozen(frozen, view) {
   checkSelection(frozen.selection, view);
   const { tracking, binding, freshness, selection } = frozen;
   requireThat((selection.mode === 'from' ? isOid(frozen.base) : frozen.base === null)
+    && (frozen.collectionAt === undefined ? selection.collectionAt === undefined
+      : frozen.collectionAt === (selection.collectionAt ?? new Date(frozen.observedAt).toISOString()))
     && (!selection.tracking || sameTracking(selection.tracking, tracking))
     && (tracking.kind === 'remote-branch' ? tracking.remote === binding?.remote?.name
       && freshness === (selection.offline ? 'remote-cache' : 'remote-observed') : freshness === 'local'),
@@ -121,6 +127,7 @@ function collect(frozen, view, git) {
   const record = {
     kind, sourceIdentity, tracking, initialization, previousRangeId: previous?.rangeId ?? null,
     from, to, freshness,
+    ...(frozen.collectionAt && {collectionAt:frozen.collectionAt}),
     ...(historyStart ? { firstCommitAt: historyStart } : {}),
     ...(changeReason ? { changeReason, previousSourceIdentity: previous.sourceIdentity } : {}),
     displayDates: { from: startTime ? dateAt(startTime, timezone) : null, to: dateAt(to.observedAt, timezone), timezone },

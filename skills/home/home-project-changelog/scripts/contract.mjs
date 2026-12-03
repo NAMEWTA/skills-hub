@@ -121,6 +121,7 @@ function validRecord(id, entry, previous, initialization, saved) {
       || !validPoint(entry.to) || !isLine(entry.sourceIdentity) || !validTracking(entry.tracking)
       || entry.rangeId !== rangeIdFor(id, entry) || entry.previousRangeId !== (previous?.rangeId ?? null)
       || !isInstant(entry.generatedAt) || (saved ? !isInstant(entry.savedAt) : entry.savedAt !== null)
+      || (hasOwn(entry, 'collectionAt') && !(isInstant(entry.collectionAt) && new Date(entry.collectionAt).toISOString() === entry.collectionAt))
       || !['remote-observed', 'remote-cache', 'local'].includes(entry.freshness)) return false;
   if (entry.tracking.kind === 'remote-branch' ? entry.freshness === 'local' : entry.freshness !== 'local') return false;
   const complete = ['delta', 'full-history'].includes(entry.kind);
@@ -175,7 +176,7 @@ export function validateProjectFile(project, id) {
   let previous = null;
   for (const range of project.ranges) {
     expectKeys(range, ['kind', 'sourceIdentity', 'tracking', 'initialization', 'previousRangeId', 'from', 'to',
-      'freshness', 'firstCommitAt', 'changeReason', 'previousSourceIdentity', 'displayDates', 'coverage', 'stats',
+      'freshness', 'firstCommitAt', 'collectionAt', 'changeReason', 'previousSourceIdentity', 'displayDates', 'coverage', 'stats',
       'rangeId', 'ledger', 'legacy', 'generatedAt', 'savedAt', 'notes', 'revisionRequest'], 'PROJECT_FORMAT', message);
     requireThat(validRecord(id, range, previous, project.initialization, true)
       && !ids.has(range.rangeId)

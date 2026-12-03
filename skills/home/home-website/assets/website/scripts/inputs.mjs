@@ -99,6 +99,9 @@ function publicText(value, privateValues) {
 const publicMarkers = ['破坏性', '安全', '弃用', '移除', '回退'];
 const oid = value => typeof value === 'string' && /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/u.test(value);
 const oidList = values => Array.isArray(values) && values.every(oid) && new Set(values).size === values.length;
+const lineCount = value => value == null || Number.isSafeInteger(value) && value >= 0;
+const collectionTime = value => typeof value === 'string' && Number.isFinite(Date.parse(value))
+  && new Date(value).toISOString() === value;
 const notesList = value => Array.isArray(value) && value.every(note => typeof note === 'string' && note.trim());
 const validEntry = entry => plain(entry) && categories.includes(entry.category) && line(entry.text)
   && Array.isArray(entry.markers) && entry.markers.every(marker => publicMarkers.includes(marker));
@@ -126,6 +129,8 @@ function readProject(id, saved) {
       || !plain(dates) || !validDay(dates.to) || (dates.from !== null && (!validDay(dates.from) || dates.from > dates.to))
       || !Number.isSafeInteger(count) || (baseline ? (dates.from !== null || count !== 0) : count <= 0)
       || (head !== null && (!Number.isSafeInteger(head) || head < count))
+      || (range.collectionAt !== undefined && !collectionTime(range.collectionAt))
+      || !lineCount(range.stats.linesAdded) || !lineCount(range.stats.linesDeleted)
       || range.notes !== undefined && !notesList(range.notes)
       || Object.hasOwn(range,'ledger') === Object.hasOwn(range,'legacy')) fail('成功区间');
     rangeIds.add(range.rangeId);
@@ -175,6 +180,8 @@ function publicPeriods(project, text) {
       : (Object.hasOwn(range.legacy,'added') ? range.legacy.added : features.length ? null : 0);
     return {
       key:pair+'-'+occurrence,from,to,items,notes,note:notes.join('\n'),commits:range.stats.rangeCommitCount,added,
+      collectionAt:range.collectionAt, timezone:range.displayDates.timezone,
+      linesAdded:range.stats.linesAdded ?? null, linesDeleted:range.stats.linesDeleted ?? null,
       coverage:range.coverage,baseline:range.coverage === 'not-backfilled',commitMonths:range.ledger?.commitMonths,
     };
   }).reverse();

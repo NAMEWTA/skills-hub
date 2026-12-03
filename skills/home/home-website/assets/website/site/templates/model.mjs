@@ -34,6 +34,8 @@ export function statistics(periods) {
   return {
     changes,
     commits: sum(period => period.commits),
+    linesAdded: sum(period => period.linesAdded),
+    linesDeleted: sum(period => period.linesDeleted),
     byCategory: changes === null ? null : Object.fromEntries(categories.map(category => [
       category, sum(period => period.items.filter(([type]) => type === category).length),
     ])),
@@ -42,21 +44,40 @@ export function statistics(periods) {
 }
 
 export function observationWindows(projects) {
-  const byEnd = new Map();
+  const batches = new Map();
   for (const {project, period} of timeline(projects)) {
-    if (!byEnd.has(period.to)) byEnd.set(period.to, new Map());
-    const groups = byEnd.get(period.to);
+    const key = period.collectionAt ?? period.to;
+    if (!batches.has(key)) {
+      const to = period.collectionAt ? executionDate(period.collectionAt, period.timezone).slice(0, 10) : period.to;
+      batches.set(key, {key, to, at:period.collectionAt, timezone:period.timezone, byProject:new Map()});
+    }
+    const groups = batches.get(key).byProject;
     if (!groups.has(project.id)) groups.set(project.id, {project, periods:[]});
     groups.get(project.id).periods.push(period);
   }
-  const ends = [...byEnd.keys()];
-  return ends.map((to, index) => {
-    const previous = ends[index + 1];
-    const from = previous ? new Date(Date.parse(previous) + 86_400_000).toISOString().slice(0, 10) : null;
-    const groups = [...byEnd.get(to).values()];
+  const ordered = [...batches.values()].sort((a,b) => b.to.localeCompare(a.to) || b.key.localeCompare(a.key));
+  return ordered.map(({byProject, ...batch}, index) => {
+    const previous = ordered[index + 1];
+    const groups = [...byProject.values()];
     const periods = groups.flatMap(group => group.periods);
-    return {from, to, groups, rangeCount:periods.length, stats:statistics(periods)};
+    const from = previous?.to ?? periods.map(period => period.from).filter(Boolean).sort()[0] ?? null;
+    return {...batch, from, fromAt:previous?.at, fromTimezone:previous?.timezone, groups, rangeCount:periods.length, stats:statistics(periods)};
   });
+}
+
+function executionDate(value, timezone = 'UTC') {
+  const parts = new Intl.DateTimeFormat('sv-SE', {
+    timeZone:timezone, dateStyle:'short', timeStyle:'medium',
+  }).formatToParts(new Date(value));
+  return parts.map(part => part.value).join('');
+}
+
+export function windowLabel(window) {
+  const {from,to,at,fromAt,timezone,fromTimezone} = window;
+  const sameDay = from === to;
+  const end = sameDay && at ? executionDate(at,timezone) : to;
+  const start = sameDay && fromAt ? executionDate(fromAt,fromTimezone) : from;
+  return start && start !== end ? start + ' 至 ' + end : '截至 ' + end;
 }
 
 export function periodTitle(period) {

@@ -25,6 +25,7 @@
 | `initialization` | 必填，复用项目初始化意图，参与唯一范围计算 |
 | `previousRangeId` | 必填，前一成功区间 ID，初次写入为 `null` |
 | `from`、`to` | 必填，B/H 节点。节点含完整 `commit`、Git 提交者时间 `committedAt` 和实际观测时间 `observedAt`。全历史与基线的 `from` 为 `null` |
+| `collectionAt` | 当次采集的 UTC 时间。多仓同一次执行共用此值，旧记录可省略。时间与补录或修订的写入时间分别记录。 |
 | `freshness` | 必填，`local`、`remote-observed` 或 `remote-cache` |
 | `displayDates` | 必填，按 `timezone` 换算的 `from`、`to`，格式为 `YYYY-MM-DD`。基线或部分旧全历史记录的 `from` 可为 `null` |
 | `coverage` | 必填，实际采集为 `complete`，只建立基线为 `not-backfilled` |

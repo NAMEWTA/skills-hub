@@ -41,6 +41,24 @@ const comparisonTemplates = new Map([
   ['site/templates/pages.mjs',['8cd03cc0ceb81f938ea238710278ca372e1bc46731aee3746a4cf04b345222cb']],
 ]);
 
+const monthlyTemplates = new Map([
+  ['scripts/inputs.mjs','04468bc1cfd31245dbaef867faa3d41ef022518ffb18f36183d0c033e24e21dd'],
+  ['scripts/render.mjs','52346d79a642525014b0ba87af788af46f9285d96befa3b9ee1ec7a1df70f6ae'],
+  ['site/templates/model.mjs','23fcc2844ce78d957e02b6858447b4c84ecc4c5585c96a7dec04098637251867'],
+  ['site/templates/layout.mjs','66a2d762092465dc105def8bdb47c69431c1411265fbcd2e11601508b033b78b'],
+  ['site/templates/ledger.mjs','5fe4ddbd289bc77a80a31d62aeac29a4ce0afa2dd46ce7c9e432716fea5d3db5'],
+  ['site/templates/pages.mjs','324d41c43f96c00cc2cfc4e1717c5f1a0be7757c9487cfb55d2b6f4207b85c21'],
+  ['site/templates/project-logs.mjs','70b4e7ac4dc21e9e6c93ac15cc58882afac84191e7b1bb7be8d79ce85487524f'],
+  ['site/public/home-assets/app.js','d355c9ec67e595fe304679b4a9e9ff9382affe337dbdfec8915dd75c974c9a86'],
+  ['site/public/home-assets/site.css','8cf8c0f1ed1f2856afb284a7d1bb94721c0c2229497ec213165ed50519fc68dc'],
+]);
+
+const intervalTemplates = new Map([
+  ['site/templates/ledger.mjs','48160e54a7eb6fe1495764871b3831083e7902877ad7d9972b3f84f1b46fd9a3'],
+  ['site/public/home-assets/app.js','a17773b19894df20e470bb5ef446b7d935dcc4a97c2d5038f3e9db1fdbd91268'],
+  ['site/public/home-assets/site.css','2c0fd2446fbf4c3ed5fa32919959acae8ae43297f54c046d450f149d377306fd'],
+]);
+
 const normalized = bytes => bytes.toString('utf8').replace(/\r\n/gu,'\n');
 
 function updatePristine(target, before, expected, mode) {
@@ -97,7 +115,8 @@ function initialize(home, title) {
           const before = fs.readFileSync(target);
           if (expected.equals(before) || previousTemplates.has(label) && normalized(expected) === normalized(before)) {
             existing.push(label);
-          } else if ([previousTemplates.get(label), dashboardTemplates.get(label), ...(comparisonTemplates.get(label) ?? [])].includes(createHash('sha256').update(normalized(before)).digest('hex'))) {
+          } else if ([previousTemplates, dashboardTemplates, monthlyTemplates, intervalTemplates].map(templates => templates.get(label))
+            .concat(comparisonTemplates.get(label) ?? []).includes(createHash('sha256').update(normalized(before)).digest('hex'))) {
             updatePristine(target,before,expected,current.mode);
             updated.push(label);
           } else {

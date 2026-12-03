@@ -193,14 +193,14 @@ test('observation windows keep original ranges and summarize verified additions 
   const alpha = {id:'alpha',periods:[...later,early]}, beta = {id:'beta',periods:[early]};
   const first = observationWindows([alpha,beta]);
   const inserted = observationWindows([alpha,beta,{id:'base',periods:[zero]}]);
-  assert.deepEqual(first.map(w=>[w.from,w.to]),[['2026-12-02','2026-12-05'],[null,'2026-12-01']]);
-  assert.deepEqual(inserted.map(w=>[w.from,w.to]),[['2026-12-05','2026-12-05'],['2026-12-02','2026-12-04'],[null,'2026-12-01']]);
+  assert.deepEqual(first.map(w=>[w.from,w.to]),[['2026-12-01','2026-12-05'],['2026-11-30','2026-12-01']]);
+  assert.deepEqual(inserted.map(w=>[w.from,w.to]),[['2026-12-04','2026-12-05'],['2026-12-01','2026-12-04'],['2026-11-30','2026-12-01']]);
   assert.deepEqual(inserted[0].groups[0].periods,later);
   assert.deepEqual(inserted.map(w=>[w.rangeCount,w.stats.changes,w.stats.commits,w.stats.added]),[
     [2,2,2578,null],[1,0,0,0],[2,2,2578,2],
   ]);
   assert.deepEqual(statistics([early,zero,...later]),{
-    changes:3,commits:3867,byCategory:{'功能':3,'修复':0,'重构':0,'优化':0,'维护':0},added:null,
+    changes:3,commits:3867,linesAdded:null,linesDeleted:null,byCategory:{'功能':3,'修复':0,'重构':0,'优化':0,'维护':0},added:null,
   });
 });
 
@@ -214,6 +214,9 @@ test('website renders page-relative assets and preserves prefixed HTTP links', a
   const base = '/portfolio/atlas/';
   const {source} = render(website,path.join(root,'build'),{title:'站点',base,projects:[]});
   const {default: config} = await import(pathToFileURL(path.join(source,'.vitepress','config.mjs')).href);
+  const favicon = config.head.find(([tag,attrs])=>tag==='link' && attrs.rel==='icon')[1];
+  assert.match(favicon.href,/^data:image\/png;base64,iVBORw0KGgo/u);
+  assert.equal(Buffer.from(favicon.href.split(',')[1],'base64').readUInt32BE(16),32);
   const nav = `<a href="${base}projects/alpha/">项目</a>`;
   const assets = `<link href="${base}vp-icons.css"><script src="${base}home-assets/app.js"></script>`;
   const depth = '../'.repeat(3);
@@ -226,7 +229,7 @@ test('website renders page-relative assets and preserves prefixed HTTP links', a
   assert.match(notFound,/页面不存在/u);
 });
 
-test('real Git tasks feed the public monthly ledger while cards use the repository total', t => {
+test('real Git tasks and text counts feed execution windows while cards use the repository total', t => {
   const root = temporary(t,'home-website-tasks-');
   const home = path.join(root,'home'), checkout = path.join(root,'project');
   fs.mkdirSync(home);
@@ -249,6 +252,7 @@ test('real Git tasks feed the public monthly ledger while cards use the reposito
   git(['config','user.name','Fixture']);
   git(['config','user.email','fixture@example.invalid']);
   const base = commit('base','2025-08-10T12:00:00Z');
+  git(['rm','--','base']);
   const added = commit('create-and-edit','2025-08-31T17:59:00Z');
   const fixed = commit('validation','2025-10-06T11:00:00Z');
   commit('housekeeping','2025-11-12T01:00:00Z');
@@ -273,6 +277,9 @@ test('real Git tasks feed the public monthly ledger while cards use the reposito
   assert.equal(catalog.projects[0].commits,3);
   const {ranges:[period]} = JSON.parse(expectedData.get('data/projects/datasets.json'));
   assert.equal(period.stats.added,2);
+  assert.equal(period.collectionAt,plan.frozen.collectionAt);
+  assert.equal(catalog.windows[0].collectionAt,period.collectionAt);
+  assert.deepEqual([period.stats.linesAdded,period.stats.linesDeleted],[3,1]);
   const task = period.entries.find(entry=>entry.category==='修复');
   assert.equal(task.area,'申请表');
   assert.equal(task.date,'2025-10-06');

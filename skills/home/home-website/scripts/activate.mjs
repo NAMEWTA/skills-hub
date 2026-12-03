@@ -32,6 +32,7 @@ function ensureBuildDependencies(website) {
 
 export async function activate(home, title) {
   if (!home) throw Error('激活网站需要 --home HOME。');
+  const collectionAt = new Date().toISOString();
   const requested = path.resolve(home);
   const entry = fs.lstatSync(requested);
   if (!entry.isDirectory() || entry.isSymbolicLink()) throw Error('Home 根路径须为普通目录。');
@@ -70,7 +71,7 @@ export async function activate(home, title) {
         const route = parent
           ? routeSubmodule(root,registry,id,{parent,submodulePath},{localPaths,branchOnly:true})
           : routeRepo(root,byId.get(id),{localPaths,branchOnly:true});
-        const plan = snapshot(root,freeze(root,route));
+        const plan = snapshot(root,freeze(root,route,{collectionAt}));
         if (plan.status === 'no-changes') { checked.push(id); continue; }
         if (plan.status !== 'ready') throw Error('未知 Git 取证状态 '+plan.status);
         work ??= fs.mkdtempSync(path.join(os.tmpdir(),'home-website-review-'));

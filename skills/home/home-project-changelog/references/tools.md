@@ -41,6 +41,7 @@ node scripts/changelog.mjs evidence --snapshot TMP_DIR/snapshot.json --commit FU
 | `base` | `from` 的完整提交 OID 或 `refs/tags/…` |
 | `tracking` | `{kind:"remote-branch",remote:"主远端名",ref:"refs/heads/分支"}`、`{kind:"local-branch",ref:"refs/heads/分支"}` 或 `{kind:"revision",ref:"完整OID或refs/tags/…"}` |
 | `timezone` | Home 的 IANA 时区。缺省沿用上次记录，首次使用当前执行机时区 |
+| `collectionAt` | 同一次多仓采集共用的 UTC 时间，格式如 `2026-12-03T07:00:00.000Z`。单仓省略时采用本次 Git 节点的观测时间。 |
 | `offline` | `true` 时使用已保存同源引用对应的现有远端跟踪缓存 |
 | `completeHistory` | `true` 时允许联网获取完整历史，目标仍为本次已观察的 H |
 | `changeReason` | 同仓跟踪引用发生明确变化时，记实际决定 |

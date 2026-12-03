@@ -21,6 +21,7 @@ export function render(website, run, model) {
   const {title,base,projects} = model;
   const windows = observationWindows(projects);
   const stats = statistics(projects.flatMap(project => project.periods));
+  const favicon = fs.readFileSync(path.join(website,'site/templates/favicon.png')).toString('base64');
   const source = path.join(run,'src');
   const dist = path.join(run,'dist');
   fs.cpSync(path.join(website,'site/.vitepress'),path.join(source,'.vitepress'),{recursive:true});
@@ -28,7 +29,7 @@ export function render(website, run, model) {
   const shape = {
     title, base, outDir:dist, lang:'zh-CN', cleanUrls:true, appearance:false, lastUpdated:false, mpa:true,
     head:[
-      ['link',{rel:'icon',href:'data:,'}],
+      ['link',{rel:'icon',type:'image/png',href:'data:image/png;base64,'+favicon}],
       ['link',{rel:'stylesheet',href:base+'home-assets/site.css'}],
       ['script',{src:base+'home-assets/start.js'}],
       ['script',{defer:'',src:base+'home-assets/search-index.js'}],
@@ -66,8 +67,9 @@ export function render(website, run, model) {
   const catalogData = {schemaVersion:2,stats,projects:[],months:activityMonths(projects).map(({key,changes,commits,groups}) => ({
     month:key === 'undated' ? null : key,changes,commits,
     projects:groups.map(({project,commits,rows}) => ({id:project.id,commits,changes:rows.filter(row=>row.index >= 0).length})),
-  })),windows:windows.map(({from,to,groups,rangeCount,stats}) => ({
-    from, to, projects:groups.map(({project}) => project.id), rangeCount, stats,
+  })),windows:windows.map(({key,from,to,at,fromAt,groups,rangeCount,stats}) => ({
+    key, from, to, collectionAt:at ?? null, previousCollectionAt:fromAt ?? null,
+    projects:groups.map(({project}) => project.id), rangeCount, stats,
   }))};
   const expectedData = new Map();
   for (const project of projects) {

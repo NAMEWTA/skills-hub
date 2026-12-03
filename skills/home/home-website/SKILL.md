@@ -1,6 +1,6 @@
 ---
 name: home-website
-description: 创建、刷新、预览或部署 Home 的多项目静态展示站。首次启用或显式激活时调用 home-project-changelog 补采展示范围内缺失或有增量的日志，构建后可按项目、月份、模块关键词与类别查看任务和 Git 提交。
+description: 创建、刷新、预览或部署 Home 的多项目静态展示站。首次启用或显式激活时调用 home-project-changelog 补采展示范围内缺失或有增量的日志，构建后可按采集区间、项目、关键词与类别查看任务、Git 提交和文本行增删。
 ---
 
 # Home 项目展示站
@@ -17,7 +17,7 @@ description: 创建、刷新、预览或部署 Home 的多项目静态展示站�
 
 激活回执为 `needs-analysis` 时，按 `review` 中的冻结区间调用 `home-project-changelog` 取证、整理并保存。所有可补采项目处理后重跑激活。同一节点复用已有日志。配置了明确项目范围时，补采和展示均采用该范围。
 
-站点从 `repos.json` 的 `projectNames` 读取首选名称，目录、趋势图、日志和搜索共用该名称。发布范围按稳定 ID 配置。仅有日志的项目可用 `projectIds` 显式纳入。
+站点从 `repos.json` 的 `projectNames` 读取首选名称，目录、区间明细、日志和搜索共用该名称。发布范围按稳定 ID 配置。仅有日志的项目可用 `projectIds` 显式纳入。
 
 每仓的 `.agents/home/website/changelogs/<repo-id>.json` 保存成功区间、任务与提交统计。编辑该文件的展示文字和补记可直接重建。网站链接提供从源文件导出的[公开 JSON](references/website.md#公开字段与数据来源)。
 

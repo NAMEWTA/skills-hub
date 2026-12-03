@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { changelog } from '../skills/home/home-website/assets/website/site/templates/ledger.mjs';
-import { activityMonths, categories, observationWindows, statistics } from '../skills/home/home-website/assets/website/site/templates/model.mjs';
+import { categories, observationWindows, statistics, windowLabel } from '../skills/home/home-website/assets/website/site/templates/model.mjs';
 import { detail, overview, repositoryLog } from '../skills/home/home-website/assets/website/site/templates/pages.mjs';
 
 function project(id, color, task, commitMonths) {
   const periods = [{
     key:'first', from:'2026-08-01', to:'2026-11-09', commits:Object.values(commitMonths).reduce((sum, count) => sum + count, 0),
-    added:0, commitMonths, items:[task],
+    linesAdded:30, linesDeleted:5, added:0, commitMonths, items:[task],
   }];
   return {id, name:id, color, groups:[], mark:'code', purpose:'测试项目', headCommits:42, periods, stats:statistics(periods)};
 }
@@ -23,19 +23,22 @@ function counts(markup) {
   return [...markup.matchAll(/data-category-count="([^"]+)">([^<]+)</gu)].map(([, category, value]) => [category, Number(value)]);
 }
 
-test('month and project summaries expose all categories before any task is opened', () => {
-  const [november] = activityMonths(projects);
-  assert.equal(november.changes, 2);
-  assert.equal(november.commits, 7);
-  assert.deepEqual(Object.values(november.byCategory), [1,1,0,0,0]);
-
+test('execution and project summaries expose all metrics before any task is opened', () => {
   const html = changelog(prefix, projects, observationWindows(projects), stats);
-  const window = html.match(/<section[^>]*id="month-2026-11"[^>]*>(.*?)<\/section>/su)[1];
+  const window = html.match(/<section[^>]*id="window-2026-11-09"[^>]*>(.*?)<\/section>/su)[1];
   const header = window.match(/<header[^>]*>(.*?)<\/header>/su)[1];
   assert.deepEqual(counts(header), categories.map((category, index) => [category, index < 2 ? 1 : 0]));
-  assert.match(header, /aria-expanded="false" aria-controls="month-2026-11-Alpha-tasks month-2026-11-Beta-tasks"/u);
+  assert.match(header, /aria-expanded="false" aria-controls="window-2026-11-09-Alpha-tasks window-2026-11-09-Beta-tasks"/u);
+  const metricOrder = markup => [...markup.matchAll(/data-metric="([^"]+)"|data-category-count="([^"]+)"/gu)]
+    .map(([, metric, category]) => metric ?? category);
+  const expectedOrder = ['changes','linesAdded','linesDeleted',...categories];
+  assert.deepEqual(metricOrder(header),expectedOrder);
+  assert.match(html, /data-stat="commits"><dt>记录区间提交<\/dt><dd>11<\/dd>/u);
+  assert.match(header, /data-metric="linesAdded">60/u);
+  assert.match(header, /data-metric="linesDeleted">10/u);
   const groups = [...window.matchAll(/<details([^>]*)>\s*<summary[^>]*>(.*?)<\/summary>(.*?)<\/details>/gsu)];
   assert.equal(groups.length, 2);
+  for (const [, , summary] of groups) assert.deepEqual(metricOrder(summary),expectedOrder);
   assert.ok(groups.every(([, attrs]) => !/\bopen\b/u.test(attrs)));
   assert.deepEqual(groups.map(([, , summary]) => counts(summary).map(([, value]) => value)), [[0,1,0,0,0],[1,0,0,0,0]]);
   const task = groups[0][3].match(/<li[^>]*data-entry[^>]*>.*?<\/li>/su)[0];
@@ -44,11 +47,12 @@ test('month and project summaries expose all categories before any task is opene
   assert.equal(task.replace(/<[^>]+>/gu, '').trim(), '修复阻止空名称');
 });
 
-test('project and raw-data pages expose native months, JSON, and task anchors', () => {
+test('project and raw-data pages expose collection ranges, JSON, and task anchors', () => {
   const [alpha] = projects;
   const html = detail(prefix, alpha, alpha.stats);
-  assert.match(html, /<details[^>]*>\s*<summary class="window-head ledger-disclosure"[^>]*>\s*<span class="ledger-heading">2026 年 11 月<\/span>/u);
-  assert.doesNotMatch(html, /data-month-toggle/u);
+  assert.match(html, /<details[^>]*>\s*<summary class="window-head ledger-disclosure"[^>]*>\s*<span class="ledger-heading">2026-08-01 至 2026-11-09<\/span>/u);
+  assert.doesNotMatch(html, /data-metric="commits"/u);
+  assert.doesNotMatch(html, /data-window-toggle/u);
   assert.match(html, /href="\/demo\/data\/projects\/Alpha\.json">项目日志 JSON/u);
   const log = repositoryLog(prefix, alpha, alpha.stats);
   assert.match(log, /href="\/demo\/data\/projects\/Alpha\.json" download>下载 JSON/u);
@@ -56,18 +60,27 @@ test('project and raw-data pages expose native months, JSON, and task anchors', 
   assert.doesNotMatch(log, /申请表|2026-11-03/u);
 });
 
-test('overview uses site title and charts four consecutive months by project Git commits', () => {
+test('overview prioritizes Git and line counts and links directly to execution windows', () => {
   const page = overview(prefix, projects, stats);
   assert.match(page, /<h1 id="hero-title">项目进展总览<\/h1>/u);
-  const chart = page.match(/<figure[^>]*class="activity-figure"[^>]*>(.*?)<\/figure>/su)[1];
-  assert.deepEqual([...chart.matchAll(/<time datetime="([^"]+)">/gu)].map(([, month]) => month), [
-    '2026-08','2026-09','2026-10','2026-11',
+  assert.match(page, /href="\/demo\/changelog\/">浏览变更区间/u);
+  assert.doesNotMatch(page, /activity-figure|项目提交趋势/u);
+  assert.match(page, /data-stat="commits"><dt>记录区间提交<\/dt><dd>11<\/dd>/u);
+  assert.match(page, /data-stat="lines-added"><dt>新增代码行<\/dt><dd>60<\/dd>/u);
+  assert.match(page, /data-stat="lines-deleted"><dt>删除代码行<\/dt><dd>10<\/dd>/u);
+});
+
+test('one collection combines different observed days and keeps a second execution on the same day distinct', () => {
+  const first = '2026-11-09T14:00:00.000Z', second = '2026-11-09T14:30:00.000Z';
+  const [alpha,beta] = projects;
+  const executions = observationWindows([
+    {...alpha,periods:[
+      {...alpha.periods[0],collectionAt:second,timezone:'Asia/Taipei',linesAdded:null,linesDeleted:null},
+      {...alpha.periods[0],collectionAt:first,timezone:'Asia/Taipei'},
+    ]},
+    {...beta,periods:[{...beta.periods[0],collectionAt:first,to:'2026-11-10',timezone:'Asia/Taipei'}]},
   ]);
-  assert.equal(chart.match(/<svg /gu)?.length, 1);
-  for (const [name, positions] of [['Alpha',[166,398]], ['Beta',[50,398]]]) {
-    const line = chart.match(new RegExp('data-series="' + name + '">(.*?)</g>', 'su'))[1];
-    assert.deepEqual([...line.matchAll(/<circle cx="([^"]+)"/gu)].map(([, x]) => Number(x)), positions);
-    assert.doesNotMatch(line, /<path d="[^"]*L/u);
-  }
-  assert.match(chart, /<th scope="row">Alpha<\/th><td>—<\/td><td>1<\/td><td>—<\/td><td>5<\/td>/u);
+  assert.deepEqual(executions.map(w=>[w.at,w.rangeCount,w.stats.linesAdded]), [[second,1,null],[first,2,60]]);
+  assert.equal(windowLabel(executions[0]), '2026-11-09 22:00:00 至 2026-11-09 22:30:00');
+  assert.equal(windowLabel(executions[1]), '2026-08-01 至 2026-11-09');
 });

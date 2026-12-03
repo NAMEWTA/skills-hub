@@ -13,6 +13,7 @@ export function publicProject(project) {
     stats:statistics(project.periods),
     ranges:project.periods.map(period=>({
       key:period.key,from:period.from,to:period.to,baseline:period.baseline,coverage:period.coverage,
+      collectionAt:period.collectionAt ?? null,
       stats:statistics([period]),
       notes:period.notes ?? (period.note ? [period.note] : []),
       commitMonths:period.commitMonths ?? null,
