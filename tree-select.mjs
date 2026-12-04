@@ -73,8 +73,17 @@ export function createTreePager(tree, pageSize = maxPageSize) {
     const rows = groups.length ? [root, ...groups.flatMap(domain =>
       domain.value === expanded ? [domain, ...children] : [domain])] : [];
     const cursor = rows.findIndex(node => node.value === focus);
-    return { rows, cursor, page, totalPages: Math.ceil(matching.length / size), query,
+    // 搜索命中叶子时，前面的根和展开的父目录只提供上下文。
+    const firstResult = rows.findIndex(node => matchesSkillSearch(query, node)
+      || (node.depth === 1 && node.value !== expanded));
+    return { rows, cursor, firstResult, page, totalPages: Math.ceil(matching.length / size), query,
       pageSize: size, expanded, groups, children };
+  }
+  function focusFirstResult() {
+    const { rows, firstResult } = view();
+    if (firstResult < 0) return false;
+    focus = rows[firstResult].value;
+    return true;
   }
   function clearSearch() {
     query = '';
@@ -85,6 +94,7 @@ export function createTreePager(tree, pageSize = maxPageSize) {
   return {
     view,
     clearSearch,
+    focusFirstResult,
     search(value) {
       if (value === query) return;
       if (!value.trim()) {
@@ -94,11 +104,8 @@ export function createTreePager(tree, pageSize = maxPageSize) {
       query = value;
       page = 0;
       focus = root.value;
-      const domain = matchingDomains()[0];
-      expanded = domain?.value;
-      if (domain && !matchesSkillSearch(query, root)) {
-        focus = matchesSkillSearch(query, domain) ? domain.value : matchingChildren()[0]?.value ?? domain.value;
-      }
+      expanded = matchingDomains()[0]?.value;
+      focusFirstResult();
     },
     resize(value) {
       const nextSize = Math.max(1, value);
@@ -149,17 +156,19 @@ export function fitTreeText(value, width) {
   return `${result}…`;
 }
 
-export function renderTreePage(tree, pager, { columns = 80, rows = Infinity, colors = pc, error = '', editing = false } = {}) {
+export function renderTreePage(tree, pager, { columns = 80, rows = Infinity, colors = pc, error = '', editing = false, searchCursor } = {}) {
   const c = colors, view = pager.view(), width = Math.max(1, columns - 1);
   const line = (text, style = value => value) => style(fitTreeText(text, width));
-  const lines = [line('◆ 选择安装技能', c.green), line(editing
-    ? `│ 搜索：${view.query} ▌` : `│ / 搜索${view.query ? ` · ${view.query}` : ''}`)];
+  const caret = searchCursor ?? view.query.length;
+  const lines = [line('◆ 选择安装技能', c.green), editing
+    ? line(`│ › 搜索：${view.query.slice(0, caret)}▌${view.query.slice(caret)}`, c.green)
+    : line(`│   搜索：${view.query || '输入字母或按 /'} · 首项 ↑ 编辑`)];
   const available = Math.max(1, rows - frameOverhead);
   const start = Math.max(0, Math.min(view.cursor - available + 1, view.rows.length - available));
   const selected = new Set(tree.names());
   for (const [offset, node] of view.rows.slice(start, start + available).entries()) {
     const index = start + offset;
-    const active = index === view.cursor;
+    const active = !editing && index === view.cursor;
     const state = tree.state(node.value);
     const marker = { none: '□', all: '■', partial: '◩' }[state];
     const branch = node.depth === 0 ? '◆ '
@@ -178,11 +187,11 @@ export function renderTreePage(tree, pager, { columns = 80, rows = Infinity, col
       + (node.depth < 2 ? c.bold(active ? c.green(label) : c.cyan(label)) : active ? c.green(label) : label));
   }
   const focused = view.rows[view.cursor];
-  const detail = focused?.depth === 2 ? focused.hint : '空格勾选整组，包括其他页和筛选隐藏项。';
+  const detail = focused?.depth === 2 ? focused.hint : editing ? '空格分隔关键词。' : '空格勾选整组，包括其他页和筛选隐藏项。';
   const page = view.totalPages ? ` · 第 ${view.page + 1}/${view.totalPages} 页` : '';
-  lines.push(line(error ? `│ ${error}` : focused ? `│ ${detail}` : '│ 无匹配，按 / 修改或 Ctrl+U 清空。', error ? c.red : focused ? c.dim : c.yellow),
+  lines.push(line(error ? `│ ${error}` : focused ? `│ ${detail}` : '│ 无匹配，可修改关键词或按 Ctrl+U 清空。', error ? c.red : focused ? c.dim : c.yellow),
     line(`│ 已选 ${selected.size} 个${page}${editing ? ' · 输入关键词，空格分隔' : ' · ↑/↓ 移动 · ←/→ 翻页'}`, c.green),
-    line(editing ? '└ Enter 返回树 · Ctrl+U 清空 · Ctrl+C 取消'
+    line(editing ? '└ ↓ 进入结果 · Enter 返回树 · Ctrl+U 清空 · Ctrl+C 取消'
       : '└ Tab 展开/收拢 · 空格勾选 · Enter 确认 · Ctrl+U 清空 · Ctrl+C 取消', c.dim));
   return lines.join('\n');
 }
@@ -199,29 +208,52 @@ export function treeSelect({ skills, initialNames = [], input = process.stdin, o
           const rows = output.rows || 24;
           pager.resize(Math.min(maxPageSize, rows - frameOverhead - 1 - pager.view().groups.length));
           return renderTreePage(tree, pager, { rows, columns: output.columns || 80,
-            error: this.state === 'error' ? this.error : '', editing: this.editing });
+            error: this.state === 'error' ? this.error : '', editing: this.editing, searchCursor: this._cursor });
         },
       });
       this.editing = false;
       this.value = tree.names();
-      this.on('userInput', value => {
-        if (this.editing) pager.search(value);
-      });
       this.on('key', (character, key) => {
-        if (key.ctrl && key.name === 'u') pager.clearSearch();
-        if (this.editing) return;
-        if (character === '/') {
-          const { query } = pager.view();
-          this._clearUserInput();
+        if (key.ctrl && key.name === 'u') {
+          this.replaceInput('');
+          pager.clearSearch();
+          return;
+        }
+        if (this.editing) {
+          if (key.name === 'up' || key.name === 'down') {
+            const { query } = pager.view();
+            if (key.name === 'down' && pager.focusFirstResult()) this.editing = false;
+            // readline 先处理方向键，可能已将输入行替换成历史记录。
+            else if (this.userInput !== query) this.replaceInput(query);
+          } else if (key.name !== 'return') {
+            pager.search(this.userInput);
+          }
+          return;
+        }
+        const view = pager.view();
+        const letter = !key.ctrl && !key.meta && /^[a-z]$/i.test(character ?? '');
+        if (letter || character === '/' || (key.name === 'up' && view.cursor <= view.firstResult)) {
+          const query = view.query + (letter ? character : '');
+          this.replaceInput(query);
+          pager.search(query);
           this.editing = true;
-          this._setUserInput(query, true);
+          return;
         }
         if (key.name === 'up' || key.name === 'down') pager.move(key.name === 'up' ? -1 : 1);
         if (key.name === 'left' || key.name === 'right') pager.turn(key.name === 'left' ? -1 : 1);
         if (key.name === 'tab') pager.toggleExpanded();
-        if (key.name === 'space') pager.toggle();
-        this.value = tree.names();
+        if (key.name === 'space') {
+          pager.toggle();
+          this.value = tree.names();
+        }
       });
+    }
+    replaceInput(value) {
+      // readline 先接收按键。同步整行和光标，避免重复首字母或残留光标右侧的字。
+      this.rl.line = value;
+      this.rl.cursor = value.length;
+      this._cursor = value.length;
+      this._setUserInput(value);
     }
     _shouldSubmit() {
       if (this.editing) {

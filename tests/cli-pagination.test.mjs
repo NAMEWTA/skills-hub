@@ -136,6 +136,17 @@ test('narrow frames, long Chinese text and emoji do not overflow or lose tree pr
   assert.equal(fitTreeText('\x1b[31mhello\x1b[0m\nworld', 40), 'hello world');
 });
 
+test('only the current control is marked focused when a filtered skill is visible', () => {
+  const { tree, pager } = fixture(3);
+  pager.search('dev-item-17');
+  for (const editing of [true, false]) {
+    const frame = stripVTControlCharacters(renderTreePage(tree, pager, { editing }));
+    const active = frame.split('\n').filter(line => line.startsWith('│ › '));
+    assert.equal(active.length, 1);
+    assert.match(active[0], editing ? /搜索：dev-item-17▌/ : /□ dev-item-17/);
+  }
+});
+
 test('real keys reach system from collapsed tree, paginate and preserve selections', { timeout: 5000 }, async t => {
   // 夹具模拟可交互终端，不继承 CI 的 TERM=dumb（readline 会禁用编辑键）。
   const previousTerm = process.env.TERM;
