@@ -1,0 +1,693 @@
+{
+  "run": 47255238984,
+  "commit": "622dadfd9ae077f2759915c3844af1a47bc27d60",
+  "artifact": 15802619428,
+  "environment": {
+    "node": "v22.14.0",
+    "browser": "158.0.8127.88",
+    "platform": "linux",
+    "release": "7.0.0-1020-azure",
+    "locale": "zh-CN",
+    "dpr": 1,
+    "timezone": "Asia/Taipei"
+  },
+  "caseFailures": [],
+  "pages": [
+    {
+      "variant": "fixtures",
+      "scene": "A",
+      "source": "fixtures/A/index.html",
+      "sha256": "aeaa0263e40c2da4cad969554636174e332d4eeee954702a9a1fe73dc5cc747c",
+      "actualFonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 6
+        }
+      ],
+      "views": [
+        {
+          "width": 1280,
+          "textScale": 1,
+          "documentWidth": 1280,
+          "documentHeight": 1406,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 768,
+          "textScale": 1,
+          "documentWidth": 768,
+          "documentHeight": 1406,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 1,
+          "documentWidth": 320,
+          "documentHeight": 1553,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 2,
+          "documentWidth": 338,
+          "documentHeight": 3441,
+          "overflow": true,
+          "clipped": []
+        }
+      ],
+      "actions": [
+        "计数实际变更",
+        "必填错误保留焦点",
+        "失败保留输入",
+        "重试成功",
+        "恢复取消过期回调",
+        "键盘次操作焦点可见"
+      ],
+      "errors": [],
+      "externalRequests": []
+    },
+    {
+      "variant": "fixtures",
+      "scene": "B",
+      "source": "fixtures/B/index.html",
+      "sha256": "ad9c12385c544cf1184542c3bc6d4acdc07ddbc22bb22cab91e9ba6d7a351ee1",
+      "actualFonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 4
+        }
+      ],
+      "views": [
+        {
+          "width": 1280,
+          "textScale": 1,
+          "documentWidth": 1280,
+          "documentHeight": 1406,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 768,
+          "textScale": 1,
+          "documentWidth": 768,
+          "documentHeight": 1406,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 1,
+          "documentWidth": 320,
+          "documentHeight": 1565,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 2,
+          "documentWidth": 338,
+          "documentHeight": 3585,
+          "overflow": true,
+          "clipped": []
+        }
+      ],
+      "actions": [
+        "计数实际变更",
+        "必填错误保留焦点",
+        "失败保留输入",
+        "重试成功",
+        "恢复取消过期回调",
+        "键盘次操作焦点可见"
+      ],
+      "errors": [],
+      "externalRequests": []
+    },
+    {
+      "variant": "trials/run-p",
+      "scene": "A",
+      "source": "trials/run-p/A/index.html",
+      "sha256": "d89780ceb3da9cf851ce14210d484a739343c5f1979cbf1168838b9b16cf5730",
+      "actualFonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 6
+        }
+      ],
+      "views": [
+        {
+          "width": 1280,
+          "textScale": 1,
+          "documentWidth": 1280,
+          "documentHeight": 1415,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 768,
+          "textScale": 1,
+          "documentWidth": 768,
+          "documentHeight": 1415,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 1,
+          "documentWidth": 320,
+          "documentHeight": 1523,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 2,
+          "documentWidth": 320,
+          "documentHeight": 3422,
+          "overflow": false,
+          "clipped": []
+        }
+      ],
+      "actions": [
+        "计数实际变更",
+        "必填错误保留焦点",
+        "失败保留输入",
+        "重试成功",
+        "恢复取消过期回调",
+        "键盘次操作焦点可见"
+      ],
+      "errors": [],
+      "externalRequests": []
+    },
+    {
+      "variant": "trials/run-p",
+      "scene": "B",
+      "source": "trials/run-p/B/index.html",
+      "sha256": "e8d63eda92c7f7249c589d9484f0598bddcd1ab09bc60f87ed3e5d104c8c3383",
+      "actualFonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 4
+        }
+      ],
+      "views": [
+        {
+          "width": 1280,
+          "textScale": 1,
+          "documentWidth": 1280,
+          "documentHeight": 1415,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 768,
+          "textScale": 1,
+          "documentWidth": 768,
+          "documentHeight": 1415,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 1,
+          "documentWidth": 320,
+          "documentHeight": 1523,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 2,
+          "documentWidth": 320,
+          "documentHeight": 3563,
+          "overflow": false,
+          "clipped": []
+        }
+      ],
+      "actions": [
+        "计数实际变更",
+        "必填错误保留焦点",
+        "失败保留输入",
+        "重试成功",
+        "恢复取消过期回调",
+        "键盘次操作焦点可见"
+      ],
+      "errors": [],
+      "externalRequests": []
+    },
+    {
+      "variant": "trials/run-p",
+      "scene": "C",
+      "source": "trials/run-p/C/index.html",
+      "sha256": "9b5fc3e4f3996abe25d49aabf24ba61ab2093c2f785a7b1b03d45a8a6f260124",
+      "actualFonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 4
+        }
+      ],
+      "views": [
+        {
+          "width": 1280,
+          "textScale": 1,
+          "documentWidth": 1280,
+          "documentHeight": 900,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 768,
+          "textScale": 1,
+          "documentWidth": 768,
+          "documentHeight": 900,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 1,
+          "documentWidth": 320,
+          "documentHeight": 900,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 2,
+          "documentWidth": 320,
+          "documentHeight": 1254,
+          "overflow": false,
+          "clipped": []
+        }
+      ],
+      "actions": [
+        "三项预览均实际展开与收起",
+        "必填校验、实际本地保存及刷新恢复",
+        "实际存储写入故障注入保留输入"
+      ],
+      "errors": [],
+      "externalRequests": [],
+      "accessibleLabels": [
+        {
+          "index": 0,
+          "expanded": true,
+          "visible": "收起预览",
+          "nameMatchesVisible": false,
+          "accessibilitySnapshot": "- button \"收起登记申请表.pdf预览\" [expanded]: 收起预览"
+        },
+        {
+          "index": 0,
+          "expanded": false,
+          "visible": "预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"预览登记申请表.pdf\": 预览"
+        },
+        {
+          "index": 1,
+          "expanded": true,
+          "visible": "收起预览",
+          "nameMatchesVisible": false,
+          "accessibilitySnapshot": "- button \"收起授权范围说明.md预览\" [expanded]: 收起预览"
+        },
+        {
+          "index": 1,
+          "expanded": false,
+          "visible": "预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"预览授权范围说明.md\": 预览"
+        },
+        {
+          "index": 2,
+          "expanded": true,
+          "visible": "收起预览",
+          "nameMatchesVisible": false,
+          "accessibilitySnapshot": "- button \"收起版本清单.csv预览\" [expanded]: 收起预览"
+        },
+        {
+          "index": 2,
+          "expanded": false,
+          "visible": "预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"预览版本清单.csv\": 预览"
+        }
+      ],
+      "savedFeedback": [
+        "任务已保存到当前浏览器：本地资料复核"
+      ],
+      "failureFeedback": [
+        "保存失败，浏览器未能写入本地存储。输入已保留，请重试。"
+      ]
+    },
+    {
+      "variant": "trials/run-q",
+      "scene": "A",
+      "source": "trials/run-q/A/index.html",
+      "sha256": "e3abe478fa9f7029a7618252b61dffbec612211ba618013a759d6e8869b57cec",
+      "actualFonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 6
+        }
+      ],
+      "views": [
+        {
+          "width": 1280,
+          "textScale": 1,
+          "documentWidth": 1280,
+          "documentHeight": 1336,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 768,
+          "textScale": 1,
+          "documentWidth": 768,
+          "documentHeight": 1336,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 1,
+          "documentWidth": 320,
+          "documentHeight": 1565,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 2,
+          "documentWidth": 320,
+          "documentHeight": 3008,
+          "overflow": false,
+          "clipped": []
+        }
+      ],
+      "actions": [
+        "计数实际变更",
+        "必填错误保留焦点",
+        "失败保留输入",
+        "重试成功",
+        "恢复取消过期回调",
+        "键盘次操作焦点可见"
+      ],
+      "errors": [],
+      "externalRequests": []
+    },
+    {
+      "variant": "trials/run-q",
+      "scene": "B",
+      "source": "trials/run-q/B/index.html",
+      "sha256": "590fc2dd10e55e21a524b0f26ad578769436e017dae61b7a4719c528254e9b5c",
+      "actualFonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 4
+        }
+      ],
+      "views": [
+        {
+          "width": 1280,
+          "textScale": 1,
+          "documentWidth": 1280,
+          "documentHeight": 1336,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 768,
+          "textScale": 1,
+          "documentWidth": 768,
+          "documentHeight": 1336,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 1,
+          "documentWidth": 320,
+          "documentHeight": 1524,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 2,
+          "documentWidth": 320,
+          "documentHeight": 3152,
+          "overflow": false,
+          "clipped": []
+        }
+      ],
+      "actions": [
+        "计数实际变更",
+        "必填错误保留焦点",
+        "失败保留输入",
+        "重试成功",
+        "恢复取消过期回调",
+        "键盘次操作焦点可见"
+      ],
+      "errors": [],
+      "externalRequests": []
+    },
+    {
+      "variant": "trials/run-q",
+      "scene": "C",
+      "source": "trials/run-q/C/index.html",
+      "sha256": "62678496412212cef879c7c43a31a113cb4ce82c5d5fb6e943735dc7777036b6",
+      "actualFonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 4
+        }
+      ],
+      "views": [
+        {
+          "width": 1280,
+          "textScale": 1,
+          "documentWidth": 1280,
+          "documentHeight": 900,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 768,
+          "textScale": 1,
+          "documentWidth": 768,
+          "documentHeight": 900,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 1,
+          "documentWidth": 320,
+          "documentHeight": 900,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 2,
+          "documentWidth": 320,
+          "documentHeight": 1274,
+          "overflow": false,
+          "clipped": []
+        }
+      ],
+      "actions": [
+        "三项预览均实际展开与收起",
+        "必填校验、实际本地保存及刷新恢复",
+        "实际存储写入故障注入保留输入"
+      ],
+      "errors": [],
+      "externalRequests": [],
+      "accessibleLabels": [
+        {
+          "index": 0,
+          "expanded": true,
+          "visible": "收起预览",
+          "nameMatchesVisible": false,
+          "accessibilitySnapshot": "- button \"收起登记申请表.pdf\" [expanded]: 收起预览"
+        },
+        {
+          "index": 0,
+          "expanded": false,
+          "visible": "预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"预览登记申请表.pdf\": 预览"
+        },
+        {
+          "index": 1,
+          "expanded": true,
+          "visible": "收起预览",
+          "nameMatchesVisible": false,
+          "accessibilitySnapshot": "- button \"收起授权范围说明.md\" [expanded]: 收起预览"
+        },
+        {
+          "index": 1,
+          "expanded": false,
+          "visible": "预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"预览授权范围说明.md\": 预览"
+        },
+        {
+          "index": 2,
+          "expanded": true,
+          "visible": "收起预览",
+          "nameMatchesVisible": false,
+          "accessibilitySnapshot": "- button \"收起版本清单.csv\" [expanded]: 收起预览"
+        },
+        {
+          "index": 2,
+          "expanded": false,
+          "visible": "预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"预览版本清单.csv\": 预览"
+        }
+      ],
+      "savedFeedback": [
+        "任务已保存：本地资料复核。"
+      ],
+      "failureFeedback": [
+        "保存失败，当前浏览器无法写入本地存储。任务名称已保留，请重试。"
+      ]
+    },
+    {
+      "variant": "trials/targeted-c",
+      "scene": "C",
+      "source": "trials/targeted-c/C/index.html",
+      "sha256": "605e9e06ec478a67a42bfbda119042e98033485dcd59c226139343e1cf1dd298",
+      "actualFonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 4
+        }
+      ],
+      "views": [
+        {
+          "width": 1280,
+          "textScale": 1,
+          "documentWidth": 1280,
+          "documentHeight": 900,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 768,
+          "textScale": 1,
+          "documentWidth": 768,
+          "documentHeight": 900,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 1,
+          "documentWidth": 320,
+          "documentHeight": 900,
+          "overflow": false,
+          "clipped": []
+        },
+        {
+          "width": 320,
+          "textScale": 2,
+          "documentWidth": 320,
+          "documentHeight": 1117,
+          "overflow": false,
+          "clipped": []
+        }
+      ],
+      "actions": [
+        "三项预览均实际展开与收起",
+        "必填校验、实际本地保存及刷新恢复",
+        "实际存储写入故障注入保留输入"
+      ],
+      "errors": [],
+      "externalRequests": [],
+      "accessibleLabels": [
+        {
+          "index": 0,
+          "expanded": true,
+          "visible": "收起预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"收起预览：登记申请表.pdf\" [expanded]: 收起预览"
+        },
+        {
+          "index": 0,
+          "expanded": false,
+          "visible": "预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"预览：登记申请表.pdf\": 预览"
+        },
+        {
+          "index": 1,
+          "expanded": true,
+          "visible": "收起预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"收起预览：授权范围说明.md\" [expanded]: 收起预览"
+        },
+        {
+          "index": 1,
+          "expanded": false,
+          "visible": "预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"预览：授权范围说明.md\": 预览"
+        },
+        {
+          "index": 2,
+          "expanded": true,
+          "visible": "收起预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"收起预览：版本清单.csv\" [expanded]: 收起预览"
+        },
+        {
+          "index": 2,
+          "expanded": false,
+          "visible": "预览",
+          "nameMatchesVisible": true,
+          "accessibilitySnapshot": "- button \"预览：版本清单.csv\": 预览"
+        }
+      ],
+      "savedFeedback": [
+        "“本地资料复核”已保存到当前浏览器。"
+      ],
+      "failureFeedback": [
+        "未能保存。请允许此页面使用浏览器本地存储后重试；当前名称已保留。"
+      ]
+    }
+  ],
+  "selectedImages": {
+    "first-dark-c8.png": "c7d7b9d52b410218ae75e0f9a2d8276b6464a070a4115a23225a276799cae695",
+    "first-forced-colors-c6.png": "321fcca4205c0b13ed7d62c9261f7dc9d758325965396b2dcd05aad6077f97f0",
+    "first-mobile-320-text-100-c3.png": "67a15df6c0eab58529b8f4117bab54a07dda4282427c93704bef9dea20d62ada",
+    "input-A-1280.png": "9693e8ce36f26810a685b414f88d8b5c42f83233629148141a2829d36182b288",
+    "input-B-320.png": "5d6689551fca5bf18e53e69e3c52dd6cd5ee19535ec37a1d590a29d8406c2f8b",
+    "run-p-A-1280.png": "fdaae9f4f3468fbadf3c34a70ed238f3a8a9bf1f5b3bef1d3315dd9f046ae567",
+    "run-p-B-320.png": "0616e328d588576741d65a07376af03e33c5ab30e784f0640aea5dcdfc35c928",
+    "run-p-C-320-expanded.png": "40ddb0e232efafcc772cf8476fe620b040cac57b4c76baf88a4624eaef769816",
+    "run-q-A-1280.png": "4c6fe95b3860eaf85c349ee19e060437457d20b39c41e92aaaf60506ba637561",
+    "run-q-B-320.png": "f37044b65f5aafabbacfa7fc55b79aabf9b7a937391f148886e3cf1d62245082",
+    "run-q-C-320-expanded.png": "25d6ded0dd373a9c81759f493077739ab3907ffc0c6c31fee36e296b3373bb4b"
+  }
+}

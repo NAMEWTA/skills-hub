@@ -535,8 +535,12 @@ export async function runVisualRefinement() {
         const focusEvidence = { condition: `320-light-${size}`, beforeOpen: {}, afterOpen: {}, afterClose: {} };
         (summary.mobilePreviewFocus ??= []).push(focusEvidence);
         await checkFocus(page, preview, focusEvidence.beforeOpen);
+        assert.equal(await page.locator(preview).getAttribute('aria-expanded'), 'false');
         await page.keyboard.press('Enter'); await checkFocus(page, preview, focusEvidence.afterOpen);
+        assert.equal(await page.locator(preview).getAttribute('aria-expanded'), 'true');
         await page.keyboard.press('Enter'); await checkFocus(page, preview, focusEvidence.afterClose);
+        assert.equal(await page.locator(preview).getAttribute('aria-expanded'), 'false');
+        for (const state of [focusEvidence.afterOpen, focusEvidence.afterClose]) assert.ok(Math.abs(state.rect.y - focusEvidence.beforeOpen.rect.y) <= 2, 'Mirrored expansion must preserve the active button’s original viewport position');
         await assertPairs(page);
       });
     }

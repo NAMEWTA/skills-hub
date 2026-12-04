@@ -111,6 +111,10 @@ document.getElementById("show-icon-guides").addEventListener("change", event => 
 let previewOpen = false;
 for (const button of all('[data-action="preview"]', "c5")) {
   button.addEventListener("click", () => {
+    // In a stacked comparison the mirrored panel above this control also
+    // expands. Keep the trigger the user just activated at its original height.
+    const previous = button.getBoundingClientRect();
+    const keepAnchor = document.activeElement === button && previous.top >= 0 && previous.bottom <= innerHeight;
     previewOpen = !previewOpen;
     for (const preview of all("[data-preview]", "c5")) preview.hidden = !previewOpen;
     for (const control of all('[data-action="preview"]', "c5")) {
@@ -118,6 +122,10 @@ for (const button of all('[data-action="preview"]', "c5")) {
       control.setAttribute("aria-expanded", String(previewOpen));
     }
     status("c5", previewOpen ? "已打开预览：3 份材料。再次激活同一按钮可关闭。" : "预览已关闭。两个版本已同步。");
+    if (keepAnchor) {
+      const shift = button.getBoundingClientRect().top - previous.top;
+      if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
+    }
   });
 }
 
