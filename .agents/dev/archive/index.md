@@ -1,6 +1,6 @@
 # Change 归档索引
 
-本索引覆盖截至 2026-12-03 已归档的 46 个 Change，保留原创建日期。每行链接到该 Change 的结果证据。现行做法和仍有价值的取舍从[项目知识](../notes/index.md)进入。
+本索引覆盖截至 2026-12-04 已归档的 47 个 Change，保留原创建日期。每行链接到该 Change 的结果证据。现行做法和仍有价值的取舍从[项目知识](../notes/index.md)进入。
 
 | 原标识 | 主类型 | 归档结果 |
 | --- | --- | --- |
@@ -50,3 +50,4 @@
 | 2026-12-02-home-json-dashboard | feature | 七仓迁入分仓 JSON，五个展示项目增量更新后共 1,482 项任务；站点提供提交趋势和两级月度明细。 [示例验收](changes/implemented/feature_2026-12-02-home-json-dashboard/evidence.md) |
 | 2026-12-03-upstream-dev-methods | feature | 同步 15 个登记来源与 4 个独立中文包，实施 dev 方法改进，在同一状态图入口实跑 TLC 与 Lean，并完成双平台安装验收。[逐票结果与总验收](changes/implemented/feature_2026-12-03-upstream-dev-methods/evidence.md) |
 | 2026-12-03-system-clash-proxy-config | feature | 三个系统技能合并，订阅覆写、停机白名单代理和 DNS 主备路径通过隔离验收。 [交付证据](changes/implemented/feature_2026-12-03-system-clash-proxy-config/evidence.md) |
+| 2026-12-04-ui-micro-aesthetics | feature | UI 细节精修方法、八组离线案例和独立试用已交付。 [交付证据](changes/implemented/feature_2026-12-04-ui-micro-aesthetics/evidence.md) |

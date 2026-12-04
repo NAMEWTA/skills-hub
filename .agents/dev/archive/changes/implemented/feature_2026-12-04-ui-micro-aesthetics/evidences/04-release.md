@@ -23,3 +23,7 @@
 逐票回读后，[#24](https://github.com/NAMEWTA/skills-hub/issues/24)、[#26](https://github.com/NAMEWTA/skills-hub/issues/26)、[#27](https://github.com/NAMEWTA/skills-hub/issues/27) 均为 `closed/completed`，各有一条核查说明。#24 为既有UI技能整体实现；#26 的原Markdown契约已在v0.1.46交付，随后由明确请求改为每项目JSON；#27 为本次增量。再次查询 open 列表只剩 [#25](https://github.com/NAMEWTA/skills-hub/issues/25)：`tree-select.mjs` 在编辑态直接返回，仍以 `/` 进入搜索。已有两个其他开发分支分别落后基线36个提交、以及仅超前一个上游资料同步提交，没有发现已交付的TUI修复。
 
 接下来按授权将版本从0.1.52提升至0.1.53，先验证和发布同一个tarball；公开状态单独核验。
+
+## 正式发布完成
+
+[0.1.53 发布核验](../../../../../deploy/npm/releases/0.1.53.md)：发布提交 `1454e666574600131fad837074e4ee858ee0897f`，标签一致，三平台发布门禁与 npm 公开版本完整性核验成功，GitHub 正式发布了匹配的 tarball 和 SHA256SUMS。

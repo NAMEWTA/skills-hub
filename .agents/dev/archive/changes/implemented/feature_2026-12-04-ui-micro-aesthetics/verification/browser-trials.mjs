@@ -4,10 +4,15 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import http from 'node:http';
 import assert from 'node:assert/strict';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const root=process.cwd();
-const change=path.join(root,'.agents/dev/changes/2026-12-04-ui-micro-aesthetics');
+const change = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+let root = change;
+while (!fs.existsSync(path.join(root, 'install.mjs')) || !fs.existsSync(path.join(root, 'package.json'))) {
+  const parent = path.dirname(root);
+  if (parent === root) throw new Error('Cannot locate the skills-hub repository from the trial script');
+  root = parent;
+}
 const output=path.join(root,'temp/dev/ui-micro-aesthetics/browser/trials');
 fs.mkdirSync(output,{recursive:true});
 const {chromium}=await import(pathToFileURL(path.join(process.env.UI_BROWSER_PREFIX,'node_modules/playwright/index.mjs')).href);

@@ -206,7 +206,7 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 ### UI 细节审美与原创案例
 
-2026-12-04 的 [Issue #27](https://github.com/NAMEWTA/skills-hub/issues/27)及[本次来源快照](.agents/dev/changes/2026-12-04-ui-micro-aesthetics/source/github-issue-27.md)保存研究过程、来源身份与舍弃范围。本次新增中文诊断、条件与反例、离线 HTML/CSS/JS 和 SVG 示意图由本项目编写，没有引入来源的实现代码、字体、品牌图片或网页全文。
+2026-12-04 的 [Issue #27](https://github.com/NAMEWTA/skills-hub/issues/27)及[本次来源快照](.agents/dev/archive/changes/implemented/feature_2026-12-04-ui-micro-aesthetics/source/github-issue-27.md)保存研究过程、来源身份与舍弃范围。本次新增中文诊断、条件与反例、离线 HTML/CSS/JS 和 SVG 示意图由本项目编写，没有引入来源的实现代码、字体、品牌图片或网页全文。
 
 | 固定研究来源 | 本次采用的判断与本地落点 | 适配边界 |
 | --- | --- | --- |
