@@ -16,4 +16,10 @@
 
 终轮验证分支CI已回读为 `completed/success`：Ubuntu / Node 22.14、Windows / Node 24、macOS 26 Intel / Node 24 全部通过完整检查、状态图捕获回放与真实 npm tarball 消费端安装。Linux 的安装后案例、上游 Archify、实际 Claude Code 技能发现也全部通过。
 
-版本仍为0.1.52，未提前建立标签或GitHub Release。主分支、Issue与发布操作仅在回读后记录。
+## 主分支与 Issue 核查
+
+实施和验收记录推送到 [main@77a5e64f](https://github.com/NAMEWTA/skills-hub/commit/77a5e64f183e625b73b119dfe942f64ea6acb0ee)，远端完整SHA回读一致。该提交保留0.1.52，未提前建立标签或Release。
+
+逐票回读后，[#24](https://github.com/NAMEWTA/skills-hub/issues/24)、[#26](https://github.com/NAMEWTA/skills-hub/issues/26)、[#27](https://github.com/NAMEWTA/skills-hub/issues/27) 均为 `closed/completed`，各有一条核查说明。#24 为既有UI技能整体实现；#26 的原Markdown契约已在v0.1.46交付，随后由明确请求改为每项目JSON；#27 为本次增量。再次查询 open 列表只剩 [#25](https://github.com/NAMEWTA/skills-hub/issues/25)：`tree-select.mjs` 在编辑态直接返回，仍以 `/` 进入搜索。已有两个其他开发分支分别落后基线36个提交、以及仅超前一个上游资料同步提交，没有发现已交付的TUI修复。
+
+接下来按授权将版本从0.1.52提升至0.1.53，先验证和发布同一个tarball；公开状态单独核验。
