@@ -118,7 +118,11 @@ export async function inspectLayout(page) {
       const rect = element.getBoundingClientRect();
       const style = getComputedStyle(element);
       if (style.visibility !== 'visible' || element.matches('.skip-link, option')) continue;
-      if (rect.left < -1 || rect.right > width + 1) issues.push({ kind: 'element-outside-viewport', element: describe(element), left: rect.left, right: rect.right });
+      // A named, keyboard-reachable, independently exercised two-dimensional
+      // table may extend inside its own scrollport. Check the scrollport itself.
+      const scroller = element.closest('#c3 .amount-scroll[role="region"][tabindex="0"]');
+      const insideAmountScroll = scroller && scroller !== element && getComputedStyle(scroller).overflowX === 'auto';
+      if (!insideAmountScroll && (rect.left < -1 || rect.right > width + 1)) issues.push({ kind: 'element-outside-viewport', element: describe(element), left: rect.left, right: rect.right });
       if (!element.matches('input, select, textarea')) {
         if (['hidden', 'clip'].includes(style.overflowX) && element.scrollWidth > element.clientWidth + 1) issues.push({ kind: 'clipped-width', element: describe(element) });
         if (['hidden', 'clip'].includes(style.overflowY) && element.scrollHeight > element.clientHeight + 1) issues.push({ kind: 'clipped-height', element: describe(element) });
@@ -127,7 +131,7 @@ export async function inspectLayout(page) {
           const range = document.createRange();
           range.selectNodeContents(node);
           for (const textRect of range.getClientRects()) {
-            if (textRect.width > 0 && (textRect.left < -1 || textRect.right > width + 1)) issues.push({ kind: 'text-outside-viewport', element: describe(element), text: node.textContent.trim().slice(0, 70) });
+            if (!insideAmountScroll && textRect.width > 0 && (textRect.left < -1 || textRect.right > width + 1)) issues.push({ kind: 'text-outside-viewport', element: describe(element), text: node.textContent.trim().slice(0, 70) });
           }
         }
       }
@@ -162,6 +166,14 @@ async function allText(page, selector, value) {
   for (const text of texts) typeof value === 'string' ? assert.equal(text, value) : assert.match(text, value);
 }
 
+async function checkPlaceholderContrast(page) {
+  const pair = await page.locator(side('c8', 'after', '[data-file-search]')).evaluate(input => ({ foreground: getComputedStyle(input, '::placeholder').color, background: getComputedStyle(input).backgroundColor, opacity: getComputedStyle(input, '::placeholder').opacity }));
+  const luminance = css => { const rgb = css.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/); assert.ok(rgb, `Expected opaque RGB, found ${css}`); const [r,g,b] = rgb.slice(1).map(x => Number(x) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126*r + .7152*g + .0722*b; };
+  const [a,b] = [luminance(pair.foreground), luminance(pair.background)].sort((x,y) => y-x); const ratio = (a+.05)/(b+.05);
+  assert.equal(pair.opacity, '1'); assert.ok(ratio >= 4.5, `Search placeholder contrast ${ratio}: ${JSON.stringify(pair)}`);
+  return { ...pair, ratio };
+}
+
 async function waitFeedback(page, value) {
   await page.waitForFunction(expected => [...document.querySelectorAll('[data-save-feedback]')].every(element => element.textContent.includes(expected)), value);
   await assertPairs(page, ['c6']);
@@ -178,18 +190,30 @@ async function assertSaveState(page, saving, label = saving ? '正在保存…' 
   await assertPairs(page, ['c6']);
 }
 
-async function checkFocus(page, selector) {
+async function checkFocus(page, selector, evidenceRecord) {
   const result = await page.locator(selector).evaluate(element => {
     const rect = element.getBoundingClientRect();
     const style = getComputedStyle(element);
-    const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-    return { focused: document.activeElement === element, visible: element.matches(':focus-visible'), outlineWidth: parseFloat(style.outlineWidth), outlineStyle: style.outlineStyle, hit: element === hit || element.contains(hit), width: rect.width, height: rect.height };
+    const center = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    const hit = document.elementFromPoint(center.x, center.y);
+    return {
+      focused: document.activeElement === element, visible: element.matches(':focus-visible'),
+      outlineWidth: parseFloat(style.outlineWidth), outlineStyle: style.outlineStyle,
+      hit: element === hit || element.contains(hit), hitElement: hit ? { tag: hit.tagName, id: hit.id } : null,
+      centerWithinViewport: center.x >= 0 && center.x < innerWidth && center.y >= 0 && center.y < innerHeight,
+      rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      viewport: { width: innerWidth, height: innerHeight }, scrollX, scrollY,
+      width: rect.width, height: rect.height,
+    };
   });
-  assert.equal(result.focused, true);
-  assert.equal(result.visible, true);
-  assert.ok(result.outlineWidth >= 1 && result.outlineStyle !== 'none', 'Keyboard focus needs a visible outline');
-  assert.equal(result.hit, true, 'Focused control must not be covered');
-  assert.ok(result.width >= 44 && result.height >= 44, 'Preview target must remain at least 44 × 44 CSS pixels');
+  if (evidenceRecord) Object.assign(evidenceRecord, result);
+  const diagnostic = JSON.stringify({ selector, ...result });
+  assert.equal(result.focused, true, `Trigger must retain focus: ${diagnostic}`);
+  assert.equal(result.visible, true, `Keyboard focus must remain focus-visible: ${diagnostic}`);
+  assert.ok(result.outlineWidth >= 1 && result.outlineStyle !== 'none', `Keyboard focus needs a visible outline: ${diagnostic}`);
+  assert.equal(result.centerWithinViewport, true, `Focused control center must remain inside the viewport: ${diagnostic}`);
+  assert.equal(result.hit, true, `Focused control must not be covered: ${diagnostic}`);
+  assert.ok(result.width >= 44 && result.height >= 44, `Preview target must remain at least 44 × 44 CSS pixels: ${diagnostic}`);
   return result;
 }
 
@@ -435,7 +459,7 @@ export async function runVisualRefinement() {
     await check('1280px context and all eight cases: screenshots and unclipped layout', async () => {
       await page.evaluate(() => scrollTo(0, 0)); await screenshot('desktop-1280-context'); await screenshot('desktop-1280-full', null, { fullPage: true });
       for (let index = 1; index <= 8; index += 1) await screenshot(`desktop-c${index}`, `#c${index}`);
-      summary.layouts.push({ condition: '1280-light-100', ...await inspectLayout(page) });
+      summary.layouts.push({ condition: '1280-light-100', ...await inspectLayout(page) }); summary.placeholderContrast = { light: await checkPlaceholderContrast(page) };
     });
     await check('320px sample container is distinct from a 320px viewport', async () => {
       await page.selectOption('#sample-width', 'narrow');
@@ -449,7 +473,7 @@ export async function runVisualRefinement() {
       await page.selectOption('#theme', 'dark');
       assert.notEqual(await page.locator('body').evaluate(element => getComputedStyle(element).backgroundColor), light);
       for (const selector of ['[data-display-name]', '[data-file-search]']) assert.ok(await page.locator(selector).first().evaluate(element => parseFloat(getComputedStyle(element).borderLeftWidth) >= 1 && getComputedStyle(element).borderLeftStyle !== 'none'));
-      await assertPairs(page); summary.layouts.push({ condition: '1280-dark-100', ...await inspectLayout(page) });
+      await assertPairs(page); summary.layouts.push({ condition: '1280-dark-100', ...await inspectLayout(page) }); (summary.placeholderContrast ??= {}).dark = await checkPlaceholderContrast(page);
       await screenshot('dark-c6', '#c6'); await screenshot('dark-c8', '#c8');
     });
     await page.selectOption('#sample-width', 'fluid'); await page.selectOption('#theme', 'light');
@@ -466,6 +490,8 @@ export async function runVisualRefinement() {
       assert.equal(await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === 'running').length), 0);
       await page.locator(side('c6', 'after', '[data-display-name]')).fill(''); await page.locator(side('c6', 'after', '[data-display-name]')).press('Enter');
       assert.match(await page.locator('[data-save-feedback]').first().evaluate(element => getComputedStyle(element).textDecorationLine), /underline/);
+      const systemButtons = await page.locator('#c6 .action-row button').evaluateAll(buttons => buttons.map(button => ({ label: button.textContent, text: getComputedStyle(button).color, face: getComputedStyle(button).backgroundColor, border: getComputedStyle(button).borderTopColor })));
+      assert.equal(systemButtons.length, 4); for (const b of systemButtons) { assert.ok(b.label.trim()); assert.notEqual(b.text, b.face); assert.equal(b.text, b.border, 'Forced-color button uses the system text and border pairing'); } summary.forcedColorButtons = systemButtons;
       await screenshot('forced-colors-c5', '#c5'); await screenshot('forced-colors-c6', '#c6'); await screenshot('forced-colors-c8', '#c8');
     });
     await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' });
@@ -479,8 +505,38 @@ export async function runVisualRefinement() {
         if (size === '100') await screenshot('mobile-320-full', null, { fullPage: true });
         for (const caseId of ['c2', 'c3', 'c5', 'c6', 'c7', 'c8']) await screenshot(`mobile-320-text-${size}-${caseId}`, `#${caseId}`);
         summary.layouts.push({ condition: `320-light-${size}`, ...await inspectLayout(page) });
+        for (const variant of ['before', 'after']) {
+          const table = page.locator(side('c3', variant, '.amount-scroll'));
+          const measured = await table.evaluate(el => {
+            const cell = el.querySelector('[data-amount="0"]'); const range = document.createRange(); range.selectNodeContents(cell);
+            return { label: el.getAttribute('aria-label'), hint: document.getElementById(el.getAttribute('aria-describedby'))?.innerText, width: el.clientWidth, scrollWidth: el.scrollWidth, value: cell.textContent, lines: new Set([...range.getClientRects()].map(r => Math.round(r.top))).size };
+          });
+          assert.equal(measured.value, '￥123,456,789.50'); assert.equal(measured.lines, 1, 'Currency and fractional digits must share a line');
+          assert.ok(measured.label && /横向滚动/.test(measured.hint));
+          if (measured.scrollWidth > measured.width + 1) {
+            await table.focus();
+            for (let step = 0; step < Math.ceil((measured.scrollWidth - measured.width) / 16) + 2; step++) await page.keyboard.press('ArrowRight');
+            await page.waitForFunction(selector => { const el = document.querySelector(selector); return el.scrollLeft >= el.scrollWidth - el.clientWidth - 2; }, side('c3', variant, '.amount-scroll'), { timeout: 3500 });
+            const end = await table.evaluate(el => { const range = document.createRange(); range.selectNodeContents(el.querySelector('[data-amount="0"]')); return { valueEnd: range.getBoundingClientRect().right, scrollportEnd: el.getBoundingClientRect().right, scrollLeft: el.scrollLeft, documentX: scrollX }; });
+            assert.ok(end.valueEnd <= end.scrollportEnd + 1, 'Final fractional digits must be reachable inside the scrollport'); assert.equal(end.documentX, 0); measured.keyboardEnd = end;
+            if (variant === 'after') await screenshot(`mobile-320-text-${size}-c3-table-end`, '#c3');
+          }
+          (summary.mobileAmounts ??= []).push({ variant, textSize: size, ...measured });
+        }
         const preview = side('c5', 'after', '[data-action="preview"]');
-        await page.locator(preview).focus(); await page.locator(preview).press('Enter'); await checkFocus(page, preview); await page.locator(preview).press('Enter');
+        // The preceding screenshots leave the viewport at C8, while focus can
+        // still belong to C5 from the previous text-size run. Re-enter through
+        // the native tab order before measuring; never scroll or refocus after
+        // opening, so synchronized expansion must keep the actual trigger usable.
+        await page.locator('#show-icon-guides').focus();
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator(side('c5', 'before', '[data-action="preview"]')).evaluate(element => document.activeElement === element), true, 'First native Tab reaches the before preview');
+        await page.keyboard.press('Tab');
+        const focusEvidence = { condition: `320-light-${size}`, beforeOpen: {}, afterOpen: {}, afterClose: {} };
+        (summary.mobilePreviewFocus ??= []).push(focusEvidence);
+        await checkFocus(page, preview, focusEvidence.beforeOpen);
+        await page.keyboard.press('Enter'); await checkFocus(page, preview, focusEvidence.afterOpen);
+        await page.keyboard.press('Enter'); await checkFocus(page, preview, focusEvidence.afterClose);
         await assertPairs(page);
       });
     }

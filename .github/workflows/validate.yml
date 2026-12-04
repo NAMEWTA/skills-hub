@@ -53,11 +53,6 @@ jobs:
           sudo apt-get install --no-install-recommends -y fonts-noto-cjk
           npm install --prefix "$UI_BROWSER_PREFIX" --ignore-scripts --no-audit --no-fund playwright@1.57.0
           node tests/browser/visual-refinement.mjs
-      - name: Capture the fixed independent skill trials for this change
-        if: always() && runner.os == 'Linux' && github.ref == 'refs/heads/dev-ui-refinement-20261204'
-        env:
-          UI_BROWSER_PREFIX: ${{ runner.temp }}/skills-hub-ui-browser
-        run: node .agents/dev/changes/2026-12-04-ui-micro-aesthetics/verification/browser-trials.mjs
       - name: Upload UI browser evidence for visual review
         if: always() && runner.os == 'Linux'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
