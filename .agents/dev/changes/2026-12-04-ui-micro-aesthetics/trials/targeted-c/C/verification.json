@@ -1,0 +1,155 @@
+{
+  "scope": "Static source checks and Node VM event simulation only; no browser, visual layout or accessibility-tree validation.",
+  "runtime": "v24.22.3",
+  "checks": [
+    {
+      "name": "JavaScript syntax compiles",
+      "passed": true
+    },
+    {
+      "name": "HTML IDs are unique",
+      "passed": true
+    },
+    {
+      "name": "No external resource URLs or font requests",
+      "passed": true
+    },
+    {
+      "name": "All required file metadata is present",
+      "passed": true
+    },
+    {
+      "name": "Exactly three preview buttons with matching panel IDs",
+      "passed": true
+    },
+    {
+      "name": "Initial previews are collapsed",
+      "passed": true
+    },
+    {
+      "name": "Expanded accessible label: 登记申请表.pdf",
+      "passed": true
+    },
+    {
+      "name": "Expanded accessible label: 授权范围说明.md",
+      "passed": true
+    },
+    {
+      "name": "Expanded accessible label: 版本清单.csv",
+      "passed": true
+    },
+    {
+      "name": "Closing one preview preserves others and restores label",
+      "passed": true
+    },
+    {
+      "name": "Escape closes a focused preview and restores trigger focus",
+      "passed": true
+    },
+    {
+      "name": "Blank name is rejected with visible error and input focus",
+      "passed": true
+    },
+    {
+      "name": "Successful save persists trimmed name and exact metadata",
+      "passed": true
+    },
+    {
+      "name": "Save success clears validation error and preserves focus",
+      "passed": true
+    },
+    {
+      "name": "Editing a saved task shows unsaved state",
+      "passed": true
+    },
+    {
+      "name": "A new session restores saved name",
+      "passed": true
+    },
+    {
+      "name": "Storage failure preserves draft and reports failure",
+      "passed": true
+    },
+    {
+      "name": "Malformed saved data produces a recoverable message",
+      "passed": true
+    },
+    {
+      "name": "Declared text, control borders and focus colors meet chosen contrast thresholds",
+      "passed": true
+    }
+  ],
+  "colors": [
+    {
+      "name": "Primary text",
+      "foreground": "#181818",
+      "background": "#ffffff",
+      "threshold": 4.5,
+      "ratio": 17.76
+    },
+    {
+      "name": "Secondary text",
+      "foreground": "#6a6a6a",
+      "background": "#ffffff",
+      "threshold": 4.5,
+      "ratio": 5.41
+    },
+    {
+      "name": "Preview secondary text",
+      "foreground": "#6a6a6a",
+      "background": "#f5f5f4",
+      "threshold": 4.5,
+      "ratio": 4.96
+    },
+    {
+      "name": "Primary button text",
+      "foreground": "#ffffff",
+      "background": "#245a48",
+      "threshold": 4.5,
+      "ratio": 7.98
+    },
+    {
+      "name": "Hover button text",
+      "foreground": "#ffffff",
+      "background": "#194634",
+      "threshold": 4.5,
+      "ratio": 10.68
+    },
+    {
+      "name": "Active button text",
+      "foreground": "#ffffff",
+      "background": "#113a2a",
+      "threshold": 4.5,
+      "ratio": 12.63
+    },
+    {
+      "name": "Error text",
+      "foreground": "#a42b2b",
+      "background": "#ffffff",
+      "threshold": 4.5,
+      "ratio": 7.1
+    },
+    {
+      "name": "Control border",
+      "foreground": "#858585",
+      "background": "#ffffff",
+      "threshold": 3,
+      "ratio": 3.69
+    },
+    {
+      "name": "Focus on white",
+      "foreground": "#245a48",
+      "background": "#ffffff",
+      "threshold": 3,
+      "ratio": 7.98
+    },
+    {
+      "name": "Focus on preview",
+      "foreground": "#245a48",
+      "background": "#f5f5f4",
+      "threshold": 3,
+      "ratio": 7.32
+    }
+  ],
+  "browserVerified": false
+}

@@ -44,6 +44,27 @@ jobs:
         run: npm run check:statechart
       - name: Install and verify the actual npm tarball
         run: npm run check:package
+      - name: Browser-check the installed UI refinement examples
+        if: runner.os == 'Linux'
+        env:
+          UI_BROWSER_PREFIX: ${{ runner.temp }}/skills-hub-ui-browser
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y fonts-noto-cjk
+          npm install --prefix "$UI_BROWSER_PREFIX" --ignore-scripts --no-audit --no-fund playwright@1.57.0
+          node tests/browser/visual-refinement.mjs
+      - name: Capture the fixed independent skill trials for this change
+        if: always() && runner.os == 'Linux' && github.ref == 'refs/heads/dev-ui-refinement-20261204'
+        env:
+          UI_BROWSER_PREFIX: ${{ runner.temp }}/skills-hub-ui-browser
+        run: node .agents/dev/changes/2026-12-04-ui-micro-aesthetics/verification/browser-trials.mjs
+      - name: Upload UI browser evidence for visual review
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ui-design-browser-${{ github.run_id }}
+          path: temp/dev/ui-micro-aesthetics/browser/
+          if-no-files-found: warn
       - name: Render and browser-check the installed Chinese Archify skill
         if: runner.os == 'Linux'
         run: npm run check:upstream

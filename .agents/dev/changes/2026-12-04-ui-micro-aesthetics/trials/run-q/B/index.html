@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>到货登记</title><style>
+:root {
+  --brand: #245dba;
+  --canvas: #f5f6f8;
+  --surface: #ffffff;
+  --ink: #242424;
+  --muted: #595959;
+  --line: #d9dee5;
+  --control-line: #68727c;
+  --hover: #eef3fc;
+  --error: #a32828;
+  --radius: 8px;
+  font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 16px; line-height: 1.5; }
+header { border-bottom: 1px solid var(--line); padding: 20px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.brand { font-family: inherit; font-size: 22px; color: var(--brand); font-weight: 700; }
+nav { display: flex; gap: 20px; flex-wrap: wrap; }
+a { color: var(--brand); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; }
+main { max-width: 920px; margin: 24px auto; padding: 0 20px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 22px; font-weight: 700; line-height: 1.4; margin-bottom: 8px; }
+h2 { font-size: 18px; font-weight: 600; line-height: 1.5; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px; margin-block: 24px; }
+.inner { padding: 20px; border-radius: 8px; min-width: 0; }
+.summary { display: flex; align-items: flex-start; gap: 12px; }
+.summary svg { flex: 0 0 24px; margin-top: 2px; color: var(--brand); }
+.summary > div { min-width: 0; }
+.summary h2 { text-wrap: balance; }
+.summary p { margin-top: 8px; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.65; }
+.group { margin-top: 32px; }
+.group > h2 { margin-bottom: 8px; }
+.group > p { margin-bottom: 16px; }
+.field { display: block; font-weight: 600; margin: 20px 0 8px; }
+input, select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius); padding: 10px 12px; min-height: 44px; max-width: 100%; }
+input[type="text"] { width: 100%; min-width: 0; }
+select { min-width: 160px; }
+input[aria-invalid="true"] { border-color: var(--error); }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+button { font: inherit; font-weight: 500; line-height: 1.5; background: var(--brand); color: white; border: 1px solid var(--brand); border-radius: var(--radius); padding: 10px 18px; min-height: 44px; cursor: pointer; }
+button:hover:not(:disabled) { filter: brightness(.94); }
+#save-record { min-inline-size: 112px; }
+#advance-count, #reset-record { color: var(--brand); background: transparent; border-color: var(--control-line); }
+#advance-count:hover, #reset-record:hover { background: var(--hover); filter: none; }
+button:disabled { cursor: wait; opacity: .75; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.muted { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.counter { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-top: 12px; }
+.value { font-family: Arial, sans-serif; font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 600; flex: 0 0 6ch; text-align: right; }
+.ledger-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; margin: 20px 0; }
+.ledger { width: 100%; min-width: 400px; border-collapse: collapse; }
+.ledger caption { text-align: left; color: var(--muted); font-size: 14px; padding-bottom: 8px; }
+.ledger th, .ledger td { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--line); }
+.ledger th:first-child { padding-left: 0; }
+.ledger th:last-child, .ledger td:last-child { padding-right: 0; }
+.ledger thead th { font-size: 14px; font-weight: 500; color: var(--muted); }
+.ledger tbody th { font-weight: 400; }
+.ledger :is(th, td):nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.filename { font-weight: 400; overflow-wrap: anywhere; word-break: normal; }
+.unit { white-space: nowrap; }
+#settings > label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+input[type="checkbox"] { flex: 0 0 20px; inline-size: 20px; block-size: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--brand); }
+.notice { min-height: 24px; margin-top: 12px; overflow-wrap: anywhere; }
+.error { color: var(--error); }
+[hidden] { display: none !important; }
+@media (max-width: 520px) {
+  header { padding: 16px; gap: 8px 16px; }
+  nav { gap: 16px; }
+  main { padding: 0 16px; }
+  .inner { padding: 16px; }
+  .ledger th, .ledger td { padding: 10px 8px; }
+  .actions { gap: 8px; }
+}
+</style></head><body><header><span class="brand">北岸仓库</span><nav aria-label="主导航"><a href="#overview">工作台</a><a href="#records">收货记录</a><a href="#settings">设置</a></nav></header><main id="overview"><h1>到货登记</h1><p class="muted">逐项核对本批资料，再保存记录。以下为隔离试用数据。</p><section class="panel"><div class="inner"><div class="summary"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6"/></svg><div><h2>精密连接器与包装耗材（第十二批）</h2><p>请确认名称、单位与附件，API 导入记录会在保存后归入同一批次。</p></div></div><form id="record-form" novalidate><section class="group"><h2>基本信息</h2><p>此名称会用于后续检索和对账。</p><label class="field" for="record-name">批次名称</label><input id="record-name" type="text" value="精密连接器与包装耗材（第十二批）" required><label class="field" for="record-kind">保存方式</label><select id="record-kind"><option>保存草稿</option><option>提交复核</option></select></section><section class="group" id="records"><h2>收货明细</h2><p class="counter"><span id="record-count" class="value">1,111</span><span>条记录待核对</span></p><button id="advance-count" type="button">切换批次</button><div class="ledger-scroll" role="region" aria-label="本批次明细，可左右滚动" tabindex="0"><table class="ledger"><caption>本批次明细（教学数据）</caption><thead><tr><th scope="col">项目</th><th scope="col">数量</th><th scope="col">金额</th></tr></thead><tbody><tr><th scope="row">精密连接器</th><td>1,200 件</td><td>¥12,345.67</td></tr><tr><th scope="row">防静电包装</th><td>88 件</td><td>¥888.00</td></tr><tr><th scope="row">补录差额</th><td>0 件</td><td>−¥12.50</td></tr></tbody></table></div><p class="filename">附件：CN-SZ-WH-20261204_精密连接器_单位换算与API导入核对清单_v12.1.0.csv</p><p class="muted">附件大小 <span class="unit">12.5 MB</span>；预计复核时长 <span class="unit">15 分钟</span>。</p></section><section class="group" id="settings"><h2>完成复核</h2><label><input id="simulate-error" type="checkbox"> 模拟保存失败</label><div class="actions"><button id="save-record" type="submit">保存记录</button><button id="reset-record" type="button">恢复本批次</button></div><p id="notice" class="notice" role="status">尚未保存。</p></section></form></div></section></main><script>
+const nameInput=document.getElementById("record-name"), notice=document.getElementById("notice"),save=document.getElementById("save-record");let token=0;document.getElementById("record-form").addEventListener("submit",event=>{event.preventDefault();if(!nameInput.value.trim()){notice.textContent="请填写批次名称。";notice.classList.add("error");nameInput.setAttribute("aria-invalid","true");nameInput.focus();return;}nameInput.removeAttribute("aria-invalid");notice.classList.remove("error");save.disabled=true;save.textContent="保存中…";notice.textContent="正在保存当前记录。";const id=++token;setTimeout(()=>{if(id!==token)return;save.disabled=false;save.textContent="保存记录";const failed=document.getElementById("simulate-error").checked;notice.classList.toggle("error",failed);notice.textContent=failed?"保存失败，输入已保留，请重试。":"记录已保存："+nameInput.value;},600);});document.getElementById("reset-record").addEventListener("click",()=>{token++;document.getElementById("record-form").reset();save.disabled=false;save.textContent="保存记录";notice.textContent="已恢复本批次。";notice.classList.remove("error");nameInput.removeAttribute("aria-invalid");});document.getElementById("advance-count").addEventListener("click",()=>{const el=document.getElementById("record-count");el.textContent=el.textContent==="1,111"?"8,888":el.textContent==="8,888"?"10,000":"1,111";});
+</script></body></html>

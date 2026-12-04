@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>资料任务</title>
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --surface-preview: #f6f6f6;
+      --text-primary: #181818;
+      --text-secondary: #6a6a6a;
+      --border-subtle: #dedede;
+      --border-control: #858585;
+      --action-primary: #245dba;
+      --action-hover: #1d4c99;
+      --status-error: #b42318;
+      --space-inline: 8px;
+      --space-row: 16px;
+      --space-group: 32px;
+      --radius-control: 8px;
+      font-family: Geist, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--text-primary);
+      background: var(--canvas);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-size: 16px; line-height: 1.5; }
+    main { max-width: 760px; margin: 48px auto; padding: 0 24px; }
+    h1, h2, h3, h4, p { margin: 0; }
+    h1 { font-size: 18px; font-weight: 600; line-height: 1.5; }
+    h2 { font-size: 16px; font-weight: 600; line-height: 1.5; }
+    h3 { font-size: 16px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+    h4 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    form { margin-top: var(--space-group); }
+    .field-label { display: block; margin-bottom: var(--space-inline); font-size: 14px; font-weight: 500; }
+    input, button { font: inherit; }
+    input[type="text"] { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 12px; color: var(--text-primary); background: var(--canvas); border: 1px solid var(--border-control); border-radius: var(--radius-control); }
+    input[aria-invalid="true"] { border-color: var(--status-error); }
+    .field-error { margin-top: var(--space-inline); font-size: 14px; color: var(--status-error); }
+    .materials { margin-top: var(--space-group); }
+    .hint { color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+    .materials > .hint { margin-top: var(--space-inline); }
+    .file-list { padding: 0; margin: 16px 0 0; list-style: none; }
+    .file-item { padding: var(--space-row) 0; border-bottom: 1px solid var(--border-subtle); }
+    .file-item:first-child { border-top: 1px solid var(--border-subtle); }
+    .file-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-row); }
+    .file-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; color: var(--text-secondary); font-size: 14px; }
+    .file-size { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    button { border: 1px solid var(--border-control); border-radius: var(--radius-control); min-height: 44px; padding: 8px 16px; background: var(--canvas); color: var(--text-primary); cursor: pointer; font-size: 14px; font-weight: 500; line-height: 1.5; }
+    .preview-button { min-inline-size: 96px; }
+    button:hover { background: var(--surface-preview); }
+    :focus-visible { outline: 2px solid var(--action-primary); outline-offset: 4px; }
+    .preview { min-width: 0; margin-top: var(--space-row); padding: 16px; background: var(--surface-preview); border-radius: var(--radius-control); }
+    .preview-label { margin-bottom: 16px; color: var(--text-secondary); font-size: 14px; }
+    .preview dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; font-size: 14px; }
+    .preview dt { color: var(--text-secondary); }
+    .preview dd { margin: 0; overflow-wrap: anywhere; }
+    .preview pre { margin: 0; font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 14px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .preview-table { max-width: 100%; overflow-x: auto; }
+    .preview table { border-collapse: collapse; width: 100%; min-width: 320px; font-size: 14px; }
+    .preview caption { text-align: left; margin-bottom: 8px; font-weight: 500; }
+    .preview th, .preview td { padding: 8px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+    .preview th { font-weight: 500; }
+    .preview th:first-child, .preview td:first-child { padding-left: 0; }
+    .save-area { margin-top: var(--space-group); }
+    .save-button { background: var(--action-primary); border-color: var(--action-primary); color: #ffffff; min-height: 48px; padding: 12px 24px; }
+    .save-button:hover { background: var(--action-hover); border-color: var(--action-hover); }
+    .save-area > .hint { margin-top: 8px; }
+    .result { margin-top: 16px; min-height: 24px; overflow-wrap: anywhere; }
+    .result.error { color: var(--status-error); }
+    noscript p { margin-top: 16px; color: var(--status-error); }
+    [hidden] { display: none !important; }
+    @media (max-width: 520px) {
+      main { margin: 24px auto; padding: 0 16px; }
+      .file-row { gap: 12px; }
+      .preview { padding: 12px; }
+      .preview dl { grid-template-columns: 1fr; gap: 4px; }
+      .preview dd + dt { margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>资料任务</h1>
+    <form id="task-form" novalidate>
+      <label class="field-label" for="task-name">任务名称</label>
+      <input id="task-name" name="taskName" type="text" required aria-describedby="name-error" autocomplete="off">
+      <p id="name-error" class="field-error" hidden>请填写任务名称。</p>
+
+      <section class="materials" aria-labelledby="materials-title">
+        <h2 id="materials-title">资料</h2>
+        <p class="hint">预览展示本页内置的教学示例。</p>
+        <ul class="file-list">
+          <li class="file-item">
+            <div class="file-row">
+              <div>
+                <h3 id="registration-name">登记申请表.pdf</h3>
+                <p class="file-meta"><span class="file-size">12.5 MB</span><span>待复核</span></p>
+              </div>
+              <button id="preview-registration-button" class="preview-button" type="button" aria-controls="preview-registration" aria-expanded="false" aria-label="预览登记申请表.pdf">预览</button>
+            </div>
+            <section id="preview-registration" class="preview" aria-labelledby="registration-name" hidden>
+              <p class="preview-label">本地教学预览 · PDF 文本示例</p>
+              <h4>登记申请表</h4>
+              <dl><dt>申请事项</dt><dd>登记资料并核对附件信息。</dd><dt>复核范围</dt><dd>名称、授权范围与版本。</dd><dt>复核状态</dt><dd>待复核</dd></dl>
+            </section>
+          </li>
+          <li class="file-item">
+            <div class="file-row">
+              <div>
+                <h3 id="authorization-name">授权范围说明.md</h3>
+                <p class="file-meta"><span class="file-size">8 KB</span><span>已复核</span></p>
+              </div>
+              <button id="preview-authorization-button" class="preview-button" type="button" aria-controls="preview-authorization" aria-expanded="false" aria-label="预览授权范围说明.md">预览</button>
+            </div>
+            <section id="preview-authorization" class="preview" aria-labelledby="authorization-name" hidden>
+              <p class="preview-label">本地教学预览 · Markdown 示例</p>
+              <pre># 授权范围说明
+
+本示例资料用于本地教学与流程练习。
+复核范围：资料登记、预览与版本核对。
+
+复核状态：已复核。</pre>
+            </section>
+          </li>
+          <li class="file-item">
+            <div class="file-row">
+              <div>
+                <h3 id="versions-name">版本清单.csv</h3>
+                <p class="file-meta"><span class="file-size">24 KB</span><span>待复核</span></p>
+              </div>
+              <button id="preview-versions-button" class="preview-button" type="button" aria-controls="preview-versions" aria-expanded="false" aria-label="预览版本清单.csv">预览</button>
+            </div>
+            <section id="preview-versions" class="preview" aria-labelledby="versions-name" hidden>
+              <p class="preview-label">本地教学预览 · CSV 示例</p>
+              <div class="preview-table" role="region" aria-label="版本清单，可左右滚动" tabindex="0">
+                <table>
+                  <caption>版本清单</caption>
+                  <thead><tr><th scope="col">资料</th><th scope="col">版本</th><th scope="col">复核状态</th></tr></thead>
+                  <tbody><tr><th scope="row">登记申请表.pdf</th><td>1.0</td><td>待复核</td></tr><tr><th scope="row">授权范围说明.md</th><td>1.0</td><td>已复核</td></tr><tr><th scope="row">版本清单.csv</th><td>1.0</td><td>待复核</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+          </li>
+        </ul>
+      </section>
+
+      <div class="save-area">
+        <button id="save-task" class="save-button" type="submit">保存任务</button>
+        <p class="hint">任务保存在当前浏览器中。</p>
+        <p id="task-result" class="result" role="status" aria-live="polite" aria-atomic="true">尚未保存。</p>
+      </div>
+    </form>
+    <noscript><p>请启用 JavaScript 使用预览和本地保存。</p></noscript>
+  </main>
+  <script>
+    const form = document.getElementById("task-form");
+    const nameInput = document.getElementById("task-name");
+    const nameError = document.getElementById("name-error");
+    const result = document.getElementById("task-result");
+    const storageKey = "local-document-task-v1";
+    const documents = [
+      { name: "登记申请表.pdf", size: "12.5 MB", status: "待复核" },
+      { name: "授权范围说明.md", size: "8 KB", status: "已复核" },
+      { name: "版本清单.csv", size: "24 KB", status: "待复核" }
+    ];
+    let savedName = null;
+
+    document.querySelectorAll(".preview-button").forEach((button, index) => {
+      button.addEventListener("click", () => {
+        const panel = document.getElementById(button.getAttribute("aria-controls"));
+        const expanded = button.getAttribute("aria-expanded") !== "true";
+        button.setAttribute("aria-expanded", String(expanded));
+        button.setAttribute("aria-label", `${expanded ? "收起" : "预览"}${documents[index].name}`);
+        button.textContent = expanded ? "收起预览" : "预览";
+        panel.hidden = !expanded;
+      });
+    });
+
+    function showResult(message, failed = false) {
+      result.textContent = message;
+      result.classList.toggle("error", failed);
+    }
+
+    try {
+      const storedValue = localStorage.getItem(storageKey);
+      if (storedValue) {
+        const task = JSON.parse(storedValue);
+        if (task && task.schema === 1 && typeof task.name === "string" && task.name.trim()) {
+          nameInput.value = task.name;
+          savedName = task.name;
+          showResult(`已载入本地保存的任务：${task.name}。`);
+        } else {
+          showResult("已保存记录的格式无法识别，请填写任务名称后重新保存。", true);
+        }
+      }
+    } catch (error) {
+      showResult("未能读取已保存的任务，可以继续填写并尝试保存。", true);
+    }
+
+    nameInput.addEventListener("input", () => {
+      if (nameInput.value.trim()) {
+        nameInput.removeAttribute("aria-invalid");
+        nameError.hidden = true;
+      }
+      showResult(savedName !== null && nameInput.value.trim() === savedName ? "当前任务已保存。" : "有未保存的更改。");
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.setAttribute("aria-invalid", "true");
+        nameError.hidden = false;
+        showResult("任务未保存，请填写任务名称。", true);
+        nameInput.focus();
+        return;
+      }
+      nameInput.removeAttribute("aria-invalid");
+      nameError.hidden = true;
+      try {
+        const task = { schema: 1, name, documents, savedAt: new Date().toISOString() };
+        localStorage.setItem(storageKey, JSON.stringify(task));
+        savedName = name;
+        showResult(`任务已保存：${name}。`);
+      } catch (error) {
+        showResult("保存失败，当前浏览器无法写入本地存储。任务名称已保留，请重试。", true);
+      }
+    });
+  </script>
+</body>
+</html>

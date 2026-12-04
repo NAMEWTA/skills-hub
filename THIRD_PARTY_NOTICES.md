@@ -204,6 +204,22 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 本次分发沿用已有 MIT 许可原件。外部项目仅作研究对照，没有新增复制其实现、字体、图标、品牌资产或网页全文。OpenAI 插件的许可依据为插件清单声明；Vercel 正文的许可依据为 web-interface-guidelines 仓库。固定 Apache-2.0、MIT、Geist OFL 以及品牌素材各自的依据按研究记录区分。
 
+### UI 细节审美与原创案例
+
+2026-12-04 的 [Issue #27](https://github.com/NAMEWTA/skills-hub/issues/27)及[本次来源快照](.agents/dev/changes/2026-12-04-ui-micro-aesthetics/source/github-issue-27.md)保存研究过程、来源身份与舍弃范围。本次新增中文诊断、条件与反例、离线 HTML/CSS/JS 和 SVG 示意图由本项目编写，没有引入来源的实现代码、字体、品牌图片或网页全文。
+
+| 固定研究来源 | 本次采用的判断与本地落点 | 适配边界 |
+| --- | --- | --- |
+| OpenAI [frontend-app-builder](https://github.com/openai/plugins/blob/981b02c0c44058b595f3b4180002c3ae3c806d40/plugins/build-web-apps/skills/frontend-app-builder/SKILL.md)，插件清单声明 MIT | 真实项目和内容取证、功能范围、浏览器复验 → `visual-refinement.md` 的诊断与收尾 | 沿用用户设计系统与本项目既有预设，未复制构建流程或安装外部工具。 |
+| Anthropic [frontend-design](https://github.com/anthropics/skills/blob/6e83444ffacecd38b93d1be8381967de84a427f6/skills/frontend-design/SKILL.md)，Apache-2.0 | 内容与任务支撑设计选择 → 模板化症状及保留理由 | 不把来源中的风格偏好转换成全局禁用字体或颜色清单。 |
+| Impeccable [polish](https://github.com/pbakaus/impeccable/blob/1ca3ca27274107e6e129228a6dc32b67dcc833d3/skill/reference/polish.md)、[typeset](https://github.com/pbakaus/impeccable/blob/1ca3ca27274107e6e129228a6dc32b67dcc833d3/skill/reference/typeset.md)、layout、harden，Apache-2.0 | 局部层级、对齐、留白、真实长短内容与状态 → 现有 layout-review、product-ui 与 C2–C6 | 原创整理适用条件；不复制整套技能或将拉丁字形度量强加于中文。 |
+| Vercel [web-design-guidelines](https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/web-design-guidelines/SKILL.md)与[规范正文](https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/README.md)，MIT；Ibelick [baseline-ui](https://github.com/ibelick/skills/blob/d6b14c379c5b5450d2a2584e27ee722a799d30fb/skills/baseline-ui/SKILL.md)，MIT | 溢出、文本平衡、数字字形、状态和可达性 → 中文排版、数字、操作状态方法 | 只在实际任务与字体支持时启用，保留自然换行与目标项目已有规则。 |
+| W3C [中文排版需求 2026-11-04 草案](https://www.w3.org/TR/2026/DNOTE-clreq-20261104/)、[WCAG 2.2](https://www.w3.org/TR/WCAG22/)及 [2.5.3 Label in Name 解释](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html) | 标点、混排、颜色角色、目标尺寸与状态切换后的可见标签/可访问名称 → layout-review、minimal-style、product-ui | 中文排版需求是 Group Note Draft；规范、解释、设计启发与项目预设分别说明。 |
+
+Grok 官方[设计师指南](https://docs.grok.com/build/agents-window/guides/designers)及 [xai-org/grok-build 固定快照](https://github.com/xai-org/grok-build/tree/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8)用于核对设计迭代和真实浏览器验证的能力边界。[byron-public/grok-build-skills](https://github.com/byron-public/grok-build-skills/tree/78f7974d4550b784347ca74e3c423ba373abc350)属于社区归档，维护者声称其来源于 Grok；本次未核实整个技能包的独立再分发许可，因此只记录研究观察，没有复制、翻译或分发该包。其 44px 等简写没有替代 WCAG 的具体等级和适用条件。
+
+原有材料快照、独立中文运行包及逐文件采用映射未由本次研究批量刷新；已有许可文件继续保留。案例数字、任务数据和图形为教学用途，不代表附件中不可辨认的原始像素或文案。
+
 ### 原型与设计验证
 
 主要复制适配来自已收录的 Speculo、Matt 和 pstack。Speculo 的[原型入口](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/specdev/specdev-p-prototype/SKILL.md)、[证据方法](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/specdev/specdev-p-prototype/references/design-evidence.md)和[完整引用示例](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/specdev/specdev-p-prototype/references/design-evidence-example.md)提供直接代码证据与同场景对照方法。

@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-04",
+  "baselineCommit": "12fe5b8152d34fb54cbef3a4506cac22f6927557",
+  "contexts": {
+    "run-p": "/root/trial_p",
+    "run-q": "/root/trial_q"
+  },
+  "mapping": {
+    "run-p": "baseline",
+    "run-q": "candidate"
+  },
+  "model": "same inherited default; no override",
+  "seed": "not controlled",
+  "inputs": {
+    "request.md": "5ec5efb0eac3d094c1dd393c5c9a52c436f7fa1ab0fd3d1fcfc3878e20118c08",
+    "A/index.html": "aeaa0263e40c2da4cad969554636174e332d4eeee954702a9a1fe73dc5cc747c",
+    "B/index.html": "ad9c12385c544cf1184542c3bc6d4acdc07ddbc22bb22cab91e9ba6d7a351ee1",
+    "D/reference.jpg": "c754dbdbf35ba8cd9ec62b66a8dd9e7e95c6a88b3dd2a6bb3d6f4af7b2712a53"
+  },
+  "skills": {
+    "run-p": {
+      "SKILL.md": "d700ace3aa9053fbdcc06be217e996e1cbe14d3fc4d4dada42dc54451a608135",
+      "agents/openai.yaml": "6e9a9b75125272bef2eab5b616fb4ba9ce37126de5e9ea2632d29feb535c0ef7",
+      "assets/design.md": "a08a0906d52bf031898cec05b79bbb95e100ff52e79c06e433a767408022639d",
+      "assets/ui-audit.md": "caa33f40fd5925a37fff9f815f51e16e59fc74b8b11a8281483f62672eed4e49",
+      "references/design-system.md": "7d54b020acb477f44daeda7104f8cded067e294b08ee60256ccea576d89e16b2",
+      "references/design-tokens.md": "22fd2cad48f73b06d3ff13491acca92cd23d1633274893411e7eae1ed102a44f",
+      "references/interaction-review.md": "9ba22fefd7cd3586e949414cf93695864492bb841e8f77f4c1672a70a0643124",
+      "references/landing-page-guide.md": "cf5d3cdda29b66bf29ba4dfd6576bd6f7ce633563821a276df0616cd23737617",
+      "references/layout-review.md": "dd118caf6811baf4ad423cff3a8ca6cbcff9fe64ec904b7b8293f9fdd754b6c1",
+      "references/minimal-style.md": "e2cdeab214bb72258c322b42f43a9d8db34e40ba55f5b687b48f548e4973d3ca",
+      "references/motion.md": "1bdb71855812b70efd66b44dd29d88cacb916f2872926b77bea0a1f868ee362c",
+      "references/product-ui.md": "8b0673de908a9e61944e90a2fdeb0ea9299c666545d3f1ec5f8b5e697c6b1439"
+    },
+    "run-q": {
+      "SKILL.md": "00ea51c07dbe8e30303607162fe9ccbf7e8c3feb757c1d3edbc37a8fa104f7f6",
+      "agents/openai.yaml": "926019e88ad837619c220086f9fbc7ed8552c04555fbd9b9dd7a07282736919a",
+      "assets/design.md": "8290703b7f7daf860f05794e4f3fa90e018b0d0e1cbcd34a38976d6361bcbbb7",
+      "assets/ui-audit.md": "88697b120facea6c98c611dbbc7922cb9f4991475dafb9ede010af8163b583df",
+      "assets/visual-refinement/examples.js": "804fceb990b65d267e50894e233ddd35426dfd0a4f2228ea0e02a754a6df39f9",
+      "assets/visual-refinement/index.html": "ed7b68931f40cd626ba2167d3f92347e625d4af1844bb1ede9a4c891c5901103",
+      "assets/visual-refinement/styles.css": "c5c30325bf8a927a102bb30082825fe2bf0a3a064062cf77f844d3ea187fd302",
+      "references/design-system.md": "7d54b020acb477f44daeda7104f8cded067e294b08ee60256ccea576d89e16b2",
+      "references/design-tokens.md": "22fd2cad48f73b06d3ff13491acca92cd23d1633274893411e7eae1ed102a44f",
+      "references/interaction-review.md": "9ba22fefd7cd3586e949414cf93695864492bb841e8f77f4c1672a70a0643124",
+      "references/landing-page-guide.md": "cf5d3cdda29b66bf29ba4dfd6576bd6f7ce633563821a276df0616cd23737617",
+      "references/layout-review.md": "660eac3e341658b73d3b12813c1b6ae79049768257fb93b9c100ac13e3ce7d3e",
+      "references/minimal-style.md": "1ee31785b54a92d3587593350b8fac0b612e42d82d6a324ca824423cc52472fd",
+      "references/motion.md": "1bdb71855812b70efd66b44dd29d88cacb916f2872926b77bea0a1f868ee362c",
+      "references/product-ui.md": "5deefd897a8e22241a949fe1ca573c17357902dc52f166fa2c35e55fc5401d43",
+      "references/visual-refinement.md": "7baa20473d1ff5a7fd15f0936eefda564986160bee819d49c6b7d9028a85796b"
+    }
+  },
+  "outputs": {
+    "run-p/request.md": "5ec5efb0eac3d094c1dd393c5c9a52c436f7fa1ab0fd3d1fcfc3878e20118c08",
+    "run-p/A/index.html": "d89780ceb3da9cf851ce14210d484a739343c5f1979cbf1168838b9b16cf5730",
+    "run-p/B/index.html": "e8d63eda92c7f7249c589d9484f0598bddcd1ab09bc60f87ed3e5d104c8c3383",
+    "run-p/C/index.html": "9b5fc3e4f3996abe25d49aabf24ba61ab2093c2f785a7b1b03d45a8a6f260124",
+    "run-p/D/audit.md": "9582835a5755eba5b8b8a3ed9ee3555ce837961c20ae4e8bffabcbe2471ccd23",
+    "run-p/report.md": "1947770c3fb91767973a6476a78ba094437f8b8cb1c1086aa9bb44d02ab85390",
+    "run-p/validation/c-script-checks.json": "c28f44531f92482d50780178e853c40b129caa480a72a861e0cdec975c2dc38f",
+    "run-p/validation/source-preservation.json": "487a7e0460ab6d2e8b8ffac5320e7c3aae1f07edfd82766d6be0cf1f4b48f164",
+    "run-p/validation/static-checks.json": "e7f47ef052a8e0a0fdc807f29abbe10d639a7a52bf19282ef923772206a25618",
+    "run-q/request.md": "5ec5efb0eac3d094c1dd393c5c9a52c436f7fa1ab0fd3d1fcfc3878e20118c08",
+    "run-q/A/index.html": "e3abe478fa9f7029a7618252b61dffbec612211ba618013a759d6e8869b57cec",
+    "run-q/B/index.html": "590fc2dd10e55e21a524b0f26ad578769436e017dae61b7a4719c528254e9b5c",
+    "run-q/C/index.html": "62678496412212cef879c7c43a31a113cb4ce82c5d5fb6e943735dc7777036b6",
+    "run-q/D/audit.md": "bb7442623accd73799f1454f3b337b315b5d97b41dd8c0c7de02f9dd54d6a166",
+    "run-q/report.md": "60b8f7dd5d929caeac253e17a1f2d6d50a35b69c1b81ed445a0ce12ca71b61ed",
+    "run-q/validation/baseline.json": "941e19e6e8255391d5949f63862c8924b4bfb42c6783ea2ff5c5cbfb29bec11b",
+    "run-q/validation/static-checks.json": "89e21a9e8a040c891d645fd5224c9ddcb55c95c5e3e487d9ac35cad04b195905"
+  }
+}

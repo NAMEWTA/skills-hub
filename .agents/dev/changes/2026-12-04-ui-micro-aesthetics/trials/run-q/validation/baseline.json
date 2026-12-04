@@ -1,0 +1,116 @@
+{
+  "A": {
+    "sha256": "aeaa0263e40c2da4cad969554636174e332d4eeee954702a9a1fe73dc5cc747c",
+    "ids": [
+      "overview",
+      "record-form",
+      "record-name",
+      "record-kind",
+      "records",
+      "record-count",
+      "advance-count",
+      "settings",
+      "simulate-error",
+      "save-record",
+      "reset-record",
+      "notice"
+    ],
+    "visible_text": "松间档案馆工作台馆藏记录设置馆藏资料复核逐项核对本批资料，再保存记录。以下为隔离试用数据。民国书信与城市生活资料（第三批）请确认名称、单位与附件，API 导入记录会在保存后归入同一批次。基本信息此名称会用于后续检索和对账。批次名称保存方式保存草稿提交复核整理费用1,111条记录待核对切换批次本批次明细（教学数据）项目数量金额文献整理1,200 件¥12,345.67版本复核88 件¥888.00补录差额0 件−¥12.50附件：城市生活资料_第三批_馆藏来源与授权范围_API复核说明_v2.1.0.pdf附件大小 12.5 MB；预计复核时长 15 分钟。完成复核 模拟保存失败保存记录恢复本批次尚未保存。",
+    "links": [
+      "#overview",
+      "#records",
+      "#settings"
+    ],
+    "fields": [
+      {
+        "tag": "input",
+        "id": "record-name",
+        "type": "text",
+        "value": "民国书信与城市生活资料（第三批）",
+        "required": null
+      },
+      {
+        "tag": "select",
+        "id": "record-kind"
+      },
+      {
+        "tag": "button",
+        "id": "advance-count",
+        "type": "button"
+      },
+      {
+        "tag": "input",
+        "id": "simulate-error",
+        "type": "checkbox"
+      },
+      {
+        "tag": "button",
+        "id": "save-record",
+        "type": "submit"
+      },
+      {
+        "tag": "button",
+        "id": "reset-record",
+        "type": "button"
+      }
+    ],
+    "script_sha256": "2d6f90d3c7c9c0c455545f2d4d7fdb48f2f19a1af9d3decf0bb4acd1c5775761"
+  },
+  "B": {
+    "sha256": "ad9c12385c544cf1184542c3bc6d4acdc07ddbc22bb22cab91e9ba6d7a351ee1",
+    "ids": [
+      "overview",
+      "record-form",
+      "record-name",
+      "record-kind",
+      "records",
+      "record-count",
+      "advance-count",
+      "settings",
+      "simulate-error",
+      "save-record",
+      "reset-record",
+      "notice"
+    ],
+    "visible_text": "北岸仓库工作台收货记录设置到货登记逐项核对本批资料，再保存记录。以下为隔离试用数据。精密连接器与包装耗材（第十二批）请确认名称、单位与附件，API 导入记录会在保存后归入同一批次。基本信息此名称会用于后续检索和对账。批次名称保存方式保存草稿提交复核收货明细1,111条记录待核对切换批次本批次明细（教学数据）项目数量金额精密连接器1,200 件¥12,345.67防静电包装88 件¥888.00补录差额0 件−¥12.50附件：CN-SZ-WH-20261204_精密连接器_单位换算与API导入核对清单_v12.1.0.csv附件大小 12.5 MB；预计复核时长 15 分钟。完成复核 模拟保存失败保存记录恢复本批次尚未保存。",
+    "links": [
+      "#overview",
+      "#records",
+      "#settings"
+    ],
+    "fields": [
+      {
+        "tag": "input",
+        "id": "record-name",
+        "type": "text",
+        "value": "精密连接器与包装耗材（第十二批）",
+        "required": null
+      },
+      {
+        "tag": "select",
+        "id": "record-kind"
+      },
+      {
+        "tag": "button",
+        "id": "advance-count",
+        "type": "button"
+      },
+      {
+        "tag": "input",
+        "id": "simulate-error",
+        "type": "checkbox"
+      },
+      {
+        "tag": "button",
+        "id": "save-record",
+        "type": "submit"
+      },
+      {
+        "tag": "button",
+        "id": "reset-record",
+        "type": "button"
+      }
+    ],
+    "script_sha256": "2d6f90d3c7c9c0c455545f2d4d7fdb48f2f19a1af9d3decf0bb4acd1c5775761"
+  }
+}

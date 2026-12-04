@@ -22,6 +22,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 | `npm run check:package` | 实际 npm tarball 的清单、完整性、消费端命令、安装和重复安装 | npm 及包依赖可取得 |
 | `npm run check:upstream` | 已安装 Archify 的 doctor、中文 locale 图表和完整 finalize | 可启动的 Chrome/Chromium |
 | `node scripts/check-skill-quality.mjs --report` | 每个自有技能入口的行数和非空白 Unicode 字符 | 本地源码 |
+| `node tests/browser/visual-refinement.mjs` | 单独安装的 UI 微案例：实际操作、离线直开、视口、文字放大、字体与截图 | `UI_BROWSER_PREFIX` 指向装有 Playwright 1.57.0 的临时目录；Chrome/Chromium 和中文字体，默认 `/usr/bin/google-chrome`，可用 `CHROME_PATH` 指定 |
 
 快速与完整检查的 Node 入口分别是 `node scripts/check.mjs` 和 `node scripts/check.mjs --full`。状态图、打包和上游运行分别由 `scripts/check-statechart-replay.mjs`、`scripts/check-package.mjs` 和 `scripts/check-upstream-runtime.mjs` 执行。`npm test`、`npm run build`、`make check`、`make build` 都使用完整检查。
 
@@ -48,6 +49,8 @@ npm 包检查先实际打包，再在临时消费者中解析依赖并运行包�
 上游运行检查从已安装的包运行工具。Archify 生成 HTML、静态严格检查和真实浏览器检查分别有结果；缺少浏览器时不能只凭生成文件声称 finalize 全部通过。Google 技能保留上游动态 CLI，静态中文资料检查不能证明最新 CLI 响应为中文，详见[运行前提](../usage/upstream-skills.md#运行前提与中文边界)。
 
 ## 技能选择与实际使用
+
+UI 微案例专项由 Linux CI 执行，Playwright 与中文字体属于验证环境，不进入产品依赖。原件写 `temp/dev/ui-micro-aesthetics/browser/` 并作为 Actions artifact 上传。`summary.json` 记录源码摘要、实际浏览器与字体、断言和截图；自动检查不能给审美评分，截图需另行审阅。200% 使用案例的文字开关，forced-colors/reduced-motion 为媒体仿真，不代表完整读屏器、实体设备或跨浏览器认证。
 
 调整 description、路由、读取条件或交接边界时，用真实意图或合成请求检查入口选择，再实际读取所选方法。需要独立观察时使用未参与编写的上下文，记录原始请求和真实产物；不能把执行者自查写成独立评审。
 

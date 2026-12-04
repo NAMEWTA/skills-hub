@@ -1,0 +1,42 @@
+{
+  "A": {
+    "visible_text_unchanged": true,
+    "existing_ids_retained": [
+      "overview",
+      "record-form",
+      "record-name",
+      "record-kind",
+      "records",
+      "record-count",
+      "advance-count",
+      "settings",
+      "simulate-error",
+      "save-record",
+      "reset-record",
+      "notice"
+    ],
+    "script_unchanged": true,
+    "before_sha256": "aeaa0263e40c2da4cad969554636174e332d4eeee954702a9a1fe73dc5cc747c",
+    "after_sha256": "d89780ceb3da9cf851ce14210d484a739343c5f1979cbf1168838b9b16cf5730"
+  },
+  "B": {
+    "visible_text_unchanged": true,
+    "existing_ids_retained": [
+      "overview",
+      "record-form",
+      "record-name",
+      "record-kind",
+      "records",
+      "record-count",
+      "advance-count",
+      "settings",
+      "simulate-error",
+      "save-record",
+      "reset-record",
+      "notice"
+    ],
+    "script_unchanged": true,
+    "before_sha256": "ad9c12385c544cf1184542c3bc6d4acdc07ddbc22bb22cab91e9ba6d7a351ee1",
+    "after_sha256": "e8d63eda92c7f7249c589d9484f0598bddcd1ab09bc60f87ed3e5d104c8c3383"
+  }
+}

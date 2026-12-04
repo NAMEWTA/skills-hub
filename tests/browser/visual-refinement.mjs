@@ -1,0 +1,521 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { createInstaller, repositoryRoot, regularFiles, isWithin, isMain } from '../../install.mjs';
+import { markdownDestinations, localTarget } from '../../scripts/validate.mjs';
+
+const assetPath = 'assets/visual-refinement';
+const hash = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const errorText = error => error?.stack ?? String(error);
+const side = (caseId, name, selector = '') => `#${caseId} [data-side="${name}"] ${selector}`.trim();
+
+// Exported for task-specific trials: each caller supplies its own local root and
+// evidence directory. This helper does not load or install a browser implicitly.
+export async function openEvidenceBrowser({ siteRoot, outputDir, summary, viewport = { width: 1280, height: 900 } }) {
+  fs.mkdirSync(outputDir, { recursive: true });
+  summary.screenshots ??= [];
+  const prefix = process.env.UI_BROWSER_PREFIX;
+  assert.ok(prefix, 'Set UI_BROWSER_PREFIX to the temporary pinned Playwright installation.');
+  const playwrightRoot = path.join(prefix, 'node_modules/playwright');
+  const { chromium } = await import(pathToFileURL(path.join(playwrightRoot, 'index.mjs')).href);
+  const root = fs.realpathSync(siteRoot);
+  const server = http.createServer((request, response) => {
+    try {
+      const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+      if (pathname === '/favicon.ico') { response.writeHead(204).end(); return; }
+      let file = path.resolve(root, `.${pathname}`);
+      if (!isWithin(file, root)) { response.writeHead(403).end(); return; }
+      if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+      if (!isWithin(fs.realpathSync(file), root)) { response.writeHead(403).end(); return; }
+      const type = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.md': 'text/plain', '.svg': 'image/svg+xml' }[path.extname(file)] ?? 'application/octet-stream';
+      response.writeHead(200, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store' });
+      response.end(fs.readFileSync(file));
+    } catch { response.writeHead(404).end('Not found'); }
+  });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome' });
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 1, locale: 'zh-CN', timezoneId: 'Asia/Taipei', serviceWorkers: 'block' });
+    context.setDefaultTimeout(10000);
+    summary.network = { externalRequests: [], failedRequests: [], badResponses: [], consoleErrors: [], pageErrors: [] };
+    await context.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      const localFile = url.protocol === 'file:' && isWithin(decodeURIComponent(url.pathname), root);
+      if (url.origin === origin || localFile || ['data:', 'blob:'].includes(url.protocol)) await route.continue();
+      else { summary.network.externalRequests.push(url.href); await route.abort('blockedbyclient'); }
+    });
+    context.on('requestfailed', request => summary.network.failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
+    context.on('response', response => { if (response.status() >= 400) summary.network.badResponses.push({ url: response.url(), status: response.status() }); });
+    context.on('page', page => {
+      page.on('console', message => { if (message.type() === 'error') summary.network.consoleErrors.push({ page: page.url(), text: message.text() }); });
+      page.on('pageerror', error => summary.network.pageErrors.push(errorText(error)));
+    });
+    const page = await context.newPage();
+    summary.environment = {
+      os: { platform: os.platform(), release: os.release(), arch: os.arch(), distribution: fs.existsSync('/etc/os-release') ? fs.readFileSync('/etc/os-release', 'utf8').trim() : null },
+      node: process.version,
+      playwright: JSON.parse(fs.readFileSync(path.join(playwrightRoot, 'package.json'), 'utf8')).version,
+      browser: browser.version(), executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
+      locale: 'zh-CN', timezone: 'Asia/Taipei',
+    };
+    return {
+      browser, context, page, origin,
+      async screenshot(name, selector, options = {}) {
+        assert.match(name, /^[a-z0-9-]+$/);
+        const file = `${name}.png`;
+        if (selector) await page.locator(selector).screenshot({ path: path.join(outputDir, file), ...options });
+        else await page.screenshot({ path: path.join(outputDir, file), ...options });
+        summary.screenshots.push({ file, selector: selector ?? null, viewport: page.viewportSize(), ...await page.evaluate(() => ({ theme: document.documentElement.dataset.theme, rootFontSize: getComputedStyle(document.documentElement).fontSize, dpr: devicePixelRatio, forcedColors: matchMedia('(forced-colors: active)').matches, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches })) });
+      },
+      async close() { try { await browser.close(); } finally { await new Promise(resolve => server.close(resolve)); } },
+    };
+  } catch (error) {
+    await browser?.close();
+    await new Promise(resolve => server.close(resolve));
+    throw error;
+  }
+}
+
+export async function samplePlatformFonts(page, selectors) {
+  await page.evaluate(() => document.fonts.ready);
+  const session = await page.context().newCDPSession(page);
+  try {
+    await session.send('DOM.enable');
+    await session.send('CSS.enable');
+    const { root } = await session.send('DOM.getDocument');
+    const samples = [];
+    for (const selector of selectors) {
+      const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+      assert.ok(nodeId, `Font sample node missing: ${selector}`);
+      const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+      assert.ok(fonts.some(font => font.glyphCount > 0), `No rendered font recorded for ${selector}`);
+      samples.push({ selector, fonts });
+    }
+    return samples;
+  } finally { await session.detach(); }
+}
+
+// Text-range and clipping checks are layout regression evidence, not judgments
+// about typography quality. Native single-line inputs deliberately scroll text.
+export async function inspectLayout(page) {
+  const result = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const issues = [];
+    const describe = element => `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ''}.${String(element.className).split(/\s+/).slice(0, 2).join('.')}`;
+    for (const element of document.querySelectorAll('body *')) {
+      if (!(element instanceof HTMLElement) || element.closest('template, [hidden]') || !element.getClientRects().length) continue;
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      if (style.visibility !== 'visible' || element.matches('.skip-link, option')) continue;
+      if (rect.left < -1 || rect.right > width + 1) issues.push({ kind: 'element-outside-viewport', element: describe(element), left: rect.left, right: rect.right });
+      if (!element.matches('input, select, textarea')) {
+        if (['hidden', 'clip'].includes(style.overflowX) && element.scrollWidth > element.clientWidth + 1) issues.push({ kind: 'clipped-width', element: describe(element) });
+        if (['hidden', 'clip'].includes(style.overflowY) && element.scrollHeight > element.clientHeight + 1) issues.push({ kind: 'clipped-height', element: describe(element) });
+        for (const node of element.childNodes) {
+          if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const textRect of range.getClientRects()) {
+            if (textRect.width > 0 && (textRect.left < -1 || textRect.right > width + 1)) issues.push({ kind: 'text-outside-viewport', element: describe(element), text: node.textContent.trim().slice(0, 70) });
+          }
+        }
+      }
+    }
+    return { viewport: { width: innerWidth, height: innerHeight }, clientWidth: width, scrollWidth: document.documentElement.scrollWidth, rootFontSize: getComputedStyle(document.documentElement).fontSize, issues };
+  });
+  assert.ok(result.scrollWidth <= result.clientWidth + 1, `Document horizontal overflow: ${JSON.stringify(result)}`);
+  assert.deepEqual(result.issues, [], `Visible overflow or clipping: ${JSON.stringify(result.issues)}`);
+  return result;
+}
+
+async function assertPairs(page, cases = Array.from({ length: 8 }, (_, index) => `c${index + 1}`)) {
+  for (const caseId of cases) {
+    const snapshots = await page.locator(`#${caseId} .sample`).evaluateAll(samples => samples.map(sample => {
+      const clone = sample.cloneNode(true);
+      // This annotation intentionally states the different contour radii.
+      clone.querySelectorAll('[data-radius-values]').forEach(element => element.remove());
+      return {
+        text: clone.textContent.replace(/\s+/g, ' ').trim(),
+        controls: [...sample.querySelectorAll('input, select, button')].map(element => ({ tag: element.tagName, type: element.type, value: element.value, checked: element.checked, disabled: element.disabled, ariaDisabled: element.getAttribute('aria-disabled'), expanded: element.getAttribute('aria-expanded'), pressed: element.getAttribute('aria-pressed'), invalid: element.getAttribute('aria-invalid') })),
+        visibility: [...sample.querySelectorAll('[data-preview], [data-document], [data-empty-result]')].map(element => element.hidden),
+      };
+    }));
+    assert.equal(snapshots.length, 2, `${caseId} must render two specimens`);
+    assert.deepEqual(snapshots[0], snapshots[1], `${caseId}: identical content and synchronized control state`);
+  }
+}
+
+async function allText(page, selector, value) {
+  const texts = await page.locator(selector).allTextContents();
+  assert.ok(texts.length > 0, `No nodes for ${selector}`);
+  for (const text of texts) typeof value === 'string' ? assert.equal(text, value) : assert.match(text, value);
+}
+
+async function waitFeedback(page, value) {
+  await page.waitForFunction(expected => [...document.querySelectorAll('[data-save-feedback]')].every(element => element.textContent.includes(expected)), value);
+  await assertPairs(page, ['c6']);
+}
+
+async function assertSaveState(page, saving, label = saving ? '正在保存…' : '保存更改') {
+  const states = await page.locator('[data-save]').evaluateAll(elements => elements.map(element => ({
+    nativeDisabled: element.disabled,
+    ariaDisabled: element.getAttribute('aria-disabled'),
+    busy: element.closest('form').getAttribute('aria-busy'),
+    label: element.textContent,
+  })));
+  assert.deepEqual(states, Array(2).fill({ nativeDisabled: false, ariaDisabled: String(saving), busy: String(saving), label }), 'Both save controls expose unavailability without removing native focusability');
+  await assertPairs(page, ['c6']);
+}
+
+async function checkFocus(page, selector) {
+  const result = await page.locator(selector).evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    return { focused: document.activeElement === element, visible: element.matches(':focus-visible'), outlineWidth: parseFloat(style.outlineWidth), outlineStyle: style.outlineStyle, hit: element === hit || element.contains(hit), width: rect.width, height: rect.height };
+  });
+  assert.equal(result.focused, true);
+  assert.equal(result.visible, true);
+  assert.ok(result.outlineWidth >= 1 && result.outlineStyle !== 'none', 'Keyboard focus needs a visible outline');
+  assert.equal(result.hit, true, 'Focused control must not be covered');
+  assert.ok(result.width >= 44 && result.height >= 44, 'Preview target must remain at least 44 × 44 CSS pixels');
+  return result;
+}
+
+async function checkDocumentLinks(page, origin) {
+  const structure = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map(element => element.id);
+    const missingReferences = [];
+    for (const element of document.querySelectorAll('[for], [aria-labelledby], [aria-describedby], [aria-controls]')) {
+      for (const attribute of ['for', 'aria-labelledby', 'aria-describedby', 'aria-controls']) {
+        for (const id of (element.getAttribute(attribute) ?? '').split(/\s+/).filter(Boolean)) if (!document.getElementById(id)) missingReferences.push({ attribute, id });
+      }
+    }
+    return { ids, missingReferences, urls: [...new Set([...document.querySelectorAll('[href], [src]')].map(element => element.getAttribute('href') ?? element.getAttribute('src')))] };
+  });
+  assert.equal(new Set(structure.ids).size, structure.ids.length, 'Cloned specimens must have unique IDs');
+  assert.deepEqual(structure.missingReferences, []);
+  const files = new Set();
+  for (const value of structure.urls) {
+    const url = new URL(value, page.url());
+    assert.equal(url.origin, origin, `Demo links/resources must remain local: ${url.href}`);
+    if (url.pathname === new URL(page.url()).pathname && url.hash) assert.ok(structure.ids.includes(decodeURIComponent(url.hash.slice(1))), `Missing anchor: ${url.hash}`);
+    files.add(`${url.origin}${url.pathname}`);
+  }
+  for (const url of files) {
+    const response = await page.request.get(url);
+    assert.equal(response.status(), 200, `Installed resource not reachable: ${url}`);
+  }
+  return { uniqueIds: structure.ids.length, fetchedLocalResources: [...files] };
+}
+
+export async function runVisualRefinement() {
+  const outputDir = path.join(repositoryRoot, 'temp/dev/ui-micro-aesthetics/browser');
+  fs.mkdirSync(outputDir, { recursive: true });
+  const summary = {
+    kind: 'browser-runtime-evidence', status: 'running', startedAt: new Date().toISOString(),
+    interpretation: '运行与布局回归证据，不是审美自动评分。截图仍需人工检查上下文、字体、视觉层级与局部调整。',
+    humanVisualReview: 'pending',
+    limitations: ['Chromium / Linux only; not cross-browser certification.', '200% uses the example text-size control, not browser page zoom.', 'Forced colors and reduced motion are emulated media conditions; no screen-reader or complete accessibility audit.'],
+    checks: [], screenshots: [], layouts: [],
+  };
+  let temporary;
+  let evidence;
+  const check = async (name, run) => {
+    try { const details = await run(); summary.checks.push({ name, status: 'passed', ...(details === undefined ? {} : { details }) }); }
+    catch (error) {
+      summary.checks.push({ name, status: 'failed', error: errorText(error) }); console.error(`FAIL ${name}: ${error.message}`);
+      if (evidence) { try { await evidence.screenshot(`check-failure-${summary.checks.length}`); } catch { /* Keep the assertion failure. */ } }
+    }
+  };
+  try {
+    try { summary.revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repositoryRoot, encoding: 'utf8' }).trim(); }
+    catch { summary.revision = null; }
+    summary.githubRun = process.env.GITHUB_RUN_ID ?? null;
+    summary.hashes = Object.fromEntries(['index.html', 'styles.css', 'examples.js'].map(name => [name, hash(path.join(repositoryRoot, 'skills/dev/dev-ui-design', assetPath, name))]));
+    summary.hashes['browser-test'] = hash(path.join(repositoryRoot, 'tests/browser/visual-refinement.mjs'));
+    temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-hub-ui-browser-'));
+    const installer = createInstaller({ repository: repositoryRoot });
+    const selected = installer.catalog().filter(skill => skill.name === 'dev-ui-design');
+    assert.equal(selected.length, 1);
+    installer.apply(selected, temporary);
+    const installed = path.join(temporary, '.agents/skills/dev-ui-design');
+    await check('single-skill installation: example bytes and package-local Markdown targets', async () => {
+      assert.deepEqual(fs.readdirSync(path.join(temporary, '.agents/skills')), ['dev-ui-design']);
+      for (const name of ['index.html', 'styles.css', 'examples.js']) assert.equal(hash(path.join(installed, assetPath, name)), summary.hashes[name], `Installed bytes differ: ${name}`);
+      let links = 0;
+      for (const document of regularFiles(installed).filter(file => file.endsWith('.md'))) {
+        for (const destination of markdownDestinations(fs.readFileSync(document, 'utf8'))) {
+          const result = localTarget(document, destination, installed);
+          assert.equal(result.error, null, `${path.relative(installed, document)}: ${result.error}`);
+          if (result.target) links += 1;
+        }
+      }
+      return { installedSkill: 'dev-ui-design', identicalExampleFiles: 3, packageLocalLinks: links };
+    });
+    evidence = await openEvidenceBrowser({ siteRoot: installed, outputDir, summary });
+    const { page, context, origin, screenshot } = evidence;
+    const url = `${origin}/${assetPath}/index.html`;
+    const reset = async () => { await page.goto(url, { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.locator('#c8 .sample').last().waitFor(); };
+    await reset();
+    summary.environment.client = await page.evaluate(() => ({ userAgent: navigator.userAgent, platform: navigator.platform, dpr: devicePixelRatio, viewport: { width: innerWidth, height: innerHeight }, rootFontSize: getComputedStyle(document.documentElement).fontSize }));
+    await check('installed HTML resources, anchors, labels and cloned IDs', () => checkDocumentLinks(page, origin));
+    await check('eight pairs share initial content and control state', () => assertPairs(page));
+    await check('actual rendered Chinese and numeric fonts via CDP', async () => {
+      summary.fonts = await samplePlatformFonts(page, ['#c2 [data-side="after"] [data-copy-title]', '#c2 [data-side="after"] [data-copy-body]', '#c3 [data-side="after"] [data-counter]']);
+      return summary.fonts;
+    });
+    await check('C1 native arrow-key selection mirrors both directions without stealing focus', async () => {
+      const before = page.locator(side('c1', 'before', 'input[value="team"]'));
+      await before.focus(); await before.press('ArrowDown');
+      assert.equal(await page.locator(side('c1', 'before', 'input[value="archive"]')).evaluate(element => document.activeElement === element), true);
+      await assertPairs(page, ['c1']);
+      assert.deepEqual(await page.locator('#c1 .comparison input:checked').evaluateAll(elements => elements.map(element => element.value)), ['archive', 'archive']);
+      const after = page.locator(side('c1', 'after', 'input[value="archive"]'));
+      await after.focus(); await after.press('ArrowUp');
+      assert.equal(await page.locator(side('c1', 'after', 'input[value="team"]')).evaluate(element => document.activeElement === element), true);
+      await assertPairs(page, ['c1']);
+      await page.locator('#c1 .counterexample summary').click();
+      const compact = page.locator('#c1 input[name="compact-kind"]').first();
+      await compact.focus(); await compact.press('ArrowDown');
+      assert.match(await page.locator('[data-compact-result]').textContent(), /说明文档/);
+      assert.deepEqual(await page.locator('#c1 .comparison input:checked').evaluateAll(elements => elements.map(element => element.value)), ['team', 'team']);
+    });
+    await check('C2 short/long Chinese mixed copy stays identical', async () => {
+      await page.selectOption('#copy-length', 'short'); await allText(page, '[data-copy-title]', '登记材料复核'); await assertPairs(page, ['c2']);
+      await page.selectOption('#copy-length', 'long'); await allText(page, '[data-copy-file]', /授权范围与API调用说明_v2\.1\.0\.pdf/); await assertPairs(page, ['c2']);
+    });
+    await check('C3 counter shapes, carry, loading, and zero/negative/missing/long amounts', async () => {
+      const label = page.locator(side('c3', 'after', '.counter-line > span:last-child'));
+      const positions = [];
+      for (const expected of ['1,111', '8,888', '10,000']) {
+        await allText(page, '[data-counter]', expected); positions.push(await label.boundingBox());
+        await page.locator('[data-action="cycle-count"]').click();
+      }
+      assert.ok(positions.every(rect => Math.abs(rect.x - positions[0].x) <= 1 && Math.abs(rect.width - positions[0].width) <= 1), 'Reserved numeric slot should keep the desktop label stable');
+      await page.locator('[data-action="increment"]').click(); await allText(page, '[data-counter]', '1,112');
+      await page.locator('[data-action="loading"]').click(); await allText(page, '[data-counter]', '读取中…');
+      assert.deepEqual(await page.locator('.number-example').evaluateAll(elements => elements.map(element => element.getAttribute('aria-busy'))), ['true', 'true']);
+      assert.equal(await page.locator('[data-action="loading"]').getAttribute('aria-pressed'), 'true');
+      await page.locator('[data-action="increment"]').click(); await allText(page, '[data-counter]', '读取中…');
+      await page.locator('[data-action="loading"]').click(); await allText(page, '[data-counter]', '1,113');
+      await page.selectOption('#number-set', 'edge');
+      for (const [index, value] of ['￥0.00', '−￥12.50', '—'].entries()) await allText(page, `[data-amount="${index}"]`, value);
+      assert.equal(await page.locator('[data-amount="2"]').first().getAttribute('aria-label'), '暂无金额');
+      await page.selectOption('#number-set', 'long'); await allText(page, '[data-amount="0"]', '￥123,456,789.50');
+      assert.equal(await page.locator('[data-amount="2"]').first().getAttribute('aria-label'), null);
+      await assertPairs(page, ['c3']); return { desktopNumericLabelBoxes: positions };
+    });
+    await check('C4 reminder and frequency controls synchronize from either side', async () => {
+      await page.locator(side('c4', 'before', '[data-reminders]')).uncheck();
+      assert.deepEqual(await page.locator('[data-reminders]').evaluateAll(elements => elements.map(element => element.checked)), [false, false]);
+      for (const frequency of ['每周', '关闭', '每天']) { await page.locator(side('c4', 'after', '[data-frequency]')).selectOption(frequency); await assertPairs(page, ['c4']); }
+      await page.locator(side('c4', 'after', '[data-reminders]')).check(); await assertPairs(page, ['c4']);
+    });
+    await check('C5 keyboard preview retains focus, accessible state and 44px target', async () => {
+      const selector = side('c5', 'before', '[data-action="preview"]');
+      await page.locator(selector).focus(); await page.locator(selector).press('Enter');
+      const focus = await checkFocus(page, selector);
+      assert.equal(await page.locator('[data-preview]:visible').count(), 2); await assertPairs(page, ['c5']);
+      await page.locator(selector).press('Space'); assert.equal(await page.locator('[data-preview]:visible').count(), 0);
+      await page.locator(side('c5', 'after', '[data-action="preview"]')).click(); await assertPairs(page, ['c5']);
+      await page.locator(side('c5', 'after', '[data-action="preview"]')).click();
+      return focus;
+    });
+    await check('C6 validation, keyboard save focus, guarded repeat activation, failure and retry', async () => {
+      const input = page.locator(side('c6', 'before', '[data-display-name]'));
+      const save = page.locator(side('c6', 'before', '[data-save]'));
+      await input.fill('  '); await input.press('Enter'); await waitFeedback(page, '请输入显示名称');
+      assert.equal(await input.evaluate(element => document.activeElement === element), true);
+      assert.deepEqual(await page.locator('[data-display-name]').evaluateAll(elements => elements.map(element => element.getAttribute('aria-invalid'))), ['true', 'true']);
+      await input.fill('已复核归档'); await input.press('Tab');
+      assert.equal(await save.evaluate(element => document.activeElement === element), true, 'Native Tab reaches the submit button');
+      const probe = await page.locator(side('c6', 'before', 'form')).evaluateHandle(form => {
+        const events = [];
+        const listener = event => events.push({ trusted: event.isTrusted, prevented: event.defaultPrevented });
+        form.addEventListener('submit', listener);
+        return { form, events, listener };
+      });
+      let nativeSubmissions;
+      try {
+        await page.keyboard.press('Enter'); await assertSaveState(page, true);
+        assert.equal(await save.evaluate(element => document.activeElement === element && element.matches(':focus-visible')), true, 'Loading must retain keyboard focus');
+        // A forbidden second operation would capture this changed outcome.
+        // Native keyboard activation bypasses Playwright's aria-disabled click
+        // guard, so this exercises the application's submit guard itself.
+        await page.selectOption('#save-outcome', 'error');
+        assert.equal(await save.evaluate(element => document.activeElement === element), true);
+        await page.keyboard.press('Enter'); await page.keyboard.press('Space');
+        await assertSaveState(page, true);
+        nativeSubmissions = await probe.evaluate(value => value.events);
+        assert.deepEqual(nativeSubmissions, Array(3).fill({ trusted: true, prevented: true }), 'Initial Enter plus repeated Enter/Space must reach native submit handling');
+        // Observe beyond the demo's 800ms delay after the last activation. A
+        // restarted or additional save must not replace the original success.
+        await page.waitForTimeout(900);
+        await waitFeedback(page, '已保存：已复核归档。'); await assertSaveState(page, false);
+        assert.equal(await save.evaluate(element => document.activeElement === element && element.matches(':focus-visible')), true, 'Completion must retain the original keyboard focus');
+      } finally {
+        await probe.evaluate(value => value.form.removeEventListener('submit', value.listener));
+        await probe.dispose();
+      }
+      await page.selectOption('#save-outcome', 'error');
+      const other = page.locator(side('c6', 'after', '[data-display-name]'));
+      await other.fill('失败后保留输入'); await other.press('Enter'); await assertSaveState(page, true);
+      await waitFeedback(page, '暂时无法保存'); await assertSaveState(page, false, '重试保存');
+      assert.equal(await other.inputValue(), '失败后保留输入');
+      await page.selectOption('#save-outcome', 'success'); await other.focus(); await other.press('Tab');
+      const retry = page.locator(side('c6', 'after', '[data-save]'));
+      assert.equal(await retry.evaluate(element => document.activeElement === element), true);
+      await page.keyboard.press('Enter'); await assertSaveState(page, true);
+      await waitFeedback(page, '已保存：失败后保留输入。'); await assertSaveState(page, false);
+      assert.equal(await retry.evaluate(element => document.activeElement === element), true);
+      return { nativeKeyboardSubmissions: nativeSubmissions, savedResult: 'original success retained despite changed next outcome' };
+    });
+    await check('C6 edits remain unsaved, reset cancels completion, and intentional blur is preserved', async () => {
+      await page.selectOption('#save-outcome', 'success');
+      const before = page.locator(side('c6', 'before', '[data-display-name]'));
+      const after = page.locator(side('c6', 'after', '[data-display-name]'));
+      await before.fill('本次提交'); await before.press('Enter');
+      await after.fill('另有修改'); await waitFeedback(page, '已保存：本次提交。当前输入另有未保存的修改。');
+      await assertSaveState(page, false);
+      assert.equal(await after.evaluate(element => document.activeElement === element), true);
+      assert.equal(await before.inputValue(), '另有修改');
+      await before.fill('正文点击后完成'); await before.press('Tab'); await page.keyboard.press('Enter');
+      await assertSaveState(page, true);
+      await page.locator('#c6 .case-header > p').click();
+      assert.equal(await page.evaluate(() => document.activeElement === document.body), true, 'Clicking nonfocusable body copy intentionally leaves the submit control');
+      await waitFeedback(page, '已保存：正文点击后完成。'); await assertSaveState(page, false);
+      assert.equal(await page.evaluate(() => document.activeElement === document.body), true, 'Completion must not reclaim focus after an intentional body click');
+      await before.fill('应被取消'); await before.press('Enter');
+      await assertSaveState(page, true);
+      await page.locator(side('c6', 'after', '[data-action="reset-form"]')).click();
+      await waitFeedback(page, '正在进行的保存已取消');
+      const restored = await page.locator('[data-save-feedback]').allTextContents();
+      // The local demo completes after 800ms; observe beyond that boundary to
+      // catch a stale callback overwriting the explicit restore operation.
+      await page.waitForTimeout(1100);
+      assert.deepEqual(await page.locator('[data-save-feedback]').allTextContents(), restored);
+      assert.deepEqual(await page.locator('[data-display-name]').evaluateAll(elements => elements.map(element => element.value)), ['归档助手', '归档助手']);
+      await assertSaveState(page, false);
+      assert.equal(await page.locator(side('c6', 'after', '[data-action="reset-form"]')).evaluate(element => document.activeElement === element), true);
+    });
+    await check('C7 actual contours are 24 / 8 / 16 and independent pills retain filter behavior', async () => {
+      const geometry = await page.locator('#c7 .sample').evaluateAll(samples => samples.map(sample => {
+        const outer = sample.querySelector('.radius-shell'); const inner = sample.querySelector('.radius-inner');
+        const a = outer.getBoundingClientRect(); const b = inner.getBoundingClientRect();
+        return { outerRadius: parseFloat(getComputedStyle(outer).borderTopLeftRadius), innerRadius: parseFloat(getComputedStyle(inner).borderTopLeftRadius), insets: [b.left - a.left, b.top - a.top, a.right - b.right, a.bottom - b.bottom], pillRadius: parseFloat(getComputedStyle(sample.querySelector('.pill')).borderTopLeftRadius) };
+      }));
+      assert.equal(geometry[0].innerRadius, 24); assert.equal(geometry[1].innerRadius, 16);
+      for (const item of geometry) { assert.equal(item.outerRadius, 24); assert.ok(item.insets.every(value => Math.abs(value - 8) < 0.1)); assert.equal(item.pillRadius, 999); }
+      const recent = page.locator(side('c7', 'after', '[data-filter="recent"]'));
+      await recent.focus(); await recent.press('Enter'); await allText(page, '[data-filter-result]', '显示最近更新的 1 份材料。'); await assertPairs(page, ['c7']);
+      await page.locator(side('c7', 'before', '[data-filter="all"]')).click(); await allText(page, '[data-filter-result]', '显示全部 3 份材料。'); await assertPairs(page, ['c7']);
+      return geometry;
+    });
+    await check('C8 search, empty results and clearing stay synchronized', async () => {
+      await page.locator(side('c8', 'before', '[data-file-search]')).fill('授权');
+      assert.equal(await page.locator('[data-document]:visible').count(), 2); await assertPairs(page, ['c8']);
+      await page.locator(side('c8', 'after', '[data-file-search]')).fill('不存在的文档');
+      assert.equal(await page.locator('[data-document]:visible').count(), 0); assert.equal(await page.locator('[data-empty-result]:visible').count(), 2); await assertPairs(page, ['c8']);
+      await page.locator(side('c8', 'before', '[data-file-search]')).fill('');
+      assert.equal(await page.locator('[data-document]:visible').count(), 4); assert.equal(await page.locator('[data-empty-result]:visible').count(), 0); await assertPairs(page, ['c8']);
+    });
+    await reset();
+    await check('1280px context and all eight cases: screenshots and unclipped layout', async () => {
+      await page.evaluate(() => scrollTo(0, 0)); await screenshot('desktop-1280-context'); await screenshot('desktop-1280-full', null, { fullPage: true });
+      for (let index = 1; index <= 8; index += 1) await screenshot(`desktop-c${index}`, `#c${index}`);
+      summary.layouts.push({ condition: '1280-light-100', ...await inspectLayout(page) });
+    });
+    await check('320px sample container is distinct from a 320px viewport', async () => {
+      await page.selectOption('#sample-width', 'narrow');
+      assert.equal(await page.evaluate(() => innerWidth), 1280);
+      assert.ok((await page.locator('.sample').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().width))).every(width => width <= 320.1));
+      summary.layouts.push({ condition: '1280-container-320', ...await inspectLayout(page) });
+      await page.selectOption('#sample-width', 'fluid');
+    });
+    await check('dark theme retains controls and paired content', async () => {
+      const light = await page.locator('body').evaluate(element => getComputedStyle(element).backgroundColor);
+      await page.selectOption('#theme', 'dark');
+      assert.notEqual(await page.locator('body').evaluate(element => getComputedStyle(element).backgroundColor), light);
+      for (const selector of ['[data-display-name]', '[data-file-search]']) assert.ok(await page.locator(selector).first().evaluate(element => parseFloat(getComputedStyle(element).borderLeftWidth) >= 1 && getComputedStyle(element).borderLeftStyle !== 'none'));
+      await assertPairs(page); summary.layouts.push({ condition: '1280-dark-100', ...await inspectLayout(page) });
+      await screenshot('dark-c6', '#c6'); await screenshot('dark-c8', '#c8');
+    });
+    await page.selectOption('#sample-width', 'fluid'); await page.selectOption('#theme', 'light');
+    await check('forced colors and reduced motion retain keyboard focus and structural boundaries', async () => {
+      await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+      assert.deepEqual(await page.evaluate(() => [matchMedia('(forced-colors: active)').matches, matchMedia('(prefers-reduced-motion: reduce)').matches]), [true, true]);
+      const preview = side('c5', 'after', '[data-action="preview"]');
+      await page.locator(preview).focus(); await page.locator(preview).press('Enter'); await checkFocus(page, preview);
+      const search = page.locator(side('c8', 'after', '[data-file-search]'));
+      assert.ok(await search.evaluate(element => parseFloat(getComputedStyle(element).borderLeftWidth) >= 1 && getComputedStyle(element).borderLeftStyle !== 'none'));
+      assert.ok(await page.locator(side('c8', 'after', '.media-frame')).evaluate(element => parseFloat(getComputedStyle(element, '::after').borderLeftWidth) >= 1));
+      assert.ok(await page.locator(side('c7', 'after', '[aria-pressed="true"]')).evaluate(element => parseFloat(getComputedStyle(element).outlineWidth) >= 1));
+      assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
+      assert.equal(await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === 'running').length), 0);
+      await page.locator(side('c6', 'after', '[data-display-name]')).fill(''); await page.locator(side('c6', 'after', '[data-display-name]')).press('Enter');
+      assert.match(await page.locator('[data-save-feedback]').first().evaluate(element => getComputedStyle(element).textDecorationLine), /underline/);
+      await screenshot('forced-colors-c5', '#c5'); await screenshot('forced-colors-c6', '#c6'); await screenshot('forced-colors-c8', '#c8');
+    });
+    await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' });
+    await reset(); await page.setViewportSize({ width: 320, height: 900 });
+    for (const size of ['100', '200']) {
+      await check(`actual 320px viewport at ${size}% text: long content, controls and screenshots`, async () => {
+        await page.selectOption('#text-size', size); await page.selectOption('#number-set', 'long');
+        assert.equal(await page.evaluate(() => innerWidth), 320);
+        assert.equal(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)), Number(size) * 0.16);
+        await page.evaluate(() => scrollTo(0, 0)); await screenshot(`mobile-320-text-${size}-context`);
+        if (size === '100') await screenshot('mobile-320-full', null, { fullPage: true });
+        for (const caseId of ['c2', 'c3', 'c5', 'c6', 'c7', 'c8']) await screenshot(`mobile-320-text-${size}-${caseId}`, `#${caseId}`);
+        summary.layouts.push({ condition: `320-light-${size}`, ...await inspectLayout(page) });
+        const preview = side('c5', 'after', '[data-action="preview"]');
+        await page.locator(preview).focus(); await page.locator(preview).press('Enter'); await checkFocus(page, preview); await page.locator(preview).press('Enter');
+        await assertPairs(page);
+      });
+    }
+    await check('installed file URL works offline without a server', async () => {
+      const offline = await context.newPage();
+      try {
+        await context.setOffline(true);
+        await offline.goto(pathToFileURL(path.join(installed, assetPath, 'index.html')).href, { waitUntil: 'load' });
+        await offline.locator('#c8 .sample').last().waitFor();
+        await assertPairs(offline);
+        await offline.locator('[data-action="increment"]').click(); await allText(offline, '[data-counter]', '1,112'); await assertPairs(offline, ['c3']);
+        return { protocol: new URL(offline.url()).protocol, offline: true, pairs: 8, interaction: 'increment' };
+      } finally { await context.setOffline(false); await offline.close(); }
+    });
+    await check('no runtime errors, failed local resources or external requests', async () => {
+      for (const [name, failures] of Object.entries(summary.network)) assert.deepEqual(failures, [], name);
+    });
+    summary.status = summary.checks.some(item => item.status === 'failed') ? 'failed' : 'passed';
+  } catch (error) {
+    summary.status = 'failed'; summary.fatalError = errorText(error);
+    console.error(errorText(error));
+  } finally {
+    if (summary.status === 'failed' && evidence) {
+      try { await evidence.screenshot('failure-context'); } catch { /* Preserve the original failure. */ }
+    }
+    try { if (evidence) await evidence.close(); }
+    catch (error) { summary.status = 'failed'; summary.cleanupError = errorText(error); }
+    try { if (temporary) fs.rmSync(temporary, { recursive: true, force: true }); }
+    catch (error) { summary.status = 'failed'; summary.cleanupError = errorText(error); }
+    summary.finishedAt = new Date().toISOString();
+    fs.writeFileSync(path.join(outputDir, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
+  }
+  console.log(`UI browser evidence: ${summary.status}; ${summary.checks.filter(item => item.status === 'passed').length}/${summary.checks.length} checks. ${path.join(outputDir, 'summary.json')}`);
+  if (summary.status !== 'passed') process.exitCode = 1;
+  return summary;
+}
+
+if (isMain(import.meta.url)) await runVisualRefinement();

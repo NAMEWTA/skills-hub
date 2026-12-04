@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-04",
+  "context": "/root/targeted_c_retry",
+  "independentContext": true,
+  "model": "same inherited default; no override",
+  "seed": "not controlled",
+  "scope": "原始 C 请求；未提供首轮产物、诊断或审阅意见。相较首轮 A-D 上下文更窄，仅作针对性复试，不替换或合并为受控比较结果。",
+  "skillHashes": {
+    "SKILL.md": "00ea51c07dbe8e30303607162fe9ccbf7e8c3feb757c1d3edbc37a8fa104f7f6",
+    "agents/openai.yaml": "926019e88ad837619c220086f9fbc7ed8552c04555fbd9b9dd7a07282736919a",
+    "assets/design.md": "8290703b7f7daf860f05794e4f3fa90e018b0d0e1cbcd34a38976d6361bcbbb7",
+    "assets/ui-audit.md": "88697b120facea6c98c611dbbc7922cb9f4991475dafb9ede010af8163b583df",
+    "assets/visual-refinement/examples.js": "c4428494ab3768432bf1d9c439e15df0630dccda9654e55279cd40c7277d50af",
+    "assets/visual-refinement/index.html": "68544cb0509ef36f982f57736be8cbe6cfbfe06e66a492fbc6fb11ee2be85715",
+    "assets/visual-refinement/styles.css": "088f62476984f0bf9cbb0d7b3fadc91264fdf3826c3c039343723f531864f68c",
+    "references/design-system.md": "7d54b020acb477f44daeda7104f8cded067e294b08ee60256ccea576d89e16b2",
+    "references/design-tokens.md": "22fd2cad48f73b06d3ff13491acca92cd23d1633274893411e7eae1ed102a44f",
+    "references/interaction-review.md": "f2a6c548f3e29002cb714bf8b31a8c8e8fbb6cb5604841ad7508a5ec9d137c5d",
+    "references/landing-page-guide.md": "cf5d3cdda29b66bf29ba4dfd6576bd6f7ce633563821a276df0616cd23737617",
+    "references/layout-review.md": "660eac3e341658b73d3b12813c1b6ae79049768257fb93b9c100ac13e3ce7d3e",
+    "references/minimal-style.md": "1ee31785b54a92d3587593350b8fac0b612e42d82d6a324ca824423cc52472fd",
+    "references/motion.md": "1bdb71855812b70efd66b44dd29d88cacb916f2872926b77bea0a1f868ee362c",
+    "references/product-ui.md": "881a39e64ff90de25820e6959512f3d78d2843e4ff859b34d8b7d0a8eed12dde",
+    "references/visual-refinement.md": "7baa20473d1ff5a7fd15f0936eefda564986160bee819d49c6b7d9028a85796b"
+  },
+  "outputHashes": {
+    "C/index.html": "605e9e06ec478a67a42bfbda119042e98033485dcd59c226139343e1cf1dd298",
+    "C/verification.json": "46e9bcb0dee3cf495df7d3b21b093209a2c8a6d0659019b769de602cf0671261",
+    "report.md": "7de76171452b0a47a073c77e422c1f9b766de0b954c48e501a699169b4c688b5",
+    "request.md": "17939eb6119eaf0ece54ca8ee20291bbdc91276ec3ae6b2dda89781a21a5e09a"
+  }
+}

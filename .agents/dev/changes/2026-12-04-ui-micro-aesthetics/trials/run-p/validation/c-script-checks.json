@@ -1,0 +1,12 @@
+{
+  "environment": "Node VM with explicit DOM and localStorage stubs; no browser rendering, real storage or input dispatch.",
+  "status": "pass",
+  "checked": [
+    "Empty name prevents storage write, exposes field error, and requests input focus.",
+    "Valid submission stores the trimmed name and all three metadata records before reporting success.",
+    "A fresh script context restores a successfully saved task from the shared storage stub.",
+    "All three preview buttons independently open and close the linked region with matching expanded state.",
+    "A storage write failure reports failure and preserves the entered name.",
+    "Malformed saved data reports a recoverable read failure."
+  ]
+}

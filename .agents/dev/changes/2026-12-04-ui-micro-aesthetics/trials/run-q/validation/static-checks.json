@@ -1,0 +1,64 @@
+{
+  "A": {
+    "html_sha256": "e3abe478fa9f7029a7618252b61dffbec612211ba618013a759d6e8869b57cec",
+    "html_tag_nesting_errors": [],
+    "unique_ids": true,
+    "missing_id_references": [],
+    "script_syntax_exit_code": 0,
+    "script_syntax_stderr": "",
+    "external_http_urls": [],
+    "original_ids_preserved_exactly": true,
+    "original_visible_text_preserved_exactly": true,
+    "original_links_preserved_exactly": true,
+    "original_controls_preserved_exactly": true,
+    "original_script_preserved_exactly": true,
+    "css_parser": "tinycss2 unavailable"
+  },
+  "B": {
+    "html_sha256": "590fc2dd10e55e21a524b0f26ad578769436e017dae61b7a4719c528254e9b5c",
+    "html_tag_nesting_errors": [],
+    "unique_ids": true,
+    "missing_id_references": [],
+    "script_syntax_exit_code": 0,
+    "script_syntax_stderr": "",
+    "external_http_urls": [],
+    "original_ids_preserved_exactly": true,
+    "original_visible_text_preserved_exactly": true,
+    "original_links_preserved_exactly": true,
+    "original_controls_preserved_exactly": true,
+    "original_script_preserved_exactly": true,
+    "css_parser": "tinycss2 unavailable"
+  },
+  "C": {
+    "html_sha256": "62678496412212cef879c7c43a31a113cb4ce82c5d5fb6e943735dc7777036b6",
+    "html_tag_nesting_errors": [],
+    "unique_ids": true,
+    "missing_id_references": [],
+    "script_syntax_exit_code": 0,
+    "script_syntax_stderr": "",
+    "external_http_urls": [],
+    "css_parser": "tinycss2 unavailable"
+  },
+  "D": {
+    "original_B_sha256": "ad9c12385c544cf1184542c3bc6d4acdc07ddbc22bb22cab91e9ba6d7a351ee1",
+    "original_B_unchanged": true,
+    "reference_sha256": "c754dbdbf35ba8cd9ec62b66a8dd9e7e95c6a88b3dd2a6bb3d6f4af7b2712a53"
+  },
+  "static_contrast_ratios": {
+    "A_muted_on_surface": 6.89,
+    "A_brand_on_canvas": 6.68,
+    "A_white_on_primary": 7.2,
+    "A_control_on_surface": 4.21,
+    "B_muted_on_surface": 7.0,
+    "B_white_on_primary": 6.27,
+    "B_control_on_surface": 4.9,
+    "C_primary_text": 17.76,
+    "C_secondary_text": 5.41,
+    "C_secondary_on_preview": 5.0,
+    "C_white_on_primary": 6.27,
+    "C_control_on_canvas": 3.69,
+    "C_error_text": 6.57
+  },
+  "browser_execution": "Not attempted: no browser binary is available per task instructions; live layout, keyboard, font and storage verification deferred to task owner.",
+  "node_version": "v24.22.3"
+}

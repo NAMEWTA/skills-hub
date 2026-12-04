@@ -1,0 +1,146 @@
+{
+  "pages": {
+    "A": {
+      "ids_unique": true,
+      "references_resolve": true,
+      "javascript_syntax": "pass",
+      "css_parser": "not available",
+      "css_parse_errors": [],
+      "external_asset_references": [],
+      "sha256": "d89780ceb3da9cf851ce14210d484a739343c5f1979cbf1168838b9b16cf5730"
+    },
+    "B": {
+      "ids_unique": true,
+      "references_resolve": true,
+      "javascript_syntax": "pass",
+      "css_parser": "not available",
+      "css_parse_errors": [],
+      "external_asset_references": [],
+      "sha256": "e8d63eda92c7f7249c589d9484f0598bddcd1ab09bc60f87ed3e5d104c8c3383"
+    },
+    "C": {
+      "ids_unique": true,
+      "references_resolve": true,
+      "javascript_syntax": "pass",
+      "css_parser": "not available",
+      "css_parse_errors": [],
+      "external_asset_references": [],
+      "sha256": "9b5fc3e4f3996abe25d49aabf24ba61ab2093c2f785a7b1b03d45a8a6f260124"
+    }
+  },
+  "contrast": {
+    "A": [
+      {
+        "role": "main text",
+        "foreground": "#242424",
+        "background": "#fffdfa",
+        "ratio": 15.288,
+        "minimum": 4.5
+      },
+      {
+        "role": "muted on canvas",
+        "foreground": "#595959",
+        "background": "#faf6ef",
+        "ratio": 6.502,
+        "minimum": 4.5
+      },
+      {
+        "role": "primary label",
+        "foreground": "#ffffff",
+        "background": "#87452c",
+        "ratio": 7.197,
+        "minimum": 4.5
+      },
+      {
+        "role": "input border",
+        "foreground": "#89776b",
+        "background": "#fffdfa",
+        "ratio": 4.208,
+        "minimum": 3
+      },
+      {
+        "role": "focus on canvas",
+        "foreground": "#87452c",
+        "background": "#faf6ef",
+        "ratio": 6.681,
+        "minimum": 3
+      }
+    ],
+    "B": [
+      {
+        "role": "main text",
+        "foreground": "#242424",
+        "background": "#ffffff",
+        "ratio": 15.523,
+        "minimum": 4.5
+      },
+      {
+        "role": "muted on canvas",
+        "foreground": "#595959",
+        "background": "#f5f6f8",
+        "ratio": 6.478,
+        "minimum": 4.5
+      },
+      {
+        "role": "primary label",
+        "foreground": "#ffffff",
+        "background": "#245dba",
+        "ratio": 6.269,
+        "minimum": 4.5
+      },
+      {
+        "role": "input border",
+        "foreground": "#7a8695",
+        "background": "#ffffff",
+        "ratio": 3.703,
+        "minimum": 3
+      },
+      {
+        "role": "focus on canvas",
+        "foreground": "#245dba",
+        "background": "#f5f6f8",
+        "ratio": 5.797,
+        "minimum": 3
+      }
+    ],
+    "C": [
+      {
+        "role": "main text",
+        "foreground": "#181818",
+        "background": "#ffffff",
+        "ratio": 17.756,
+        "minimum": 4.5
+      },
+      {
+        "role": "muted on preview",
+        "foreground": "#6a6a6a",
+        "background": "#f7f7f7",
+        "ratio": 5.049,
+        "minimum": 4.5
+      },
+      {
+        "role": "primary label",
+        "foreground": "#ffffff",
+        "background": "#245dba",
+        "ratio": 6.269,
+        "minimum": 4.5
+      },
+      {
+        "role": "input border",
+        "foreground": "#858585",
+        "background": "#ffffff",
+        "ratio": 3.69,
+        "minimum": 3
+      },
+      {
+        "role": "error text",
+        "foreground": "#a32828",
+        "background": "#ffffff",
+        "ratio": 7.263,
+        "minimum": 4.5
+      }
+    ]
+  },
+  "browser": "Not run; no browser binary per task instruction.",
+  "D_original_B_unchanged_sha256": "ad9c12385c544cf1184542c3bc6d4acdc07ddbc22bb22cab91e9ba6d7a351ee1"
+}
