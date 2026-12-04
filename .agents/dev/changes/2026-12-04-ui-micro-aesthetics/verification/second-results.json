@@ -1,0 +1,242 @@
+{
+  "run": 47256640852,
+  "commit": "1617e1a7020d13227138df46ce0b1fddf2a37918",
+  "status": "failed",
+  "failures": [
+    {
+      "name": "actual 320px viewport at 100% text: long content, controls and screenshots",
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: Focused control center must remain inside the viewport: {\"selector\":\"#c5 [data-side=\\\"after\\\"] [data-action=\\\"preview\\\"]\",\"focused\":true,\"visible\":true,\"outlineWidth\":3,\"outlineStyle\":\"solid\",\"hit\":false,\"hitElement\":null,\"centerWithinViewport\":false,\"rect\":{\"x\":243,\"y\":889.3125,\"width\":44,\"height\":44},\"viewport\":{\"width\":320,\"height\":900},\"scrollX\":0,\"scrollY\":7032,\"width\":44,\"height\":44}\n\nfalse !== true\n\n    at checkFocus (file:///home/runner/work/skills-hub/skills-hub/tests/browser/visual-refinement.mjs:214:10)\n    at async file:///home/runner/work/skills-hub/skills-hub/tests/browser/visual-refinement.mjs:538:45\n    at async check (file:///home/runner/work/skills-hub/skills-hub/tests/browser/visual-refinement.mjs:260:27)\n    at async runVisualRefinement (file:///home/runner/work/skills-hub/skills-hub/tests/browser/visual-refinement.mjs:500:7)\n    at async file:///home/runner/work/skills-hub/skills-hub/tests/browser/visual-refinement.mjs:577:30"
+    }
+  ],
+  "focus": [
+    {
+      "condition": "320-light-100",
+      "beforeOpen": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": true,
+        "hitElement": {
+          "tag": "path",
+          "id": ""
+        },
+        "centerWithinViewport": true,
+        "rect": {
+          "x": 243,
+          "y": 756.53125,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 7032,
+        "width": 44,
+        "height": 44
+      },
+      "afterOpen": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": false,
+        "hitElement": null,
+        "centerWithinViewport": false,
+        "rect": {
+          "x": 243,
+          "y": 889.3125,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 7032,
+        "width": 44,
+        "height": 44
+      },
+      "afterClose": {}
+    },
+    {
+      "condition": "320-light-200",
+      "beforeOpen": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": true,
+        "hitElement": {
+          "tag": "path",
+          "id": ""
+        },
+        "centerWithinViewport": true,
+        "rect": {
+          "x": 243,
+          "y": 428.3125,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 18442,
+        "width": 44,
+        "height": 44
+      },
+      "afterOpen": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": true,
+        "hitElement": {
+          "tag": "path",
+          "id": ""
+        },
+        "centerWithinViewport": true,
+        "rect": {
+          "x": 243,
+          "y": 116.375,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 18442,
+        "width": 44,
+        "height": 44
+      },
+      "afterClose": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": true,
+        "hitElement": {
+          "tag": "path",
+          "id": ""
+        },
+        "centerWithinViewport": true,
+        "rect": {
+          "x": 243,
+          "y": 428.3125,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 18442,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ],
+  "amounts": [
+    {
+      "variant": "before",
+      "textSize": "100",
+      "label": "本批次费用表格",
+      "hint": "表格超出区域时可横向滚动。键盘：Tab 聚焦表格后按左右方向键；触摸：在表格内左右滑动。",
+      "width": 254,
+      "scrollWidth": 254,
+      "value": "￥123,456,789.50",
+      "lines": 1
+    },
+    {
+      "variant": "after",
+      "textSize": "100",
+      "label": "本批次费用表格",
+      "hint": "表格超出区域时可横向滚动。键盘：Tab 聚焦表格后按左右方向键；触摸：在表格内左右滑动。",
+      "width": 254,
+      "scrollWidth": 254,
+      "value": "￥123,456,789.50",
+      "lines": 1
+    },
+    {
+      "variant": "before",
+      "textSize": "200",
+      "label": "本批次费用表格",
+      "hint": "表格超出区域时可横向滚动。键盘：Tab 聚焦表格后按左右方向键；触摸：在表格内左右滑动。",
+      "width": 254,
+      "scrollWidth": 431,
+      "value": "￥123,456,789.50",
+      "lines": 1,
+      "keyboardEnd": {
+        "valueEnd": 282.5,
+        "scrollportEnd": 287,
+        "scrollLeft": 177,
+        "documentX": 0
+      }
+    },
+    {
+      "variant": "after",
+      "textSize": "200",
+      "label": "本批次费用表格",
+      "hint": "表格超出区域时可横向滚动。键盘：Tab 聚焦表格后按左右方向键；触摸：在表格内左右滑动。",
+      "width": 254,
+      "scrollWidth": 431,
+      "value": "￥123,456,789.50",
+      "lines": 1,
+      "keyboardEnd": {
+        "valueEnd": 282.5,
+        "scrollportEnd": 287,
+        "scrollLeft": 177,
+        "documentX": 0
+      }
+    }
+  ],
+  "placeholderContrast": {
+    "light": {
+      "foreground": "rgb(84, 92, 101)",
+      "background": "rgb(255, 255, 255)",
+      "opacity": "1",
+      "ratio": 6.7835174050296585
+    },
+    "dark": {
+      "foreground": "rgb(190, 197, 206)",
+      "background": "rgb(30, 35, 42)",
+      "opacity": "1",
+      "ratio": 9.079550782771534
+    }
+  },
+  "forcedColorButtons": [
+    {
+      "label": "保存更改",
+      "text": "rgb(0, 0, 0)",
+      "face": "rgb(255, 255, 255)",
+      "border": "rgb(0, 0, 0)"
+    },
+    {
+      "label": "恢复示例",
+      "text": "rgb(0, 0, 0)",
+      "face": "rgb(255, 255, 255)",
+      "border": "rgb(0, 0, 0)"
+    },
+    {
+      "label": "保存更改",
+      "text": "rgb(0, 0, 0)",
+      "face": "rgb(255, 255, 255)",
+      "border": "rgb(0, 0, 0)"
+    },
+    {
+      "label": "恢复示例",
+      "text": "rgb(0, 0, 0)",
+      "face": "rgb(255, 255, 255)",
+      "border": "rgb(0, 0, 0)"
+    }
+  ]
+}

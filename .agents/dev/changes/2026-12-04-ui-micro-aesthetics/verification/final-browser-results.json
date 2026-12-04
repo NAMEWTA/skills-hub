@@ -1,0 +1,514 @@
+{
+  "commit": "b111075c3a7aebe7e63d92002634b1192dd5619e",
+  "githubRun": "47257033381",
+  "artifact": 15805450592,
+  "status": "passed",
+  "environment": {
+    "node": "v22.14.0",
+    "playwright": "1.57.0",
+    "browser": "158.0.8127.88",
+    "distribution": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"",
+    "locale": "zh-CN",
+    "timezone": "Asia/Taipei",
+    "dpr": 1
+  },
+  "checks": [
+    {
+      "name": "single-skill installation: example bytes and package-local Markdown targets",
+      "status": "passed"
+    },
+    {
+      "name": "installed HTML resources, anchors, labels and cloned IDs",
+      "status": "passed"
+    },
+    {
+      "name": "eight pairs share initial content and control state",
+      "status": "passed"
+    },
+    {
+      "name": "actual rendered Chinese and numeric fonts via CDP",
+      "status": "passed"
+    },
+    {
+      "name": "C1 native arrow-key selection mirrors both directions without stealing focus",
+      "status": "passed"
+    },
+    {
+      "name": "C2 short/long Chinese mixed copy stays identical",
+      "status": "passed"
+    },
+    {
+      "name": "C3 counter shapes, carry, loading, and zero/negative/missing/long amounts",
+      "status": "passed"
+    },
+    {
+      "name": "C4 reminder and frequency controls synchronize from either side",
+      "status": "passed"
+    },
+    {
+      "name": "C5 keyboard preview retains focus, accessible state and 44px target",
+      "status": "passed"
+    },
+    {
+      "name": "C6 validation, keyboard save focus, guarded repeat activation, failure and retry",
+      "status": "passed"
+    },
+    {
+      "name": "C6 edits remain unsaved, reset cancels completion, and intentional blur is preserved",
+      "status": "passed"
+    },
+    {
+      "name": "C7 actual contours are 24 / 8 / 16 and independent pills retain filter behavior",
+      "status": "passed"
+    },
+    {
+      "name": "C8 search, empty results and clearing stay synchronized",
+      "status": "passed"
+    },
+    {
+      "name": "1280px context and all eight cases: screenshots and unclipped layout",
+      "status": "passed"
+    },
+    {
+      "name": "320px sample container is distinct from a 320px viewport",
+      "status": "passed"
+    },
+    {
+      "name": "dark theme retains controls and paired content",
+      "status": "passed"
+    },
+    {
+      "name": "forced colors and reduced motion retain keyboard focus and structural boundaries",
+      "status": "passed"
+    },
+    {
+      "name": "actual 320px viewport at 100% text: long content, controls and screenshots",
+      "status": "passed"
+    },
+    {
+      "name": "actual 320px viewport at 200% text: long content, controls and screenshots",
+      "status": "passed"
+    },
+    {
+      "name": "installed file URL works offline without a server",
+      "status": "passed"
+    },
+    {
+      "name": "no runtime errors, failed local resources or external requests",
+      "status": "passed"
+    }
+  ],
+  "sourceHashes": {
+    "index.html": "abcfecd0e2d11792766a915541f1067f1953560fc503e69c809790267840dcbb",
+    "styles.css": "64e04da6216fcd490049d4caa2f8bdbdc27f57a2d41a9304b5387e46dcd3232a",
+    "examples.js": "0ba4e6c1cfd42deed9fac672111f8555cd336278761e0ba6439f0c7b56975268",
+    "browser-test": "2e2c91f13fe5ac16c3c63d83c37bf6245bd9be0c33c5647c337c75ba13095ccd"
+  },
+  "fonts": [
+    {
+      "selector": "#c2 [data-side=\"after\"] [data-copy-title]",
+      "fonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Bold",
+          "isCustomFont": false,
+          "glyphCount": 20
+        },
+        {
+          "familyName": "DejaVu Sans",
+          "postScriptName": "DejaVuSans-Bold",
+          "isCustomFont": false,
+          "glyphCount": 5
+        }
+      ]
+    },
+    {
+      "selector": "#c2 [data-side=\"after\"] [data-copy-body]",
+      "fonts": [
+        {
+          "familyName": "Noto Sans CJK SC",
+          "postScriptName": "NotoSansCJKsc-Regular",
+          "isCustomFont": false,
+          "glyphCount": 45
+        },
+        {
+          "familyName": "DejaVu Sans",
+          "postScriptName": "DejaVuSans",
+          "isCustomFont": false,
+          "glyphCount": 4
+        }
+      ]
+    },
+    {
+      "selector": "#c3 [data-side=\"after\"] [data-counter]",
+      "fonts": [
+        {
+          "familyName": "DejaVu Sans",
+          "postScriptName": "DejaVuSans-Bold",
+          "isCustomFont": false,
+          "glyphCount": 5
+        }
+      ]
+    }
+  ],
+  "layouts": [
+    {
+      "condition": "1280-light-100",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "rootFontSize": "16px",
+      "issues": []
+    },
+    {
+      "condition": "1280-container-320",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "rootFontSize": "16px",
+      "issues": []
+    },
+    {
+      "condition": "1280-dark-100",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "rootFontSize": "16px",
+      "issues": []
+    },
+    {
+      "condition": "320-light-100",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "clientWidth": 320,
+      "scrollWidth": 320,
+      "rootFontSize": "16px",
+      "issues": []
+    },
+    {
+      "condition": "320-light-200",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "clientWidth": 320,
+      "scrollWidth": 320,
+      "rootFontSize": "32px",
+      "issues": []
+    }
+  ],
+  "mobilePreviewFocus": [
+    {
+      "condition": "320-light-100",
+      "beforeOpen": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": true,
+        "hitElement": {
+          "tag": "path",
+          "id": ""
+        },
+        "centerWithinViewport": true,
+        "rect": {
+          "x": 243,
+          "y": 756.53125,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 7032,
+        "width": 44,
+        "height": 44
+      },
+      "afterOpen": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": true,
+        "hitElement": {
+          "tag": "path",
+          "id": ""
+        },
+        "centerWithinViewport": true,
+        "rect": {
+          "x": 243,
+          "y": 756.3125,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 7165,
+        "width": 44,
+        "height": 44
+      },
+      "afterClose": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": true,
+        "hitElement": {
+          "tag": "path",
+          "id": ""
+        },
+        "centerWithinViewport": true,
+        "rect": {
+          "x": 243,
+          "y": 756.53125,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 7032,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "condition": "320-light-200",
+      "beforeOpen": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": true,
+        "hitElement": {
+          "tag": "path",
+          "id": ""
+        },
+        "centerWithinViewport": true,
+        "rect": {
+          "x": 243,
+          "y": 428.375,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 18130,
+        "width": 44,
+        "height": 44
+      },
+      "afterOpen": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": true,
+        "hitElement": {
+          "tag": "path",
+          "id": ""
+        },
+        "centerWithinViewport": true,
+        "rect": {
+          "x": 243,
+          "y": 428.3125,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 18442,
+        "width": 44,
+        "height": 44
+      },
+      "afterClose": {
+        "focused": true,
+        "visible": true,
+        "outlineWidth": 3,
+        "outlineStyle": "solid",
+        "hit": true,
+        "hitElement": {
+          "tag": "path",
+          "id": ""
+        },
+        "centerWithinViewport": true,
+        "rect": {
+          "x": 243,
+          "y": 428.375,
+          "width": 44,
+          "height": 44
+        },
+        "viewport": {
+          "width": 320,
+          "height": 900
+        },
+        "scrollX": 0,
+        "scrollY": 18130,
+        "width": 44,
+        "height": 44
+      }
+    }
+  ],
+  "mobileAmounts": [
+    {
+      "variant": "before",
+      "textSize": "100",
+      "label": "本批次费用表格",
+      "hint": "表格超出区域时可横向滚动。键盘：Tab 聚焦表格后按左右方向键；触摸：在表格内左右滑动。",
+      "width": 254,
+      "scrollWidth": 254,
+      "value": "￥123,456,789.50",
+      "lines": 1
+    },
+    {
+      "variant": "after",
+      "textSize": "100",
+      "label": "本批次费用表格",
+      "hint": "表格超出区域时可横向滚动。键盘：Tab 聚焦表格后按左右方向键；触摸：在表格内左右滑动。",
+      "width": 254,
+      "scrollWidth": 254,
+      "value": "￥123,456,789.50",
+      "lines": 1
+    },
+    {
+      "variant": "before",
+      "textSize": "200",
+      "label": "本批次费用表格",
+      "hint": "表格超出区域时可横向滚动。键盘：Tab 聚焦表格后按左右方向键；触摸：在表格内左右滑动。",
+      "width": 254,
+      "scrollWidth": 431,
+      "value": "￥123,456,789.50",
+      "lines": 1,
+      "keyboardEnd": {
+        "valueEnd": 282.5,
+        "scrollportEnd": 287,
+        "scrollLeft": 177,
+        "documentX": 0
+      }
+    },
+    {
+      "variant": "after",
+      "textSize": "200",
+      "label": "本批次费用表格",
+      "hint": "表格超出区域时可横向滚动。键盘：Tab 聚焦表格后按左右方向键；触摸：在表格内左右滑动。",
+      "width": 254,
+      "scrollWidth": 431,
+      "value": "￥123,456,789.50",
+      "lines": 1,
+      "keyboardEnd": {
+        "valueEnd": 282.5,
+        "scrollportEnd": 287,
+        "scrollLeft": 177,
+        "documentX": 0
+      }
+    }
+  ],
+  "placeholderContrast": {
+    "light": {
+      "foreground": "rgb(84, 92, 101)",
+      "background": "rgb(255, 255, 255)",
+      "opacity": "1",
+      "ratio": 6.7835174050296585
+    },
+    "dark": {
+      "foreground": "rgb(190, 197, 206)",
+      "background": "rgb(30, 35, 42)",
+      "opacity": "1",
+      "ratio": 9.079550782771534
+    }
+  },
+  "forcedColorButtons": [
+    {
+      "label": "保存更改",
+      "text": "rgb(0, 0, 0)",
+      "face": "rgb(255, 255, 255)",
+      "border": "rgb(0, 0, 0)"
+    },
+    {
+      "label": "恢复示例",
+      "text": "rgb(0, 0, 0)",
+      "face": "rgb(255, 255, 255)",
+      "border": "rgb(0, 0, 0)"
+    },
+    {
+      "label": "保存更改",
+      "text": "rgb(0, 0, 0)",
+      "face": "rgb(255, 255, 255)",
+      "border": "rgb(0, 0, 0)"
+    },
+    {
+      "label": "恢复示例",
+      "text": "rgb(0, 0, 0)",
+      "face": "rgb(255, 255, 255)",
+      "border": "rgb(0, 0, 0)"
+    }
+  ],
+  "network": {
+    "externalRequests": [],
+    "failedRequests": [],
+    "badResponses": [],
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "screenshots": [
+    "desktop-1280-context.png",
+    "desktop-1280-full.png",
+    "desktop-c1.png",
+    "desktop-c2.png",
+    "desktop-c3.png",
+    "desktop-c4.png",
+    "desktop-c5.png",
+    "desktop-c6.png",
+    "desktop-c7.png",
+    "desktop-c8.png",
+    "dark-c6.png",
+    "dark-c8.png",
+    "forced-colors-c5.png",
+    "forced-colors-c6.png",
+    "forced-colors-c8.png",
+    "mobile-320-text-100-context.png",
+    "mobile-320-full.png",
+    "mobile-320-text-100-c2.png",
+    "mobile-320-text-100-c3.png",
+    "mobile-320-text-100-c5.png",
+    "mobile-320-text-100-c6.png",
+    "mobile-320-text-100-c7.png",
+    "mobile-320-text-100-c8.png",
+    "mobile-320-text-200-context.png",
+    "mobile-320-text-200-c2.png",
+    "mobile-320-text-200-c3.png",
+    "mobile-320-text-200-c5.png",
+    "mobile-320-text-200-c6.png",
+    "mobile-320-text-200-c7.png",
+    "mobile-320-text-200-c8.png",
+    "mobile-320-text-200-c3-table-end.png"
+  ],
+  "limitations": [
+    "Chromium / Linux only; not cross-browser certification.",
+    "200% uses the example text-size control, not browser page zoom.",
+    "Forced colors and reduced motion are emulated media conditions; no screen-reader or complete accessibility audit."
+  ]
+}

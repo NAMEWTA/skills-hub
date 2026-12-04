@@ -10,4 +10,10 @@
 - 对应树：`d4667c5bb17bd86148c1b88c6ce612a2c4eb68f3`；本地与远端一致。
 - [验证CI](https://github.com/NAMEWTA/skills-hub/actions/runs/47255238984)已触发，本条记录时仍在运行。
 
-此时尚未推进main、关闭Issue或发布0.1.53；后续以实际回读结果追加。
+## 固定提交与待发布范围
+
+验证分支首轮20/21，引出了三处截图可见的问题与焦点测试初始状态问题；修正提交 `1617e1a7020d13227138df46ce0b1fddf2a37918` 后的真实按键测量进一步定位到纵向双示例展开会挤走当前按钮。`b111075c3a7aebe7e63d92002634b1192dd5619e` 保持当前触发器位置并通过安装后浏览器21/21。[最终验证运行](https://github.com/NAMEWTA/skills-hub/actions/runs/47257033381) · [浏览器事实](../verification/final-browser-results.json)。
+
+终轮验证分支CI已回读为 `completed/success`：Ubuntu / Node 22.14、Windows / Node 24、macOS 26 Intel / Node 24 全部通过完整检查、状态图捕获回放与真实 npm tarball 消费端安装。Linux 的安装后案例、上游 Archify、实际 Claude Code 技能发现也全部通过。
+
+版本仍为0.1.52，未提前建立标签或GitHub Release。主分支、Issue与发布操作仅在回读后记录。
