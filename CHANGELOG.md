@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.1.56 — 2026-12-08
+
+- 新增可独立安装的 `dev-breakthrough`。用户点名或提出系统级能力跃升时，Agent 主动调查代码、运行证据和外部先例，在指定或新建的 Change 中交付收益上限、候选路线与验证方案。研究阶段只写文档。
+
 ## 0.1.55 — 2026-12-05
 
 - `dev-session-history` 新增 Antigravity CLI（agy）原生会话历史定位和只读读取规则，补齐工作区归属核验、双 transcript 及 checkpoint 截断边界；Claude Code、Codex、Pi 的规则保持不变。

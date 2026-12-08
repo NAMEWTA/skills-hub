@@ -64,6 +64,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | 把散落材料整理成目标、事实、范围与缺口 | `dev-intake`：需求整理 |
 | 逐层解决尚未确定的产品取舍 | `dev-grill`：决策访谈 |
 | 补齐可独立实施、审查与验收的行为约定 | `dev-spec`：行为规格 |
+| 固定资源与质量要求，重新思考整个系统的能力上限，先研究并交付方案 | [dev-breakthrough](skills/dev/dev-breakthrough/SKILL.md) 可单独安装，匹配目标时主动激活 |
 | 改写请求的表达、目标、材料和验证方式 | `dev-sharpen`：请求改写 |
 | 对报告分类、查重和分流 | `dev-issue-triage` |
 | 创建、跟进或合并 PR，推进独立或堆叠队列 | `dev-pr` |
