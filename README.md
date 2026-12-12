@@ -66,6 +66,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | 把请求写成可直接发送的提示词，补上方法和验证依据 | [dev-sharpen](skills/dev/dev-sharpen/SKILL.md) 请求改写 |
 | 逐层解决尚未确定的产品取舍 | `dev-grill`：决策访谈 |
 | 补齐可独立实施、审查与验收的行为约定 | `dev-spec`：行为规格 |
+| 固定资源与质量要求，重新思考整个系统的能力上限，先研究并交付方案 | [dev-breakthrough](skills/dev/dev-breakthrough/SKILL.md) 可单独安装，匹配目标时主动激活 |
 | 对报告分类、查重和分流 | `dev-issue-triage` |
 | 创建、跟进或合并 PR，推进独立或堆叠队列 | `dev-pr` |
 | 发布指定版本到某个环境，核对服务或回滚 | `ops-deploy` |

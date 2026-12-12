@@ -141,6 +141,21 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 | [OpenAI ExecPlans](https://developers.openai.com/cookbook/articles/codex_exec_plans)、[技能评测](https://developers.openai.com/blog/eval-skills)、[Claude Code 最佳实践](https://code.claude.com/docs/en/best-practices) | 可接手的计划、可观察验收和风险适配 |
 | [MetaCubeX 文档固定版本](https://github.com/MetaCubeX/Meta-Docs/tree/2a6ba6b04a9eecdbe5c88c4e4a09776659c0878b) | 代理配置字段与相关技术语义 |
 
+| Google Antigravity CLI [Hooks](https://antigravity.google/docs/hooks)、[状态栏](https://antigravity.google/docs/cli/statusline/)、[会话管理](https://antigravity.google/docs/cli/conversations/)、[Resume](https://www.antigravity.google/docs/cli/commands/resume/)；[cc-sessions-viewer 的固定版本说明](https://github.com/jerrywu001/cc-sessions-viewer/blob/669ff4784ca97e94d59cf59a369e7b3d9bbc58d0/site-docs/agents/antigravity-cli.md)（2026-12-05 核对） | `dev-session-history` 补充 agy 原生 transcript 路径、会话与工作区指针、只读列表及社区观察到的 JSONL 格式、checkpoint 重写和截断边界。按宿主版本核验，不移植读取器或引入依赖；本轮未在真实 agy 宿主实跑。 |
+
+### 系统能力上限与探索式研究
+
+`dev-breakthrough` 的中文研究委托、算例和报告模板由本项目编写。下列公开资料用于形成研究方法，核对日期为 2026-12-08。
+
+| 资料 | 在技能中的用途与适用条件 |
+| --- | --- |
+| [DARPA，The Heilmeier Catechism](https://www.darpa.mil/about/heilmeier-catechism) | 以可理解的用户目标、现有做法的限制、新机制、投入和可检查的结果比较高风险候选。 |
+| [Brendan Gregg，Performance Analysis Methodology](https://www.brendangregg.com/methodology.html) | 先描述真实负载，再从用户路径追查耗时、等待与资源限制，按证据选择下一次观测。 |
+| [Gene M. Amdahl，Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities](https://doi.org/10.1145/1465482.1465560) | 固定工作量下依据可改善比例推导整体提速边界；本项目的串行耗时算例明确了并发、排队和路径变化的限制。 |
+| [Google SRE，Effective Troubleshooting](https://sre.google/sre-book/effective-troubleshooting/) | 将竞争解释转化为可区分的预测，优先做会改变决策的观察，记录反证。 |
+| [Mytkowicz 等，Producing Wrong Data Without Doing Anything Obviously Wrong，ASPLOS 2009](https://research.ibm.com/publications/producing-wrong-data-without-doing-anything-obviously-wrong) | 识别实验设置产生的系统性偏差，据此设计可比基线、交错运行和复验。 |
+| [Anthropic Engineering，How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) | 从广泛发现候选转入针对性调查，基于发现调整搜索方向。可由一个 Agent 顺序完成。 |
+
 ### 开发环境与资源准入
 
 `dev-setup` 在既有 pstack 角色能力核对方法上，按本项目要求将团队约定改为显式引用的独立文件，环境预算与团队文件分开维护。资源容量方法采用以下成熟机制并适配到现有 dev 技能；新增参考没有整篇转载或复制工具实现，不新增材料树，也不改变材料父清单的固定版本。
