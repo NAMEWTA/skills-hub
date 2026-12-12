@@ -1,6 +1,6 @@
 ---
 name: home-workflow
-description: 从 Home 向已登记项目派发工作、查询项目内部资料、接续任务或验收交付。用于「去项目 A 查一下」「让项目 A 修改」「继续上次派给 A 的任务」和跨项目协作。每次激活必须先读实际 Home 的 .agents/home/AGENTS.md 和已安装的 home-route 入口。涉及项目调查、修改、派发或续办时，必须先用 home-route 核对目标。查询已派任务进度用 home-tasks，专项联合验收用 home-integrate。
+description: 从 Home 向已登记项目派发工作、查询项目内部资料、接续任务或验收交付，协调跨项目依赖。查询已派任务进度用 home-tasks，专项联合验收用 home-integrate。
 ---
 
 # Home 任务协调
@@ -11,7 +11,7 @@ description: 从 Home 向已登记项目派发工作、查询项目内部资料�
 
 ## 激活后的必读入口
 
-每次激活先确定实际 Home 根，读取该根下的 `.agents/home/AGENTS.md`，再读取该 Home 已安装的 `home-route` 入口。这两项读取完成后再按意图分流。入口缺失或不可读时，指出具体路径或缺少的技能。可用时调用 `home-doctor` 诊断，也可先做最小只读检查。继续处理不依赖该入口的工作。
+分流前核对实际 Home 根的 `.agents/home/AGENTS.md` 和该 Home 已安装的 `home-route` 入口。同一会话、同根且能确认内容未变时可复用，换根、更新或版本不明时重读。涉及项目调查、修改、派发或续办时仍用 `home-route` 核对目标。入口缺失或不可读时，指出具体路径或缺少的技能。可用时调用 `home-doctor` 诊断，也可先做最小只读检查。继续处理不依赖该入口的工作。
 
 ## 按意图选择方法
 

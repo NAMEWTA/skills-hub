@@ -63,4 +63,4 @@
 
 ## 维护文档
 
-安装、技能入口、校验或发布行为发生变化时，在同一改动中更新对应正文和示例。文档移位时，更新总导航、仓内入链以及受影响的章节链接。一次任务的计划、调查、验证和验收证据放在 `.agents/dev/changes/<日期-主题>/`，长期知识放在 `.agents/dev/notes/`，环境部署手册归 ops 项目目录，逐次发布结果归 ops run。
+安装、技能入口、校验或发布行为发生变化时，在同一改动中更新对应正文和示例。文档移位时，更新总导航、仓内入链以及受影响的章节链接。一次任务的计划、调查、验证和验收证据放在 `.agents/dev/changes/<日期-主题>/`，长期知识放在 `.agents/dev/notes/`，环境部署手册归 ops 项目目录，环境部署结果归 ops run。本仓 npm 和 GitHub Release 的核验记录按[发布指南](maintenance/release.md)保存在 `.agents/dev/deploy/npm/releases/`。

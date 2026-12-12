@@ -4,8 +4,8 @@
 
 - [目录结构](#目录结构)
 - [文件格式](#文件格式)
-- [何时检查 `.agents/dev/notes/context/scope-decisions/`](#何时检查-agentsnotescontextscope-decisions)
-- [何时写入 `.agents/dev/notes/context/scope-decisions/`](#何时写入-agentsnotescontextscope-decisions)
+- [何时检查 `.agents/dev/notes/context/scope-decisions/`](#何时检查-agentsdevnotescontextscope-decisions)
+- [何时写入 `.agents/dev/notes/context/scope-decisions/`](#何时写入-agentsdevnotescontextscope-decisions)
 - [更新或移除范围之外文件](#更新或移除范围之外文件)
 
 仓库的 `.agents/dev/notes/context/scope-decisions/` 目录持久记录被拒绝的功能请求。它有两个用途：
@@ -76,7 +76,7 @@ interface ThemeConfig {
 
 ## 何时检查 `.agents/dev/notes/context/scope-decisions/`
 
-分诊第 1 步收集上下文时，阅读 `.agents/dev/notes/context/scope-decisions/` 的全部文件。评估新事项时：
+分诊第 1 步收集上下文时，按概念和别名检索 `.agents/dev/notes/context/scope-decisions/`，读相关决定。覆盖不足时扩大检索，必要时全读。评估新事项时：
 
 - 检查请求是否匹配已有范围之外概念。
 - 按概念相似性匹配，而非关键词，例如“夜间主题”匹配 `dark-mode.md`。

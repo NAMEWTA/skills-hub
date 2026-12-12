@@ -11,8 +11,9 @@ description: 创建、刷新、预览或部署 Home 多项目展示站。设计�
 | --- | --- |
 | 首次启用、显式激活或初始化时选用网站 | 运行 `node .agents/skills/home-website/scripts/activate.mjs --home .`，按回执补采缺失日志和增量，再重跑至成功构建。可用 `--title` 为新站命名。 |
 | 配置项目介绍、封面、头像或贡献统计 | 按[项目卡片与贡献者](references/contributors.md)配置，核实公开范围。 |
-| 归并账号、核对排行或热力图 | 在 Home 根运行 `node .agents/home/website/scripts/site.mjs identities`，按已核实的对应关系更新 `contributors.json`，运行 `audit` 和 `refresh`。 |
-| 已有日志、项目首选名称或展示配置变更 | 在 Home 根运行 `node .agents/home/website/scripts/site.mjs refresh`。 |
+| 只核对排行或热力图 | 先查已有页面和公开 JSON。需要确认覆盖时只运行 `node .agents/home/website/scripts/site.mjs audit`，不改映射、不刷新。 |
+| 已授权归并账号 | 按[采集与归并](references/contributors.md#采集与归并)在本机用 `identities` 核实归属，确认后更新 `contributors.json`，运行 `audit` 和 `refresh`。 |
+| 日志或展示项更新 | 已有日志的文字、名称、图片或展示时区变更后运行 `node .agents/home/website/scripts/site.mjs refresh`。`publishCommits` 或 `excludePaths` 改变，或明细与日志节点不一致时，重新激活并核对贡献覆盖。 |
 | 浏览已构建的网站 | 双击 `dist/index.html`，或运行 `npm --prefix .agents/home/website run preview` 打开输出的 HTTP 地址。 |
 | 上次构建中断或启动失败 | 按[修复本地刷新](references/website.md#修复本地刷新)核对进程并恢复。 |
 | 发布到指定目标 | 部署已验证的 `dist/`，按托管目标回读线上版本。 |

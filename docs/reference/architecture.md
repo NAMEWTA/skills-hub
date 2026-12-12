@@ -11,7 +11,7 @@ skills-hub 是技能源码、来源对照和安装工具的仓库。安装器把
 | `materials/<source>/upstream/`、`zh/` | 固定来源快照与同路径中文对照 | 不安装；维护检查按明确入口使用 |
 | `materials/manifest.tsv` 与各来源 `manifest.tsv` | 来源身份、逐文件映射和运行核对依据 | 不安装 |
 | `install.mjs`、`cli.mjs`、`tree-select.mjs` | 发现、选择、预览、安装与交互 | 作为 npm 工具运行，不复制进技能 |
-| `scripts/init-persistence.mjs`、`scripts/persistence/` | 所选领域的托管导航模板 | 只生成或更新约定的 `AGENTS.md` |
+| `scripts/init-persistence.mjs`、`scripts/persistence/` | 所选领域的托管导航模板 | 按领域维护导航与忽略项，已有 Home 入口原样保留 |
 | `scripts/`、`tests/` | 维护检查、隔离测试、同步与发布 | 除安装所需初始化资源外不分发 |
 | `docs/` | 长期架构、用法、接口与开发规范 | 不安装 |
 | `.agents/dev/` | 本仓库开发过程、项目知识和发布记录 | 不安装 |
@@ -25,7 +25,7 @@ skills-hub 是技能源码、来源对照和安装工具的仓库。安装器把
 
 独立上游技能可以只解决一个任务，也可以由一个来源仓库提供多个入口。它们使用 `zh-<原名>` 安装名，在 CLI/TUI 中归入 `upstream-skills`。这个分组没有自己的工作流或持久化根；技术主题和 GitHub 语言统计不决定 domain。
 
-两类包的完整本体都位于 `.agents/skills/<技能名>/`，安装名全局唯一；同仓 `.claude/skills/<技能名>` 是指向本体的目录符号链接，不保存另一份内容。安装器不自动解析兄弟技能依赖。调用者需要某方法时读取实际安装的入口；缺少所需包时报告具体缺口。需要整套协作能力时按领域安装，独立任务可以只选所需入口。
+两类包的完整本体都位于 `.agents/skills/<技能名>/`，安装名全局唯一；同仓 `.claude/skills/<技能名>` 是指向本体的目录符号链接，不保存另一份内容。安装器通常只安装选中项。选择 `home-website` 时额外补选 `home-project-changelog` 和 `home-route`。调用者需要某方法时读取实际安装的入口；缺少所需包时报告具体缺口。需要整套协作能力时按领域安装，独立任务可以只选所需入口。
 
 ## 从来源到运行包
 
@@ -53,7 +53,7 @@ flowchart TD
 | `createInstaller().plan()` | 已选技能与真实项目根 | 检查本体、逐技能别名及冲突，分别计算本体和链接动作 |
 | `createInstaller().apply()` | 同一选择和项目根 | 加锁、重算、暂存、备份、切换、同仓补链、导航更新及普通异常恢复 |
 | `cli.mjs` 与 `tree-select.mjs` | 终端输入与目录数据 | 搜索、分页、跨组选择及确认，再调用同一安装核心 |
-| `scripts/init-persistence.mjs` | 最终选择的领域 | 规划和写入固定导航，保留业务记录 |
+| `scripts/init-persistence.mjs` | 最终选择的领域 | 按领域规划导航与忽略项，保留已有 Home 入口和业务记录 |
 
 这些模块接口用于仓库实现和测试；面向使用者的命令契约见[安装说明](../usage/installation.md)。显式 CLI 使用 Node 标准库完成文件操作，交互模块按需加载 npm 的终端 UI 依赖。
 

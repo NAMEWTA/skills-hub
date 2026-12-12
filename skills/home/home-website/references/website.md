@@ -72,7 +72,7 @@ npm --prefix .agents/home/website run preview
 
 ## 更新和安全切换
 
-编辑 JSON、展示配置、模板，或完成一批登记和日志写入后，从 Home 根运行 `node .agents/home/website/scripts/site.mjs refresh`。刷新使用已保存数据，缺少新登记项目的日志时在回执列出。需要补采时执行[激活](#启用或激活网站)。分别报告各仓保存结果和网站结果。
+若 `publishCommits` 或 `excludePaths` 改变，或贡献明细与日志节点不一致，按[启用或激活网站](#启用或激活网站)补采并核对覆盖。只改日志文字、展示配置、图片、已核实的身份映射或模板时，从 Home 根运行 `node .agents/home/website/scripts/site.mjs refresh`。刷新使用已保存数据，缺少新登记项目的日志时在回执列出。需要补采时执行[激活](#启用或激活网站)。分别报告各仓保存结果和网站结果。
 
 刷新在网站目录串行运行。候选制品在 `.cache/`，核对页面、链接、索引和公开数据后替换 `dist/`。上一份完整制品保留于 `.cache/previous-dist/`。可用 `refresh --force` 强制重建。刷新只使用 Home 登记、成功日志、已有贡献明细、身份配置、公开素材和站点工程。
 

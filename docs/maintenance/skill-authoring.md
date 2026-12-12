@@ -81,6 +81,6 @@ node scripts/check-skill-quality.mjs --report
 
 ## 领域持久化路径
 
-自有技能的项目记录使用对应领域根，dev 为 `.agents/dev/`，system 为 `.agents/system/<host>/`，ops 为 `.agents/ops/`。`.agents/skills/` 只存安装包。领域导航由安装器管理，业务内容按任务建立，详见[持久化规范](../reference/persistence-roots.md)。
+自有技能的项目记录使用对应领域根，Home 为 `.agents/home/`，dev 为 `.agents/dev/`，system 为 `.agents/system/<host>/`，ops 为 `.agents/ops/`。`.agents/skills/` 只存安装包。安装器管理领域导航，Home 入口仅在缺失时创建，业务内容按任务建立，详见[持久化规范](../reference/persistence-roots.md)。
 
 已有规格、原型、交接和知识文件保留真实位置；移动资源时更新入链，不借技能升级搬迁业务记录。活跃 change 与归档分类按[知识与归档](../reference/knowledge.md)处理。
