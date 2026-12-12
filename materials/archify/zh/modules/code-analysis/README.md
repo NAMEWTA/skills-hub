@@ -12,7 +12,7 @@
 
 导入的 lint 错误默认降为 warning；info 仍为 info，并保留原来源级别。显式设置 `external.severity: "source"` 可使用原有 error/warning/info 映射，这可能把开放错误显示为红色，并让 `--fail-on error` 失败。AI 评审始终为 warning。CLI 默认的 `--fail-on warning` 不变。把以前的 source 模式导入切换到新默认值，需要重新评审基线；跨越该策略变化的比较不具可比性，不能用于 `--new-only` 门禁。
 
-Code Analysis 是 Archify 集成的静态代码分析模块，从 Bauify（提交 4bb811c）导入并在此维护。它读取源码依赖（JavaScript、TypeScript、Python、Java、Go、Rust），将文件归入模块，检查导入环、耦合、函数复杂度和配置的架构边界，并提供带 Atlas 的独立工作台。可选的手工架构图保持原样，并可与同一次分析对齐。
+Code Analysis 是 Archify 集成的静态代码分析模块，从 Bauify（提交 4bb811c）导入并在此维护。它读取源码依赖（JavaScript、TypeScript、Python、Java、Go、Rust、C 和 C++），将文件归入模块，检查导入环、耦合、函数复杂度和配置的架构边界，并提供带 Atlas 的独立工作台。可选的手工架构图保持原样，并可与同一次分析对齐。
 
 各评审流程共用同一提取与图处理流水线：
 
@@ -33,7 +33,7 @@ Code Analysis 是 Archify 集成的静态代码分析模块，从 Bauify（提�
 
 JS/TS 分析默认使用 `typescript.sdk: "bundled"`。内置编译器遵循项目配置与引用，不执行被分析 checkout 中的代码。可信项目可将 `typescript.sdk` 设为 `"auto"`，发现已安装 SDK，或指定经验证的 TypeScript 包目录。这两种显式选择都会在 Archify 进程中执行所选 TypeScript 包的代码。显式选择时设置 `typescript.requireProjectSdk: true` 可拒绝内置回退。在 `"auto"` 模式中，一次捕获可以对不同子项目使用不同 SDK。`raw-facts.json`、check 回执和发现记录 SDK 来源及项目归属。见[项目 SDK 与配置](docs/TECH-GUIDE.md#project-sdk-and-configuration)。Archify 选中的所有源码都会分析：不属于配置 Program 的文件进入推断项目。配置中的 `exclude` 改变项目成员关系，而 Archify 自身的 include/exclude 控制捕获。[对齐台账](../../../upstream/modules/code-analysis/docs/TS-UPSTREAM-LEDGER.md)区分官方引擎比较、迁移观察及剩余产品差异。共享 Program 成员即使其事实归入另一个默认项目，仍可用于调用分析；每份源码仍只记录一次。已验证的改进见 [ts-pattern 验收](../../../upstream/modules/code-analysis/docs/TS-REAL-PROJECT-ACCEPTANCE.md)。
 
-可选的 [C6 重复检测](docs/USAGE.md#duplicate-code-c6-optional)通过另行安装的 jscpd 5.4.3 可执行文件支持全部六种语言。它们共用五种分析适配器：`ts` 覆盖 JavaScript 和 TypeScript，其余为 `py`、`java`、`go`、`rust`。C6 保留两个源码位置、扫描覆盖、基线与 AI 任务证据。默认关闭，不替代依赖或函数分析。
+可选的 [C6 重复检测](docs/USAGE.md#duplicate-code-c6-optional)使用另行安装的 jscpd 5.4.3 可执行文件，配合 `ts`（JavaScript 和 TypeScript）、`py`、`java`、`go` 和 `rust` 适配器。C6 保留两个源码位置、扫描覆盖、基线与 AI 任务证据。默认关闭，不替代依赖或函数分析。
 
 在 `archify/` 包目录执行：
 
@@ -41,7 +41,9 @@ JS/TS 分析默认使用 `typescript.sdk: "bundled"`。内置编译器遵循项�
 node bin/archify.mjs code-analysis serve /path/to/repo --ir architecture.json --out out/analysis --language py
 ```
 
-模块的 Node 解析器及 schema 包（typescript、java-parser、xmldom，以及支持 SARIF draft/format 的 Ajv）已预打包到 `modules/code-analysis/vendor/`，无需安装；维护者修改这些固定版本后，从 `archify/modules/code-analysis/` 执行 `pnpm run build:vendor` 重新生成。打开命令打印的 URL，并保持进程运行。选项：`--language ts|py|java|go|rust`（混合语言根目录应显式选择）、`--map overlay-map.json`（IR 的 `sources` 没有说明组件代表哪些模块时，使用 `{"componentId": ["moduleId", …]}`）、`--config file.json`（阈值、include/exclude、角色）、`--quality standard|showcase`（传给 `archify deliver`）。通过 `--baseline baseline.json` 把评审决定保存在稳定的项目路径；否则本地查看器写入 `<out>/baseline.json`。
+模块的 Node 解析器及 schema 包（typescript、java-parser、xmldom，以及支持 SARIF draft/format 的 Ajv）已预打包到 `modules/code-analysis/vendor/`，无需安装；维护者修改这些固定版本后，从 `archify/modules/code-analysis/` 执行 `pnpm run build:vendor` 重新生成。打开命令打印的 URL，并保持进程运行。选项：`--language ts|py|java|go|rust|c|cpp`（混合语言根目录应显式选择）、`--map overlay-map.json`（IR 的 `sources` 没有说明组件代表哪些模块时，使用 `{"componentId": ["moduleId", …]}`）、`--config file.json`（阈值、include/exclude、角色）、`--quality standard|showcase`（传给 `archify deliver`）。通过 `--baseline baseline.json` 把评审决定保存在稳定的项目路径；否则本地查看器写入 `<out>/baseline.json`。
+
+有关 `c` 和 `cpp` 所需的编译数据库及解析器，见 [C 和 C++ 源码分析](docs/C_CPP.md)。
 
 `--out` 下的输出包括 `architecture.html`（Archify 原样产物），以及点击后生成的 `analysis/raw-facts.json`、`analysis/module-graph.json`、`analysis/findings.json`、`analysis/review.json`、`analysis/overview.json` 和 `analysis/repo.analysis.html`——后者是在交付页面上追加分析层的自包含页面。`analysis/view-context.json` 保留原始视图映射与范围，使评审决定无需新分析即可重建已捕获页面。修改源码或 `--config` 文件后点击 **Re-analyze** 重新分析；只有架构 JSON 变化才需要重启。上一次运行保留在 `analysis.previous/` 中供比较。
 

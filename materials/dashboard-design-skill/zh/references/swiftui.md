@@ -12,10 +12,15 @@ SKILL.md 的规则与 components.md 的组件模式适用于所有平台。本�
 
 ```swift
 extension Double {
-    var compact: String { formatted(.number.notation(.compactName).precision(.fractionLength(0...1))) } // 1.2K
+    var compact: String { formatted(.number.notation(.compactName).precision(.fractionLength(0...1)).rounded(rule: .towardZero)) } // 1.2K; 999,999 → 999.9K，不能写成 1M
     var usd: String { formatted(.currency(code: "USD").precision(.fractionLength(0))) }
-    /// 总数百分比：真实但极小的占比绝不显示为 0.0%。
-    var share: String { self == 0 ? "0%" : self < 0.1 ? "<0.1%" : self < 1 ? String(format: "%.1f%%", self) : "\(Int(rounded()))%" }
+    /// 总数百分比。真实但极小的占比不能显示为“0.0%”。按地区格式显示（法语为“0,5 %”）。
+    var share: String {
+        func percent(_ v: Double, _ digits: Int) -> String {
+            (v / 100).formatted(.percent.precision(.fractionLength(digits)).rounded(rule: .toNearestOrAwayFromZero))
+        }
+        return self == 0 ? percent(0, 0) : self < 0.1 ? "<" + percent(0.1, 1) : percent(self, self < 0.95 ? 1 : 0)
+    }
 }
 ```
 
@@ -235,3 +240,17 @@ HStack(spacing: 2) {
 }
 .accessibilityElement(children: .ignore).accessibilityLabel("\(name): \(pct, specifier: "%.2f")% uptime")
 ```
+
+## 追踪瀑布图
+
+```swift
+// 共用一条时间轴，每步一个 BarMark。xStart/xEnd 是从运行开始算起的秒数。
+Chart(steps) { s in
+    BarMark(xStart: .value("Start", s.start), xEnd: .value("End", s.start + s.duration), y: .value("Step", s.name))
+        .foregroundStyle(s.failed ? Color.orange : s.isWait ? Color.secondary.opacity(0.3) : Color.accentColor)
+        .annotation(position: .trailing) { Text(s.duration, format: .number.precision(.fractionLength(1))).font(.caption).monospacedDigit() }
+}
+.chartXAxisLabel("s")
+```
+
+Apple 平台的动效（数字滚动、滑动查看、减少动态效果、状态符号）见 motion.md 的“代码（SwiftUI）”。

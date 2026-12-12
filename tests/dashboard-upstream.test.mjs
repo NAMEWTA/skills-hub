@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { queryMaterials, readMaterials } from '../scripts/materials-manifest.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = join(root, 'materials/dashboard-design-skill/upstream');
@@ -58,23 +60,43 @@ function headings(markdown) {
   return [...markdown.matchAll(/^#{1,4} .+/gm)].map(match => match[0]);
 }
 
-test('Dashboard Design fixed source, complete Chinese mirror and runtime are one-to-one', () => {
-  for (const dir of [source, translated, runtime]) {
-    assert.deepEqual(files(dir), paths, 'Unexpected files under ' + dir);
+test('Dashboard Design mirrors every current source document, including motion', () => {
+  const sourcePaths = [...paths, 'references/motion.md'].sort();
+  for (const dir of [source, translated]) {
+    assert.deepEqual(files(dir), sourcePaths, 'Unexpected files under ' + dir);
   }
-  for (const path of paths) {
+  for (const path of sourcePaths) {
     const original = read(source, path);
     const zh = read(translated, path);
-    const installed = read(runtime, path);
     assert.notEqual(zh, original, path + ' must be translated');
     assert.match(zh, /[\u3400-\u9fff]/u, path + ' must contain Chinese');
     assert.equal(headings(zh).length, headings(original).length, path + ' headings must correspond');
     assert.deepEqual(codeBlocks(zh), codeBlocks(original), path + ' executable code fences must remain intact');
-    if (path !== 'SKILL.md') assert.equal(installed, zh, path + ' runtime must use the reviewed translation');
   }
 
   assert.match(read(source, 'SKILL.md'), /^---\nname: dashboard-design\n/);
   assert.match(read(translated, 'SKILL.md'), /^---\nname: dashboard-design\n/);
+  assert.match(read(translated, 'SKILL.md'), /\(references\/motion\.md\)/);
+});
+
+test('Dashboard Design installs exactly the reviewed 57f9668 package until the next adoption', () => {
+  const rows = queryMaterials(readMaterials(root), { project: 'dashboard-design-skill' });
+  const mapped = rows.filter(row => row.runtime_paths);
+  assert.deepEqual(mapped.map(row => row.path).sort(), paths);
+  assert.deepEqual(files(runtime), paths);
+  // Freeze the reviewed source IDs and the actual Chinese files together while materials lead the package.
+  const snapshot = createHash('sha256');
+  for (const path of paths) {
+    const row = mapped.find(item => item.path === path);
+    assert.equal(row.runtime_paths, 'upstream-skills/zh-dashboard-design/' + path);
+    assert.match(row.runtime_reviewed_blob, /^[0-9a-f]{40}$/);
+    const installed = read(runtime, path);
+    snapshot.update(path + '\0' + row.runtime_reviewed_blob + '\0').update(installed).update('\0');
+    if (path !== 'SKILL.md' && row.source_git_blob === row.runtime_reviewed_blob) {
+      assert.equal(installed, read(translated, path), path + ' runtime must use the reviewed translation');
+    }
+  }
+  assert.equal(snapshot.digest('hex'), '74f6f3a34ee5bd39ee244297cb4070b12c96444a045172b0259aa325253cf160');
   assert.match(read(runtime, 'SKILL.md'), /^---\nname: zh-dashboard-design\n/);
   assert.match(read(runtime, 'SKILL.md'), /Otabek/);
   assert.match(read(runtime, 'SKILL.md'), /Halo/);

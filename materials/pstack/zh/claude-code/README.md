@@ -143,6 +143,7 @@ Claude Code 从仓库根目录下的 [`harness/pstack/`](https://github.com/curs
 | [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | 希望为 pstack 的每个角色选择模型。它检测你的模型并写入配置规则。 |
 | [`/reflect`](./skills/reflect/SKILL.md) | 长任务已经交付，希望把做法记录为技能修改。 |
 | [`/correct`](./skills/correct/SKILL.md) | 你总在纠正智能体的同类错误。它挖掘历史中的错误类别，在有效的最高层修复每类问题，先架构，再类型、lint 和 CI，再测试，最后才是文档，并维护一张规则及其强制机制的配对表。 |
+| [`/no-prose`](./skills/no-prose/SKILL.md) | 希望精简面向智能体的 Markdown。它清点文档、规则和技能，用代码、类型、lint 或测试替代可以强制执行的陈述，删除无用文字，再舍弃盲法消融实验中不达标的其余文字。 |
 | [`/teach`](./skills/teach/SKILL.md) | 希望真正理解某项改动或子系统，而不只是得到摘要。它运行 how + why，把结果组织成朴素说明，逐张图建立理解。 |
 | [`/tdd`](./skills/tdd/SKILL.md) | 正在修复缺陷，而且存在低成本的本地测试路径。先写失败测试，再修复。 |
 | [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | 运行过基准测试，或测得加速、回退。在你报告数字或据此行动之前，它检查数字，包括限制因素、调优、错误、重复运行和端到端相关性。 |
@@ -202,6 +203,7 @@ TDD：               /tdd 实现
 反思：              /reflect 那次花了太久。记录我们学到的内容，让下次运行
                    不再重蹈覆辙。
 纠正：              /correct
+精简文字：          /no-prose
 展示工作：          /show-me-your-work 保留决策轨迹，让我回来时可以审查。
 为我自动化：        /automate-me
 帮助：              /poteto-help 我应该用哪个技能评审这个分支？

@@ -177,6 +177,16 @@ npx @namewta/skills-hub@latest install --domain ops
 
 安装器升级不自动移动或删除项目资料。旧 `.agents/wtadev/` 中的开发资料对应到 `.agents/dev/` 同职责子目录，`system/<host>/` 对应到 `.agents/system/<host>/`。先清点和备份，再逐文件核对冲突、合并内容并修复链接，详见[迁移顺序](../reference/persistence-roots.md#从早期-agentswtadev-迁移)。
 
+## 从需求整理迁出意图复述
+
+只想让 AI 复述整段对话中的目标和问题，可以单独安装 `dev-restate`。以前用 `dev-intake` 复述的项目，可在项目根目录用当前源码更新相关入口。将示例路径换成实际安装器路径。
+
+```sh
+node /path/to/skills-hub/install.mjs install --skill dev-restate dev-intake dev-sharpen dev-help dev-workflow dev-learn dev-review
+```
+
+按需保留已使用的技能名。更新后的 `dev-intake` 交付需求简报，`dev-sharpen` 交付改写的提示词。三个入口的用法见[相似请求怎样区分](../development/workflow.md#相似请求怎样区分)。
+
 ## 多 Change 编排与原有队列方法
 
 在目标项目根目录使用包含 `dev-program` 的版本。整组安装使用 `--domain dev`。从当前源码按名更新调用者和方法所属包时，将下方路径换成源码安装器的位置。

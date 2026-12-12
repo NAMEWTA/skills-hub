@@ -61,10 +61,11 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | 需要的结果 | 技能 |
 | --- | --- |
 | 把想法、Bug 或优化写成可认领 Issue，更新正文或追加评论 | `dev-issue`：Issue 撰写与维护 |
-| 把散落材料整理成目标、事实、范围与缺口 | `dev-intake`：需求整理 |
+| 听 AI 用自己的话复述我想要什么，方便我纠正 | [dev-restate](skills/dev/dev-restate/SKILL.md) 意图复述 |
+| 把多处反馈合并成有来源、现状、范围和缺口的需求简报 | [dev-intake](skills/dev/dev-intake/SKILL.md) 需求整理 |
+| 把请求写成可直接发送的提示词，补上方法和验证依据 | [dev-sharpen](skills/dev/dev-sharpen/SKILL.md) 请求改写 |
 | 逐层解决尚未确定的产品取舍 | `dev-grill`：决策访谈 |
 | 补齐可独立实施、审查与验收的行为约定 | `dev-spec`：行为规格 |
-| 改写请求的表达、目标、材料和验证方式 | `dev-sharpen`：请求改写 |
 | 对报告分类、查重和分流 | `dev-issue-triage` |
 | 创建、跟进或合并 PR，推进独立或堆叠队列 | `dev-pr` |
 | 发布指定版本到某个环境，核对服务或回滚 | `ops-deploy` |
@@ -75,6 +76,9 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 这些入口按需调用。当前负责人沿用同一份权威行为契约、决定记录和有效证据，已有充分结果直接继续；可视化原型仍独立作为体验依据。完整边界见[开发流程](docs/development/workflow.md)。
 
 ```text
+$dev-restate 我说完了。把刚才几段合起来，讲讲你理解的目标和边界。
+有两种理解的地方，举个例子让我判断。等我确认再改。
+
 使用 dev-issue：研究目标仓库，把这个想法写成可直接认领的完整 Issue 并发布。
 给出现状证据、需求、实施任务、验收标准和完整参考地址。
 

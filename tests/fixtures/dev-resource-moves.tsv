@@ -349,6 +349,7 @@ skills/dev/dev-intake/references/decision-format.md	skills/dev/dev-archive/refer
 skills/dev/dev-intake/references/decision-interview.md	skills/dev/dev-grill/references/decision-interview.md
 skills/dev/dev-intake/references/domain-modeling.md	skills/dev/dev-architecture/references/domain-modeling.md
 skills/dev/dev-intake/references/glossary-format.md	skills/dev/dev-archive/references/glossary-format.md
+skills/dev/dev-intake/references/goal-restatement.md	skills/dev/dev-restate/references/goal-restatement.md
 skills/dev/dev-intake/references/local-work-records.md	skills/dev/dev-plan/references/local-work-records.md
 skills/dev/dev-intake/references/plain-restatement.md	skills/dev/dev-learn/references/plain-restatement.md
 skills/dev/dev-issue-fix/assets/configuration.yaml	skills/dev/dev-issue-setup/assets/configuration.yaml
@@ -452,7 +453,7 @@ skills/dev/dev-learn/references/decision-investigation.md	skills/dev/dev-why/ref
 skills/dev/dev-learn/references/evidence-confidence.md	skills/dev/dev-why/references/evidence-confidence.md
 skills/dev/dev-learn/references/execution-support.md	skills/dev/dev-workflow/references/execution-support.md
 skills/dev/dev-learn/references/glossary-format.md	skills/dev/dev-archive/references/glossary-format.md
-skills/dev/dev-learn/references/goal-restatement.md	skills/dev/dev-intake/references/goal-restatement.md
+skills/dev/dev-learn/references/goal-restatement.md	skills/dev/dev-restate/references/goal-restatement.md
 skills/dev/dev-learn/references/guide-understand.md	skills/dev/dev-help/references/guide-understanding.md
 skills/dev/dev-learn/references/incident-investigation.md	skills/dev/dev-why/references/incident-investigation.md
 skills/dev/dev-learn/references/investigation-synthesis.md	skills/dev/dev-why/references/investigation-synthesis.md

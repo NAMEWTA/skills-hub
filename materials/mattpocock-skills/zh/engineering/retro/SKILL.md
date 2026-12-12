@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## 步骤
 
-1. 使用 Skill 工具调用 `writing-for-agents`，获取写作风格指南。
+1. 使用 Skill 工具调用 `writing-for-agents`，获取指导文件的写作风格指南。
 
 2. 阅读用户指定会话的一手资料。这可能意味着搜索本机的会话日志。如果用户没有指定会话，默认使用当前会话。
 

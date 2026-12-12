@@ -209,6 +209,8 @@ Architecture 允许十二列。互相通信的组件使用 `@architecture`；读
 
 其他原生类型（`dataflow`、`lifecycle`、`class`、`waterfall`），以及需要显式几何的图表，使用同目录 spec 文件：`@diagram dataflow source=events.dataflow.json`，按照 Skill 的原生创作流程编写。
 
+对于内联图，编辑报告指明的 spec 路径。对于可编辑的源文件，直接编辑该文件。按指示行号修正简写。冻结面板应整体替换，不要编辑其留存的源文件。原生详情卡片只在 Explore 中可用，静态页面及打印或图片导出均不包含该卡片。
+
 <a id="charts"></a>
 
 ## 数值图表
@@ -242,7 +244,7 @@ xychart-beta
 | 指令 | 头部参数 | 行 |
 | --- | --- | --- |
 | `@answer` | `scope="..."`，可选 `span=1..12`（精确桌面列数，与面板跨度相同） | 无 |
-| `@meta` | `locale`（随附图 Viewer 语言目录包括 `en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar`、`ru`）、`quality_profile`、`style`（`clean`、`editorial`、`product`、`swiss`；读者可切换）、`repo_url`、`repo_revision` | 无 |
+| `@meta` | `locale`（随附图 Viewer 语言目录包括 `en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar`、`ru`、`th`）、`quality_profile`、`style`（`clean`、`editorial`、`product`、`swiss`；读者可切换）、`repo_url`、`repo_revision` | 无 |
 | `@source <id>` | `title`、`url`，或带 `lines=start:end` 的 `path` | 无 |
 | `@steps` | `id` | `id | title | detail? | diagram-id? | node? | from~to? | edge-ids?`（node 和 route 互斥） |
 | `@callout` | `id`、`level=note|warning|open-question`、`title` | 每行一个单元格；各行连接成段落 |
@@ -290,6 +292,8 @@ xychart-beta
 <a id="delivery"></a>
 
 ## 交付
+
+页面内容使用生成的轻 DOM。单文件页面自带冻结资源和原生图表载荷，不得自动获取外部资源。静态检查会拒绝手写的、带有 `shadowrootmode="open"` 或 `shadowrootmode="closed"` 的 `<template>` 元素。
 
 ```sh
 node archify/bin/archify.mjs finalize explainer candidate.archify.md answer.html --json

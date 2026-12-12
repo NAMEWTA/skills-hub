@@ -15,6 +15,12 @@ description: 设计或审查失败、错误类与代码、工具失败、恢复�
 
 在拥有依赖的位置转换外来失败。Node errno、SDK、协议、原生、worker 和跨 realm 错误转换为拥有者包的错误，将原错误保存为 `cause`；外来的数字或厂商代码放在消息里，不放在 `code` 中。跨层保留结构：绝不把 `HarnessError` 重新包装成普通 `Error`，不只保存消息以供以后重新抛出，不在脱敏文字时丢掉 `name` 和 `code`。进程或 worker 边界传输 `name` 与 `code`，再重建错误。
 
+### 强制执行
+
+[`verify-typed-errors`](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/scripts/verify-typed-errors.ts) 禁止在包和应用 `src/` 的 JavaScript 与 TypeScript 中新增对内置 `Error` 构造函数的直接调用、直接构造和直接继承，测试支持包除外。已有用法按文件和语法记录。移除一处后运行 `pnpm run verify-typed-errors --prune`。不要新增基线条目。
+
+有意使用内置错误时，在同一行紧挨调用、`new` 表达式或 `extends` 基类之前写上 `/* plain-error: <specific reason> */`。说明使其合理的不变量、取消协议或外部错误契约。例如：`throw /* plain-error: The validated switch is exhaustive. */ new Error('Unexpected action')`。审查理由，另行检查间接失败。脚本直接匹配构造函数名，不匹配别名，也无法判断失败是否符合预期。例外仍须遵守工具和错误码规则。
+
 ## 工具失败
 
 生产者提供时，工具注册表在 `tool/result` 上保留 `error.name` 和 `error.code`：工具主体抛出的 `HarnessError`，执行前 `deny`、guard 拒绝或带 `info` 的执行后阻止（包括注册表自身审批拒绝，即带 `APPROVAL_REJECTED`、`APPROVAL_CANCELLED` 或 `APPROVAL_UNAVAILABLE` 的 `ApprovalError`），注册表自身的取消结果（带 `ABORTED` 或 `ABORTED_BEFORE_DISPATCH` 的 `AbortError`；也适用于取消后主体或 `tools/execute` 包装器抛出的 signal reason 或名为 `AbortError` 的 `Error`），以及 `tools/execute` 包装结果（如超时策略的 `TOOL_TIMEOUT`）。其他任何抛出值，以及不带 `info` 的 guard 拒绝或阻止，只持久化文字，重试策略、UI 和分析都无法据此路由。因此，工具主体可达的每种预期失败都应抛出 `HarnessError`，通常是负责领域的子类：
@@ -36,7 +42,7 @@ description: 设计或审查失败、错误类与代码、工具失败、恢复�
 
 ### 空 catch 子句
 
-空 `catch` 的块内除了 `;` 没有其他语句，它会丢弃 `try` 抛出的所有失败。只有每种失败都不会破坏拥有者的状态，且任何调用者都无法据此采取行动时才使用，例如删除一个不被任何地方读取的临时文件失败。记录日志、报告、重新抛出或返回后备值的 `catch` 不为空，下列规则不适用于它。[`verify-empty-catch`](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/scripts/verify-empty-catch.ts) 检查第一方 JavaScript 和 TypeScript 中的每条 `try`／`catch` 语句，包括测试；它不检查 `promise.catch()` 回调。检查器检查形式；评审检查名称和理由是否真实。
+空 `catch` 的块内除了 `;` 没有其他语句，它会丢弃 `try` 抛出的所有失败。只有每种失败都不会破坏拥有者的状态，且任何调用者都无法据此采取行动时才使用，例如删除一个不被任何地方读取的临时文件失败。记录日志、报告、重新抛出或返回后备值的 `catch` 不为空，下列规则不适用于它。[`verify-empty-catch`](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/scripts/verify-empty-catch.ts) 检查第一方 JavaScript 和 TypeScript 中的每条 `try`／`catch` 语句，包括测试；它不检查 `promise.catch()` 回调。检查器检查形式；评审检查名称和理由是否真实。
 
 **`try` 中只有一条语句。** 一条语句指一个语法上的语句，例如一次调用或一次赋值，无论跨多少行；不等于一行。包含多条语句时，理由可能只涵盖一种预期失败，子句却把其他失败也丢弃，包括 `TypeError` 等缺陷；早期语句失败还会跳过后续语句，而调用者看到的仍是成功：
 

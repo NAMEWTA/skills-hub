@@ -320,7 +320,7 @@ reach 与 size 将一个模块和其余模块比较，因此只有项目至少�
 <a id="duplicate-code-c6-optional"></a>
 ## 重复代码（C6，可选）
 
-六种源码语言都可以使用 **jscpd 5.4.3** 将 token 重复报告为 `redundancy/duplicate-block` 警告。先根据 [jscpd 分发说明](https://github.com/kucherenko/jscpd/blob/b82d84186389590fed0813d005391f3b8147dcfa/README.md#quick-start) 单独安装原生可执行程序，再在现有分析配置中启用：
+C6 配合 JS/TS、Python、Java、Go 和 Rust 适配器，使用 **jscpd 5.4.3** 将 token 重复报告为 `redundancy/duplicate-block` 警告。先根据 [jscpd 分发说明](https://github.com/kucherenko/jscpd/blob/b82d84186389590fed0813d005391f3b8147dcfa/README.md#quick-start) 单独安装原生可执行程序，再在现有分析配置中启用：
 
 ```json
 {

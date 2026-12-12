@@ -100,6 +100,7 @@ pstack 为 Cursor 构建，也可通过 `/plugin marketplace add cursor/plugins`
 | 将自己的工作习惯变成个人模式技能 | [`/automate-me`](../automate-me/SKILL.md) |
 | 将已完成任务的经验转成技能修改 | [`/reflect`](../reflect/SKILL.md) |
 | 阻止代理在本仓库重复同样错误 | [`/correct`](../correct/SKILL.md) |
+| 审查面向智能体的文字，用代码和检查替代能强制执行的规则，通过盲法消融实验精简其余文字 | [`/no-prose`](../no-prose/SKILL.md) |
 | 构建按钮通过 webhook 唤醒 Grok Bot 的页面 | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
 | 熟悉 pstack 的使用方式 | `/poteto-help` |
 
@@ -112,6 +113,7 @@ pstack 为 Cursor 构建，也可通过 `/plugin marketplace add cursor/plugins`
 - `/interrogate` 审查 diff；`/blast-radius` 查找 diff 以外的破坏，并证明让改动安全的关键事实。
 - `/recall` 从最近多次对话重建上下文；`/ketchup` 只覆盖本对话自用户上次消息以来的变化。恢复某个具体对话或分支使用 Session pickup 流程。
 - `/figure-it-out` 设计一次严谨的执行。Autonomous run playbook 将一项任务推进至其完成条件。
+- `/correct` 从智能体反复犯的错误入手，把修复编码到项目中。`/no-prose` 自上而下审查现有文档、规则和技能，删除盲法消融实验中不达标的文字。
 
 pstack 未包含：
 

@@ -6,7 +6,7 @@ user-invocable: false
 
 # 编写 PR 描述
 
-本技能定义 deepseek-harness PR 描述包含什么、如何写及何时更新。[PR 模板](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.github/pull_request_template.md)只提供章节标题及占位符；各节要求由本技能负责。所有 PR 描述均遵循本技能，包括绕过模板的 `gh pr create --body-file` 创建的 PR。
+本技能定义 deepseek-harness PR 描述包含什么、如何写及何时更新。[PR 模板](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/.github/pull_request_template.md)只提供章节标题及占位符；各节要求由本技能负责。所有 PR 描述均遵循本技能，包括绕过模板的 `gh pr create --body-file` 创建的 PR。
 
 ## 范围
 
@@ -18,18 +18,19 @@ user-invocable: false
 
 依次使用四个二级标题：`## Motivation`、`## Changes`、`## Testing` 和 `## AI Usage`。
 
-固定章节标题及标签，如 **Interface changes**、**Behavior changes**、**Module responsibilities and dependencies**、**Test design** 和 **Test entries**，用英文。表头及其余描述使用 PR 描述语言，除非人类要求其他语言，否则用中文。
+固定章节标题及标签，如 **Interface changes**、**Behavior changes**、**Module responsibilities and dependencies**、**Public-facing impact**、**Test design** 和 **Test entries**，用英文。表头及其余描述使用 PR 描述语言，除非人类要求其他语言，否则用中文。
 
 ### Motivation
 
 - 一句话说明问题。
-- 至少引用一个同仓库 Issue：解决它时用 `Fixes #N`、`Closes #N` 或 `Resolves #N`，只提供上下文时用 `Refs #N`。PR 编号不算 Issue 引用；HTML 注释、代码围栏或行内代码中的引用也不算。准确规则及 Priority 匹配由 [Issue 管理](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.github/issue-management/README.md)负责。
+- 至少引用一个同仓库 Issue：解决它时用 `Fixes #N`、`Closes #N` 或 `Resolves #N`，只提供上下文时用 `Refs #N`。PR 编号不算 Issue 引用；HTML 注释、代码围栏或行内代码中的引用也不算。准确规则及 Priority 匹配由 [Issue 管理](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/.github/issue-management/README.md)负责。
 
 ### Changes
 
 - Interface changes：总结命令（包括仓库脚本）、标志、配置键、环境变量、公开导出、插件注册值、协议或持久化格式变化；没有则写 None。
 - Behavior changes：总结用户、模型、开发者或系统可观察的结果，包括默认值、性能、时机及输出；没有则写 None。README、AGENTS.md、技能等文档及 agent 指令变化，对其指导的读者是行为变化。
 - Module responsibilities and dependencies：按[模块职责与依赖](#模块职责与依赖)规定的形式，说明结构性变更涉及的每个包的职责，以及 PR 新增或移除的每条工作区包之间的运行时依赖。PR 不增删包、不增删工作区包之间的运行时依赖、也不在包之间移动职责时，写 None。
+- Public-facing impact：概述用户数据处理、文档记载的行为、产品承诺和第三方引用方面的实质性变化。没有则写 None。实质性变化的判断标准由 [dsh-public-content-check](../dsh-public-content-check/SKILL.md#拉取请求声明) 维护。
 - 只陈述差异保证、测试覆盖的行为。
 
 #### 模块职责与依赖
@@ -79,7 +80,7 @@ await fetch(authorization.endpoint, { headers: authorization.headers, signal }) 
 
 ### Testing
 
-先写测试设计，再写测试条目。
+Testing 开头用一两句直接可见的文字说明测试验证了什么，还有什么未经验证，例如没有测试覆盖的平台或场景。随后放置默认折叠的 `<details><summary>Test design and entries</summary>` 块，块中先写测试设计，再写测试条目。像模板那样，在每个 `</summary>` 和 `</details>` 所在行之后留一个空行，否则 GitHub 会把后面的 Markdown 显示为纯文本。
 
 **Test design**：总结测试如何覆盖 Changes 每项及覆盖为何完整。按变更类型选择形式：
 
@@ -94,20 +95,20 @@ PR 混合多种变更时，每种类型给一种形式。Changes 标为 None 的
 
 **Test entries**：
 
-- 每种测试方法一项，显式列出命令或步骤，以及覆盖行为。
+- 每种测试方法一项。在该条目的正文中、Proof 块之外，说明命令或步骤及其覆盖的行为。
 - 只列实际运行的测试及结果；更新描述时加入后续运行。说明证据来自本地还是 CI。
 - 将测试输出、截图、录像或日志等可审查证据放在该项的 `<details><summary>Proof</summary>` 块；全文很长时可只放命令、计数及结果概要。
 
 ### 变更专用披露
 
-每项披露放相关章节，通常是 Changes，置于命名它的英文加粗标签之后，例如 **Existing test behavior**；不新增标题。
+每项披露放相关章节，通常是 Changes，放在折叠的 Testing 块之外，置于命名它的英文加粗标签之后，例如 **Existing test behavior**；不新增标题。
 
 | 变化 | 描述说明什么 | 规则负责者 |
 |---|---|---|
-| 改变已有测试描述的行为 | 行为何以改变 | [根 AGENTS.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/AGENTS.md) 的 Tests describe behavior 规则 |
-| 提高 `scripts/doc-budgets.manifest.json` 上限 | 每项提高的旧值、新值及文字必要性 | [字数预算](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/docs/AGENTS.md#wordcount-budgets) |
+| 改变已有测试描述的行为 | 行为何以改变 | [根 AGENTS.md](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/AGENTS.md) 的 Tests describe behavior 规则 |
+| 提高 `scripts/doc-budgets.manifest.json` 上限 | 每项提高的旧值、新值及文字必要性 | [字数预算](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/docs/AGENTS.md#wordcount-budgets) |
 | 改变产品用户可见 GUI 行为 | 嵌入演示 GIF，并在旁边给出 record-browser-gif 要求的披露；每项无 GIF 的 GUI 变化，说明未嵌入及原因 | [record-browser-gif](../record-browser-gif/SKILL.md#每个-gui-pr-都含-gif) |
-| 使用术语表未收录的译词 | 译法来源，或在待定术语下提出译法 | [翻译规则](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/docs/i18n/translation-rules.md) |
+| 使用术语表未收录的译词 | 译法来源，或在待定术语下提出译法 | [翻译规则](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/docs/i18n/translation-rules.md) |
 
 ## AI Usage
 

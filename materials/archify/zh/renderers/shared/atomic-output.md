@@ -2,7 +2,7 @@
 
 # 原子输出——设计与协议
 
-`renderers/shared/atomic-output.mjs` 是每次 `finalize`、`deliver`、`compare` 和 `migrate` 操作依赖的持久性层。它提供这些工作流共用的发布与隔离原语。其他 CLI 与工具代码（`bin/archify.mjs`、`bin/preview.mjs`、`bin/visual-check.mjs`、`bin/recover-output.mjs`、`scripts/copy-site-assets.mjs`、`scripts/write-deterministic-zip.mjs`、示例与黄金测试）也会为恢复路径、原子写入和探测调用 `fs.linkSync` 与 `fs.renameSync`；区别在于，`atomic-output.mjs` 明确定义了这些调用方所依赖的契约。
+`renderers/shared/atomic-output.mjs` 是每次 `finalize`、`deliver`、`compare` 和 `migrate` 操作依赖的持久性层。它提供这些工作流共用的发布与隔离原语。其他 CLI 与工具代码（`bin/archify.mjs`、`bin/preview.mjs`、`bin/visual-check.mjs`、`bin/recover-output.mjs`、[copy-site-assets.mjs](https://github.com/tt-a1i/archify/blob/main/scripts/copy-site-assets.mjs)、[write-deterministic-zip.mjs](https://github.com/tt-a1i/archify/blob/main/scripts/write-deterministic-zip.mjs)、示例与黄金测试）也会为恢复路径、原子写入和探测调用 `fs.linkSync` 与 `fs.renameSync`；区别在于，`atomic-output.mjs` 明确定义了这些调用方所依赖的契约。
 
 <a id="why-this-exists"></a>
 

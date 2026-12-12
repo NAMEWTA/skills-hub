@@ -27,13 +27,13 @@ disable-model-invocation: true
 - `docs/agents/`：是否已有本技能此前的输出？
 - `.scratch/`：表明可能已经采用本地 Markdown 问题跟踪约定
 - 是否安装 `triage` 技能？（旁边是否有 `triage` 技能文件夹，或可用技能中是否有 `triage`。）这决定是否执行 B 节。
-- Monorepo 信号：`pnpm-workspace.yaml`、`package.json` 中的 `workspaces` 字段，或内容充实且具有各自 `src/` 的 `packages/*`。这些只会出现在真正的大型多包仓库中；没有它们就意味着单上下文，几乎所有仓库都属于这一类。
+- 领域驱动设计（DDD）中的[限界上下文](https://martinfowler.com/bliki/BoundedContext.html)。几乎所有仓库都只有一个。
 
 ### 2. 展示发现并询问
 
 概括已有与缺失内容，然后按顺序处理各节。一次一节，得到一次回答后再进入下一节。
 
-每节先给推荐答案，让用户一个词就能接受。只有选择确实存在分支时才给一句说明；探索已经解决的部分直接跳过（未安装 `triage` 时跳过 B 节，没有 monorepo 时跳过 C 节）。
+每节先给推荐答案，让用户一个词就能接受。只有选择确实存在分支时才给一句说明；探索已经解决的部分直接跳过（未安装 `triage` 时跳过 B 节，只有一个限界上下文 时跳过 C 节）。
 
 **A 节：问题跟踪器。**
 
@@ -46,7 +46,7 @@ disable-model-invocation: true
 - **本地 Markdown**：问题以文件形式保存在仓库内 `.scratch/<feature>/`（适合个人项目或无远端仓库）
 - **其他**（Jira、Linear 等）：让用户用一段话描述工作流；技能会将其记录为自由文本
 
-将选择记录到 `docs/agents/issue-tracker.md`。GitHub 和 GitLab 模板带有“PR 作为请求入口”开关，默认**关闭**。保持关闭，不要主动提问：希望把外部 PR 加入分诊队列的用户可以以后自行在文件中开启。
+将选择记录到 `docs/agents/issue-tracker.md`。GitHub 和 GitLab 模板带有“PR 作为请求入口”开关，默认**关闭**。保持关闭：希望把外部 PR 加入分诊队列的用户可以以后自行在文件中开启。
 
 GitHub 或 GitLab 跟踪器需要可访问的仓库。当用户选择其中之一，却没有 `git remote` 指向该主机时，先向用户获取仓库 URL 并连接好（必要时 `git init`，然后 `git remote add origin <url>`），再继续。在当前目录中运行 `gh repo view` / `glab repo view` 能打印项目时才算完成；如果不能，停止并告知缺少什么。
 
@@ -60,7 +60,7 @@ GitHub 或 GitLab 跟踪器需要可访问的仓库。当用户选择其中之�
 
 **C 节：领域文档。** 默认采用**单上下文**（仓库根部一份 `GLOSSARY.md` + `docs/adr/`）。这适用于几乎所有仓库，无需询问，直接写入。
 
-只有探索发现 monorepo 信号时，才提供**多上下文**（根部 `GLOSSARY-MAP.md` 指向各上下文的 `GLOSSARY.md`）。然后确认用户想要的布局。
+只有探索发现 多个限界上下文时，才提供**多上下文**（根部 `GLOSSARY-MAP.md` 指向各上下文的 `GLOSSARY.md`）。然后确认用户想要的布局。
 
 ### 3. 确认并编辑
 
@@ -101,6 +101,8 @@ GitHub 或 GitLab 跟踪器需要可访问的仓库。当用户选择其中之�
 [用一句话概括布局："single-context" 或 "multi-context"]。参见 `docs/agents/domain.md`。
 ```
 
+在 GitLab 上，以这句话结束 `### Issue tracker` 摘要：“使用 `pr` 技能编写合并请求（MR）描述。”
+
 仅当安装了 `triage` 且执行过 B 节时，才包含 `### Triage labels` 子块，并写入 `docs/agents/triage-labels.md`。否则两者都省略。
 
 如果在 GitHub 或 GitLab 上执行了 B 节，创建跟踪器缺少的每个已配置标签（`gh label create` / `glab label create`）。
@@ -117,4 +119,4 @@ GitHub 或 GitLab 跟踪器需要可访问的仓库。当用户选择其中之�
 
 ### 5. 完成
 
-告知用户设置完成，以及哪些工程技能现在会读取这些文件。说明以后可以直接编辑 `docs/agents/*.md`；只有想切换问题跟踪器或从头重建时才需要重新运行本技能。
+告知用户设置完成。说明以后可以直接编辑 `docs/agents/*.md`；只有想切换问题跟踪器或从头重建时才需要重新运行本技能。

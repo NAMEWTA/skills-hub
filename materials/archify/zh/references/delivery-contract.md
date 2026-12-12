@@ -68,7 +68,7 @@ node bin/recover-output.mjs /absolute/path/to/.archify-remove-<id> --json
 
 成功 sidecar 包含 `schemaVersion: 1`、`status: "current"`、`command: "deliver"`、唯一 `receiptId`、图表 `type`、绝对 `input` 路径、与被检查产物匹配的绝对 `output` 路径，以及 specification／artifact 的 SHA-256 和字节数。检查器把缺失、格式错误、不受支持或不一致的字段视为非法。sidecar 符号链接（包括悬空链接）也会被拒绝。检查器将 provenance 绑定到实际检查的产物字节，并在报告成功前再次验证绑定；并发字节变化会导致失败。provenance 目录条目自身必须是单链接普通文件：存在另一个硬链接时，`deliver` 和严格 check 以 `delivery/provenance-hardlink-unsupported` 拒绝继续，不扫描或猜测兄弟名称。
 
-当前已验证所有者在旧 HTML 已存在后失败时，Archify 写入新的 `status: "failed"` sidecar，并保留 journal 直到恢复完成。旧 HTML 无法读取不妨碍写该标记；其产物 hash 和字节数可以缺失。如果 sidecar 被锁或因其他原因无法写入，Archify 保留旧 sidecar，不删除证据；journal 阻止检查器信任它。被拒绝的并发、过期锁或非法锁尝试，不写失败 provenance。所有权丢失时，Archify 报 `delivery/ownership-lost`，不覆盖或移除继任者的产物、provenance、journal 或锁，也不声称已记录失败 provenance；失败回执可报告 `provenance: "unrecorded"`。全部元数据路径均不可用时，同样使用 unrecorded 状态；没有工具能跨进程保留这个事实。恢复元数据路径访问并成功完成一次 `deliver` 之后，才能信任输出。
+当前已验证所有者在旧 HTML 已存在后失败时，Archify 写入新的 `status: "failed"` sidecar，并保留 journal 直到恢复完成。交付流程在发布前因检查器回执不一致而拒绝发布时，先记录失败的来源信息，或核实产物路径与来源信息路径仍均不存在，再移除 journal。旧 HTML 无法读取不妨碍写该标记；其产物 hash 和字节数可以缺失。如果 sidecar 被锁或因其他原因无法写入，Archify 保留旧 sidecar，不删除证据；journal 阻止检查器信任它。被拒绝的并发、过期锁或非法锁尝试，不写失败 provenance。所有权丢失时，Archify 报 `delivery/ownership-lost`，不覆盖或移除继任者的产物、provenance、journal 或锁，也不声称已记录失败 provenance；失败回执可报告 `provenance: "unrecorded"`。全部元数据路径均不可用时，同样使用 unrecorded 状态；没有工具能跨进程保留这个事实。恢复元数据路径访问并成功完成一次 `deliver` 之后，才能信任输出。
 
 没有 sidecar、journal 或锁的产物仍受支持，以兼容旧版本和较低层的 `render` 命令。其检查器回执报告 `provenance: "unknown"`；工作流要求成功交付的产物时，用 `--require-provenance` 将该状态转为非零失败：
 

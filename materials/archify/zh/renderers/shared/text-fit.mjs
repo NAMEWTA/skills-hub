@@ -48,6 +48,36 @@ export function availableNodeTextWidth(width) {
   return width - nodeTextFit.horizontalPadding;
 }
 
+const ZERO_WIDTH_OR_MARK_RE = /[\u200B-\u200F\u2060\uFE00-\uFE0F\uFEFF]|\p{Mark}/u;
+const NARROW_ASCII_RE = /[ \t:.,;!'|()[\]{}\-/·]/u;
+
+// 为比例字体和 CJK 文字的渲染进宽设定下限，
+// 使 Showcase 表头裁剪检查不会拒绝 Chromium 中放得下的本地化字符串。
+export function minimumRenderedTextWidth(text, fontSize, { tabularDigits = false } = {}) {
+  let em = 0;
+  for (const ch of String(text ?? '')) {
+    if (ZERO_WIDTH_OR_MARK_RE.test(ch)) continue;
+    if (NARROW_ASCII_RE.test(ch)) em += 0.24;
+    else if (textUnits(ch) === 2) em += 0.94;
+    else if (ch >= '0' && ch <= '9') em += tabularDigits ? 0.52 : 0.48;
+    else if (ch >= 'A' && ch <= 'Z') em += 0.54;
+    else em += 0.44;
+  }
+  return em * fontSize;
+}
+
+// 比例字体与 1em CJK 表头的实际宽度上限（不计 textUnits
+// 将 CJK 放大到 1.2em 的部分），用于确定重试时能通过的轴修复尺寸。
+export function conservativeHeaderTextWidth(text, fontSize, { bold = false } = {}) {
+  let em = 0;
+  const weight = bold ? 1.04 : 1;
+  for (const ch of String(text ?? '')) {
+    if (ZERO_WIDTH_OR_MARK_RE.test(ch)) continue;
+    em += textUnits(ch) === 2 ? 1.02 : 0.6 * weight;
+  }
+  return em * fontSize;
+}
+
 // Adapted from Souptik Chakraborty's #220: shift only labels which reach a
 // corner icon. Unlike the original hard gate, a narrow valid node uses a
 // separate text row; its authored bounds and acceptance remain unchanged.

@@ -5,12 +5,14 @@
 ## 数字
 
 ```ts
-const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }); // 1.2k, 3.4M
+// 简写值直接截断。999,999 显示为“999.9K”，不能写成“1M”（向上舍入会夸大实际值）。
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1, roundingMode: 'trunc' }); // 1.2k, 3.4M
+const compactUsd = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1, roundingMode: 'trunc' }); // $999.9K, $4K
 export const int = (n: number) => Math.round(n).toLocaleString('en');
 export const usd = (n: number, digits = 0) => n.toLocaleString('en', { style: 'currency', currency: 'USD', maximumFractionDigits: digits });
-/** 总数占比：真实但极小的占比绝不显示为 0.0%。 */
-export const share = (v: number) => (v === 0 ? '0%' : v < 0.1 ? '<0.1%' : v < 1 ? v.toFixed(1) + '%' : Math.round(v) + '%');
-/** 将秒数格式化为时长；先四舍五入，让 119.6 显示为 2m 0s，而非 1m 60s。 */
+/** 总数占比。真实但极小的占比不能显示为“0.0%”，也不要显示“1.0%”（0.95 起舍入到“1%”）。 */
+export const share = (v: number) => (v === 0 ? '0%' : v < 0.1 ? '<0.1%' : v < 0.95 ? v.toFixed(1) + '%' : Math.round(v) + '%');
+/** 将秒数格式化为时长。先四舍五入，让 119.6 显示为 2m 0s，避免出现 1m 60s。 */
 export const duration = (s: number) => { const t = Math.round(s); return t >= 60 ? `${Math.floor(t / 60)}m ${t % 60}s` : `${t}s`; };
 export const plural = (n: number, word: string) => `${int(n)} ${word}${n === 1 ? '' : 's'}`;
 ```
@@ -323,4 +325,27 @@ export function Uptime({ name, days, pct }: { name: string; days: { date: string
     </foreignObject>
   </g>
 ))}
+```
+
+## 追踪瀑布图
+
+```tsx
+/** 共用一条时间轴。工作用实体色，等待用灰色斜线，失败步骤用暖色。毫秒数取自追踪记录。 */
+type Step = { id: string; name: string; tool?: string; start: number; ms: number; kind: 'work' | 'wait'; failed?: boolean; error?: string; depth?: number };
+const total = Math.max(...steps.map(s => s.start + s.ms));
+const slowest = steps.reduce((a, s) => (s.ms > a.ms ? s : a));
+const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+<p className="text-[13px] text-muted tnum">{secs(total)} · {steps.length} steps · slowest: {slowest.name} {secs(slowest.ms)}</p>
+<ul>{steps.map(s => (
+  <li key={s.id} className="grid grid-cols-[minmax(8rem,14rem)_1fr_4rem] items-center gap-3 py-1 text-[13px]">
+    <span className="truncate" style={{ paddingLeft: (s.depth ?? 0) * 12 }}>{s.name}{s.tool && <span className="text-muted"> · {s.tool}</span>}</span>
+    <span className="relative h-2.5">
+      <span data-tip={s.failed ? s.error : `${s.name}: ${secs(s.ms)}`} className="absolute inset-y-0 min-w-[2px] rounded-[3px]"
+        style={{ left: `${(100 * s.start) / total}%`, width: `${(100 * s.ms) / total}%`,
+          background: s.failed ? 'var(--color-warn)' : s.kind === 'wait'
+            ? 'repeating-linear-gradient(45deg, var(--color-line-strong) 0 2px, transparent 2px 5px)' : 'var(--color-accent)' }} />
+    </span>
+    <span className={`text-right tnum ${s.id === slowest.id ? 'text-ink font-medium' : 'text-ink-2'}`}>{secs(s.ms)}</span>
+  </li>))}
+</ul>
 ```

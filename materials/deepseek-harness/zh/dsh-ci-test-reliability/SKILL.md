@@ -1,6 +1,6 @@
 ---
 name: dsh-ci-test-reliability
-description: 设计、审查及诊断 DeepSeek Harness 中可能因 CI 并发、共享主机资源、时钟、进程全局状态、子进程、网络监听器或异步拆除而非确定性失败的测试和夹具。新增或修改具有这些风险的测试、调查 CI 不稳定失败或审查测试隔离时使用；推送前命令选择另用 dsh-pre-push-checks。
+description: 设计、审查及诊断 DeepSeek Harness 中可能因 CI 并发、共享主机资源、时钟、进程全局状态、子进程、网络监听器或异步拆除而非确定性失败，或因运行日期推后而失败的测试和夹具。新增或修改具有这些风险的测试、调查 CI 不稳定失败或审查测试隔离时使用；推送前命令选择另用 dsh-pre-push-checks。
 ---
 
 # 可靠的 DSH CI 测试
@@ -9,10 +9,10 @@ description: 设计、审查及诊断 DeepSeek Harness 中可能因 CI 并发、
 
 ## 阅读负责规则
 
-- 用[测试政策](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/docs/testing.md)选择单元、覆盖率、预期输出、快照、浏览器或真实 API 证据。
-- 生命周期、子进程、取消和拆除行为遵循[防御模式](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/docs/defensive-patterns/general.md)。
+- 用[测试政策](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/docs/testing.md)选择单元、覆盖率、预期输出、快照、浏览器或真实 API 证据。
+- 生命周期、子进程、取消和拆除行为遵循[防御模式](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/docs/defensive-patterns/general.md)。
 - worker 或任务拓扑影响测试时，阅读实际 Vitest 配置与 GitHub 工作流。
-- 录制会话场景还遵循[快照说明](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/snapshots/AGENTS.md)。
+- 录制会话场景还遵循[快照说明](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/snapshots/AGENTS.md)。
 - 测试设计正确后，用 [dsh-pre-push-checks](../dsh-pre-push-checks/SKILL.md)选择待推送验证。
 
 ## 建模执行拓扑
@@ -81,6 +81,15 @@ CI 在 Windows 和 POSIX 主机上运行同一套测试，操作系统负责的�
 - 超时仅用于限制等待，绝不作为断言正确的条件。
 - 除非顺序就是被测产品行为，否则不对依赖调度器的顺序断言。
 - 时间本身是测试对象时，注入或模拟时钟，并始终恢复真实计时器。
+
+## 让预期值不受运行日期影响
+
+无论 CI 在哪天运行，检查都必须通过。把已记录的时间戳和真实时钟结合起来得出的预期值，只在日历翻页前有效。即使代码没有变化，“1 个月前”这样的相对时间、过期和保留窗口、“今天”分组、按日期生成的名称、跨年或夏令时切换都会发生变化。
+
+- 预期值取决于当前日期或时间时，让被测代码读取的时钟从夹具数据假设的时刻开始，或根据同一时钟推导夹具时间戳，并在拆除时恢复时钟。使用注入的 `now` 或模拟计时器。Web 场景使用测试支持提供的[时钟辅助工具](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/apps/web/tests/README.md)。
+- 为断言读取的每种日期格式设置时区和区域设置。优先使用各上下文独立的选项，例如 Playwright 的 `timezoneId` 和 `locale`，或子进程的 `TZ`。只有满足[隔离进程全局状态](#隔离进程全局状态)的恢复规则时，才能修改测试进程的值。
+- 不要提交由真实时钟渲染的预期值，无论是基准文件、快照还是字面量。只有在没有预期值将记录的时间戳与当前时间结合时，记录的输入才能保留真实时间戳。
+- 审查时，检查有无预期值同时由夹具时间戳和测试未设置的时钟计算得出。
 
 ## 释放到静止状态
 

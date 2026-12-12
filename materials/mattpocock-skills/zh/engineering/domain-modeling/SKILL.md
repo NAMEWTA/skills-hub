@@ -9,7 +9,7 @@ description: 建立并打磨项目的领域模型。讨论代码库术语、编�
 
 ## 文件结构
 
-大多数仓库只有一个上下文：
+按领域驱动设计（DDD）的定义，大多数仓库只有一个[限界上下文](https://martinfowler.com/bliki/BoundedContext.html)：
 
 ```text
 /

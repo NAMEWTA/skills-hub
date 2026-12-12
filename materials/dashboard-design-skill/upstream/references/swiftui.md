@@ -17,10 +17,15 @@ Swift Charts, and replaces the browser QA with a simulator one. Targets iOS 17 /
 
 ```swift
 extension Double {
-    var compact: String { formatted(.number.notation(.compactName).precision(.fractionLength(0...1))) } // 1.2K
+    var compact: String { formatted(.number.notation(.compactName).precision(.fractionLength(0...1)).rounded(rule: .towardZero)) } // 1.2K; 999,999 → 999.9K, never 1M
     var usd: String { formatted(.currency(code: "USD").precision(.fractionLength(0))) }
-    /// Share of a total in percent: never "0.0%" for a real but tiny share.
-    var share: String { self == 0 ? "0%" : self < 0.1 ? "<0.1%" : self < 1 ? String(format: "%.1f%%", self) : "\(Int(rounded()))%" }
+    /// Share of a total in percent: never "0.0%" for a real but tiny share. Locale-aware ("0,5 %" in French).
+    var share: String {
+        func percent(_ v: Double, _ digits: Int) -> String {
+            (v / 100).formatted(.percent.precision(.fractionLength(digits)).rounded(rule: .toNearestOrAwayFromZero))
+        }
+        return self == 0 ? percent(0, 0) : self < 0.1 ? "<" + percent(0.1, 1) : percent(self, self < 0.95 ? 1 : 0)
+    }
 }
 ```
 
@@ -260,3 +265,17 @@ HStack(spacing: 2) {
 }
 .accessibilityElement(children: .ignore).accessibilityLabel("\(name): \(pct, specifier: "%.2f")% uptime")
 ```
+
+## Trace waterfall
+
+```swift
+// One BarMark per step on a shared time axis: xStart/xEnd in seconds from the run's start.
+Chart(steps) { s in
+    BarMark(xStart: .value("Start", s.start), xEnd: .value("End", s.start + s.duration), y: .value("Step", s.name))
+        .foregroundStyle(s.failed ? Color.orange : s.isWait ? Color.secondary.opacity(0.3) : Color.accentColor)
+        .annotation(position: .trailing) { Text(s.duration, format: .number.precision(.fractionLength(1))).font(.caption).monospacedDigit() }
+}
+.chartXAxisLabel("s")
+```
+
+Motion on Apple platforms (rolling numbers, scrub, reduced motion, status symbols): motion.md → Code (SwiftUI).

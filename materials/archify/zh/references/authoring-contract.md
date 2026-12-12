@@ -53,7 +53,7 @@
 
 `meta.locale` 只控制渲染器拥有的阅读界面：`<html lang>`、文档标题后缀、默认 SVG 描述与聚焦标签、默认图例标签，以及固定查看器控件、状态、可访问名称和错误。它绝不翻译作者内容。应另外将主要语言应用于标题、副标题、节点与关系文案、边界、泳道、分组、图例标签覆盖和卡片。双语图仍为查看器选择一种主要 locale；先遵循明确的主要语言请求，再依据提示顺序或对话主导语言。
 
-随附 Viewer 语言目录登记在 `locales/manifest.json`：目前为 `en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar` 和 `ru`。这些语言只需 `meta.locale` 就能选中完整目录。标签匹配不区分大小写（`zh-cn` 选择 `zh-CN`），但地区和文字变体彼此不同：`zh-Hant`、`es-MX` 或 `ko-KR` 不会选中任何随附目录。
+随附 Viewer 语言目录登记在 `locales/manifest.json`：目前为 `en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar`、`ru` 和 `th`。这些语言只需 `meta.locale` 就能选中完整目录。标签匹配不区分大小写（`zh-cn` 选择 `zh-CN`），但地区和文字变体彼此不同：`zh-Hant`、`es-MX` 或 `ko-KR` 不会选中任何随附目录。
 
 `meta.translations` 是可选逐键覆盖：将渲染器规范消息键（`locales/en.json`，或 `renderers/shared/i18n.mjs` 中的 `catalogKeys()`）映射到译文字符串的对象，`{placeholder}` token 必须与英文来源完全一致。每条消息按以下顺序解析：有效的 `meta.translations` 值 → 所选随包目录 → 英文。随包 locale 只需提供图表需要改变措辞的键；其余语言内容保持原样。省略字段或提供 `{}`，表示无覆盖。没有随包目录的语言，在此提供目录。复用 `examples/locales/` 或先前已审阅目录中的适当译文，翻译缺失键，并用英文来源检查键和占位符。
 
@@ -172,6 +172,8 @@ CJK characters count as two units
 
 每次编辑后，按照交付契约重新运行完整 `finalize`；只在 finalize 之间做针对性诊断时使用 `validate`。按稳定的 `code`、确切 `subject`、实测 `evidence` 和 `supportedFixes` 消费 `diagnostics[]`。诊断给出 `labelAt` 时，直接使用该点，不估算其他偏移。
 
+诊断提供 `evidence.verifiedRepair` 时，编辑前先阅读适用条件。对照来源确认引用变更。按所列顺序，将所有变更一并应用到指定文档。相关诊断可以通过路径（`verifiedRepairAt`）或诊断索引（`verifiedRepairIndex`）指向同一组修复。候选检查通过不能证明作者意图，也不能替代最终交付检查。没有成组修复方案时，依据实测证据和支持的建议操作，不要假定每条建议都能让整张图通过检查。
+
 <a id="mode-placement"></a>
 
 ## 模式摆放
@@ -221,7 +223,7 @@ CJK characters count as two units
 
 参与者按对话角色排序。消息拥有自己的纵向顺序。return／async／security variant 用于表达含义，不用于装饰；Sequence 不使用 Automatic Port Spread。segment 的 `from`／`to` 边必须距每条消息箭头（`message.y`）至少 4px：边沿箭头行进会让读者无法判断消息属于哪个阶段，showcase 质量报告 `sequence/segment-message-border-run`。standard 保留现有接受行为。
 
-首稿结构：每条消息需要 `id`、`from`、`to`、`label` 和至少 160 的整数 `y`。`from` 和 `to` 必须是不同参与者——自消息不受支持（`sequence/self-message-unsupported`）。可选 phase 带为 `segments[]`，只包含 `from`、`to` 和 `label`（没有 segment `id`）。给参与者编造 `pos`／`size` 会导致 schema 校验失败——仅顺序决定它们位置。省略 `meta.viewBox`，让自动高度适配时间线和图例（最小 327px 可读带），而不是固定 760px 下限；标签放得下时，2–3 个参与者的 spread 可紧凑到低于默认 920px（4 个以上仍为 920px；长标签仍会加宽）。
+首稿结构：每条消息需要 `from`、`to`、`label` 和不小于 160 的数值 `y`。带 `payload` 的消息还需要 `id`。`from` 和 `to` 必须是不同参与者——自消息不受支持（`sequence/self-message-unsupported`）。可选 phase 带为 `segments[]`，必填 `from`、`to` 和 `label`（没有 segment `id`）。给参与者编造 `pos`／`size` 会导致 schema 校验失败——仅顺序决定它们位置。省略 `meta.viewBox`，让自动高度适配时间线和图例（最小 327px 可读带），而不是固定 760px 下限；标签放得下时，2–3 个参与者的 spread 可紧凑到低于默认 920px（4 个以上仍为 920px；长标签仍会加宽）。
 
 <a id="dataflow"></a>
 
@@ -229,7 +231,7 @@ CJK characters count as two units
 
 stage 表达转换或保管阶段。row 区分并行流。为每条 flow 给出简洁的数据契约或移动标签；按照必读的[Dataflow 创作默认值](authoring-defaults.md#presentation-and-modes)选择视觉约定。
 
-首稿结构：声明 `stages[]`（每项是 `{label}`），然后用整数 `stage` 和 `row` 摆放每个节点，而不是 `pos`／`size`。flow 位于 `flows[]`，必填 `from`、`to` 和非空 `label`。
+首稿结构：声明 `stages[]`（每项是 `{label}`），然后给每个节点指定整数 `stage`。可选的 `row`（0–4）固定节点的位置。省略行号的节点使用该阶段中的空位，并可调整顺序以减少交叉。flow 位于 `flows[]`，必填 `from`、`to` 和非空 `label`。
 
 省略 `meta.viewBox`，使任一质量配置下的画布宽度适配全部 stage 和节点，包括显式节点宽度。宽度采用内容加 24px 右内边距，最小 480px（五个默认 stage 仍需约 1068）；左边缘溢出仍需修复节点。作者指定 viewBox 保持固定。只有省略画布和全部节点宽度时，才应用 showcase 节点增长、可读字体、内容高度、端口桥接和有界标签摆放。`--quality` 覆盖 `meta.quality_profile`；没有它时，渲染器优先使用已设置的 `ARCHIFY_QUALITY_PROFILE`，否则使用 JSON profile。
 
@@ -245,7 +247,7 @@ stage 表达转换或保管阶段。row 区分并行流。为每条 flow 给出�
 
 表的一侧能容纳的端点有限：端口最大间距为 `(side extent - 32) / (ends - 1)`，基数符号高 14 单位。关系端点超过空间容量时，报 `layout/marker-capacity`，指出表、侧与解决办法——增加字段以使该侧更高、分散关系，或减少扇入。绝不通过隐藏基数来修复。
 
-模型需要在笔记本视口中完整阅读时，每个域分配一列。阅读器会把宽画布放大到阅读器宽度，把高画布缩窄到整页能放下，因此同样十一张表，若排成四个横向域而不是四个纵向域，会损失文字尺寸。长关系需要穿过某个域时，留出一整块空网格；穿过已占单元格会迫使路由折弯，低于内部下限的折弯会报 `composition/short-interior-segment`。
+模型需要在笔记本视口中完整阅读时，每个域分配一列。使用自动画布的高 ERD 可以纵向滚动，让字段保持清晰。长关系需要穿过某个域时，留出一整块空网格；穿过已占单元格会迫使路由折弯，低于内部下限的折弯会报 `composition/short-interior-segment`。
 
 自动画布会调整尺寸，使默认图例始终包含在生成内容中；作者用 `meta.viewBox` 固定的画布，会报告图例容量，而不是丢弃图例。域带、端口和阅读器契约见 [`../renderers/erd/README.md`](../renderers/erd/README.md)。
 
@@ -269,7 +271,7 @@ stage 表达转换或保管阶段。row 区分并行流。为每条 flow 给出�
 
 将类型放在 `row`／`col` 网格中，父类型位于子类型上方。两个或更多进入同一父类型的自动泛化关系，会绘制为带一个三角的层级总线。成员绝不截断：类型增长到最宽成员所需宽度，最多到 `layout.typeMaxW`，更长成员在参数边界换行。参见 [`../renderers/class/README.md`](../renderers/class/README.md)。
 
-首稿结构：类型使用 `row`／`col`（不是 `pos`／`size`），字段放进 `attributes[]`，操作放进 `methods[]`，其中 `parameters` 是一个字符串，例如 `"msg: Message"`（不是对象数组）。枚举成员是只有 `name` 的 attribute。关系需要 `id`、`from`、`to`、`kind`。
+首稿结构：使用 `row`／`col` 在网格上定位，给定坐标时使用 `pos`。字段放进 `attributes[]`，操作放进 `methods[]`，其中 `parameters` 是一个字符串，例如 `"msg: Message"`（不是对象数组）。枚举成员是只有 `name` 的 attribute。关系需要 `from`、`to` 和 `kind`，`id` 可选。
 
 <a id="timeline"></a>
 
