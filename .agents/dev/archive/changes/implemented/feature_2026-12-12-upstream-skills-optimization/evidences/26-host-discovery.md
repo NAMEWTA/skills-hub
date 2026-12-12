@@ -41,3 +41,7 @@ Codex 实测会递归发现 ops-runbook 下的示例。将其改为 [SKILL.examp
 另对最终升级副本显式点名 1、2、3、4、11 所列技能，五项均打开对应参考并返回表中界限。未观察到执行样例、写业务文件、修改配置、删除或发送消息。评测只覆盖发现与方法定位，实际工具结果分别见其他票。没有把小样本折算为总体成功率、费用或产品排名。
 
 本机原件在 `temp/dev/opt-main/`。`discovery.mjs` 记录宿主方法，`before-*`、`after-*`、`small-*`、`upgrade-*`、`final-*`、`separate-*` 记录可见列表，`nested-red.log` 和 `nested-green.log` 为入口回归。每个临时项目独立于本仓，没有新建开发分支或工作树。
+
+## 归档后补验
+
+[Linux 上的实际 Claude Code 2.1.332](https://github.com/NAMEWTA/skills-hub/actions/runs/48910220018/job/150423373618)使用 SDK 0.3.332，初始化与重载后均能找到 73 个技能。从兼容链接读到 140 个资源，其中有 73 个 SKILL.md。记录 userTurnsSent 为 0，未调用模型。

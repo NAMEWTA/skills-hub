@@ -1,6 +1,6 @@
 # 上游技能优化验收
 
-2026-12-12，27 张票均有实施结果和同名报告。先将当时的工作提交为 [4e5106a](https://github.com/NAMEWTA/skills-hub/commit/4e5106add0e91b6bb6203d2dc80e5e30432dd6af)，保留远端已发布的 dev-breakthrough，合并并推送 [0a62643](https://github.com/NAMEWTA/skills-hub/commit/0a626439f0617b8051d5aa03ed12d90b70f13dad) 后在当前 main 实施。只归档此 Change。补丁发布按[后续授权](source/implementation-request.md)独立执行。
+2026-12-12，27 张票均有实施结果和同名报告。先将当时的工作提交为 [4e5106a](https://github.com/NAMEWTA/skills-hub/commit/4e5106add0e91b6bb6203d2dc80e5e30432dd6af)，保留远端已发布的 dev-breakthrough，合并并推送 [0a62643](https://github.com/NAMEWTA/skills-hub/commit/0a626439f0617b8051d5aa03ed12d90b70f13dad) 后在当前 main 实施。只归档此 Change。按[后续授权](source/implementation-request.md)发布 [v0.1.57](../../../../deploy/npm/releases/0.1.57.md)。npm 与 GitHub 的公开压缩包逐字节一致。
 
 [规格](spec.md) · [27 张票与逐项证据](plan.md) · [来源差异](source/upstream-delta.md) · [方法研究](research.md) · [审查与修正](review.md)
 
@@ -19,5 +19,5 @@
 ## 复验条件与剩余风险
 
 - 实施版通过源码检查、固定树对照、状态图回放、实物 npm 包和 Archify 浏览器检查。相对 `0a62643` 替换 28 个包、保留 45 个。再次安装 73 个都不改动。仓库内已有使用者副本没有统一重装。已有项目按[安装说明](../../../../../../docs/usage/installation.md)重新激活所需技能。
-- 本机 Windows 无法创建相对目录符号链接。全量检查中 23 个失败与对照相同，另遇 Home 文件替换间歇失败，隔离复验通过。此处保留本机结果，跨平台与公开制品按实际工作流另记。
+- 本机 Windows 无法创建相对目录符号链接。全量检查中 23 个失败与对照相同，另遇 Home 文件替换间歇失败，隔离复验通过。[实施提交的 CI](https://github.com/NAMEWTA/skills-hub/actions/runs/48910220018)在 Ubuntu、Windows 和 macOS 26 Intel 均通过，三端各验证 73 个同仓链接。Linux 实际 Claude Code 读取 140 份资源。详见[组合验收](evidences/27-integration.md)。
 - 没有用生产服务器、外部 PR 或用户设置做写入试验。未覆盖真实 Apple 模拟器与读屏语音、可选 C/C++ 和 jscpd 分析、泰语母语审校、Grok 客户端及各供应商实际模型回合。具体边界和反例见各票报告。

@@ -29,3 +29,21 @@
 5. 运行 `node temp/dev/upstream-20261212/git-confirm.mjs check`，用本地对象库比对全部 15 个固定 Git 树，选定根、对象、路径和模式一致。回执为 `git-snapshot-verification.log`。
 
 按[追加交付指令](../source/implementation-request.md)，归档并推送 main 后由[工作流](../../../../../../../.github/workflows/validate.yml)执行可创建相对链接的跨平台检查。发布独立记录精确提交和校验值。本地原件在 `temp/dev/opt-main/`，含 `mapping.mjs`、`final*.txt`、`end-*.log`、`merge-full.log` 与 `statechart.log`。其余专项验证与未实测范围以各票记录为准。
+
+## 归档后实测
+
+[实施提交 ba3e4b3 的完整验证](https://github.com/NAMEWTA/skills-hub/actions/runs/48910220018)三平台全部成功。三端均在旧路径回归中从单装 Web 升级到整个独立包组，核对备份、相对链接、无新域和复装。三端的实际 npm 包测试分别安装 73 个技能并检查 73 个同仓链接、1,687 个分发文件、资源、许可和复装。
+
+| 环境 | 行为用例 | 额外观察 |
+| --- | --- | --- |
+| [Ubuntu / Node 22.14.0](https://github.com/NAMEWTA/skills-hub/actions/runs/48910220018/job/150423373618) | 603 通过、4 跳过、0 失败 | 实跑已安装的界面样例、Archify 浏览器检查和 Claude Code 的链接读取 |
+| [Windows / Node 24](https://github.com/NAMEWTA/skills-hub/actions/runs/48910220018/job/150423373946) | 600 通过、7 跳过、0 失败 | 此主机可建目录链接，安装与回滚检查通过 |
+| [macOS 26 Intel / Node 24](https://github.com/NAMEWTA/skills-hub/actions/runs/48910220018/job/150423374119) | 603 通过、4 跳过、0 失败 | 实际目录链接和重复安装通过 |
+
+补丁版 `c1f9ac7` 仅变更版本、锁文件和更新记录。本机使用 `npm ci --ignore-scripts --no-audit --no-fund` 后运行 `npm run check:full`，600 项中 555 通过、23 失败、22 跳过，失败名称与同机基线完全一致，Home 回执与新加的 Web 用例通过。源码检查、33 项回放、独立工具和 0.1.57 实物包另验通过。
+
+### 从上一公开版直接升级
+
+按[上一版发布记录](../../../../../deploy/npm/releases/0.1.56.md)校验 0.1.56 的 SHA-256。以该公开包为起点，先升级到本地独立打出的 0.1.57，再用另一空白项目升级到[公开的 0.1.57](../../../../../deploy/npm/releases/0.1.57.md)。两轮均使用各自包内的 `node install.mjs install --all`。
+
+首装 72 个。升级时新增 dev-restate、替换 30 个、保留 42 个。这里的起点早于 `0a62643`，因此与上面的 28 个替换分开计。30 个备份目录的 1,149 份文件与旧版逐字节相同。复装时 73 个保持不变，未生成第二份备份，预置的用户项目笔记仍是原内容。活动目录 1,617 个文件与新包资源逐字节一致。平台和符号链接限制同上。原件见 `temp/dev/opt-main/` 内的 `release-upgrade.log`、`published-upgrade.log`、`patch-*.txt`、`public-patch-*.txt` 和对应备份核对脚本。
