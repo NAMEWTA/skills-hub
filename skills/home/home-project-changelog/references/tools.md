@@ -105,3 +105,15 @@ node scripts/migrate.mjs --home HOME_ROOT --apply
 ~~~
 
 先查看默认预检结果，再按实际范围应用迁移。迁移读取旧的 `.agents/home/changelogs/state.json` 与对应 Markdown，映射至每仓 JSON。已完成项目可重复核对。预检与应用保留原件，遇到不一致资料时依据原文件和迁移结果核查。
+
+## 贡献明细
+
+启用了新版 Home 展示站，先从 Home 根运行 `node .agents/home/website/scripts/site.mjs sources`，只采集展示范围内已核实路线且已成功保存日志的项目。显式运行 `home-website` 的 `activate` 会完成这一步。单独更新日志时，也可用同一次核实的路由在本技能目录运行以下命令。
+
+~~~sh
+node scripts/changelog.mjs contributions --home HOME_ROOT --route TMP_DIR/route.json
+~~~
+
+- 工具核对登记绑定，读取最新成功节点和该仓的统计设置。首次覆盖最近一次基线或指定起点之后的范围。后续只采集新增提交。回执 `count` 是已覆盖的提交数，`collected` 是此次实际读取的条数，复用时为零。
+- `website/contributions/<repoId>.json` 是可从本地 Git 重建的明细。没有 Git 对象时先恢复相应来源。校验失败时保留原件，核对来源后可在上述命令后加 `--rebuild`。若文件、配置或日志在写入前改变，按新输入重新执行。
+- 历史起点、路径排除、标题公开设置或 Git 文本属性变化会触发重算。合并提交计一次，新增行记零。二进制、子模块指针和被排除路径不计行数。本机 `info/attributes` 干预文本判定时行数留空。批次完成后刷新网站，保留正式日志的区间统计。

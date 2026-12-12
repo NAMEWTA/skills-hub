@@ -11,6 +11,7 @@ import {
   point, resolveInitialBase, shallowBoundaries,
 } from './git.mjs';
 import { openStore } from './storage.mjs';
+import { collectContributions } from './contributions.mjs';
 import { candidateEntries } from './summary.mjs';
 import { revisionSnapshot, upgradeRange } from './revision.mjs';
 import { taskLedger } from './tasks.mjs';
@@ -229,6 +230,7 @@ const commands = {
   apply: { strings: ['home', 'snapshot', 'candidate'], required: ['home', 'snapshot'] },
   reopen: { strings: ['home', 'route', 'range', 'output'], required: ['home', 'route', 'range'] },
   revise: { strings: ['home', 'snapshot', 'candidate'], required: ['home', 'snapshot', 'candidate'] },
+  contributions: { strings: ['home', 'route'], required: ['home', 'route'], bools: ['rebuild'] },
   recover: { strings: ['home', 'repo'], required: ['home', 'repo'] },
   show: { strings: ['home', 'repo'], required: ['home'] },
 };
@@ -241,7 +243,7 @@ function json(filename) {
 export function main(argv = process.argv.slice(2)) {
   try {
     if (argv.length === 1 && argv[0] === '--help') {
-      console.log('用法：node changelog.mjs freeze | snapshot | evidence | apply | reopen | revise | recover | show\n各命令使用 --help 查看参数。正式资料在指定 Home 的 .agents/home/website/changelogs/。');
+      console.log('用法：node changelog.mjs freeze | snapshot | evidence | apply | reopen | revise | contributions | recover | show\n各命令使用 --help 查看参数。正式资料在指定 Home 的 .agents/home/website/changelogs/。');
       return 0;
     }
     const [command, ...args] = argv;
@@ -268,6 +270,7 @@ export function main(argv = process.argv.slice(2)) {
       case 'apply': result = apply(values.home, json(values.snapshot), values.candidate ? json(values.candidate) : undefined); break;
       case 'reopen': result = reopen(values.home, json(values.route), values.range); break;
       case 'revise': result = revise(values.home, json(values.snapshot), json(values.candidate)); break;
+      case 'contributions': result = collectContributions(values.home, json(values.route), { rebuild: values.rebuild }); break;
       case 'recover': {
         const store = openStore(values.home);
         result = store.recover(store.resolveId(values.repo));

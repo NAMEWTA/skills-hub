@@ -108,22 +108,22 @@ export function openStore(home, filesystem = fs) {
     }
   }
 
-  function save(id, project, before) {
+  function save(id, project, before, segments) {
     const name = projectName(id);
-    validateProjectFile(project, id);
+    if (segments === undefined) validateProjectFile(project, id);
     const bytes = Buffer.from(JSON.stringify(project, null, 2) + '\n');
-    const base = directory();
+    const base = directory(segments !== undefined, segments);
     requireThat(base, 'UNSAFE_PATH', 'Home 日志目录在更新期间消失。');
     const directoryInfo = info(base);
     const temporary = path.join(base, '.' + id + '-' + randomUUID() + '.tmp');
     const target = path.join(base, name);
     const sameDirectory = () => {
-      const current = directory() === base && info(base);
+      const current = directory(false, segments) === base && info(base);
       return current && sameFile(current, directoryInfo);
     };
     try {
       putFile(temporary, bytes);
-      requireThat(isDeepStrictEqual(read(name), before), 'STALE_CANDIDATE', name + ' 已变化，重新读取后再处理。');
+      requireThat(isDeepStrictEqual(read(name, segments), before), 'STALE_CANDIDATE', name + ' 已变化，重新读取后再处理。');
       requireThat(sameDirectory(), 'UNSAFE_PATH', 'Home 日志目录在更新期间变化。');
       if (before === null) {
         // Publishing a hard link to the flushed file cannot overwrite an existing destination.
@@ -133,7 +133,7 @@ export function openStore(home, filesystem = fs) {
           requireThat(false, 'STALE_CANDIDATE', name + ' 已由另一写入者创建。');
         }
       } else filesystem.renameSync(temporary, target);
-      requireThat(isDeepStrictEqual(read(name), bytes), 'READ_CONFLICT', name + ' 写入回读不一致。');
+      requireThat(isDeepStrictEqual(read(name, segments), bytes), 'READ_CONFLICT', name + ' 写入回读不一致。');
     } finally {
       if (sameDirectory() && info(temporary)?.isFile()) filesystem.unlinkSync(temporary);
     }
@@ -216,5 +216,18 @@ export function openStore(home, filesystem = fs) {
     return query;
   }
 
-  return { root, view, commit, createProject, recover, list, resolveId, show: id => view(id).bytes };
+  const website = ['.agents', 'home', 'website'];
+  const contributions = [...website, 'contributions'];
+  function activityInputs(id) {
+    return { before: read(projectName(id), contributions), config: read('site.config.json', website), log: view(id) };
+  }
+  function saveActivity(id, data, expected) {
+    return withLock(id, () => {
+      const current = activityInputs(id);
+      requireThat(isDeepStrictEqual(current.config, expected.config) && isDeepStrictEqual(current.log.bytes, expected.log.bytes),
+        'STALE_CANDIDATE', '网站设置或日志已变化，重新采集贡献。');
+      save(id, data, expected.before, contributions);
+    });
+  }
+  return { root, view, commit, createProject, recover, list, resolveId, activityInputs, saveActivity, show: id => view(id).bytes };
 }

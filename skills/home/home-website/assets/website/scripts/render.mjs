@@ -4,6 +4,8 @@ import { frame, logPath, projectPath } from '../site/templates/layout.mjs';
 import { activityMonths, itemId, observationWindows, periodTitle, rangeLabel, statistics } from '../site/templates/model.mjs';
 import { overview, catalog, detail, repositoryLog } from '../site/templates/pages.mjs';
 import { changelog } from '../site/templates/ledger.mjs';
+import { contributors, profile, commitsPage } from '../site/templates/people.mjs';
+import { createMetrics, projectData, metrics } from '../site/templates/metrics.mjs';
 import { publicProject } from '../site/templates/project-logs.mjs';
 
 const json = value => JSON.stringify(value, null, 2) + '\n';
@@ -13,11 +15,11 @@ function transformHtml(html, page, base, notFound) {
   if (page === '404.md') return html.replace('<div id="app"></div>', () => notFound);
   const depth = page.split('/').length - 1;
   const relativeRoot = '../'.repeat(depth) || './';
-  return html.replace(/(<(?:link|script)\b[^>]*?\s(?:href|src)=")(\/[^"#?]+)"/gu, (tag, attribute, url) =>
+  return html.replace(/(<(?:link|script|img)\b[^>]*?\s(?:href|src)=")(\/[^"#?]+)"/gu, (tag, attribute, url) =>
     url.startsWith(base) && !url.startsWith('//') ? attribute + relativeRoot + url.slice(base.length) + '"' : tag);
 }
 
-export function render(website, run, model) {
+export function render(website, run, model, media=new Map(), people=projectData(model.projects)) {
   const {title,base,projects} = model;
   const windows = observationWindows(projects);
   const stats = statistics(projects.flatMap(project => project.periods));
@@ -34,6 +36,8 @@ export function render(website, run, model) {
       ['script',{src:base+'home-assets/start.js'}],
       ['script',{defer:'',src:base+'home-assets/search-index.js'}],
       ['script',{defer:'',src:base+'home-assets/app.js'}],
+      ['script',{defer:'',src:base+'home-assets/metrics.js'}],
+      ['script',{defer:'',src:base+'home-assets/activity.js'}],
     ]
   };
   // VitePress reserves 404.md and emits an empty app shell for it.
@@ -59,7 +63,7 @@ export function render(website, run, model) {
       +'<script setup>\nimport page from "./'+name+'.content.json";\n</script>\n\n<div v-html="page.markup"></div>\n');
     urls.push(stem+'.html');
   }
-  page('',title,'home',overview(base,projects,stats));
+  page('',title,'home',overview(base,projects,stats,model,people));
   page('projects/','项目目录','projects',catalog(base,projects));
   page('changelog/','变更时间线','changelog',changelog(base,projects,windows,stats));
   urls.push('404.html');
@@ -71,12 +75,34 @@ export function render(website, run, model) {
     key, from, to, collectionAt:at ?? null, previousCollectionAt:fromAt ?? null,
     projects:groups.map(({project}) => project.id), rangeCount, stats,
   }))};
-  const expectedData = new Map();
+  const expectedData = new Map(media);
+  expectedData.set('home-assets/metrics.js','window.homeMetrics = ('+createMetrics.toString()+')();\n');
+  // Index once. A profile should not have to scan every commit in a busy repository.
+  const byAuthor = new Map(people.ranking.map(person=>[person.id,[]]));
+  for (const project of projects) for (const commit of project.activity?.commits ?? []) {
+    byAuthor.get(commit.author).push({project,commit});
+  }
+  page('contributors/','贡献者','contributors',contributors(base,projects,people));
+  const profiles = [];
+  for (const person of people.ranking) {
+    const {id,name,commits,additions,rows} = person;
+    const url = 'contributors/'+id+'/';
+    page(url,name+' · 贡献者','contributors',profile(base,projects,person,people.through,model.timezone,byAuthor.get(id)));
+    index.push({kind:'贡献者',name,id,title:name,text:commits+' 次提交',url});
+    profiles.push({id,name,commits,additions,projects:[...new Set(rows.map(r=>r[0]))].map(repo=>{
+      const totals = metrics.sum(rows.filter(r=>r[0]===repo));
+      return {id:repo,commits:totals.commits,additions:totals.additions};
+    })});
+  }
+  expectedData.set('data/contributors.json',json({schemaVersion:1,through:people.through,timezone:model.timezone,
+    projects:projects.map(p=>({id:p.id,coverage:p.activity?.coverage ?? 'missing'})),contributors:profiles}));
   for (const project of projects) {
     const {id,name,purpose,groups,periods,legacy} = project;
     const data = 'projects/'+id+'.json';
     const projected = publicProject(project);
     page(projectPath(project),name,'projects',detail(base,project,projected.stats,projects));
+    page(projectPath(project)+'commits/',name+' · 提交记录','projects',commitsPage(base,project));
+    page(projectPath(project)+'contributors/',name+' · 贡献者','projects',contributors(base,[project],projectData([project]),project));
     index.push({kind:'项目',name,id,title:name,text:purpose,group:groups.join(' '),url:projectPath(project)});
     page(logPath(project),name+' 变更日志','projects',repositoryLog(base,project,projected.stats));
     for (const period of periods) {

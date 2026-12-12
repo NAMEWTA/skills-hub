@@ -33,7 +33,7 @@ export function manifest(root, names = files(root)) {
   });
 }
 
-const isOutputFile = name => /^(?:index\.html|404\.html|changelog\/index\.html|projects\/(?:index\.html|[a-z0-9][a-z0-9-]*\/(?:changelog\/)?index\.html)|data\/(?:catalog\.json|projects\/[a-z0-9][a-z0-9-]*\.json)|home-assets\/(?:app\.js|search-index\.js|start\.js|site\.css)|assets\/[A-Za-z0-9_./-]+\.(?:js|css|map|woff2?)|hashmap\.json|vp-icons\.css)$/u.test(name);
+const isOutputFile = name => /^(?:index\.html|404\.html|changelog\/index\.html|contributors\/(?:[a-z0-9][a-z0-9-]*\/)?index\.html|projects\/(?:index\.html|[a-z0-9][a-z0-9-]*\/(?:(?:changelog|commits|contributors)\/)?index\.html)|data\/(?:contributors\.json|catalog\.json|projects\/[a-z0-9][a-z0-9-]*\.json)|home-assets\/(?:media\/[a-f0-9]{24}\.(?:png|jpe?g|webp|avif)|metrics\.js|activity\.js|app\.js|search-index\.js|start\.js|site\.css)|assets\/[A-Za-z0-9_./-]+\.(?:js|css|map|woff2?)|hashmap\.json|vp-icons\.css)$/u.test(name);
 
 function publicPath(url,base) {
   const [pathname,anchor] = url.split('#');
@@ -45,9 +45,9 @@ export function validateArtifact(candidate, base) {
   const {dist,urls,expectedData,index} = candidate;
   const output = files(dist);
   const found = new Set(output);
-  const required = new Set([...urls,...expectedData.keys(),'home-assets/site.css','home-assets/app.js','home-assets/start.js']);
+  const required = new Set([...urls,...expectedData.keys(),'home-assets/site.css','home-assets/app.js','home-assets/start.js','home-assets/activity.js']);
   for (const name of output) {
-    if (!isOutputFile(name) || (/^(?:projects|data)\//u.test(name) && !required.has(name))) throw Error('静态制品含未声明文件：'+name);
+    if (!isOutputFile(name) || (/^(?:projects|contributors|home-assets|data)\//u.test(name) && !required.has(name))) throw Error('静态制品含未声明文件：'+name);
   }
   for (const name of required) {
     if (!found.has(name)) throw Error('静态制品缺少：'+name);
@@ -78,7 +78,7 @@ export function validateArtifact(candidate, base) {
     if (!bodies.has(target) || (anchor && !namedTargets.get(target).has(anchor))) throw Error('搜索目标不存在：'+item.url);
   }
   for (const [name,expected] of expectedData) {
-    if (fs.readFileSync(path.join(dist,name),'utf8') !== expected) throw Error(name+' 的公开数据与本轮不一致。');
+    if (!fs.readFileSync(path.join(dist,name)).equals(Buffer.from(expected))) throw Error(name+' 的公开数据与本轮不一致。');
   }
   return output;
 }

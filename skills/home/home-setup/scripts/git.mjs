@@ -11,9 +11,12 @@ const rules = [
   '/temp/', '/.agents/**/temp/', '/.agents/**/node_modules/', '/.agents/dev/worktree/',
   '/.agents/.skills-*-backups/', '/.agents/.skills-*-install.lock/', '/.agents/home/local.json',
   '/.agents/**/.env', '/.agents/**/.env.*', '/.agents/**/.npmrc', '/.agents/ops/**/env.md',
-  '/.agents/home/website/.cache/', '/.agents/home/website/dist/',
+  '/.agents/home/website/.cache/', '/.agents/home/website/dist/', '/.agents/home/website/contributions/',
   '/.agents/**/*.log', '/.agents/**/*.log.*', '/.agents/**/*.tmp', '/.agents/**/*.lock',
   '/.agents/home/**/*.png', '/.agents/home/**/*.jpg', '/.agents/home/**/*.jpeg',
+  '!/.agents/home/website/site/templates/favicon.png',
+  ...['projects', 'contributors'].flatMap(folder => ['png', 'jpg', 'jpeg'].map(ext =>
+    `!/.agents/home/website/assets/${folder}/**/*.${ext}`)),
   '/.agents/home/**/*.mp4', '/.agents/home/**/*.webm', end,
 ];
 const requiredSkills = ['home-doctor', 'home-history', 'home-integrate', 'home-knowledge', 'home-map', 'home-project-changelog', 'home-route', 'home-setup', 'home-tasks', 'home-workflow'];
@@ -21,11 +24,11 @@ const noTrack = [
   /(?:^|\/)(?:temp|node_modules)(?:\/|$)/u,
   /^\.agents\/(?:dev\/worktree|\.skills-[^/]+-(?:backups|install\.lock))(?:\/|$)/u,
   /^\.agents\/home\/local\.json$/u,
-  /^\.agents\/home\/website\/(?:\.cache|dist)(?:\/|$)/u,
+  /^\.agents\/home\/website\/(?:\.cache|dist|contributions)(?:\/|$)/u,
   /(?:^|\/)\.(?:env(?:\..*)?|npmrc)$/u,
   /^\.agents\/ops\/(?:.*\/)?env\.md$/u,
   /(?:\.log(?:\.[^/]*)?|\.tmp|\.lock)(?:\/|$)/u,
-  /^\.agents\/home\/.*\.(?:png|jpe?g|mp4|webm)$/u,
+  /^\.agents\/home\/(?!website\/(?:site\/templates\/favicon\.png|assets\/(?:projects|contributors)\/.*\.(?:png|jpe?g))$).*\.(?:png|jpe?g|mp4|webm)$/u,
 ];
 
 function inScope(relative) {

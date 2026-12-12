@@ -40,6 +40,7 @@ export async function activate(home, title) {
   const initialized = nodeJson(fileURLToPath(new URL('./init.mjs',import.meta.url)),
     ['--home',root,...(title === undefined ? [] : ['--title',title])],root);
   const website = initialized.website;
+  const templateConflicts = initialized.conflicts.filter(name => name !== 'site.config.json');
   const site = path.join(website,'scripts','site.mjs');
   const sibling = (skill,file) => {
     const entry = path.join(root,'.agents','skills',skill,'scripts',file);
@@ -47,7 +48,7 @@ export async function activate(home, title) {
     return import(pathToFileURL(entry).href);
   };
   let selection = nodeJson(site,['sources'],website);
-  const blocked = [], review = [], checked = [];
+  const blocked = [], review = [], checked = [], contributions = [];
   if (selection.needsGeneration.length) {
     const {migrate} = await sibling('home-project-changelog','migrate.mjs');
     const converted = migrate(root,{apply:true,repoIds:selection.needsGeneration.map(p=>p.id)});
@@ -62,6 +63,7 @@ export async function activate(home, title) {
   if (routed.length) {
     const {readRegistry,readLocalPaths,routeRepo,routeSubmodule} = await sibling('home-route','route.mjs');
     const {freeze,snapshot} = await sibling('home-project-changelog','changelog.mjs');
+    const {collectContributions} = await sibling('home-project-changelog','contributions.mjs');
     const registry = readRegistry(root), localPaths = readLocalPaths(root,registry);
     const byId = new Map(registry.repos.map(repo=>[repo.id,repo]));
     let work;
@@ -72,7 +74,11 @@ export async function activate(home, title) {
           ? routeSubmodule(root,registry,id,{parent,submodulePath},{localPaths,branchOnly:true})
           : routeRepo(root,byId.get(id),{localPaths,branchOnly:true});
         const plan = snapshot(root,freeze(root,route,{collectionAt}));
-        if (plan.status === 'no-changes') { checked.push(id); continue; }
+        if (plan.status === 'no-changes') {
+          contributions.push(collectContributions(root,route));
+          checked.push(id);
+          continue;
+        }
         if (plan.status !== 'ready') throw Error('未知 Git 取证状态 '+plan.status);
         work ??= fs.mkdtempSync(path.join(os.tmpdir(),'home-website-review-'));
         const filename = path.join(work,id+'.snapshot.json');
@@ -81,10 +87,10 @@ export async function activate(home, title) {
       } catch (error) { blocked.push({id,message:error.message}); }
     }
   }
-  if (review.length || blocked.length) return {status:review.length?'needs-analysis':'blocked',website,checked,storedOnly,review,blocked,
+  if (review.length || blocked.length) return {status:review.length?'needs-analysis':'blocked',website,checked,storedOnly,review,blocked,contributions,templateConflicts,
     next:'按 home-project-changelog 的 evidence 与 apply 核对、保存各冻结区间，然后重跑 activate。'};
   ensureBuildDependencies(website);
-  return {...nodeJson(site,['refresh'],website), website, checked, storedOnly, blocked};
+  return {...nodeJson(site,['refresh'],website), website, checked, storedOnly, blocked, contributions, templateConflicts};
 }
 
 function isDirectInvocation() {

@@ -46,6 +46,39 @@
     window.addEventListener('pageshow', updateLabel);
   }
 
+  function initGallery() {
+    const dialog = one('.image-viewer');
+    if (!dialog?.showModal) return;
+    const slides = all('.screenshot');
+    const picture = dialog.querySelector('img');
+    let current = 0;
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      const link = slides[current];
+      picture.src = link.href;
+      picture.alt = link.querySelector('img').alt;
+      one('[data-viewer-position]').textContent = '产品截图 ' + (current + 1) + ' / ' + slides.length;
+    }
+    slides.forEach((link,index)=>{
+      link.setAttribute('aria-haspopup','dialog');
+      link.addEventListener('click',event=>{
+        if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        show(index);
+        dialog.showModal();
+      });
+    });
+    one('[data-prev]')?.addEventListener('click',()=>show(current-1));
+    one('[data-next]')?.addEventListener('click',()=>show(current+1));
+    one('[data-dismiss]').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('keydown',event=>{
+      if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
+        event.preventDefault();
+        show(current + (event.key==='ArrowRight' ? 1 : -1));
+      }
+    });
+  }
+
   function initCatalog() {
     const input = one('#catalog-query');
     if (!input) return;
@@ -273,6 +306,7 @@
       if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
     });
     document.addEventListener('keydown', event => {
+      if (one('.image-viewer[open]')) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         if (dialog.open) dialog.close(); else open(document.activeElement === document.body ? opener : document.activeElement);
@@ -303,6 +337,7 @@
   }
 
   initTheme();
+  initGallery();
   initCatalog();
   initTimeline();
   initSearch();

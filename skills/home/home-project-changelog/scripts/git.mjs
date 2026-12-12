@@ -296,16 +296,21 @@ function nulFields(output) {
 }
 
 export function parseNumstat(output) {
-  const fields = nulFields(output);
+  return sumNumstat(nulFields(output));
+}
+
+function sumNumstat(fields, exclude = () => false) {
   let linesAdded = 0, linesDeleted = 0;
   for (let index = 0; index < fields.length; index += 1) {
     const row = /^(\d+|-)\t(\d+|-)\t([\s\S]*)$/u.exec(fields[index]);
     requireThat(row && (row[1] === '-') === (row[2] === '-'), 'GIT_DIFF', '无法解析文本行统计。');
-    if (!row[3]) {
+    let file = row[3];
+    if (!file) {
       requireThat(fields[index + 1] && fields[index + 2], 'GIT_DIFF', '重命名统计缺少路径。');
+      file = fields[index + 2];
       index += 2;
     }
-    if (row[1] === '-') continue;
+    if (row[1] === '-' || exclude(file)) continue;
     linesAdded += Number(row[1]);
     linesDeleted += Number(row[2]);
     requireThat(Number.isSafeInteger(linesAdded) && Number.isSafeInteger(linesDeleted), 'GIT_DIFF', '文本行统计超出精确整数范围。');
@@ -313,9 +318,56 @@ export function parseNumstat(output) {
   return { linesAdded, linesDeleted };
 }
 
+function localAttributes(git) {
+  const file = value(git, ['rev-parse', '--path-format=absolute', '--git-path', 'info/attributes']);
+  return Boolean(fs.statSync(file, { throwIfNoEntry: false })?.size);
+}
+
+// A rebuild and an incremental sample must apply the same text/binary rules.
+export function compatibleAttributes(git, previous, head) {
+  const sample = previous.rows.find(row => !row.merge);
+  if (!sample) return true;
+  if ((sample.additions === null) !== localAttributes(git)) return false;
+  if (previous.head === head) return true;
+  const changed = diff(git, previous.head, head, ['--name-only', '-z', '--no-renames', '--ignore-submodules=all']);
+  return !nulFields(changed).some(name => name === '.gitattributes' || name.endsWith('/.gitattributes'));
+}
+
+// Each NUL-terminated commit header is followed by zero or more numstat rows.
+// Consume both paths for renames, even when a filename itself looks like an OID.
+export function contributionRows(git, commits, head, { exclude, publishCommits }) {
+  const measurable = !localAttributes(git);
+  const rows = [];
+  for (let offset = 0; offset < commits.length; offset += 128) {
+    const batch = commits.slice(offset, offset + 128);
+    const format = '%H%x00%an%x00%ae%x00%cI%x00%P' + (publishCommits ? '%x00%s' : '');
+    const fields = nulFields(git(['log', '--no-walk=unsorted', '--stdin', '--root', '--no-notes',
+      '--no-show-signature', '--encoding=UTF-8', '--no-use-mailmap', '--no-diff-merges', '--ignore-submodules=all', ...diffOptions,
+      '--format=' + format, '--numstat', '-z'], { attributesAt: head, input: batch.join('\n') + '\n' }).text);
+    let pos = 0;
+    for (const oid of batch) {
+      requireThat(fields[pos++] === oid, 'GIT_GRAPH', '贡献明细与冻结提交集合不符。');
+      const name = fields[pos++], email = fields[pos++], committedAt = fields[pos++], parents = fields[pos++];
+      requireThat(isInstant(committedAt) && (parents === '' || parents?.split(' ').every(isOid)), 'GIT_DATE', '贡献日期或父节点无效。');
+      const merge = parents.includes(' ');
+      const subject = publishCommits ? fields[pos++] : undefined;
+      const start = pos;
+      while (pos < fields.length && !isOid(fields[pos])) {
+        const field = fields[pos++].replace(/^\n/u, '');
+        fields[pos - 1] = field;
+        if (/^(?:\d+|-)\t(?:\d+|-)\t$/u.test(field)) pos += 2;
+      }
+      const { linesAdded } = sumNumstat(fields.slice(start, pos), exclude);
+      rows.push({ oid, name, email, committedAt, merge, additions: merge ? 0 : measurable ? linesAdded : null,
+        ...(publishCommits && { subject }) });
+    }
+    requireThat(pos === fields.length, 'GIT_GRAPH', '贡献明细包含非预期提交。');
+  }
+  return rows;
+}
+
 export function measureLines(git, from, to) {
-  const attributes = value(git, ['rev-parse', '--path-format=absolute', '--git-path', 'info/attributes']);
-  if (fs.statSync(attributes, { throwIfNoEntry: false })?.size) {
+  if (localAttributes(git)) {
     return { linesAdded: null, linesDeleted: null, reason: 'Git info/attributes 会覆盖目标提交的文本属性。' };
   }
   return parseNumstat(diff(git, from, to, ['--numstat', '-z', '--ignore-submodules=all']));

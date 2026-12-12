@@ -2,5 +2,7 @@
   "title": "HomeRepo",
   "base": "/",
   "scope": "all",
+  "headline": "探索我们的项目",
+  "intro": "了解我们正在构建的产品，查看最新变更，认识每一位贡献者。",
   "overrides": {}
 }

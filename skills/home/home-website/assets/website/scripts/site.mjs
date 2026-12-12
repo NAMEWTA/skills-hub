@@ -9,6 +9,7 @@ import { fingerprint, manifest, validateArtifact } from './artifact.mjs';
 import { render } from './render.mjs';
 import { preview } from './preview.mjs';
 import { statistics } from '../site/templates/model.mjs';
+import { projectData } from '../site/templates/metrics.mjs';
 
 const website = fileURLToPath(new URL('../', import.meta.url));
 const cache = path.join(website,'.cache');
@@ -109,18 +110,24 @@ function refresh(force) {
   try {
     restoreDist();
     const snapshot = inputs(website);
-    const {model,warnings,excluded,needsGeneration} = snapshot;
+    const {model,warnings,excluded,needsGeneration,media,pending} = snapshot;
     const before = current();
     guardSources(before,needsGeneration);
     const key = fingerprint(website,model);
     const projectIds = model.projects.map(project=>project.id);
     const stats = statistics(model.projects.flatMap(project=>project.periods));
-    const summary = {base:model.base,projects:projectIds.length,entries:stats.changes,stats,warnings,excluded,needsGeneration,dist};
+    const people = projectData(model.projects);
+    const contributionStats = {
+      contributors:people.ranking.length, commits:people.totals.commits, additions:people.totals.additions,
+      unmapped:pending.length,
+      missing:model.projects.filter(p=>p.activity.coverage === 'missing').map(p=>p.id),
+    };
+    const summary = {contributionStats,base:model.base,projects:projectIds.length,entries:stats.changes,stats,warnings,excluded,needsGeneration,dist};
     if (!force && artifactMatches(key,before)) return {status:'unchanged', ...summary};
     const cli = path.join(website,'node_modules','vitepress','bin','vitepress.js');
     if (!fs.existsSync(cli)) throw Error('网站尚未安装依赖，请在网站目录运行 npm ci，再重试。');
     run = fs.mkdtempSync(path.join(cache,'build-'));
-    const candidate = render(website,run,model);
+    const candidate = render(website,run,model,media,people);
     const result = spawnSync(process.execPath,[cli,'build',candidate.source],{
       cwd:website,env:{...process.env,FORCE_COLOR:'0'},encoding:'utf8',maxBuffer:8*1024*1024,windowsHide:true,
     });
@@ -164,10 +171,17 @@ function recover() {
 const [command = 'refresh', ...args] = process.argv.slice(2);
 try {
   const {values} = parseArgs({args,options:{force:{type:'boolean'},port:{type:'string'},help:{type:'boolean'}}});
-  if (values.help) console.log('用法：node scripts/site.mjs sources | refresh [--force] | preview [--port 4173] | recover');
+  if (values.help) console.log('用法：node scripts/site.mjs sources | identities | audit | refresh [--force] | preview [--port 4173] | recover');
   else if (command === 'sources' && values.port === undefined && !values.force) {
     const {eligible,needsGeneration,excluded} = inputs(website,{checkOnly:true});
     console.log(JSON.stringify({status:'ready',eligible,needsGeneration,excluded},null,2));
+  }
+  else if (['identities','audit'].includes(command) && values.port === undefined && !values.force) {
+    const {pending,model,warnings,needsGeneration} = inputs(website);
+    if (command === 'identities') console.log(JSON.stringify({pending},null,2));
+    else console.log(JSON.stringify({status:'checked',unmapped:pending.length,needsGeneration,warnings,
+      projects:model.projects.map(({id,activity})=>({id,coverage:activity.coverage,commits:activity.commits.length,
+        unavailable:activity.commits.filter(c=>c.additions===null).length}))},null,2));
   }
   else if (command === 'refresh' && values.port === undefined) console.log(JSON.stringify(refresh(values.force),null,2));
   else if (command === 'recover' && values.port === undefined && !values.force) {

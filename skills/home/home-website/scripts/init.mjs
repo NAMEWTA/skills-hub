@@ -59,6 +59,18 @@ const intervalTemplates = new Map([
   ['site/public/home-assets/site.css','2c0fd2446fbf4c3ed5fa32919959acae8ae43297f54c046d450f149d377306fd'],
 ]);
 
+// Pristine v0.1.57 templates not already covered by an earlier digest.
+const portalTemplates = new Map([
+  ['site.config.json','2dc2ee1aaf99bb951b8b9d08be73b39095b4753c8bced28e4727614fb0b8475c'],
+  ['scripts/inputs.mjs','b5f678ef6b475dfb766df45dd21f093f15d80bef54b5ba1d47496ce92f4dec29'],
+  ['scripts/render.mjs','370c333d7b5f6282595ed4e547cd022deff912619b9670fcf0e7068abb5fc4a9'],
+  ['scripts/site.mjs','4b6654378515931d5f07c24788264f74e4a5a8425b1ecfc649cb92f15ae08c46'],
+  ['site/public/home-assets/app.js','98161c05b11afea7cf73e937acd63bb5f7f9f236f9da027b25eb615b853b1125'],
+  ['site/public/home-assets/site.css','ee79f898e6c1696c5aef565aab68974f2676cdb818c11ae887ee3fd648775421'],
+  ['site/templates/layout.mjs','23a41e990cc40b5d3503c161ed025c51d5a37b18ddfae54efbc87463e04aef7d'],
+  ['site/templates/pages.mjs','171a3e322a0956e668d7919375d9e6ba9da69bf5ed732e751bc7f2d71f710f08'],
+]);
+
 const normalized = bytes => bytes.toString('utf8').replace(/\r\n/gu,'\n');
 
 function updatePristine(target, before, expected, mode) {
@@ -113,9 +125,10 @@ function initialize(home, title) {
           const current = info(target);
           if (!current?.isFile()) throw Error('须使用普通文件：'+label);
           const before = fs.readFileSync(target);
-          if (expected.equals(before) || previousTemplates.has(label) && normalized(expected) === normalized(before)) {
+          if (label === 'contributors.json' || expected.equals(before)
+            || !label.endsWith('.png') && normalized(expected) === normalized(before)) {
             existing.push(label);
-          } else if ([previousTemplates, dashboardTemplates, monthlyTemplates, intervalTemplates].map(templates => templates.get(label))
+          } else if ([previousTemplates, dashboardTemplates, monthlyTemplates, intervalTemplates, portalTemplates].map(templates => templates.get(label))
             .concat(comparisonTemplates.get(label) ?? []).includes(createHash('sha256').update(normalized(before)).digest('hex'))) {
             updatePristine(target,before,expected,current.mode);
             updated.push(label);
@@ -127,6 +140,7 @@ function initialize(home, title) {
     }
   }
   copy(source,website);
+  for (const folder of ['assets','assets/projects','assets/contributors']) ensureDirectory(path.join(website,folder));
   return {status:created.length?'initialized':updated.length?'updated':'existing',website,created,updated,existing,conflicts,
     next:['node .agents/home/website/scripts/site.mjs sources','npm --prefix .agents/home/website ci',
       'npm --prefix .agents/home/website run build','npm --prefix .agents/home/website run preview']};

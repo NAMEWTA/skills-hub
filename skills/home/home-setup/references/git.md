@@ -48,3 +48,7 @@ node .agents/skills/home-setup/scripts/restore.mjs --home . --repo project-a --a
 若路径已有其他文件、与另一个登记路径重叠、始于另一个项目内部或经目录链接跳转，报告目标冲突。远端不可访问、授权缺失和本机独有项目逐项报告。其余可恢复项目继续。验证通过且已下载的项目在重跑时复用；新机的 Git/SSH 凭据从本机有效配置取得。记录的历史提交可供需要时另行定位。未推送提交、未提交文件、stash 和旧机 worktree 本身不会随分支名迁移，由原 owner 单独核实和备份。
 
 两个工具输出 JSON。`0` 表示本次检查或操作成功，`1` 表示边界冲突或部分项目无法恢复，`2` 表示用法、环境或读写失败。安装和本地检查不联络远端。只有恢复的 `--apply` 克隆缺失的项目。
+
+## 展示站资料
+
+`.agents/home/website/` 中的 `changelogs/`、`site.config.json`、`contributors.json`、模板与用户选定的 `assets/projects/` 和 `assets/contributors/` 图片可以随私有 Home 保存。身份表可能含作者邮箱，先检查仓库可见范围。自动采集的 `contributions/`、构建缓存、依赖和 `dist/` 由本机生成，默认忽略。仅向静态主机复制经核对的 `dist/`。

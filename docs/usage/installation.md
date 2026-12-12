@@ -131,7 +131,7 @@ CLI 的 `--skill` 使用完整 `zh-` 安装名；交互搜索可输入原名。�
 
 ## 独立 home 领域
 
-选择 `home-website` 同时安装 `home-project-changelog` 和 `home-route`，供站点激活时补采所选仓库的 Git 数据。单独选择 `home-project-changelog` 可以只维护分仓 JSON。首次网站名称默认 HomeRepo，也可直接指定。[网站操作](../../skills/home/home-website/references/website.md)
+选择 `home-website` 同时安装 `home-project-changelog` 和 `home-route`，供站点激活时补采所选仓库的 Git 数据。单独选择 `home-project-changelog` 可以只维护分仓 JSON。首次网站名称默认 HomeRepo，也可直接指定。更新技能后在目标 Home 重新激活网站，检查定制模板、已保存日志和贡献覆盖。[配置项目卡片与账号归并](../../skills/home/home-website/references/contributors.md) · [网站操作](../../skills/home/home-website/references/website.md)
 
 ```sh
 npx @namewta/skills-hub@latest install --domain home --dry-run

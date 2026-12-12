@@ -81,7 +81,7 @@ node <本技能目录>/scripts/registry.mjs name --home . --input names.json
 
 既有网站上已经确定要沿用的显示名也可迁入这份映射。核对刷新结果后，可清理 `site.config.json` 中已被取代的 `displayName`。项目地图单列已命名但无独立登记的项目。
 
-`repos[].aliases` 可保存一个已登记仓库的其他日常称呼。网站展示首选名称，项目网址、日志和派遣均使用稳定 ID。已有网站时运行 `node .agents/home/website/scripts/site.mjs refresh`，让卡片、月度明细和搜索索引一起更新。
+`repos[].aliases` 可保存一个已登记仓库的其他日常称呼。网站展示首选名称，项目网址、日志和派遣均使用稳定 ID。已有网站时运行 `node .agents/home/website/scripts/site.mjs refresh`，让卡片、区间明细、贡献榜和搜索索引一起更新。贡献者身份归并由 `home-website` 的 `contributors.json` 管理，与项目别名分开。
 
 ## 原地接入和可恢复编辑
 

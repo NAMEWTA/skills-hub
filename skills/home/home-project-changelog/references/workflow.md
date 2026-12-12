@@ -10,7 +10,7 @@
 
 ## 批次收尾
 
-本批正式 JSON 已更新或确认此前中断已写入时，核对真实 Home 的 `.agents/home/website/scripts/site.mjs`。已有网站入口就从 Home 根运行一次 `node .agents/home/website/scripts/site.mjs refresh`。只有 `website/changelogs/` 时，独立更新到写入 JSON 即完成。同批也更新登记时合并为一次刷新。只读或原节点无变化时略过。构建失败时保留日志结果，报告网站待刷新并给出重试命令。
+本批正式 JSON 已更新或确认此前中断已写入时，核对真实 Home 的 `.agents/home/website/scripts/site.mjs`。启用了新版网站且项目在展示范围内时，按[贡献明细](tools.md#贡献明细)对已变更节点做一次增量采集。只修订任务文字时可直接复用明细。已有网站入口就从 Home 根运行一次 `node .agents/home/website/scripts/site.mjs refresh`。只有 `website/changelogs/` 时，独立更新到写入 JSON 即完成。同批也更新登记时合并为一次刷新。只读或原节点无变化时略过。采集或构建失败时保留日志结果，分别说明待补数据或待刷新状态并给出重试命令。
 
 ## 调整已有区间
 

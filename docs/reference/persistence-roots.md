@@ -99,7 +99,7 @@ Home 安装只建立导航和本机路径忽略规则。setup 按需写 `repos.j
 
 `home-project-changelog` 在 `.agents/home/website/changelogs/<repo-id>.json` 保存每仓的成功区间、任务、Git 依据、提交月份和游标。数据可以脱离网页独立使用并随 Home 提交。候选与取证原件用 `temp/home/` 或系统临时目录，分仓锁和同目录临时文件按 Home Git 规则排除。升级已有 Home 时用日志技能的迁移命令一次性读取旧 Markdown 和 `state.json`。[分仓 JSON](../../skills/home/home-project-changelog/references/schema.md)
 
-`home-website` 在用户选用后生成 `.agents/home/website/`。包锁、展示配置、静态模板与脚本可随 Home 版本管理。网站的 `node_modules/`、`.cache/`、`dist/` 与刷新锁是本机生成状态，静态主机只取得通过构建检查的 `dist/`。
+`home-website` 在用户选用后生成 `.agents/home/website/`。包锁、展示配置、`contributors.json` 身份映射、`assets/projects/` 和 `assets/contributors/` 中的选定图片、模板与脚本可随私有 Home 版本管理。身份表可含作者邮箱，需核对仓库可见范围。日志技能从成功节点重建 `contributions/<repo-id>.json`。该目录和网站的 `node_modules/`、`.cache/`、`dist/` 与刷新锁是本机状态，静态主机只取得通过构建检查的 `dist/`。
 
 项目内部知识由当地 Agent 读取维护。派遣技能的任务、回执、日志与当前执行状态留在相应协调仓库；它们不因上层是 Home 而改写原有目录或方法。跨 owner 的忘记请求明确范围、分别处理源资料和派生入口，不宣称 Git 历史、备份或宿主私有存储已一并删除。完整规则见 [Home 方法归属](../home/method-ownership.md)。
 

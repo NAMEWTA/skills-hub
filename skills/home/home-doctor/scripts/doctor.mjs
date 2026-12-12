@@ -44,7 +44,7 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
   if (!fs.statSync(homeRoot).isDirectory()) throw new Error('Home 根必须是已有目录。');
   for (const value of [maxFiles, maxBytes, maxDepth]) if (!Number.isSafeInteger(value) || value < 1) throw new Error('检查预算必须是正整数。');
   const domainRoot = path.join(homeRoot, '.agents/home');
-  const findings = [], checked = { markdownFiles: 0, changelogFiles: 0, localLinks: 0, externalPointers: 0, requestedSkills: requiredSkills.length, bytes: 0, directories: 0 };
+  const findings = [], checked = { markdownFiles: 0, changelogFiles: 0, contributionFiles: 0, localLinks: 0, externalPointers: 0, requestedSkills: requiredSkills.length, bytes: 0, directories: 0 };
   let complete = true;
   const add = (severity, code, target, method, message) => findings.push({ severity, code, path: path.relative(homeRoot, target).split(path.sep).join('/'), owner: method, message });
   const readable = (filename, method) => {
@@ -129,6 +129,7 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
   const website = path.join(domainRoot, 'website');
   const websiteDirectory = stat(website);
   const changelogs = path.join(website, 'changelogs');
+  const savedHeads = new Map();
   const legacyLogs = path.join(domainRoot, 'changelogs');
   if (stat(legacyLogs)) {
     add('warning', 'CHANGELOG_MIGRATION_REQUIRED', legacyLogs, changelogMethod,
@@ -184,6 +185,10 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
           seen.add(range.rangeId);
           previous = range.rangeId;
         }
+        const last = project.ranges.at(-1);
+        const start = project.ranges.findLastIndex(r => r.coverage === 'not-backfilled');
+        const count = project.ranges.slice(start + 1).reduce((n, r) => n + r.stats?.rangeCommitCount, 0);
+        savedHeads.set(id, { range: last.rangeId, head: last.to?.commit, count });
         if (registered && !registered.has(id)) {
           add('info', 'CHANGELOG_UNREGISTERED', filename, changelogMethod, '项目当前未登记，日志仍保存在 Home。');
         }
@@ -201,7 +206,7 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
       const filename = path.join(directory, name);
       const relative = path.relative(homeRoot, filename).split(path.sep).join('/');
       if (filename === changelogs || filename === legacyLogs ||
-        directory === website && ['node_modules', 'dist', '.cache', '.refresh.lock'].includes(name)) continue;
+        directory === website && ['node_modules', 'dist', '.cache', '.refresh.lock', 'contributions'].includes(name)) continue;
       const entry = fs.lstatSync(filename);
       const method = owner(relative);
       if (filename === entryFile && navigationText === null) continue;
@@ -230,6 +235,57 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
     }
   };
   if (stat(domainRoot)?.isDirectory()) scan(domainRoot);
+  // Only inspect bounded JSON data. Never load a Home's scripts as part of diagnosis.
+  if (complete && websiteDirectory?.isDirectory()) {
+    const inspect = (filename, method, code, validate) => {
+      const entry = stat(filename);
+      if (!entry) return;
+      if (checked.markdownFiles + checked.changelogFiles + checked.contributionFiles >= maxFiles || checked.bytes + entry.size > maxBytes) {
+        complete = false;
+        add('warning', 'SCAN_LIMIT', filename, method, '贡献资料超出检查预算，可在网站目录运行 node scripts/site.mjs audit。');
+        return;
+      }
+      try {
+        const source = readable(filename, method);
+        if (source === null) return;
+        checked.contributionFiles++;
+        checked.bytes += Buffer.byteLength(source);
+        validate(JSON.parse(source));
+      } catch {
+        add('error', code, filename, method, '贡献资料无法读取、结构异常或重复。请通过网站 audit 检查，保留原件。');
+      }
+    };
+    inspect(path.join(website, 'contributors.json'), 'home-website', 'CONTRIBUTORS_FORMAT', mapping => {
+      const ids = new Set(), rules = new Set();
+      if (!Array.isArray(mapping.contributors)) throw Error('shape');
+      for (const person of mapping.contributors) {
+        if (!person.id || ids.has(person.id) || !person.displayName || !Array.isArray(person.identities) || !person.identities.length) throw Error('person');
+        ids.add(person.id);
+        for (const rule of person.identities) {
+          const key = JSON.stringify([rule.repoId, rule.name, rule.email?.trim().toLowerCase()]);
+          if (!(rule.email || rule.repoId && rule.name) || rules.has(key)) throw Error('rule');
+          rules.add(key);
+        }
+      }
+    });
+    const contributions = path.join(website, 'contributions');
+    const folder = stat(contributions);
+    if (folder && !folder.isDirectory()) add('error', 'CONTRIBUTIONS_PATH', contributions, changelogMethod, '本机贡献明细需要同仓普通目录。');
+    if (folder?.isDirectory()) for (const name of fs.readdirSync(contributions).sort()) {
+      if (!complete) break;
+      if (!name.endsWith('.json')) continue;
+      const filename = path.join(contributions, name);
+      inspect(filename, changelogMethod, 'CONTRIBUTIONS_FORMAT', record => {
+        const { checksum, ...body } = record;
+        if (body.schemaVersion !== 1 || name !== body.repoId + '.json' || !Array.isArray(body.rows)
+          || sha(JSON.stringify(body)) !== 'sha256:' + checksum) throw Error('shape');
+        const expected = savedHeads.get(body.repoId);
+        if (!expected || body.head !== expected.head || body.rangeId !== expected.range || body.rows.length !== expected.count) {
+          add('warning', 'CONTRIBUTIONS_STALE', filename, changelogMethod, '贡献明细与已保存的项目日志不一致，请核对来源并重新采集。');
+        }
+      });
+    }
+  }
   for (const name of requiredSkills) {
     if (!/^[a-z0-9][a-z0-9-]{0,63}$/u.test(name)) throw new Error('所需技能名称无效。');
     const canonical = path.join(homeRoot, '.agents/skills', name);
@@ -261,7 +317,7 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
   return {
     status: findings.some(item => item.severity === 'error') ? 'issues' : findings.some(item => item.severity === 'warning') ? 'attention' : 'clear-within-scope',
     homeRoot, checked, complete, findings,
-    scope: '仅 Home 结构、项目日志 JSON、生成地图来源标记与明确要求的本地技能入口；没有读取项目知识、检验知识语义、核实 Git 身份、验证 CLI 发现或 Agent 就绪。',
+    scope: '仅 Home 结构、项目日志与贡献 JSON、生成地图来源标记与明确要求的本地技能入口；没有读取项目知识、检验知识语义、核实 Git 身份、验证 CLI 发现或 Agent 就绪。',
     next: '登记与地图的完整校验交 home-setup，项目身份交 home-route，项目日志校验或迁移交 home-project-changelog。知识、历史与派遣恢复继续由各 owner 负责。',
   };
 }

@@ -22,7 +22,7 @@ description: 从 Home 向已登记项目派发工作、查询项目内部资料�
 | 查当前背景、长期决定，整理入口、知识或合作风格 | home-knowledge |
 | 查过去事件、会话摘要、当时理由或接续线索 | home-history |
 | 查看或按 Git 提交范围更新已登记项目的变更日志 | home-project-changelog |
-| 初始化、刷新或预览 Home 项目与跨仓日志展示站 | home-website |
+| 配置项目展示、跨仓日志、贡献榜、账号归并和个人热力图，或刷新与预览站点 | home-website |
 | 管理派发消息、回复、占用和状态，查询任务或重建视图 | home-tasks |
 | 确认项目关系、契约 owner 和影响集合 | home-map |
 | 验证多个项目共同工作的版本组合 | home-integrate |

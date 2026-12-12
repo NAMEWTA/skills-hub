@@ -8,12 +8,12 @@
 node .agents/skills/home-website/scripts/activate.mjs --home . --title "项目进展"
 ~~~
 
-`--title` 为新站命名，省略时使用 `HomeRepo`。未改过的 v0.1.49 默认配置升级时采用同一命名规则。用户改过的配置沿用当前标题和其他设置。已有 `website/changelogs/` 时可直接初始化，日志随工程保留。
+`--title` 为新站命名，省略时使用 `HomeRepo`。未改过的 v0.1.49 和 v0.1.57 默认配置升级时采用同一命名规则。用户改过的配置沿用当前标题和其他设置。已有 `website/changelogs/` 时可直接初始化，日志随工程保留。
 
 1. 有指定项目范围时，先在 `.agents/home/website/site.config.json` 设置 `projectIds`。首次需先生成配置时，可运行 `node .agents/skills/home-website/scripts/init.mjs --home . --title "项目进展"`，再编辑配置并激活。
 2. 激活补齐网站模板，并迁移展示范围内可从旧日志恢复且缺少新 JSON 的项目。它核对有仓库登记或子模块关系的项目 checkout 和 Git 节点，为缺失或有增量的项目生成冻结区间。
 3. 回执为 `needs-analysis` 时，读取 `review`。激活 `home-project-changelog`，对每个可核实的 snapshot 调用 `evidence`，按日志方法核对提交和实际改动，整理候选并用 `apply` 保存。独立处理可完成的项目，保留不可路由或无法取证的具体原因。提交标题用来定位改动，任务需要 Git 证据。
-4. 重跑激活。缺少站点依赖时，激活在网站工程目录执行 `npm ci`，随后刷新。以 `built` 或 `unchanged` 回执核对公开项目、条目、统计与排除项。若配置范围仍有缺项，按实际回执报告。
+4. 重跑激活。对同节点的可路由项目，激活按已保存范围补采贡献明细。已有对应数据时复用，明细缺失时从 Git 还原。核对 `contributions` 和 `contributionStats` 中的提交数、缺失项目与待归并数量。缺少站点依赖时，激活在网站工程目录执行 `npm ci`，随后刷新。以 `built` 或 `unchanged` 回执核对公开项目、条目、统计与排除项。若配置范围仍有缺项，按实际回执报告。
 
 已有日志和依赖时，网站工程可独立构建。`node .agents/home/website/scripts/site.mjs sources` 可只读检查 `eligible`、`needsGeneration` 和 `excluded`。`needsGeneration` 只列尚无项目文件的项目。已存在但损坏或无成功区间的文件，由日志技能核对原件。
 
@@ -36,11 +36,15 @@ npm --prefix .agents/home/website run preview
 | 键 | 作用 |
 | --- | --- |
 | `title` | 站点标题 |
+| `headline`、`intro` | 首页标题和项目集合介绍 |
+| `timezone` | 贡献热力图和榜单使用的 IANA 时区，例如 `Asia/Taipei` |
 | `base` | `/` 或部署前缀，例如 `/portfolio/` |
 | `scope` | 固定为 `all`，可省略 |
 | `projectIds` | 可选的稳定 ID 数组，限制展示和补采范围，也可点名仅有日志的项目。省略时检查登记项目和显式关联的子模块。 |
 | `publicGroups` | 允许公开的登记分组名称。省略时无公开分组。 |
 | `overrides` | 按稳定 ID 设置备用显示名 `displayName`、简介 `summary`、公开 HTTPS 地址 `docsUrl` 或 `repoUrl`。可用 `hidden: true` 或 `showChangelog: false` 排除项目。 |
+
+精选卡、版本、详情介绍、产品图片、多账号归并、提交公开选项和新增行排除规则见[项目卡片与贡献者](contributors.md)。新增的 `contributors/`、`contributors/<id>/`、`projects/<id>/commits/` 和 `projects/<id>/contributors/` 也支持部署前缀和离线浏览。
 
 展示名依次取 `repos.json` 顶层的 `projectNames[id]`、站点备用 `displayName`、日志中的 `displayName` 和稳定 ID。修改首选名称由 `home-setup` 负责，然后执行 `site.mjs refresh`。读者可按首选名称或 ID 搜索。其他登记别名只用于 Home 的项目查询。
 
@@ -56,7 +60,9 @@ npm --prefix .agents/home/website run preview
 
 ## 时间线与统计
 
-首页和跨项目页突出记录区间的 Git 提交、新增代码行、删除代码行和任务总量，五类任务单独列出。项目卡片显示仓库累计提交和任务数。仓库累计来自最新已记录 HEAD 的可达历史。
+首页展示项目介绍、精选卡片、最近更新和贡献排行。明细完整时显示累计提交与逐笔新增行，覆盖不全时标明采用区间统计。首页的统计展开区和跨项目页保留区间提交、增删行数和五类任务。卡片上的仓库累计提交来自最新已记录 HEAD 的可达历史。
+
+项目页可在概览、变更日志、提交记录和项目贡献榜之间切换。任务正文可展开关联提交，提交可定位一个或多个关联任务。个人热力图按实际提交日着色。`data/contributors.json` 提供公开榜单与分项目汇总。
 
 跨项目明细按实际采集批次合并同一次运行的各仓日志。每次激活为当次写入的日志区间共用 `collectionAt`，同一天多次采集可按时间区分。旧日志按已保存的截止日归组。相邻执行之间以此前截止时间为起点，首次从可核实的最早起点展示。无增量的检查复用原记录。项目详情使用该仓保存的区间，可展开任务并进入对应原文。
 
@@ -68,11 +74,11 @@ npm --prefix .agents/home/website run preview
 
 编辑 JSON、展示配置、模板，或完成一批登记和日志写入后，从 Home 根运行 `node .agents/home/website/scripts/site.mjs refresh`。刷新使用已保存数据，缺少新登记项目的日志时在回执列出。需要补采时执行[激活](#启用或激活网站)。分别报告各仓保存结果和网站结果。
 
-刷新在网站目录串行运行。候选制品在 `.cache/`，核对页面、链接、索引和公开数据后替换 `dist/`。上一份完整制品保留于 `.cache/previous-dist/`。可用 `refresh --force` 强制重建。刷新只使用 Home 登记、成功日志和站点工程。
+刷新在网站目录串行运行。候选制品在 `.cache/`，核对页面、链接、索引和公开数据后替换 `dist/`。上一份完整制品保留于 `.cache/previous-dist/`。可用 `refresh --force` 强制重建。刷新只使用 Home 登记、成功日志、已有贡献明细、身份配置、公开素材和站点工程。
 
 ## 更新已有模板
 
-初始化或激活时，程序逐个比对本机文件与已识别的发布模板。完整匹配的文件可自动升级。回执用 `updated` 列出自动升级的路径，用 `conflicts` 列出已有修改的文件。需要为有修改的站点脚本或页面合并更新时，在临时 Home 生成一份可比较的模板。下面以 PowerShell 为例。
+初始化或激活时，程序逐个比对本机文件与已识别的发布模板。完整匹配的文件可自动升级。初始化回执用 `updated` 列出自动升级的路径，用 `conflicts` 列出已有修改的文件。激活回执用 `templateConflicts` 提示配置以外的定制文件。已有身份映射、项目日志和用户图片会保留。需要为有修改的站点脚本或页面合并更新时，在临时 Home 生成一份可比较的模板。下面以 PowerShell 为例。
 
 ~~~powershell
 $website = (Resolve-Path .agents/home/website).Path
@@ -93,8 +99,9 @@ git diff --no-index -- "$website/site" "$templateSite/site"
 
 1. 缺依赖时在网站工程运行 `npm ci`。缺 `repos.json` 时核对 Home 根。项目日志 JSON 损坏或丢失时，由 `home-project-changelog` 核对或恢复。
 2. 刷新中断时核对 `.refresh.lock/owner.json` 中的主机和 PID。确认原进程结束后运行 `node .agents/home/website/scripts/site.mjs recover`，再刷新。恢复会在需要时把上一份完整制品放回 `dist/`。
-3. 公开预览发现需隐去的文字时，编辑产生该文字的登记、项目 JSON 或展示设置，再刷新并核对该项及其搜索结果。
+3. 身份重叠时核对 `contributors.json`。明细过期时重新激活，如校验失败则保留原件，核对来源并用 `home-project-changelog` 的 `contributions --rebuild` 重采。`audit` 可检查当前展示范围的输入，不会改动日志。
+4. 公开预览发现需隐去的文字时，编辑产生该文字的登记、项目 JSON 或展示设置，再刷新并核对该项及其搜索结果。
 
 ## 交付静态产物
 
-按部署目标设置 `base` 后重建。将整个 `dist/` 交给支持目录下 `index.html` 和真实 404 的静态主机。部署后匿名访问首页、跨仓时间线、两个项目的深链接、公开 JSON 和未知路由。保留成功部署版本与上一版本的制品供回退。
+按部署目标设置 `base` 后重建。将整个 `dist/` 交给支持目录下 `index.html` 和真实 404 的静态主机。部署后匿名访问首页、跨仓时间线、两个项目的深链接、个人热力图、项目提交、公开 JSON 和未知路由。保留成功部署版本与上一版本的制品供回退。

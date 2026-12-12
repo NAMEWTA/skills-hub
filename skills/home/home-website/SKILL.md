@@ -1,6 +1,6 @@
 ---
 name: home-website
-description: 创建、刷新、预览或部署 Home 的多项目静态展示站。首次启用或显式激活时调用 home-project-changelog 补采展示范围内缺失或有增量的日志，构建后可按采集区间、项目、关键词与类别查看任务、Git 提交和文本行增删。
+description: 创建、刷新、预览或部署 Home 多项目展示站。设计项目卡片和产品介绍，保留按采集区间浏览的变更日志，展示提交、全站与单项目贡献榜。支持合并贡献者账号、按日期查看个人提交热力图。激活时通过 home-project-changelog 补采 Git 日志与贡献明细。
 ---
 
 # Home 项目展示站
@@ -10,6 +10,8 @@ description: 创建、刷新、预览或部署 Home 的多项目静态展示站�
 | 要做的事 | 入口 |
 | --- | --- |
 | 首次启用、显式激活或初始化时选用网站 | 运行 `node .agents/skills/home-website/scripts/activate.mjs --home .`，按回执补采缺失日志和增量，再重跑至成功构建。可用 `--title` 为新站命名。 |
+| 配置项目介绍、封面、头像或贡献统计 | 按[项目卡片与贡献者](references/contributors.md)配置，核实公开范围。 |
+| 归并账号、核对排行或热力图 | 在 Home 根运行 `node .agents/home/website/scripts/site.mjs identities`，按已核实的对应关系更新 `contributors.json`，运行 `audit` 和 `refresh`。 |
 | 已有日志、项目首选名称或展示配置变更 | 在 Home 根运行 `node .agents/home/website/scripts/site.mjs refresh`。 |
 | 浏览已构建的网站 | 双击 `dist/index.html`，或运行 `npm --prefix .agents/home/website run preview` 打开输出的 HTTP 地址。 |
 | 上次构建中断或启动失败 | 按[修复本地刷新](references/website.md#修复本地刷新)核对进程并恢复。 |
@@ -21,4 +23,6 @@ description: 创建、刷新、预览或部署 Home 的多项目静态展示站�
 
 每仓的 `.agents/home/website/changelogs/<repo-id>.json` 保存成功区间、任务与提交统计。编辑该文件的展示文字和补记可直接重建。网站链接提供从源文件导出的[公开 JSON](references/website.md#公开字段与数据来源)。
 
-交付时说明构建状态、制品位置或浏览地址，以及未纳入的项目和具体原因。
+同一提交只计一次。贡献者只比较提交次数与新增行数，按 Git 提交者时间分日。明细、身份规则和待归并清单留在 Home。默认隐藏 Git 消息和提交标识，只发布核对过的 `dist/`。
+
+交付时说明构建状态、制品位置或浏览地址、未纳入的项目、待归并数量和统计覆盖范围。

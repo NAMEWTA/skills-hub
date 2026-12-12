@@ -2,7 +2,7 @@
 
 ## 有界只读检查
 
-从用户实际问题选择范围，读取有关 Home 记录。工具在 `.agents/home/` 检查普通 Markdown 的链接和项目日志 JSON 的结构。数据目录符号链接只报告路径，网站的 `node_modules/`、`dist/`、`.cache/` 和刷新锁跳过。单文件超过 1 MiB 时报告未检查。结构遍历最多读取 2000 个文件、总计 8 MiB，深度 10、目录 1000 个。达到预算时返回 `complete: false` 和具体未覆盖项。
+从用户实际问题选择范围，读取有关 Home 记录。工具在 `.agents/home/` 检查普通 Markdown 的链接、项目日志与贡献 JSON 的结构。数据目录符号链接只报告路径，网站的 `node_modules/`、`dist/`、`.cache/` 和刷新锁跳过。单文件超过 1 MiB 时报告未检查。结构遍历最多读取 2000 个文件、总计 8 MiB，深度 10、目录 1000 个。达到预算时返回 `complete: false` 和具体未覆盖项。
 
 对 Home 外的 Markdown 指针只记录为外部入口，不能用文件存在或摘要替代项目证据。项目路径/身份按 `home-route` 取得，只检查登记范围，不遍历磁盘发现项目。技术事实或当前代码关系由项目当地 Agent 返回。
 
@@ -26,6 +26,8 @@
 | profile/preferences、派遣方式或 team 的配置引用失效 | 核对配置 owner 与实际相对引用 | home-setup |
 | notes、inbox、exclusions 的断链 | 只报路径与影响，不判结论真假 | home-knowledge |
 | history/归档的断链或接续线索缺失 | 只报结构；时间、去重与语义回查交 owner | home-history |
+| 贡献明细异常或过期 | 对已有 `website/contributions/<repo-id>.json` 检查校验值、项目 ID、成功节点和条数。无明细的旧站仍可读取日志 | home-project-changelog |
+| 身份表格式错误或重复 | 核对 `website/contributors.json` 中的 ID、规则和重复项。完整重叠检查、公开范围和统计口径用 `node .agents/home/website/scripts/site.mjs audit`，报告中省略邮箱与作者原名 | home-website |
 | 项目日志文件异常、写入锁或旧目录 | 检查 `website/changelogs/<repo-id>.json` 的文件类型、版本、项目身份和成功区间引用。发现旧 `changelogs/` 时提示由日志技能核对并迁移。日志目录可缺省 | home-project-changelog |
 | relations 证据引用不可达 | 报结构位置；当前关系由项目取得新证据 | home-map |
 | coordination 主题目录引用缺失或待重建的状态视图 | 核对编号文件与原件，不用旧视图推断派遣状态 | home-tasks |

@@ -111,7 +111,7 @@ Home 从 `./.agents/home/context/preferences.md` 跟随相对链接读取派遣�
 
 “整理项目 A 和项目 B 自上次记录以来的变更”会按实际 Git 引用冻结各仓节点，在 `.agents/home/website/changelogs/<repo-id>.json` 追加成功区间。每条任务记录可独立验收的行为、分类和完成依据。这个 JSON 可单独维护、查询和随 Home 同步。[元数据格式](../../skills/home/home-project-changelog/references/schema.md)
 
-“构建项目展示站”会初始化网站、检查展示范围内的数据和新增提交，再从分仓 JSON 构建。初次可指定站名，省略时使用 HomeRepo。受众可以看 Git 提交和代码行增删汇总，按项目和采集区间展开任务。只需调整展示或重绘数据时可以直接刷新。[网站操作](../../skills/home/home-website/references/website.md)
+“构建项目展示站”会初始化网站、检查展示范围内的数据和新增提交，再从分仓 JSON 构建。初次可指定站名，省略时使用 HomeRepo。受众可以从产品卡片进入项目，按项目和采集区间展开任务，在日志和提交之间跳转。只需调整展示或重绘数据时可以直接刷新。[网站操作](../../skills/home/home-website/references/website.md)
 
 ## 项目知识与关系
 
@@ -146,7 +146,9 @@ SOUL 缺省合法，已有 profile/preferences 的角色、语言或运行默认
 
 ## 展示项目与变更
 
-展示站和分仓 JSON 共用 `.agents/home/website/`。首页展示累计统计，项目页和跨仓页按采集区间展示分类统计和可展开的任务。网站只部署 `dist/`，其中的分仓 JSON 可供外部读者下载。[安装、配置与预览](../../skills/home/home-website/references/website.md)
+展示站和分仓 JSON 共用 `.agents/home/website/`。首页展示产品介绍、精选项目、更新与贡献榜。项目页和跨仓页按采集区间展示分类统计和可展开的任务。网站只部署 `dist/`，其中的分仓 JSON 可供外部读者下载。[安装、配置与预览](../../skills/home/home-website/references/website.md)
+
+“将 atlas 的 admin 与 WTA 归为同一人”会按已核实的映射维护 `website/contributors.json`。个人页按真实提交日期绘制热力图，榜单可按项目、公开分组和时间范围筛选。贡献只计提交次数和逐笔新增文本行，日志沿用区间首尾增删。换机后可用已恢复的项目重新激活并补采。[账号归并和统计口径](../../skills/home/home-website/references/contributors.md)
 
 ## 验证与维护
 
