@@ -264,3 +264,9 @@ Windows 创建 Claude 链接遇到 `EPERM` 时，结果将失败的链接标为 
 源码、canonical 本体和受保护持久化路径中的符号链接、设备与管道继续被拒绝；允许的新增链接仅是经过核对的逐技能 Claude 入口。源码和 npm tarball 仍分发完整普通文件，不把目标项目的链接打进包。文件相等判断比较路径和内容，POSIX 还比较执行位；不把空目录、修改时间或其余权限当作包内容。在仓库的 `skills/`、`upstream-skills/`、`licenses/` 及其子目录中安装会被拒绝，避免递归写入自身。
 
 安装器不执行技能脚本、不下载技能运行工具、不连接外部账号。支持 `.agents/skills/` 的 Agent 按自身发现规则读取；Claude 可通过项目 `.claude/skills/` 的技能链接读取相同本体，具体版本的发现与调用需要真实宿主验证。文件系统链接验证和 tarball 消费验证不等于已经完成宿主调用。执行某技能还需具备该任务声明的工具、环境与授权。
+
+## 核对宿主实际发现的技能
+
+在目标项目中核对实际版本与入口。先用安装器 `list` 看可选目录，再查宿主列出的名称及来源。Codex 可查看技能列表，Copilot CLI 可用 `copilot skill list`，Gemini CLI 可用 `gemini skills list --all`。区分当前项目、父目录、个人和内置条目。项目未受信任、技能被停用或兼容链接无法建立时，记录真实缺口。不要为排查擅改用户全局设置。
+
+从旧版升级 `ops-runbook` 后，检查项目的 `.agents/skills/ops-runbook/assets/ops-example-shared-health/SKILL.example.md` 可读，旧的嵌套 `SKILL.md` 已移出安装目录。若仍看到示例，先检查缓存和来源路径，再重载。点名可用、自然请求能选中、实际读取正确资源、效果符合预期分别验证。不同客户端与远程窗口各查一次，不能凭一个客户端的列表推断另一端。

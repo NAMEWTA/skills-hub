@@ -4,9 +4,9 @@
 
 ## 只读与快照
 
-通过 `systemsetup -gettimezone`（可能要求管理员）、`readlink /etc/localtime`、`defaults read -g AppleLanguages`、`defaults read -g AppleLocale` 获取必要字段。当前用户、系统登录窗口与浏览器偏好分开。只备份本轮要改的键；全局 export 可以保留作证据，但回滚不自动整域 import 覆盖用户其他设置。
+通过 `systemsetup -gettimezone`（可能要求管理员）、`readlink /etc/localtime`、`defaults read -g AppleLanguages`、`defaults read -g AppleLocale` 获取必要字段。当前用户、系统登录窗口与浏览器偏好分开。
 
-保存时区和自动时区原状态、原语言列表与输入源。只改当前用户区域时，不写 `/Library/Preferences/.GlobalPreferences.plist`。对系统范围的修改另行确认授权，不能把一次 sudo 授权扩展成所有偏好写入。
+按[地区流程](locale-workflow.md)先比较差异。查询或无变化不写备份。实际变更前仅保存待改的键，如时区和自动时区原状态、原语言列表与输入源，恢复时不整域导入。只改当前用户区域时，不写 `/Library/Preferences/.GlobalPreferences.plist`。系统范围的修改要核实已有授权，不能把一次 sudo 授权扩展成所有偏好写入。
 
 ## 时区
 

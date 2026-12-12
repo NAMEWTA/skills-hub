@@ -46,7 +46,7 @@
 
 动效自动启用。省略 `meta.animation`；使用查看器的 Live／Still 按钮暂停或恢复播放。
 
-根据用户选择或请求/对话确定一种主要编写语言。设置 `meta.locale`；`en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar` 和 `ru` 无需额外设置即可选择随附 Viewer 语言目录。其他语言应提供包含可复用 UI 翻译的 `meta.translations`，或明确说明 Viewer UI 与 `<html lang>` 会固定回退到英语。在本地化周围解释时，保留产品、代码、协议、命令、API 和环境名称的精确写法。双语情况参见[语言一致性](authoring-contract.md#language-consistency)。
+根据用户选择或请求/对话确定一种主要编写语言。设置 `meta.locale`；`en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar`、`ru` 和 `th` 无需额外设置即可选择随附 Viewer 语言目录。其他语言应提供包含可复用 UI 翻译的 `meta.translations`，或明确说明 Viewer UI 与 `<html lang>` 会固定回退到英语。在本地化周围解释时，保留产品、代码、协议、命令、API 和环境名称的精确写法。双语情况参见[语言一致性](authoring-contract.md#language-consistency)。
 
 省略 `meta.visual_preset` 以使用 classic，省略 `meta.subtitle` 以仅显示标题，省略 `meta.legend` 以使用真实的自动图例，普通系统概览省略 `meta.engineering_profile`。显式样式和副标题需要用户请求。图例或部署归属应遵循[图例](authoring-contract.md#legend-contract)或[工程配置](authoring-contract.md#engineering-profile-default)契约。节点指代真实产品时，品牌是可选且显式的；[品牌标识](brand-marks.md)给出该分支的查找与抓取规则。绝不让徽标替代语义类型、标签或关系事实。将必填 `meta.output` 设为工作目录内可移植的 POSIX 相对 `.html` 路径；原生路径例外见[输出路径契约](delivery-contract.md#output-path-contracts)。
 
@@ -58,7 +58,7 @@
 
 新的 Sequence 省略 `meta.viewBox` 和 `meta.column_fit`：自动高度适配时间线（没有 760px 下限）；标签能放下时，2–3 个短标签参与者紧凑排列在低于 920px 的宽度内；拥挤标签仍会推动画布扩大，直到可读宽度上限；保留作者指定的 `meta.viewBox`。需要历史固定坐标时，显式设置 `meta.column_fit: "fixed"`；宽 viewBox 留有未使用的横向空间，或有意义的标签需要更宽空间时，使用 `spread`。将参与者内部动作描述在周围真实跨参与者消息的 note 中，保留其含义与顺序；Sequence 不支持自消息循环。新的摆放在放下一条消息前，先为该 note 预留纵向空间：28px 是无 note 消息的基础间距，不是 note 预算。note 向消息下方扩展；在下一条共享这块空间的消息之前，一行渲染文字至少留 44px，两行留 55px，三行留 66px（例如 y=200 的三行 note，下一条消息必须位于 y=266 或更后）。换行取决于最终泳道宽度，因此更长 note 要留更多空间，保留每条 note 的含义，不以删除解决问题。这些间距不保证避开分段标题、其他 note 或 activation。用户提供的固定 y 值保持权威；agent 创作新稿时，根据需要一起调整后续消息、分段边界与 activation 边界，保留顺序与含义，并在这些约束内用 `sequence/note-overlap` 证据修复。
 
-新的 Dataflow 从 2 到 5 个 stage、row 为 0 到 4 的网格开始，并遵循规范的[Dataflow 画布与展示默认值](authoring-contract.md#dataflow)。相邻 stage 中心相距 215px，默认节点宽 112px，因此两者间约有 100px；将 flow 标签控制在约 17 个文本单位以内，CJK 算两个，更多细节移入卡片；只有给定几何或实测约束需要时才添加尺寸或路由控制。
+新建 Dataflow 时，将每个节点分配到 2 到 5 个 stage 中的一个。省略 `row` 可自动放置，需要特定顺序时固定行号（0–4）。遵循[Dataflow 画布与展示默认值](authoring-contract.md#dataflow)。相邻 stage 中心相距 215px，默认节点宽 112px，因此两者间约有 100px；将 flow 标签控制在约 17 个文本单位以内，CJK 算两个，更多细节移入卡片；只有给定几何或实测约束需要时才添加尺寸或路由控制。
 
 对于 Dataflow 血缘，从每个请求的输出向后追踪到其生产者实际消费的值。某个转换如果组合原始载荷和派生配置，就要分别接收带标签的输入；每个上游节点只能传递它实际输出的值。对有证据支持的存储端点使用 `database`，并标明文件或存储名称。计算得到的内存结果，通过生成它的 `backend` 操作来表达，并在 label 或 sublabel 中注明结果字段。
 

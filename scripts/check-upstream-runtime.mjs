@@ -3,8 +3,47 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createInstaller, repositoryRoot, isMain } from '../install.mjs';
+
+// Let the real checker finish, then change an existing target without replacing
+// its inode or changing its size. Only the isolated deliver process loads this hook.
+function checkDeliveryConflict(cli, target, env, candidate) {
+  const hook = path.join(target, 'edit-after-check.mjs');
+  fs.writeFileSync(hook, `
+    import child from 'node:child_process';
+    import fs from 'node:fs';
+    import { syncBuiltinESMExports } from 'node:module';
+    const spawn = child.spawnSync;
+    child.spawnSync = (binary, args, options) => {
+      const result = spawn(binary, args, options);
+      if (args[0]?.endsWith('check-render-output.mjs') && result.status === 0) {
+        fs.writeFileSync(process.env.EDIT_TARGET, 'new');
+      }
+      return result;
+    };
+    syncBuiltinESMExports();
+  `);
+  for (const filename of ['out.html', 'out.delivery.json']) {
+    const cwd = fs.mkdtempSync(path.join(target, 'conflict-'));
+    const input = { ...candidate, meta: { ...candidate.meta, output: 'out.html' } };
+    fs.writeFileSync(path.join(cwd, 'input.json'), JSON.stringify(input));
+    fs.writeFileSync(path.join(cwd, filename), 'old');
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, cli,
+      'deliver', 'architecture', 'input.json', 'out.html', '--json'], {
+      cwd, encoding: 'utf8', windowsHide: true, env: { ...env, EDIT_TARGET: filename },
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    const failure = JSON.parse(result.stdout);
+    assert.equal(failure.ok, false);
+    assert.equal(failure.diagnostics[0].code, 'output/target-changed');
+    assert.equal(failure.diagnostics[0].evidence.targetState.code, 'previous-delivery-target-content-changed');
+    assert.equal(fs.readFileSync(path.join(cwd, filename), 'utf8'), 'new');
+    if (filename !== 'out.html') assert.equal(fs.existsSync(path.join(cwd, 'out.html')), false);
+  }
+}
 
 function checkCodeAnalysis(run, target, installed) {
   const repo = path.join(target, 'repo');
@@ -116,6 +155,8 @@ export function checkUpstreamRuntime(root = repositoryRoot) {
       throw new Error(`Archify finalize 未返回成功的真实交付：${JSON.stringify(receipt)}`);
     }
     console.log('已安装 zh-archify：doctor、validate、deliver、strict check、真实 browser-check 通过。');
+    checkDeliveryConflict(cli, target, env, candidate);
+    console.log('已安装 zh-archify 的交付命令保留了对 HTML 和来源文件的等长并发编辑。');
     checkCodeAnalysis(run, target, installed);
     console.log('已安装 zh-archify：本地 Code Analysis、SARIF 导入、固定提交比较、架构漂移和 PR 图包构建通过。');
     return receipt;

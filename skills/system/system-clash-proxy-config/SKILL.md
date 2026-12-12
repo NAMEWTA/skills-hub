@@ -1,6 +1,6 @@
 ---
 name: system-clash-proxy-config
-description: 配置 Clash Party、Mihomo Party 或 Clash Verge Rev 的指定订阅覆写，整理或删除节点、继承具体直连白名单。按需在 Windows、macOS、Linux 建立 TUN 公网防直连、代理 DNS 和停机保护，排查应用出口差异，或一次性调整宿主时区、语言及定位权限。
+description: 配置 Clash Party、Mihomo Party 或 Clash Verge Rev 的指定订阅覆写，整理或删除节点、继承具体直连白名单。按需在 Windows、macOS、Linux 建立 TUN 公网防直连、代理 DNS 和停机保护，排查应用出口差异，只读查询当前时区，或一次性调整宿主时区、语言及定位权限。
 ---
 
 # Clash 订阅与整机出口配置

@@ -14,11 +14,19 @@ test('重复方法改名或仅修改链接仍被拒绝', t => {
   assert.equal(duplicateResourceIssues([{ domain: 'dev', source }]).length, 1);
 });
 
+test('每个自有包只暴露一个可由宿主递归发现的技能入口', () => {
+  for (const { domain, source } of catalog()) {
+    if (domain === 'upstream-skills') continue;
+    const entries = fs.readdirSync(source, { recursive: true })
+      .filter(file => path.basename(file).toLowerCase() === 'skill.md');
+    assert.deepEqual(entries, ['SKILL.md'], source);
+  }
+});
+
 test('整个开发领域没有重复方法和内嵌执行包', () => {
   assert.deepEqual(duplicateResourceIssues(catalog()), []);
   const root = path.join(repositoryRoot, 'skills/dev');
   const paths = fs.readdirSync(root, { recursive: true }).filter(p => fs.statSync(path.join(root, p)).isFile());
-  assert.ok(paths.filter(p => p.endsWith('SKILL.md')).every(p => p.split(path.sep).length === 2));
   assert.equal(fs.existsSync(path.join(root, 'dev-help/references/workflow')), false);
   for (const [name, owner] of Object.entries({
     'tdd-method.md': 'dev-tdd', 'bug-repair.md': 'dev-debug',

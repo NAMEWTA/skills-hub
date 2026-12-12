@@ -48,7 +48,7 @@ metadata:
 
 1. 根据问题选择 `architecture`、`workflow`、`sequence`、`dataflow`、`lifecycle`、`erd`、`class`、`tree`、`timeline` 或 `waterfall`。
 2. 直接使用类型路由表中的精确 schema 和示例路径，不要列出它们所在目录。将[编写默认规则](references/authoring-defaults.md)和该模式示例作为有界批次阅读，与项目文档和完整 schema 分开，避免任何一部分被截断；写作前补读缺失章节。新建 Architecture 时使用 `"layout": {"mode": "auto"}`，把组件位置交给渲染器。组件和关系字段取自匹配的 showcase 示例。保留用户提供的布局。除 Architecture 外，每种模式还需阅读该模式及 common schema。选择任何新字段、枚举或受约束文本前，先阅读相关 schema 定义，尤其是边界类型。示例用于学习结构，不代表事实。使用全新的 ID、措辞和布局。直接编写候选，不要先运行 help、doctor、起始样例校验，不要制作临时图或列出输出路径。只有明确要求某个品牌标志时才查询 brands；若用户提供了未知标志的 URL，阅读[品牌标志](references/brand-marks.md)。
-3. 覆盖用户要求的范围，并在真实代码库场景下取得[源码证据](references/repository-authoring.md)后，直接写出完整候选，不要先用文字规划坐标。在坐标之前，先根据编写默认规则选择 Architecture 的抽象层次和连通布局：展示主要用户路径和必要分支，保留控制角色与会改变行为的条件，并为实际关系标签留足空间。节点、关系、来源、视图、卡片或边界的数量都不是目标或上限。先使用自动路由；只有必要分支、返回路径、用户给定几何约束或测量后修复需要时，才添加显式路由。除非用户要求密集的 `standard`，否则把 `meta.quality_profile` 设为 `"showcase"`。对于自动画布、自动放置和自动路由的网格 ERD，省略 `layout.entityW` 和实体 `width`，让宽度适应字段。如果使用固定 view box、固定表或手动路由，则为宽表显式指定尺寸。ERD 采用表格优先布局：在 `entities[].attributes` 中展示每个物理列，保留 SQL 类型和来源注释，说明每列承担的所有键角色（`key` 可接受单个角色或列表，因此连接列是 `["pk", "fk"]`，每个 `fk` 列还需 `references`，如 `"orders.id"`），绝不以把列移到卡片中代替表格。放置前按功能域分类表，为每个域设置简短的 `tag`，把域内成员放成一个实心网格矩形——单行、单列或填满的矩形块，不能是 L 形或对角线。有标签的表始终需要 `row`/`col`，因为绝对坐标没有网格单元；如果一个域的表不能填满一个矩形，就无法绘制域带：渲染器会报告 `erd/domain-not-drawn`，而不是发布无法标明域名的图。多域 schema 最适合每列一个域——每个 `tag` 为一段纵向排列——因为阅读器会把宽画布放大到阅读区域宽度，却会缩小高画布以让整页适配，因此宽布局更能在笔记本视口内保持完整清晰。以 schema 为先、超过约 8 张表或 50 个字段的 ERD 本身就是密集地图：第一次完整字段版本应使用 `standard`，只有布局仍清晰可读时才升级。
+3. 覆盖用户要求的范围，并在真实代码库场景下取得[源码证据](references/repository-authoring.md)后，直接写出完整候选，不要先用文字规划坐标。在坐标之前，先根据编写默认规则选择 Architecture 的抽象层次和连通布局：展示主要用户路径和必要分支，保留控制角色与会改变行为的条件，并为实际关系标签留足空间。节点、关系、来源、视图、卡片或边界的数量都不是目标或上限。先使用自动路由；只有必要分支、返回路径、用户给定几何约束或测量后修复需要时，才添加显式路由。除非用户要求密集的 `standard`，否则把 `meta.quality_profile` 设为 `"showcase"`。对于自动画布、自动放置和自动路由的网格 ERD，省略 `layout.entityW` 和实体 `width`，让宽度适应字段。如果使用固定 view box、固定表或手动路由，则为宽表显式指定尺寸。ERD 采用表格优先布局：在 `entities[].attributes` 中展示每个物理列，保留 SQL 类型和来源注释，说明每列承担的所有键角色（`key` 可接受单个角色或列表，因此连接列是 `["pk", "fk"]`，每个 `fk` 列还需 `references`，如 `"orders.id"`），绝不以把列移到卡片中代替表格。放置前按功能域分类表，为每个域设置简短的 `tag`，把域内成员放成一个实心网格矩形——单行、单列或填满的矩形块，不能是 L 形或对角线。有标签的表始终需要 `row`/`col`，因为绝对坐标没有网格单元；如果一个域的表不能填满一个矩形，就无法绘制域带：渲染器会报告 `erd/domain-not-drawn`，而不是发布无法标明域名的图。多域 schema 可尝试每列放一个域。使用自动画布的高 ERD 可以纵向滚动，让字段保持清晰。以 schema 为先、超过约 8 张表或 50 个字段的 ERD 本身就是密集地图：第一次完整字段版本应使用 `standard`，只有布局仍清晰可读时才升级。
 4. 完整的第一版候选写好后，直接运行 `finalize`。其第一道门禁是 showcase 校验；成功的初稿不需要单独预校验。命令运行期间保持候选不变：
 
    ```bash
@@ -65,7 +65,9 @@ metadata:
 
 ## 更新感知
 
-`finalize` 和单独运行的 `deliver` 都在回执中包含 `update`。不要为同一次交付再单独检查。若 `update.noticeRequired` 为 true，阅读 `references/update-awareness.md`，并在最终回复里保留一条简短的更新提示，即使质量门禁失败也一样。一个任务包含多个图表时，只在最终回复中提示一次。只有用户明确要求时，才能暂缓或忽略提醒；绝不自行安装或更新。
+`finalize` 和单独运行的 `deliver` 都在回执中包含 `update`。不要为同一次交付再单独检查。若 `update.noticeRequired` 为 true，阅读[更新感知](references/update-awareness.md)，并在最终回复里保留一条简短的更新提示，即使质量门禁失败也一样。一个任务包含多个图表时，只在最终回复中提示一次。只有用户明确要求时，才能暂缓或忽略提醒；绝不自行安装或更新。
+
+回执中的可用版本指 Archify 上游。用户明确要求更新中文包时，在目标项目根目录运行 `npx @namewta/skills-hub@latest install --skill zh-archify`，再以安装目录中 `skill-release.json` 的版本为准。
 
 首个候选文件之前，使用创作参考和相关仓库源码，而不是 Archify 的实现或测试。针对性修复后，诊断仍无法指导行动时，才检查 Archify 实现。
 
@@ -130,7 +132,9 @@ metadata:
 
 ## Code Analysis（本地仓库架构）
 
-调查仓库时，运行 `node bin/archify.mjs code-analysis prepare <repo-root> --out <analysis-dir> [--locale zh-CN|en] [--language ts|py|java|go|rust]`。中文对话使用 `--locale zh-CN`。命令生成 `analysis/repo.analysis.html`，其中含有基于源码的工作台、交互式 Atlas 和捕获的 AI 任务，然后退出。不需要架构 JSON，也不需要编写图。普通画图请求以 `finalize` 交付结束；用户请求调查时才运行分析。仅当已有相关图，或用户也希望把作者编写的架构边界与代码证据对齐时，才添加 `--ir <architecture.json>`。这样会保留现有架构/Atlas 视图和经过检查的源码映射。阅读 [Code Analysis 入口与调查](modules/code-analysis/docs/USAGE.md#agent-entry-and-investigation)，了解适配器前提、无头检查、交互式重新分析和覆盖限制。交付分析 HTML 时附一两个限定范围的观察与其任务复制控件，或继续在当前对话调查。用户不需要先有维护目标，也无需了解 CLI。分析描述工作树，包括未提交源码；作者编写的提交证据应单独保留。编辑前核实源码，实施限定范围的改进或解释为何保留现有结构，然后重新运行分析及项目测试。报告实测准备时间和工具缺口；失败时保留单独交付的图；不要声称静态发现或未发现问题就证明了运行时故障或修复有效。
+C 和 C++ 分析需要已有的 `compile_commands.json`、Python 的 clang 绑定，以及版本匹配的 libclang。详见 [C/C++ 范围与工具](modules/code-analysis/docs/C_CPP.md)。可选的 [C6 重复检测](modules/code-analysis/docs/USAGE.md#duplicate-code-c6-optional) 使用 jscpd 5.4.3，仅适用于 `ts`、`py`、`java`、`go` 和 `rust` 适配器。
+
+调查仓库时，运行 `node bin/archify.mjs code-analysis prepare <repo-root> --out <analysis-dir> [--locale zh-CN|en] [--language ts|py|java|go|rust|c|cpp]`。中文对话使用 `--locale zh-CN`。命令生成 `analysis/repo.analysis.html`，其中含有基于源码的工作台、交互式 Atlas 和捕获的 AI 任务，然后退出。不需要架构 JSON，也不需要编写图。普通画图请求以 `finalize` 交付结束；用户请求调查时才运行分析。仅当已有相关图，或用户也希望把作者编写的架构边界与代码证据对齐时，才添加 `--ir <architecture.json>`。这样会保留现有架构/Atlas 视图和经过检查的源码映射。阅读 [Code Analysis 入口与调查](modules/code-analysis/docs/USAGE.md#agent-entry-and-investigation)，了解适配器前提、无头检查、交互式重新分析和覆盖限制。交付分析 HTML 时附一两个限定范围的观察与其任务复制控件，或继续在当前对话调查。用户不需要先有维护目标，也无需了解 CLI。分析描述工作树，包括未提交源码；作者编写的提交证据应单独保留。编辑前核实源码，实施限定范围的改进或解释为何保留现有结构，然后重新运行分析及项目测试。报告实测准备时间和工具缺口；失败时保留单独交付的图；不要声称静态发现或未发现问题就证明了运行时故障或修复有效。
 
 <a id="optional-viewer-capabilities"></a>
 
@@ -138,7 +142,7 @@ metadata:
 
 Architecture、Workflow、Sequence、Dataflow 和 Lifecycle 节点可携带可选的纯文本 `explanation`（1–1200 字符）。聚焦后的 Semantic Passport 提供 Explain；这段说明不进入规范 SVG 和视觉导出。现有标签、副标签和来源已经足够时，省略此字段。
 
-每个渲染图表默认启用实时动效；省略 `meta.animation`。查看器的 Live／Still 按钮控制播放。
+省略 `meta.animation`。查看器的 Live/Still 按钮控制播放。读者没有保存偏好时，查看器从 Still 开始。
 
 <a id="cross-diagram-navigation-overview--module--detail-across-html-artifacts"></a>
 

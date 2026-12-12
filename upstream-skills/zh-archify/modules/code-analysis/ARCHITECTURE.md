@@ -61,7 +61,7 @@ Java `java-static-lexical-v1` 收集方法调用，并将目标限制为同文�
 
 ## JS/TS 调用事实
 
-当前 `js-ts-lexical-v5` 在已捕获、模块无环的值路径上增加稳定的显式 ESM 转发，每条转发语句保留在 `calls[].via` 中；实现体与重载签名分开。范围及未知项见[技术指南](docs/TECH-GUIDE.md#explicit-esm-call-forwarding)。下列 v1/v2 约定描述历史捕获，读取时不重新绑定。
+当前 `js-ts-lexical-v5` 在已捕获、模块无环的值路径上增加稳定的显式 ESM 转发，每条转发语句保留在 `calls[].via` 中；实现体与重载签名分开。范围及未知项见[技术指南](docs/TECH-GUIDE.md#bounded-esm-and-commonjs-call-targets)。下列 v1/v2 约定描述历史捕获，读取时不重新绑定。
 
 JS/TS 适配器记录语法有效、非声明文件中的 `CallExpression` 调用点。`callModel: "js-ts-lexical-v2"` 显式标识此覆盖；没有可识别模型的空数组不能证明已收集调用。适配器 revision 标识提取变更，不是能力开关。Python 与 Java 不输出此调用模型。
 

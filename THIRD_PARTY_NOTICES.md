@@ -27,10 +27,12 @@
 
 #### 双宿主审查、复验与交付方法
 
-- `dev-review` 采用 DeepSeek 的 [审查模型视角](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/.agents/skills/dsh-code-review/SKILL.md)及[推送前的双端产物核对](https://github.com/deepseek-ai/deepseek-harness/blob/841f76d3c51966375ebed9b25512ebce4ac02079/.agents/skills/dsh-pre-push-checks/SKILL.md)。在产品已承诺一致的范围内对照实际产物，核对理由和失效例外。DeepSeek 项目专用预设、包名和命令留在材料。[MIT](licenses/deepseek-harness-MIT.txt)
+- `dev-review` 采用 DeepSeek 的[审查方法](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/.agents/skills/dsh-code-review/SKILL.md)、[公开内容检查](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/.agents/skills/dsh-public-content-check/SKILL.md)及[预设对照](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/.agents/skills/dsh-pre-push-checks/SKILL.md)。`dev-pr` 采用公开影响和测试披露，`dev-debug` 与 `dev-verify` 分别采用错误例外核对与日期用例方法。项目命令、专用配置及例外标记只在适用时使用。[MIT](licenses/deepseek-harness-MIT.txt)
+- `dev-guardrails` 与 `dev-review` 分别整合 pstack 的[指令精简](https://github.com/cursor/plugins/blob/04a5bf5f4f06732e9802b35828ba074a2c94676c/harness/pstack/claude-code/skills/no-prose/SKILL.md)和[评测](https://github.com/cursor/plugins/blob/04a5bf5f4f06732e9802b35828ba074a2c94676c/harness/pstack/claude-code/skills/poteto-mode/playbooks/eval.md)。保留分组、消融与反例，按授权和实际工具选择执行与裁判，不绑定模型。[MIT](licenses/pstack-MIT.txt)
+- 采用 Matt Pocock [26fa27a 的工程方法](https://github.com/mattpocock/skills/tree/26fa27ad68141638ee4bc87a99b37dbca79a13da/skills/engineering)与[生产力方法](https://github.com/mattpocock/skills/tree/26fa27ad68141638ee4bc87a99b37dbca79a13da/skills/productivity)。在本项目的规格、工单、提交与授权范围内整合工作区两轴审查、领域建模、交接、原型、测试替身及草稿复核。领域用语参见 Martin Fowler 的[限界上下文](https://martinfowler.com/bliki/BoundedContext.html)。[MIT](licenses/mattpocock-skills-MIT.txt)
 - `dev-writing` 采用 Matt Pocock 的[实验性库文档站方法](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/in-progress/perfect-docs)。保留学习图、每种入口的快速入门、手工文风审查及五项检查；生成参考核对实际签名和人工说明，URL 稳定期及是否接入 CI 依目标项目约定。[MIT](licenses/mattpocock-skills-MIT.txt)
 - `dev-plan` 采用 Matt 的[父项标题与引用](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/to-tickets/SKILL.md)。`dev-issue` 采用[父项内可认领项查询](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md)的范围、次序、筛选和后备读法，单独处理缺失依赖和写入授权。`dev-build` 采用[固定实现提交并追加修正](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/implement/SKILL.md)，以已有授权和项目流程为准，同时支持只审工作区的请求。[MIT](licenses/mattpocock-skills-MIT.txt)
-- 对照 Matt 新增的 [ADR 替代方法](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/domain-modeling/ADR-FORMAT.md)。`dev-archive` 沿用显式后继关系，保留可引用的旧记录，让读者在当前资料中查看当时的理由、适用范围及替换背景。因此本次保留既有 ADR 运行采用依据。[MIT](licenses/mattpocock-skills-MIT.txt)
+- `dev-archive` 核对 Matt 的[ADR 替代方法](https://github.com/mattpocock/skills/blob/26fa27ad68141638ee4bc87a99b37dbca79a13da/skills/engineering/domain-modeling/ADR-FORMAT.md)，对部分替代及无 Git 环境保留可引用的旧理由、例外和后继关系。[MIT](licenses/mattpocock-skills-MIT.txt)
 - `dev-verify` 参考固定版 Archify 的[验证上下文](https://github.com/tt-a1i/archify/blob/3dccf81688933b5a019b2487c806ccf2c54e840b/archify/modules/code-analysis/lib/verification-context.mjs)与[复查实现](https://github.com/tt-a1i/archify/blob/3dccf81688933b5a019b2487c806ccf2c54e840b/archify/modules/code-analysis/lib/verification.mjs)，将原任务归属、配置、基线和观察结论纳入通用复验。`dev-pr` 按已固定的 PR base/head 引用该证据。Archify 的独立中文包继续使用原有运行映射及许可条款。[Archify 许可](#archify)
 - `dev-ui-design` 的可见焦点方法参考 Google 的[非模态浮层](https://github.com/GoogleChrome/modern-web-guidance/blob/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/modern-web-guidance/guides/ui-components/dialog.md)与[初始滚动目标](https://github.com/GoogleChrome/modern-web-guidance/blob/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/modern-web-guidance/guides/ui-behaviors/scroll-target-on-load.md)。实际按键、焦点与可见位置的取证沿用 `dev-verify`。两份源指南仍按独立中文包逐文件映射。[CC-BY 4.0](licenses/modern-web-guidance/CC-BY-4.0.txt)
 - `dev-statechart` 将 pstack 固定提交 [`2c2c4f1991c216e7e861971c072ce52c1fb5a8e0`](https://github.com/cursor/plugins/tree/2c2c4f1991c216e7e861971c072ce52c1fb5a8e0/harness/pstack/claude-code/skills/statechart) 的 Lean 事实处理、审计和两种图移植到现有 Node.js 命令，保留 TLC 模式。本地由 Lean/Lake 版本核验、隔离执行和已校验的外部 `Extract.lean` 提供真实事实；提取组件的固定来源和摘要见[运行说明](skills/dev/dev-statechart/references/runtime.md#lean-工具)。固定测试数据留在材料，用于捕获回放。实跑与捕获回放分别记录。[MIT](licenses/pstack-MIT.txt)
@@ -60,10 +62,10 @@
 
 | 中文运行包 | 运行包采用的固定来源 | 当前材料及逐文件对应 |
 | --- | --- | --- |
-| `zh-archify` | [tt-a1i/archify 3.3.4，3dccf81 的 archify/](https://github.com/tt-a1i/archify/tree/3dccf81688933b5a019b2487c806ccf2c54e840b/archify) | [Archify 清单](materials/archify/manifest.tsv) |
-| `zh-modern-web-guidance` | [GoogleChrome/modern-web-guidance，9eb7c28 的 skills/modern-web-guidance/](https://github.com/GoogleChrome/modern-web-guidance/tree/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/modern-web-guidance) | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
-| `zh-chrome-extensions` | [同版 skills/chrome-extensions/](https://github.com/GoogleChrome/modern-web-guidance/tree/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/chrome-extensions)，24 份来源文件沿用上一版对象 | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
-| `zh-dashboard-design` | [abdiraimov-otabek/dashboard-design-skill，57f9668 的 skills/dashboard-design/](https://github.com/abdiraimov-otabek/dashboard-design-skill/tree/57f96688862668b482f647fa1e370efb5d3ddd31/skills/dashboard-design) | [仪表盘技能清单](materials/dashboard-design-skill/manifest.tsv) |
+| `zh-archify` | [tt-a1i/archify 3.3.5，0533457 的 archify/](https://github.com/tt-a1i/archify/tree/0533457447cf40c351ac2a1744ab642053b88a01/archify) | [Archify 清单](materials/archify/manifest.tsv) |
+| `zh-modern-web-guidance` | [GoogleChrome/modern-web-guidance，583b65a 的 skills/modern-web-guidance/](https://github.com/GoogleChrome/modern-web-guidance/tree/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance) | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
+| `zh-chrome-extensions` | [同版 skills/chrome-extensions/](https://github.com/GoogleChrome/modern-web-guidance/tree/583b65a74d801452949eee62242c1e432b804b1e/skills/chrome-extensions)，24 份文件沿用上一版对象 | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
+| `zh-dashboard-design` | [abdiraimov-otabek/dashboard-design-skill，16253ae 的 skills/dashboard-design/](https://github.com/abdiraimov-otabek/dashboard-design-skill/tree/16253ae8fdb9a04c397baa3f58afc1de90b82d06/skills/dashboard-design) | [仪表盘技能清单](materials/dashboard-design-skill/manifest.tsv) |
 
 上述中文化与名称调整是本项目的修改，原作者和相关组织未因此为译文提供背书。项目补充的来源与修改说明集中在本文，技能目录不额外添加 `UPSTREAM.md` 或翻译声明段落。材料先于运行包更新时，`zh_path` 指向当期中文对照，`runtime_paths` 指向已采用的运行文件。核对运行依据时使用表中固定来源和清单的 `runtime_reviewed_blob`，另查路径迁移。
 
@@ -83,7 +85,7 @@
 
 3.3.2 新增 Code Analysis 与 Story 资源。法律原文保留在材料及运行包中，集中副本随 npm 包分发。
 
-| 随 3.3.4 分发的组件 | 原始声明 |
+| 随 3.3.5 分发的组件 | 原始声明 |
 | --- | --- |
 | Code Analysis 模块 | [MIT](licenses/archify/modules/code-analysis/LICENSE)、[NOTICE](licenses/archify/modules/code-analysis/NOTICE) |
 | Python 分析来源 Pyright | [MIT](licenses/archify/modules/code-analysis/extract/py/upstream/LICENSE.txt) |
@@ -93,9 +95,11 @@
 | Vue 回归摘录 | [vue-2532.LICENSE](licenses/archify/modules/code-analysis/test/fixtures/vue-2532.LICENSE) |
 | Story HTML 解析器 | [parse5 MIT](licenses/archify/story/vendor/parse5-LICENSE.txt)、[entities BSD-2-Clause](licenses/archify/story/vendor/entities-LICENSE.txt) |
 
-SARIF schema 与 OASIS 发布件的 SHA-256 一致。技能包把原仓库许可和 Errata 01 的完整 Notices 随原路径 schema 一起分发。OASIS 对该规范采用 RF on RAND Terms Mode。 [官方 schema](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json) [规范及 Notices](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html)
+Archify 的 671 份来源文件逐一对应，另随包附 1 份完整 OASIS 法律声明，合计 672 份文件。SARIF schema 与 OASIS 发布件的 SHA-256 一致。技能包把原仓库许可和 Errata 01 的完整 Notices 随原路径 schema 一起分发。OASIS 对该规范采用 RF on RAND Terms Mode。 [官方 schema](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json) [规范及 Notices](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html)
 
 Archify 中文材料翻译说明文档。自 [3.3.5 的材料快照](https://github.com/tt-a1i/archify/tree/0533457447cf40c351ac2a1744ab642053b88a01/archify)起，增量翻译程序中新增的说明注释及相邻段落、`package.json` 与 `schemas/dataflow.schema.json` 的说明元数据。原有或随模块拆分沿用的其他注释保留原文。程序逻辑、协议值、界面语言资源和生成代码保持上游语义。机器夹具、二进制和法律原文保留原字节。
+
+本项目在 3.3.5 的中文运行包中补充中文包更新指引、C/C++ 分析前提与 C6 的语言限制。`bin/cli/delivery-command.mjs`、`delivery-transaction.mjs`、`delivery-provenance.mjs` 及 `references/delivery-contract.md` 加入原地并发编辑保护。在备份前核实原 HTML 及来源文件的内容摘要，防止同一文件被等长改写后仍误覆盖。该校验不保证所有并发写入都可排除。
 
 ### Google modern-web-guidance
 
@@ -103,11 +107,11 @@ Archify 中文材料翻译说明文档。自 [3.3.5 的材料快照](https://git
 
 按其归属声明，部分文档源自 [MDN Web Docs](https://developer.mozilla.org/) 的 Mozilla Contributors，以及 [W3C](https://www.w3.org/)、[WHATWG](https://whatwg.org/) 和 [IETF](https://www.ietf.org/) 规范。两个中文包的文档和指南保留这些来源及适用许可；商店、隐私文案模板中的自然语言也翻译为中文，原占位符和结构保留。本仓库 MIT 不替代这些许可。
 
-[运行版 9eb7c28](https://github.com/GoogleChrome/modern-web-guidance/blob/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/README.md#license) 和[材料版 583b65a](https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/README.md#license) 的 README 许可节均与 `64a6d70` 的许可节逐字一致。集中副本保存 `64a6d70` 的完整 README。
+[运行版 583b65a](https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/README.md#license) 的 README 许可节与 `64a6d70` 的许可节逐字一致。集中副本保存 `64a6d70` 的完整 README。
 
 ### Dashboard Design
 
-版权归 Otabek Abdiraimov（2026）。原仓库根目录的 [MIT 许可原文](licenses/dashboard-design-skill-MIT.txt) 已按原字节保存，适用于收录的技能内容。[材料版 16253ae](https://github.com/abdiraimov-otabek/dashboard-design-skill/tree/16253ae8fdb9a04c397baa3f58afc1de90b82d06/skills/dashboard-design) 含入口和 14 份参考。运行版仍含入口和 13 份参考，尚未采用新增的 `references/motion.md`。中文底稿保留 `dashboard-design` 身份，安装运行版及完成署名使用 `zh-dashboard-design`。完成署名保留 Gold Master Kit、Halo、Shedi 的原链接和用户可取消的条件。可执行示例保留技术标识、行为和数值，代码注释与布局示意文字翻译为中文。
+版权归 Otabek Abdiraimov（2026）。原仓库根目录的 [MIT 许可原文](licenses/dashboard-design-skill-MIT.txt) 已按原字节保存，适用于收录的技能内容。[材料版 16253ae](https://github.com/abdiraimov-otabek/dashboard-design-skill/tree/16253ae8fdb9a04c397baa3f58afc1de90b82d06/skills/dashboard-design) 含入口和 14 份参考。运行包与该目录逐份对应，包含 `references/motion.md`。中文底稿保留 `dashboard-design` 身份，安装运行版及完成署名使用 `zh-dashboard-design`。完成署名保留 Gold Master Kit、Halo、Shedi 的原链接和用户可取消的条件。可执行示例保留技术标识、行为和数值，代码注释与布局示意文字翻译为中文。
 
 ## Speculo 内嵌内容
 

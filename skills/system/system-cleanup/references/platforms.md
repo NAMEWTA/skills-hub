@@ -4,7 +4,9 @@
 
 ## Linux
 
-开始用 `df -h /chosen/path` 与 `df -i /chosen/path` 测对应文件系统。只在授权范围内用 `du -xhd 1 /chosen/path` 下钻；不跨挂载重复统计 overlay 和容器层。
+先用 `findmnt --target /chosen/path` 或可用的挂载信息定位目标。以 `df -h /chosen/path` 和 `df -i /chosen/path` 分别核对空间与 inode，缺少计数时标明未知。记录文件系统、挂载点、实际路径和时间。每个候选都要落回相应文件系统。只对授权目录用 `du -xhd 1 /chosen/path` 下钻。核对 overlay 上层、bind mount、loop 的实际后端，同一存储的多个视图不重复计数，也不默认它们都在根分区。
+
+空间足够但 inode 紧张时查大量小文件。`df` 与 `du` 差距明显时，先核对权限、统计范围和时间，再查已删除但仍打开的文件（可用 `lsof +L1` 按设备筛选）、快照、保留空间和挂载遮蔽。不要为验证猜测终止进程或卸载文件系统。
 
 | 对象 | 先观察 | 已明确选择后的处理 |
 |---|---|---|

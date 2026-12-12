@@ -7,6 +7,6 @@
 - [经验条目模板](../assets/lessons.md)：事故、未完成调查与工具陷阱。
 - [项目技能模板](../assets/project-skill.md)：只填真实入口，不发布示例配置。
 - [评估结果模板](../assets/replay-results.md)：逐案例评分、证据和待修订内容。
-- [隔离环境项目技能示例](../assets/ops-example-shared-health/SKILL.md)：受限共享服务健康检查，不能直接用于生产。
+- [隔离环境项目技能示例](../assets/ops-example-shared-health/SKILL.example.md)：受限共享服务健康检查，不能直接用于生产。
 
 原始记录查询调用 `ops-history`，目标身份调用 `ops-inventory`，真实执行与记录调用 `ops-execute`；本包只拥有证据提炼、方法生成、验证与维护。

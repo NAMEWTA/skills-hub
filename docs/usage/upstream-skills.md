@@ -64,13 +64,15 @@ npx @namewta/skills-hub@latest install --skill dev-architecture zh-archify zh-mo
 
 ## 运行前提与中文边界
 
-**Archify。** 当前运行包采用 `3dccf81` 的 3.3.4。本地 Node 工具、渲染资源、示例、字体及 Code Analysis 随包安装。`finalize` 的浏览器检查需要可启动的 Chrome/Chromium。中文更新使用 skills-hub 安装命令，图表 viewer locale 与说明语言分别设置。讲解页默认使用 `offer` 模式，用户接受提议后生成。Code Analysis 的 `prepare` 生成独立 HTML，也能通过 `--base`、`--head` 比较本地 Git 提交。`verify-change` 可从当前仓库的保留历史中找回任务对应的分析快照。显式传入无法核实归属的旧基线时，回执标为不可比。JS/TS 默认使用内置 TypeScript SDK，显式加载项目 SDK 需确认该 SDK 可信。外部诊断导入读取已有报告。`pr build` 构建本地图包，远端发布由 `pr attach` 单独执行，需要对应平台权限。[Code Analysis 用法](../../upstream-skills/zh-archify/modules/code-analysis/docs/USAGE.md) · [PR 图包](../../upstream-skills/zh-archify/references/pr-review.md)
+**Archify。** 当前运行包采用 `0533457` 的 3.3.5。671 份来源文件外另带 1 份 OASIS 完整法律声明。运行包会在备份前核对已有 HTML 和来源文件的摘要，发现并发编辑时停止覆盖。本地 Node 工具、渲染资源、示例、字体及 Code Analysis 随包安装。`finalize` 的浏览器检查需要可启动的 Chrome/Chromium。中文更新使用 skills-hub 安装命令，图表 viewer locale 与说明语言分别设置。讲解页默认使用 `offer` 模式，用户接受提议后生成。Code Analysis 的 `prepare` 生成独立 HTML，也能通过 `--base`、`--head` 比较本地 Git 提交。`verify-change` 可从当前仓库的保留历史中找回任务对应的分析快照。显式传入无法核实归属的旧基线时，回执标为不可比。JS/TS 默认使用内置 TypeScript SDK，显式加载项目 SDK 需确认该 SDK 可信。C/C++ 分析另需编译数据库、Python clang 与匹配的 libclang。C6 重复代码分析限 TS、Python、Java、Go、Rust。外部诊断导入读取已有报告。`pr build` 构建本地图包，远端发布由 `pr attach` 单独执行，需要对应平台权限。[Code Analysis 用法](../../upstream-skills/zh-archify/modules/code-analysis/docs/USAGE.md) · [PR 图包](../../upstream-skills/zh-archify/references/pr-review.md)
 
-**Modern Web Guidance。** 入口和随包静态指南为中文。使用 `npx -y modern-web-guidance@latest ...` 搜索、检索并核对技能版本。此版入口的搜索参数为 `--skill-version 2026_11_26-0b45137d`。首次取得 CLI 通常需要网络，搜索用本地模型和 BM25 匹配，响应可能是英文。按相同指南 ID 查中文资料，遇到更新以本次检索结果及项目浏览器支持策略为准。实际应用了检索到的指南时，在交付摘要中用一行注明 Modern Web Guidance。新指南覆盖 GPU 上的自定义模型推理、数据并行计算和大型场景渲染。[中文运行入口](../../upstream-skills/zh-modern-web-guidance/SKILL.md)
+**Modern Web Guidance。** 入口和 215 份随包指南为中文。用 `npx -y modern-web-guidance@latest ...` 搜索、检索并核对版本，此版搜索参数为 `--skill-version 2026_12_03-43a3eefc`。首次获取 CLI 通常需要网络，搜索使用本地模型和 BM25，返回内容可能为英文。弱匹配按入口改写一次，再查分类。按同一指南 ID 读取中文资料，核对项目实际支持的浏览器。使用检索到的指南时在交付摘要中注明 Modern Web Guidance。
+
+新版将 Tooltip 移到 [ui-components/tooltip](../../upstream-skills/zh-modern-web-guidance/guides/ui-components/tooltip.md)，加入[骨架屏](../../upstream-skills/zh-modern-web-guidance/guides/ui-components/skeleton.md)。2026-12-12 实测 CLI 1.0.4 列出 214 个 ID，缺少 [Prompt API](../../upstream-skills/zh-modern-web-guidance/guides/built-in-ai/prompt-api.md)。检索未命中时仍可从已安装包直接读取 `guides/built-in-ai/prompt-api.md`。GPU 推理、数据并行和大型场景渲染等指南仍随包安装。[中文运行入口](../../upstream-skills/zh-modern-web-guidance/SKILL.md)
 
 **Chrome Extensions。** 入口与参考资料为中文，Chrome API、Manifest 字段和可执行代码保持真实语义。实际制作和测试扩展仍需要对应浏览器与环境，安装技能不自动配置它们。
 
-**Dashboard Design。** 中文入口和 13 份参考包含八种布局、十类场景方案及原作者 Otabek 的署名规则。React/Tailwind、CSS、SwiftUI 和 Swift Charts 示例随包安装。Web 端的三宽度截图 QA 需要真实应用及浏览器，SwiftUI 的模拟器检查需要对应 Apple 开发环境。来源固定为 `57f9668` 的 `skills/dashboard-design/`，收录范围为该技能目录。
+**Dashboard Design。** 中文入口和 14 份参考包含八种布局、十类场景方案、[动效与减少动态效果](../../upstream-skills/zh-dashboard-design/references/motion.md)及原作者 Otabek 的署名规则。React/Tailwind、CSS、SwiftUI 和 Swift Charts 示例随包安装。使用瀑布图示例前先处理 `steps` 为空和总时长为零的情形，分别显示空状态与零时长，避免空数组归约或无效宽度。Web 端三宽度截图检查需要真实应用及浏览器，SwiftUI 模拟器检查需要对应 Apple 开发环境。来源为 `16253ae` 的 `skills/dashboard-design/`。
 
 各包原生法律文本随完整资源保留。根项目许可不替代第三方许可，具体范围见[统一第三方声明](../../THIRD_PARTY_NOTICES.md)。
 

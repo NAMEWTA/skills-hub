@@ -4,7 +4,7 @@
 
 ## 快照
 
-在当前用户私有目录创建唯一 GUID 子目录，检查 ACL，保存本轮字段。时间/语言对象可用 Export-Clixml 保留结构，另外保存 JSON 供审查；恢复时逐项验证对象和版本，不盲目导入执行内容。区分原先不存在的值。备份可能含用户偏好，不上传仓库。
+先按[地区流程](locale-workflow.md)核对范围和差异。查询或值相同直接返回。确需写入前，在当前用户私有目录创建唯一 GUID 子目录，检查 ACL，只保存待改字段。时间和语言对象可用 `Export-Clixml` 保留结构，区分原先不存在的值。恢复时逐项验证对象和版本，不盲目导入执行内容。备份可能含用户偏好，不上传仓库。
 
 只读 `Get-TimeZone`、`Get-WinUserLanguageList`、`Get-Culture`、`Get-WinSystemLocale`、`Get-WinHomeLocation`；不要导出整个注册表。当前用户区域不授权系统 locale 或所有用户修改。
 
@@ -42,4 +42,4 @@ Get-WinUserLanguageList
 
 ## 验收
 
-逐项读回，输入法丢失或列表被缩短就恢复本轮值。浏览器按实际 Profile 且关闭状态处理。`w32tm /query /status` 只读，失败不意味着应重新配置 NTP。分别报告已保存、待登录、待重启、未验证。
+逐项读回，输入法丢失或列表被意外缩短时，先排除用户后续编辑，再只恢复本轮修改。浏览器按实际 Profile 且关闭状态处理。`w32tm /query /status` 只读，失败不意味着应重新配置 NTP。分别报告已保存、待登录、待重启、未验证。

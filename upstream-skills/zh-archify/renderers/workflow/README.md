@@ -213,7 +213,7 @@ node archify/bin/archify.mjs validate workflow input.workflow.json --layout-json
 
 schema 违规以非零状态退出，消息带路径前缀，并标注元素 ID 或 label。渲染器还能在检测到布局问题时失败，包括节点重叠、节点在泳道之外、非法 phase／group 列范围、空 group、断裂的 `mainPath` 步骤、未知边目标、标签与节点或其他标签碰撞、标签宽于节点、图例超出 viewBox，或直箭头短到无法清晰阅读。共享 Clean Flow 门禁还拒绝以 2px 净空穿过无关节点的边；lane、phase 和 group 仍是允许有意穿过的容器。文字宽度估计考虑 CJK：全角字形算两个单位。
 
-诊断遵循因果关系：rank 容量失败会抑制派生的短边、端点方向与标签重叠发现。`supportedFixes[]` 可包含由编译器修复搜索检查过的具体编辑，或来自共享构图检查的一般修复指导。一般指导不等于经过验证的编辑。任何编辑之后，都重新运行完整 `finalize` 命令。如果标签存在并未导致失败的不变量，诊断绝不会建议删除语义标签。
+诊断遵循因果关系：rank 容量失败会抑制派生的短边、端点方向与标签重叠发现。`workflow/node-{label,sublabel,tag}-overflow` 代码表示节点自身的文字容量不足。`supportedFixes[]` 可包含由编译器修复搜索检查过的具体编辑，或来自共享构图检查的一般修复指导。一般指导不等于经过验证的编辑。任何编辑之后，都重新运行完整 `finalize` 命令。如果标签存在并未导致失败的不变量，诊断绝不会建议删除语义标签。
 
 精致交付时，将 `meta.quality_profile` 设为 `showcase`。无关关系的真实 X 交叉会以 `composition/proper-crossing` 失败；默认 `standard` 将其保留为产物回执警告。共线泳道通道不受真实 X 规则约束，但另一道门禁会在无关边重叠至少 8px 时，于 `standard` 警告、于 `showcase` 失败。v1 保留作者定义的共享端点契约。v2 也检查共享端点，包括显式控制的路由：长或混合样式的主干、逆流、真实内部 X 交叉，以及重叠的独立箭头都不豁免。固定值保留，不静默修复；未解决的 v2 通道／箭头碰撞在 `standard` 警告，在 `showcase` 失败。
 

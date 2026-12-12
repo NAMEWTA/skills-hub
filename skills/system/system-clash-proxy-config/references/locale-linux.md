@@ -22,7 +22,7 @@ systemd/localectl 管理的系统可在授权后 `localectl set-locale "LANG=$LO
 
 ## 键盘、桌面、纸张
 
-语言、国家不决定物理键盘。仅在用户明确要求布局时使用该系统列出的控制台/XKB 布局；两者名称不保证相同。不在 DBus Access denied 后直接改 /etc/default/keyboard。保留输入法对象和顺序；读回不符则恢复本轮项。
+语言、国家不决定物理键盘。仅在用户明确要求布局时使用该系统列出的控制台/XKB 布局；两者名称不保证相同。不在 DBus Access denied 后直接改 /etc/default/keyboard。保留输入法对象和顺序；读回不符时先排除用户后续编辑，再恢复本轮项。
 
 GNOME gsettings、AccountsService、天气、定位、纸张和浏览器 managed policy 都有独立作用域，默认不改。真正需要时先 introspect / list-keys 核对 schema、类型和当前用户会话，读取本轮键值作备份；不存在或拒绝就停止。不能为了时区同步关闭全部定位或改变天气城市。
 
@@ -30,6 +30,6 @@ GNOME gsettings、AccountsService、天气、定位、纸张和浏览器 managed
 
 ## 回滚与验收
 
-使用新的权限受限目录保存本轮原文件、owner/mode、哈希与原先不存在状态；只恢复本轮字段，冲突停止。新会话才完整继承 LANG；不自动重启 gdm、不关闭用户浏览器。
+查询或值相同不创建副本。按[地区流程](locale-workflow.md)在实际变更前使用权限受限目录保存待改字段、必要的 owner/mode、哈希与原先不存在状态。只恢复本轮字段，冲突停止。新会话才完整继承 LANG，不自动重启 gdm 或关闭用户浏览器。
 
 NTP 使用已安装服务的只读状态；单个候选源失败不代表整个系统失步。不要更换 NTP、改路由或 DNS 来完成区域任务。所有未测桌面、容器宿主同步和生效状态明确列为未验证。

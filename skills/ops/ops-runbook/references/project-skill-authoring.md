@@ -18,6 +18,8 @@
 
 沿用用户指定的项目或私有运维源码仓库，新技能可命名 `ops-shop-health`、`ops-shop-diagnose-dependencies`、`ops-shop-recover-workers`，名称不与通用技能冲突。只有用户明确要求安装时才放进实际宿主发现目录；本次只编写源文件不自动安装全局技能。
 
+包内[只读健康检查示例](../assets/ops-example-shared-health/SKILL.example.md)使用 `SKILL.example.md` 文件名，避免支持递归发现的宿主将它注册为可调用技能。仅在真正生成独立项目技能时，按已核实目标重写名称、适用条件和入口，写到对应技能根的 `SKILL.md` 并核对发现路径。
+
 采用 [项目技能模板](../assets/project-skill.md) 时替换所有占位符，写准确 `name` 与 `description`。每节基于调查结果：
 
 - **目标与适用范围：** 明确项目、环境、任务、触发与不适用条件，保持聚焦。

@@ -54,7 +54,7 @@ node scripts/check-ops-ssh.mjs --report /path/to/new-ops-ssh-report.md
 - 接续同一任务沿用 run；独立新目标使用关联的新 run，不接管原 writer。
 - 父会话已加载的方法不被当作子 CLI 自动拥有的上下文，实际 cwd、规则、技能和记录根须明确。
 
-[共享健康技能示例](../../skills/ops/ops-runbook/assets/ops-example-shared-health/SKILL.md)只有只读 identity/health 入口。连接前需要活动夹具、控制者提供的真实 ssh_config 和基线。归档报告中的 `<fixture-root>` 是脱敏占位，清理后的报告只能用于证据复核。
+[共享健康技能示例](../../skills/ops/ops-runbook/assets/ops-example-shared-health/SKILL.example.md)只有只读 identity/health 入口。连接前需要活动夹具、控制者提供的真实 ssh_config 和基线。归档报告中的 `<fixture-root>` 是脱敏占位，清理后的报告只能用于证据复核。
 
 ## 维护场景
 

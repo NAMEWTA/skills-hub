@@ -66,6 +66,20 @@
 
 - **SaaSFrame、Dribbble**（热门“analytics dashboard”“date range picker”“KPI cards”）— 适合观察紧凑日期选择器的模式；同时是应该避免的“AI 风格”症状（玻璃效果、霓虹、3D 图标、三块扇形圆环）的典型集合。
 
+## 动效参考（marked.dev，2026 年 12 月 3 日）
+
+[marked.dev](https://marked.dev/explore?tag=data) 收集真实界面的短视频，每份都注明创作者并链接原帖。motion.md 研究了 104 份参考，包括全部 36 份带 Data 标签的作品和另外 68 份带 Chart、Table、Counter、Timeline、Status 或 Dashboard 标签的作品。每种模式的说明都注明了对应创作者。以下作品启发最大。
+
+- **Noe** — 事件日志中的每个图表信号都能打开对应表格。“The living balance”展示如何如实舍入或截断余额并保持数位稳定。状态图标在不同状态间变形。
+- **M A L** — 现金流和资产卡片，悬停在柱子上时主数字切换为当天的值。
+- **Lorenzo Cabra** — 通过图例填亮的支出圆环（Data 类点赞最多的作品），以及带上限和 Compact 操作的上下文计量条。
+- **Flo** — 在工具提示中按工具拆分每日用量的图表、点阵上的上下文窗口、智能体树和运行卡片。
+- **Charles Postiaux** — 收拢成分段时长条、以“Live”结尾的部署日志。
+- **Max Podgorski** — 悬浮批量操作栏和逐条添加记录的动态流。
+- **Zafar Ismatullaev** — 可通过开关按比例重绘等待时间的追踪瀑布图。
+- **Chloé** — TabularTimer 并排展示用比例数字和等宽数字显示的同一个时钟。
+- **pablo、Kevin** — 每种状态都有不同形状的状态指示器。
+
 ## X 上的设计师（2026 年 11 月 9 日搜索“dashboard design”及“saas dashboard ui”的热门帖子）
 
 近期最优秀的仪表盘来自一小群发布完整作品而非模板的设计师。重设计之前，应查看他们的实时帖子；以下是我们自己的总结。

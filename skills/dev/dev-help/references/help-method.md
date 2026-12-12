@@ -70,7 +70,10 @@
 | 用通俗文字与小图回顾本对话自上条消息以来的变化，列全等待自己决定的事项，并让回复本身足以决策 | [`$dev-status`](capabilities.md) |
 | 将真实进展证据做成短字幕幻灯视频，并列出等待决定的事项 | [`$dev-status-video`](capabilities.md) |
 | 知道一个小 diff 可能在自身之外破坏什么 | `dev-review`（`$dev-review`） |
-| 核对明确承诺一致的双宿主产物 | [`$dev-review`](capabilities.md) 的跨边界检查 |
+| 核对所有承诺一致的宿主和预设、检查公开声明 | [`$dev-review`](capabilities.md) 的跨边界与公开内容检查 |
+| 审计已有智能体指令，查找重复或可改成自动检查的规则 | `dev-guardrails` 的指令审计 |
+| 比较技能改动对触发、行为和产物的实际影响 | `dev-review` 的配对评测 |
+| 我只会描述做法，想知道业内术语和适用范围 | `dev-learn` 的术语辨析 |
 | 写跨函数边界代码前确定类型与模块形状 | `dev-architecture`（`$dev-architecture`） |
 | 对同一简报尝试多种方案，融合成最佳结果 | [`$dev-parallel`](capabilities.md) |
 | 为多个已有 Change 安排先后、准备 Goal 目标或推进整批交付 | [`$dev-program`](capabilities.md) |

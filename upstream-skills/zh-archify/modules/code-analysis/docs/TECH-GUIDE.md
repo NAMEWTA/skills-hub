@@ -34,7 +34,7 @@ export function extract(root, config) { … }
 ### 容易遇到的问题
 
 - ESM 中的相对导入**必须包含扩展名**：使用 `'./files.mjs'`，而不是 `'./files'`。
-- ESM 中没有 `__dirname`。要找到当前文件所在目录，应使用 `fileURLToPath(import.meta.url)`；`scripts/build-python.mjs` 在构建入口中就使用了它。
+- ESM 中没有 `__dirname`。要找到当前文件所在目录，应使用 `fileURLToPath(import.meta.url)`；`modules/code-analysis/scripts/build-python.mjs` 在构建入口中就使用了它。
 - 带括号的 `import()` 是**动态导入**：它返回 Promise，参数可以是任意表达式。下文讨论“不透明”依赖时会再次涉及它。
 
 ---

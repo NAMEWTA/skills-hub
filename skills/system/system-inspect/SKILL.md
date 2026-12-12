@@ -26,7 +26,7 @@ node "$SKILL_DIR/scripts/inspect.mjs"
 node "$SKILL_DIR/scripts/inspect.mjs" --path "/path/on/target/volume"
 ```
 
-原生 PowerShell 使用已确认的 `node`。脚本仅读取当前 OS、架构、CPU 数量、所选路径所在文件系统空间与可用的 load average；不联网、不扫描目录、不读取日志或配置。它不能识别所有虚拟化边界，也不是性能评分。CPU 数量不代表容器可用配额。
+原生 PowerShell 使用已确认的 `node`。脚本仅读取当前 OS、架构、CPU 数量、所选路径所在文件系统空间、可取得的 inode 计数与可用的 load average；不联网、不扫描目录、不读取日志或配置。它不能识别所有虚拟化边界，也不是性能评分。CPU 数量不代表容器可用配额。
 
 ## 交付与记录
 

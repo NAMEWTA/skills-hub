@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/tt-a1i/archify/schemas/dataflow.schema.json",
-  "title": "Archify Data Flow Diagram",
+  "title": "Archify 数据流图",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -48,7 +48,7 @@
         },
         "feedback_links": {
           "type": "boolean",
-          "description": "false hides the page footer with feedback and GitHub star links."
+          "description": "设为 false 可隐藏包含反馈和 GitHub 加星链接的页脚。"
         },
         "visual_preset": {
           "$ref": "common.schema.json#/$defs/visualPreset"
@@ -127,8 +127,7 @@
           "id",
           "type",
           "label",
-          "stage",
-          "row"
+          "stage"
         ],
         "properties": {
           "change": { "$ref": "common.schema.json#/$defs/changeStatus" },

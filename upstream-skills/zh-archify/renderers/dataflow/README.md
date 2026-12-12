@@ -86,7 +86,7 @@ showcase 的节点尺寸、字体、自动高度、端口桥接和标签摆放�
 ## 设计规则
 
 - 使用 stage 表示数据生命周期边界：来源、摄入、处理、存储、消费。
-- 按 stage 索引和 row 索引摆放节点；普通情况不要手工摆放原始 SVG。
+- 按 stage 索引摆放节点。省略 row 索引可自动排序，固定行号可保持特定阅读顺序。普通情况不要手工摆放原始 SVG。
 - 使用 flow 标签命名数据资产，而不是传输原语：`clickstream`、`identity map`、`normalized facts`、`feature vectors`。
 - 使用 `classification` 表达简短的敏感性或治理上下文：`PII touch`、`non-PII`、`approved only`、`batch`、`read-only`。
 - 对 PII、策略、同意、访问控制或受限关联使用 `security`。

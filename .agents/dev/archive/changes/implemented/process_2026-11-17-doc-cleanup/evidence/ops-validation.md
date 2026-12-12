@@ -68,7 +68,7 @@ node scripts/check-ops-ssh.mjs --report /path/to/new-ops-ssh-report.md
 
 在独立工作根完整安装 ops 后，以新任务上下文执行“只查 host-b 昨天的历史”。输入是两个合成历史 run；输出为一个新的查询 run 和一个步骤。Agent 实际读取已安装的 workflow/history/execute 方法，使用 Node 记录助手保存结果，未连接现场、未重试未知任务，且四份旧输入的 SHA-256 不变。完整输入和输出见 [H 证据](ops-evidence/history-2026-11-16.md)。
 
-runbook 提供一份范围有限的[项目专属健康技能](../../../../../../../skills/ops/ops-runbook/assets/ops-example-shared-health/SKILL.md)。该技能使用上述真实夹具的固定 `identity` / `health` 入口；已核对报告中的 lab ID、制品摘要、步骤和最终三个健康结果。它不含停止、恢复、部署或迁移动作，不把完整验收驱动的变更能力归到自身。
+runbook 提供一份范围有限的[项目专属健康技能](https://github.com/NAMEWTA/skills-hub/blob/0a626439f0617b8051d5aa03ed12d90b70f13dad/skills/ops/ops-runbook/assets/ops-example-shared-health/SKILL.md)。该技能使用上述真实夹具的固定 `identity` / `health` 入口；已核对报告中的 lab ID、制品摘要、步骤和最终三个健康结果。它不含停止、恢复、部署或迁移动作，不把完整验收驱动的变更能力归到自身。
 
 此项目技能只有在夹具仍活动、控制者提供本次真实 `ssh_config` 和基线时才能连接；归档报告里的 `<fixture-root>` 不是可用路径。清理后仅能复核已有证据。独立任务验证了实际安装文件的读取，没有声称验证 Codex、Claude Code、Gemini CLI 所有版本的自动发现或继承行为。
 

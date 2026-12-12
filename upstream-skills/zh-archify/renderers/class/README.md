@@ -53,6 +53,7 @@ node archify/renderers/class/render-class.mjs input.class.json output.html
 | `aggregation` | `from` 聚合 `to`，但不拥有它 | 实线 | `from` 处空心菱形 |
 
 语义检查：realization 从非接口指向接口（`class/realization-target`）；inheritance 不能跨越接口边界（`class/inheritance-kind`）；inheritance 不能形成环（`class/inheritance-cycle`）；关系不能将类型连接到自身。
+若关系端点未知，报告会列出准确拼写的候选项。当已声明的类型唯一匹配且编辑通过验证时，还会提供 `source-confirmed-reference` 修复方案。
 
 <a id="layout"></a>
 

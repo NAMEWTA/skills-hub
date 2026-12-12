@@ -28,6 +28,9 @@ export function main(argv = process.argv.slice(2)) {
   console.log(`- 当前进程报告的逻辑 CPU 数：${os.cpus().length || "未知"}`);
   console.log("- 文件系统：所选路径所属文件系统；未扫描目录");
   console.log(`- 总量 / 已用 / 可用 GiB：${(total / gib).toFixed(2)} / ${(used / gib).toFixed(2)} / ${(available / gib).toFixed(2)}`);
+  if (process.platform !== "win32" && stats.files > 0n && stats.ffree >= 0n && stats.ffree <= stats.files) {
+    console.log(`- inode 总量 / 可用：${stats.files} / ${stats.ffree}`);
+  }
   if (process.platform !== "win32") console.log("- 平均负载（1/5/15 分钟）：" + os.loadavg().map((v) => v.toFixed(2)).join(" / "));
   console.log("\n此快照不证明已定位用户目标主机、虚拟机或容器配额、\n性能瓶颈、可回收空间或优化已经成功。");
   return 0;
