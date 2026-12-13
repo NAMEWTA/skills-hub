@@ -45,7 +45,10 @@ function inspect(file, roots, kind, depth = 0) {
       throw Error('缺少路径：' + file);
     }
     if (stat.isSymbolicLink()) {
-      const link = path.resolve(real, local(fs.readlinkSync(next)));
+      const raw = path.resolve(real, local(fs.readlinkSync(next)));
+      // macOS 的临时根可写成 /var 或 /private/var。只替换已授权的根前缀，后续仍逐层检查。
+      const alias = roots.find(r => inside(r.file, raw));
+      const link = alias ? path.join(alias.real, path.relative(alias.file, raw)) : raw;
       if (!roots.some(r => inside(r.real, link))) throw Error('链接越界：' + next);
       if (kind === 'change') throw Error('变更目录及父目录不能是链接：' + next);
       // 每个中间链接也必须在许可范围内，不能仅对照最终落点。

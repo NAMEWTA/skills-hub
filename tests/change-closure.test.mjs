@@ -102,3 +102,16 @@ test('closure and evidence CLIs run through a directory alias', t => {
     assert.equal(command(process.execPath, [entry]).status, 2);
   }
 });
+
+test('closure accepts an explicitly authorized root alias without skipping nested links', t => {
+  const parent = temporary(t);
+  const root = temporary(t);
+  const alias = path.join(parent, 'alias');
+  const link = (target, name) => fs.symlinkSync(target, name, process.platform === 'win32' ? 'junction' : 'dir');
+  link(root, alias);
+  write(path.join(root, 'change/doc.md'), 'doc');
+  link(path.join(alias, 'change'), path.join(root, 'pointer'));
+  const result = command(process.execPath, [cli, '--root', alias, '--source', 'change',
+    '--ref', 'change/doc.md', '../pointer/doc.md', 'change/doc.md']);
+  assert.equal(result.status, 0, result.stderr);
+});

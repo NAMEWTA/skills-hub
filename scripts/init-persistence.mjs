@@ -59,11 +59,13 @@ function checkWorktrees(project, moves, fsOps) {
     env, cwd: project, encoding: 'utf8', windowsHide: true,
   });
   if (result.status !== 0) throw new Error('无法核对已登记的 Git 工作树，保留原目录：' + project);
-  for (const field of result.stdout.split('\0')) {
+  for (const field of result.stdout.split(/\0[\r\n]*/)) {
     if (!field.startsWith('worktree ')) continue;
-    const worktree = field.slice('worktree '.length);
+    const registered = path.resolve(project, field.slice('worktree '.length));
+    // Git 和 Node 在 Windows 上可能分别返回短路径和长路径。保留已失效登记的原始路径。
+    const worktree = fsOps.existsSync(registered) ? fsOps.realpathSync(registered) : registered;
     for (const move of moves) {
-      const relative = path.relative(move.source, worktree);
+      const relative = path.relative(fsOps.realpathSync(move.source), worktree);
       if (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) {
         throw new Error('无法直接移动已登记的 Git 工作树，请先处理：' + worktree);
       }
