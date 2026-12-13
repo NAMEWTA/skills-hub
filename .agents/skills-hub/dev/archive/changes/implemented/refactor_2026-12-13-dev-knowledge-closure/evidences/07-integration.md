@@ -33,3 +33,7 @@
 基线在同机执行安装、CLI、持久化、ops 四组共 134 项，107 通过、4 跳过、23 失败。当前剩余四例在基线同样失败，涉及两例持锁补链、预期指向的断链恢复和移动含中文空格的项目后继续解析相对链接。Windows 返回 EPERM 或因未能创建链接导致后续检查失败。目录联接已验证重定向和回滚，不能证明真实相对软链接可用。Claude Code 不在本机。未验证 Linux 浏览器任务或真实远端行为。
 
 [01](01-knowledge.md)、[02](02-reflection.md)、[03](03-delivery.md)、[04](04-verification.md)、[05](05-paths.md)、[06](06-application.md) 分别给出实际验证与适用范围。当前保留活动目录，待有真实相对链接能力的环境补跑全量检查，再决定整体验收。运行原件留在项目根 `temp/skills-hub/dev/2026-12-13-dev-knowledge-closure/integration/windows/`。
+
+## 归档后补验
+
+[三平台验证](https://github.com/NAMEWTA/skills-hub/actions/runs/49126605758)在修复提交 `4b5abba` 上全部通过。macOS 的临时目录别名按已授权的根前缀解析，仍逐跳核对。安装器额外检查 Git 工作树的反向登记，Windows 的工作树保护用例通过。本机仍无法创建相对软链接。发布状态另见[发布记录](../../../../../deploy/npm/releases/0.1.60.md)。
