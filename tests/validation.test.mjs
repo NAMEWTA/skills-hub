@@ -90,7 +90,7 @@ test('repository checks skip root temp preparations and still inspect skill-loca
   for (const name of licenseBundleFiles) write(path.join(root, 'licenses', name), '许可\n');
   const skill = path.join(root, 'skills/dev/dev-sample');
   write(path.join(skill, 'SKILL.md'), '---\nname: dev-sample\ndescription: 本地示例。\n---\n[说明](temp/note.md)\n');
-  for (const directory of [path.join(root, 'temp/dev/prepare'), path.join(skill, 'temp')]) {
+  for (const directory of [path.join(root, 'temp/skills-hub/dev/prepare'), path.join(skill, 'temp')]) {
     write(path.join(directory, 'sample.ts'), 'export {};\n');
     write(path.join(directory, 'note.md'), '[示例](missing.md)\n');
   }

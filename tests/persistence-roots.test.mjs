@@ -6,23 +6,23 @@ import path from 'node:path';
 import { persistenceIssues, check } from '../scripts/check-persistence-roots.mjs';
 
 test('dev and system records use separate domain roots', () => {
-  assert.deepEqual(persistenceIssues('skills/dev/dev-spec/SKILL.md', '.agents/dev/changes/demo/'), []);
-  assert.deepEqual(persistenceIssues('skills/system/system-clash-proxy-config/SKILL.md', '.agents/system/workstation/config.md'), []);
+  assert.deepEqual(persistenceIssues('skills/dev/dev-spec/SKILL.md', '.agents/skills-hub/dev/changes/demo/'), []);
+  assert.deepEqual(persistenceIssues('skills/system/system-clash-proxy-config/SKILL.md', '.agents/skills-hub/system/workstation/config.md'), []);
   assert.deepEqual(persistenceIssues('skills/dev/dev-spec/SKILL.md', '.agents/skills/dev-spec/SKILL.md'), []);
-  assert.deepEqual(persistenceIssues('skills/system/system-herdr/SKILL.md', 'temp/system/herdr/topic/t7/task01/'), []);
+  assert.deepEqual(persistenceIssues('skills/system/system-herdr/SKILL.md', 'temp/skills-hub/system/herdr/topic/t7/task01/'), []);
 });
 
 test('legacy root and nested system folder fail with line and filename', () => {
-  const errors = persistenceIssues('skills/dev/dev-workflow/SKILL.md', '# Test\n.agents/wtadev/notes/a.md\n.agents/dev/system/laptop/inspect.md\n');
+  const errors = persistenceIssues('skills/dev/dev-workflow/SKILL.md', '# Test\n.agents/wtadev/notes/a.md\n.agents/skills-hub/dev/system/laptop/inspect.md\n');
   assert.equal(errors.length, 2);
   assert.match(errors[0], /SKILL\.md:2:.*wtadev/);
-  assert.match(errors[1], /SKILL\.md:3:.*\.agents\/system/);
+  assert.match(errors[1], /SKILL\.md:3:.*\.agents\/skills-hub\/system/);
 });
 
 test('runtime templates cannot direct raw evidence to the retired system attachment directory', () => {
-  const errors = persistenceIssues('skills/system/system-herdr/assets/task.md', '# Task\n.agents/system/ignore/herdr/\n');
+  const errors = persistenceIssues('skills/system/system-herdr/assets/task.md', '# Task\n.agents/skills-hub/system/ignore/herdr/\n');
   assert.equal(errors.length, 1);
-  assert.match(errors[0], /task\.md:2:.*temp\/system\//);
+  assert.match(errors[0], /task\.md:2:.*temp\/skills-hub\/system\//);
 });
 
 test('scan all runtime reference documents but not immutable source archives', (t) => {
@@ -39,7 +39,13 @@ test('scan all runtime reference documents but not immutable source archives', (
     fs.writeFileSync(filename, bytes); originals.set(filename, bytes);
   }
   assert.equal(check(root).length, 1);
-  fs.writeFileSync(path.join(runtime, 'memory.md'), '保存在 .agents/system/host/ 中\n');
+  fs.writeFileSync(path.join(runtime, 'memory.md'), '保存在 .agents/skills-hub/system/host/ 中\n');
   assert.deepEqual(check(root), []);
   for (const [filename, bytes] of originals) assert.deepEqual(fs.readFileSync(filename), bytes);
+});
+
+test('runtime resources reject old literal, Windows and split roots', () => {
+  for (const line of ['.agents/home/repos.json', 'temp/dev/log', '.agents\\system\\host', "path.join(root, '.agents', 'ops')"]) {
+    assert.equal(persistenceIssues('file.mjs', line).length, 1, line);
+  }
 });

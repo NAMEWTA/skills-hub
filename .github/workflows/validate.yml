@@ -58,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ui-design-browser-${{ github.run_id }}
-          path: temp/dev/ui-micro-aesthetics/browser/
+          path: temp/skills-hub/dev/ui-micro-aesthetics/browser/
           if-no-files-found: warn
       - name: Render and browser-check the installed Chinese Archify skill
         if: runner.os == 'Linux'

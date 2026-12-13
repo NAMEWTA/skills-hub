@@ -16,11 +16,11 @@
 有附件时，Lead 在派发单指定 worker 可写及 Lead 可读的位置。协调项目的默认布局如下。代码在不同 worktree 时，不把附件放到 worker 随手选的目录：
 
 ```text
-.agents/system/herdr-core/<topic>/build%2Ft7/report01.md
-temp/system/herdr-core/<topic>/build%2Ft7/task01/run-01/install.log
+.agents/skills-hub/system/herdr-core/<topic>/build%2Ft7/report01.md
+temp/skills-hub/system/herdr-core/<topic>/build%2Ft7/task01/run-01/install.log
 ```
 
-TUI 使用 `herdr/` 和该主题的实际 pane 目录名。开发测试原件用目标项目 `temp/dev/`，Herdr 自身日志和诊断用 `temp/system/`。同根布局下，从回执到示例附件的相对 URI 为 `../../../../../temp/system/herdr-core/<topic>/build%252Ft7/task01/run-01/install.log`；链接中的空格使用 `%20`。跨挂载用核对过的实际可读位置。安装器补 `/temp/`，原件不随 Git 提交。不能读取必需附件就报告未验证，不提前通过。
+TUI 使用 `herdr/` 和该主题的实际 pane 目录名。开发测试原件用目标项目 `temp/skills-hub/dev/`，Herdr 自身日志和诊断用 `temp/skills-hub/system/`。同根布局下，从回执到示例附件的相对 URI 为 `../../../../../temp/skills-hub/system/herdr-core/<topic>/build%252Ft7/task01/run-01/install.log`；链接中的空格使用 `%20`。跨挂载用核对过的实际可读位置。安装器补 `/temp/`，原件不随 Git 提交。不能读取必需附件就报告未验证，不提前通过。
 
 ## Herdr Core
 
@@ -30,7 +30,7 @@ TUI 使用 `herdr/` 和该主题的实际 pane 目录名。开发测试原件用
 node /path/to/skills-hub/install.mjs install --skill system-herdr-core
 ```
 
-目标环境需要已有 `hc`。仅在用户明确选用 Core 时启用，先读 `hc --skill`。Core 可以直接创建终端并启动程序，以返回的完整 terminal address 定位任务，例如 `t7` 或 `build/t7`。文件协作使用 `.agents/system/herdr-core/YYYY-MM-DD-topic_name/`，清单键为 `terminal_address`。Herdr App 的窗口、标签页和布局任务读取本机 `herdr-app --skill`。Core 的[启动命令](../../skills/system/system-herdr-core/SKILL.md#启动-agent)和[文件协作](../../skills/system/system-herdr-core/SKILL.md#文件协作)均在技能入口中。
+目标环境需要已有 `hc`。仅在用户明确选用 Core 时启用，先读 `hc --skill`。Core 可以直接创建终端并启动程序，以返回的完整 terminal address 定位任务，例如 `t7` 或 `build/t7`。文件协作使用 `.agents/skills-hub/system/herdr-core/YYYY-MM-DD-topic_name/`，清单键为 `terminal_address`。Herdr App 的窗口、标签页和布局任务读取本机 `herdr-app --skill`。Core 的[启动命令](../../skills/system/system-herdr-core/SKILL.md#启动-agent)和[文件协作](../../skills/system/system-herdr-core/SKILL.md#文件协作)均在技能入口中。
 
 ## Herdr TUI
 
@@ -81,7 +81,7 @@ herdr agent list
 
 ### 共享目录与任务身份
 
-默认共享根为 `.agents/system/herdr/YYYY-MM-DD-topic_name/`。一个主题只对应一个 Herdr 服务端和一个共享根，各 worktree 的参与者使用同一绝对路径。远程派发前核实 worker 能读取任务，Lead 能读取报告；两台机器上的同名路径不证明文件共享。
+默认共享根为 `.agents/skills-hub/system/herdr/YYYY-MM-DD-topic_name/`。一个主题只对应一个 Herdr 服务端和一个共享根，各 worktree 的参与者使用同一绝对路径。远程派发前核实 worker 能读取任务，Lead 能读取报告；两台机器上的同名路径不证明文件共享。
 
 | 文件 | 内容与写入者 |
 | --- | --- |

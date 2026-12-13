@@ -1,40 +1,136 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const templates = fileURLToPath(new URL('./persistence/', import.meta.url));
+const hub = '.agents/skills-hub';
 const targets = [
-  ['dev', 'dev', '.agents/dev'],
-  ['dev', 'changes', '.agents/dev/changes'],
-  ['dev', 'notes', '.agents/dev/notes'],
-  ['dev', 'deploy', '.agents/dev/deploy'],
-  ['dev', 'archive', '.agents/dev/archive'],
-  ['dev', 'implemented', '.agents/dev/archive/changes/implemented'],
-  ['dev', 'rejected', '.agents/dev/archive/changes/rejected'],
-  ['dev', 'project', '.agents/dev/project'],
-  ['dev', 'context', '.agents/dev/context'],
-  ['system', 'system', '.agents/system'],
-  ['ops', 'ops', '.agents/ops'],
-  ['home', 'home', '.agents/home'],
+  ['dev', 'dev', 'dev'],
+  ['dev', 'changes', 'dev/changes'],
+  ['dev', 'notes', 'dev/notes'],
+  ['dev', 'deploy', 'dev/deploy'],
+  ['dev', 'archive', 'dev/archive'],
+  ['dev', 'implemented', 'dev/archive/changes/implemented'],
+  ['dev', 'rejected', 'dev/archive/changes/rejected'],
+  ['dev', 'project', 'dev/project'],
+  ['dev', 'context', 'dev/context'],
+  ['system', 'system', 'system'],
+  ['ops', 'ops', 'ops'],
+  ['home', 'home', 'home'],
 ];
 
-function inspect(project, relative, fsOps) {
+function inspect(project, relative, fsOps, directory = false) {
   const parts = relative.split('/');
-  let exists = false;
+  let stat;
   for (let index = 0; index < parts.length; index += 1) {
     const current = path.join(project, ...parts.slice(0, index + 1));
-    const stat = fsOps.lstatSync(current, { throwIfNoEntry: false });
-    if (!stat) continue;
+    stat = fsOps.lstatSync(current, { throwIfNoEntry: false });
+    if (!stat) return undefined;
     if (stat.isSymbolicLink()) throw new Error('拒绝符号链接：' + current);
-    if (index === parts.length - 1) {
+    if (!directory && index === parts.length - 1) {
       if (!stat.isFile()) throw new Error('安装目标不是普通文件：' + current);
-      exists = true;
     } else if (!stat.isDirectory()) throw new Error('目录路径冲突：' + current);
   }
-  return exists;
+  return stat;
+}
+
+// Git 的工作树注册信息不会随普通目录改名而更新。
+function checkWorktrees(project, moves, fsOps) {
+  if (!moves.length) return;
+  // 其他仓库的检出不会出现在当前项目的 worktree list，项目甚至可以没有 Git。
+  // 只查看约定的一级检出入口，不遍历仓库、临时原件或用户文件内容。
+  const directory = path.join(project, '.agents/dev/worktree');
+  if (moves.some(move => move.from === '.agents/dev') &&
+      fsOps.lstatSync(directory, { throwIfNoEntry: false })?.isDirectory()) {
+    for (const entry of fsOps.readdirSync(directory, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const checkout = path.join(directory, entry.name);
+      const marker = fsOps.lstatSync(path.join(checkout, '.git'), { throwIfNoEntry: false });
+      if (marker?.isFile() || marker?.isSymbolicLink()) {
+        throw new Error('无法直接移动带外部 Git 指针的工作树，请先核对：' + checkout);
+      }
+    }
+  }
+  if (!fsOps.lstatSync(path.join(project, '.git'), { throwIfNoEntry: false })) return;
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) if (/^GIT_/i.test(key)) delete env[key];
+  const result = spawnSync('git', ['worktree', 'list', '--porcelain', '-z'], {
+    env, cwd: project, encoding: 'utf8', windowsHide: true,
+  });
+  if (result.status !== 0) throw new Error('无法核对已登记的 Git 工作树，保留原目录：' + project);
+  for (const field of result.stdout.split('\0')) {
+    if (!field.startsWith('worktree ')) continue;
+    const worktree = field.slice('worktree '.length);
+    for (const move of moves) {
+      const relative = path.relative(move.source, worktree);
+      if (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) {
+        throw new Error('无法直接移动已登记的 Git 工作树，请先处理：' + worktree);
+      }
+    }
+  }
+}
+
+function planMoves(project, fsOps) {
+  const moves = [];
+  const existing = new Set();
+  for (const root of ['.agents', 'temp']) {
+    for (const domain of ['dev', 'home', 'ops', 'system']) {
+      const from = root + '/' + domain;
+      const to = root + '/skills-hub/' + domain;
+      const stat = inspect(project, from, fsOps, true);
+      const target = inspect(project, to, fsOps, true);
+      if (stat || target) existing.add(root === 'temp' ? 'temp' : domain);
+      if (!stat) continue;
+      if (target) throw new Error('新旧目录同时存在，未合并或覆盖：' + from + ' 和 ' + to);
+      moves.push({ action: 'move', path: to, from, source: path.join(project, from),
+        destination: path.join(project, to), stat });
+    }
+  }
+  checkWorktrees(project, moves, fsOps);
+  return { moves, existing };
+}
+
+function validVersion(value) {
+  if (typeof value !== 'string') return false;
+  const match = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*))?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$/.exec(value);
+  return Boolean(match) && !match[1]?.split('.').some(part => /^0\d+$/.test(part));
+}
+
+function requireSingleLink(stat, filename) {
+  if (stat.nlink > 1) throw new Error('拒绝通过硬链接更新文件：' + filename);
+}
+
+function versionEntry(project, version, fsOps) {
+  if (!validVersion(version)) throw new Error('安装包版本无效，请检查 package.json。');
+  const relative = hub + '/version.json';
+  const destination = path.join(project, relative);
+  const stat = inspect(project, relative, fsOps);
+  const previous = stat ? fsOps.readFileSync(destination) : null;
+  let installed;
+  if (previous) {
+    let data;
+    try { data = JSON.parse(previous.toString('utf8')); } catch { /* 无法确认归属时保留原件 */ }
+    if (!data || Object.keys(data).length !== 1 || !Object.hasOwn(data, 'version')) {
+      throw new Error('无法确认项目版本记录，保留原文件：' + destination);
+    }
+    if (validVersion(data.version)) installed = data.version;
+    if (installed !== version) requireSingleLink(stat, destination);
+  }
+  return { path: relative, destination, previous, version, installed,
+    action: !previous ? 'create' : installed === version ? 'preserve' : 'update',
+    content: Buffer.from(JSON.stringify({ version }) + '\n') };
 }
 
 function ensureIgnoreRules(previous, rules) {
+  // 仅迁移旧的安装默认规则和 Home 托管块。按字节保留用户注释、例外和换行。
+  const bytes = previous.toString('latin1');
+  const migrated = bytes
+    .replace(/^(\xEF\xBB\xBF)?(!?\/?)\.agents\/(dev\/worktree\/|home\/local\.json)(?= *\r?$)/gm,
+      '$1$2.agents/skills-hub/$3')
+    .replace(/^(?:\xEF\xBB\xBF)?# BEGIN home-setup Git scope\r?\n[\s\S]*?^# END home-setup Git scope\r?$/gm,
+      block => block.replace(/^(!?\/)\.agents\/(?=(?:home|dev|ops|system)\/)/gm, '$1.agents/skills-hub/'));
+  if (bytes !== migrated) previous = Buffer.from(migrated, 'latin1');
   const text = previous.toString('utf8');
   const original = text.replace(/^\uFEFF/, '');
   const patterns = new Set(original.split(/\r?\n/).map(line => line.replace(/ +$/, '')));
@@ -43,7 +139,8 @@ function ensureIgnoreRules(previous, rules) {
 
   const eol = original.match(/\r?\n/)?.[0] ?? '\n';
   let content = previous;
-  const defaults = missing.filter(rule => ['/temp/', '/.agents/home/local.json'].includes(rule));
+  const defaults = missing.filter(rule => ['/temp/', '/.agents/skills-hub/home/local.json'].includes(rule) ||
+    patterns.has('!' + rule) || patterns.has('!' + rule.slice(1)));
   if (original && defaults.length) {
     // 新默认规则先于用户规则，保留用户对运行原件和本机映射的明确例外。
     const bom = text.startsWith('\uFEFF') ? 3 : 0;
@@ -56,42 +153,74 @@ function ensureIgnoreRules(previous, rules) {
 }
 
 // Home 已有入口由用户维护。计划只检查路径，缺少文件时才读取模板。
-export function planPersistence(skills, project, fsOps = fs) {
+export function planPersistence(skills, project, fsOps = fs, version) {
   const domains = new Set(skills.map(skill => skill.domain));
-  const entries = targets.filter(([domain]) => domains.has(domain)).map(([domain, template, directory]) => [
-    directory + '/AGENTS.md',
-    () => fsOps.readFileSync(path.join(templates, template + '.md')),
-    domain === 'home',
-  ]);
+  if (!targets.some(([domain]) => domains.has(domain)) && !domains.has('upstream-skills')) return [];
+  const { moves, existing } = planMoves(project, fsOps);
+  const selected = targets.filter(([domain]) => domains.has(domain));
+  const entries = [['', 'skills-hub', ''], ...selected]
+    .map(([domain, template, directory]) => [
+      path.posix.join(hub, directory, 'AGENTS.md'),
+      () => fsOps.readFileSync(path.join(templates, template + '.md')),
+      domain === 'home',
+    ]);
   const ignoreRules = [];
-  if (domains.has('dev')) ignoreRules.push('/.agents/dev/worktree/');
-  if (domains.has('dev') || domains.has('system')) ignoreRules.push('/temp/');
-  if (domains.has('home')) ignoreRules.push('/.agents/home/local.json');
+  // 中断后即使没有待移动的目录，已到达新根的资料仍须保护。导航只看选择。
+  if (domains.has('dev') || existing.has('dev')) ignoreRules.push('/.agents/skills-hub/dev/worktree/');
+  if (selected.length || existing.size) ignoreRules.push('/temp/');
+  if (domains.has('home') || existing.has('home')) ignoreRules.push('/.agents/skills-hub/home/local.json');
   if (ignoreRules.length) {
     entries.push(['.gitignore', previous => ensureIgnoreRules(previous ?? Buffer.alloc(0), ignoreRules)]);
   }
-  return entries.map(([relative, contentFor, createOnly]) => {
-    const exists = inspect(project, relative, fsOps);
+  const files = entries.map(([relative, contentFor, createOnly]) => {
+    // 尚未移动时，依据源目录的真实内容预览将来的写入。
+    const move = moves.find(item => relative.startsWith(item.path + '/'));
+    const current = move ? move.from + relative.slice(move.path.length) : relative;
+    const exists = inspect(project, current, fsOps);
     const destination = path.join(project, relative);
     if (exists && createOnly) return { path: relative, destination, action: 'preserve' };
-    const previous = exists ? fsOps.readFileSync(destination) : null;
+    const previous = exists ? fsOps.readFileSync(path.join(project, current)) : null;
     const content = contentFor(previous);
+    const action = !exists ? 'create' : previous.equals(content) ? 'preserve' : 'update';
+    if (action === 'update') requireSingleLink(exists, path.join(project, current));
     return {
       path: relative,
       destination,
-      action: !exists ? 'create' : previous.equals(content) ? 'preserve' : 'update',
+      action,
       content,
       previous,
+      ...(relative === '.gitignore' && { ignoreRules }),
     };
   });
+  if (version !== undefined) files.push(versionEntry(project, version, fsOps));
+  return [...moves, ...files];
+}
+
+function sameDirectory(a, b) {
+  return a && b && a.dev === b.dev && a.ino === b.ino;
+}
+
+export function verifyPersistence(plan, project, fsOps = fs) {
+  for (const item of plan) {
+    if (item.version) continue;
+    const current = inspect(project, item.path, fsOps, item.action === 'move');
+    if (item.action === 'move') {
+      if (!sameDirectory(item.stat, current) || inspect(project, item.from, fsOps, true)) {
+        throw new Error('迁移目录核对失败：' + item.destination);
+      }
+    } else if (!current || (item.content && !fsOps.readFileSync(item.destination).equals(item.content))) {
+      throw new Error('安装内容核对失败：' + item.destination);
+    }
+  }
 }
 
 // journal 保存本次创建项及被更新文件的原字节，失败时恢复。
 export function applyPersistence(plan, project, fsOps = fs, journal = []) {
   for (const item of plan) {
     if (item.action === 'preserve') continue;
-    const exists = inspect(project, item.path, fsOps);
-    if ((item.action === 'create' && exists) || (item.action === 'update' &&
+    const exists = inspect(project, item.path, fsOps, item.action === 'move');
+    if ((item.action === 'move' && (exists || !sameDirectory(item.stat, inspect(project, item.from, fsOps, true)))) ||
+        (item.action === 'create' && exists) || (item.action === 'update' &&
         (!exists || !fsOps.readFileSync(item.destination).equals(item.previous)))) {
       throw new Error('安装目标在安装期间变化，请重新检查：' + item.destination);
     }
@@ -103,9 +232,15 @@ export function applyPersistence(plan, project, fsOps = fs, journal = []) {
         journal.push({ project, path: directory, directory: true });
       }
     }
+    if (item.action === 'move') {
+      fsOps.renameSync(item.source, item.destination);
+      journal.push({ project, path: item.destination, directory: true, move: item });
+      continue;
+    }
     const descriptor = fsOps.openSync(item.destination, item.action === 'update' ? 'r+' : 'wx');
-    journal.push({ project, path: item.destination, directory: false, previous: item.previous });
     try {
+      if (item.action === 'update') requireSingleLink(fsOps.fstatSync(descriptor), item.destination);
+      journal.push({ project, path: item.destination, directory: false, previous: item.previous });
       fsOps.writeFileSync(descriptor, item.content);
       fsOps.ftruncateSync(descriptor, item.content.length);
     }
@@ -133,12 +268,19 @@ export function rollbackPersistence(journal, fsOps = fs) {
         if (directory ? !stat.isDirectory() : !stat.isFile()) {
           throw new Error('回滚路径类型已变化：' + current);
         }
+        if (!directory && item.previous) requireSingleLink(stat, current);
       }
-      if (item.previous) fsOps.writeFileSync(item.path, item.previous);
+      if (item.move) {
+        const move = item.move;
+        if (!sameDirectory(move.stat, inspect(item.project, move.path, fsOps, true)) ||
+            inspect(item.project, move.from, fsOps, true)) throw new Error('迁移路径已变化，请人工恢复：' + move.from);
+        fsOps.renameSync(item.path, move.source);
+      }
+      else if (item.previous) fsOps.writeFileSync(item.path, item.previous);
       else if (item.directory) fsOps.rmdirSync(item.path);
       else fsOps.unlinkSync(item.path);
     } catch (error) {
-      if (error.code === 'ENOENT' || (item.directory && error.code === 'ENOTEMPTY')) continue;
+      if (!item.move && (error.code === 'ENOENT' || (item.directory && error.code === 'ENOTEMPTY'))) continue;
       errors.push(item.path + ': ' + error.message);
     }
   }

@@ -26,9 +26,9 @@ test('一个请求、两个真实资源引用与共享服务只保存一份原�
   assert.equal(actual.steps.length, 2);
   assert.match(actual.steps[1].content, /billing\/test \| failed \| unknown \| saved/);
   assert.match(actual.summary.content, /partial/);
-  assert.equal(fs.readdirSync(path.join(root, '.agents/ops/runs')).filter((name) => !name.startsWith('.')).length, 1);
-  assert.equal(fs.existsSync(path.join(root, '.agents/dev')), false);
-  assert.equal(fs.existsSync(path.join(root, '.agents/system')), false);
+  assert.equal(fs.readdirSync(path.join(root, '.agents/skills-hub/ops/runs')).filter((name) => !name.startsWith('.')).length, 1);
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/dev')), false);
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/system')), false);
 });
 
 test('重试和子任务保留前次未知事实，不覆盖同名步骤或重新初始化', (t) => {
@@ -71,7 +71,7 @@ test('初始化失败不发布半成品，既有空目录也不能覆盖', (t) =
   assert.throws(() => createRun({ root, runId: 'child', writer: 'a', request, parentRunId: 'missing' }));
   assert.equal(fs.existsSync(path.join(root, '.agents')), false);
   createRun({ root, runId: 'valid', writer: 'a', request });
-  const runs = path.join(root, '.agents/ops/runs');
+  const runs = path.join(root, '.agents/skills-hub/ops/runs');
   fs.mkdirSync(path.join(runs, 'occupied'));
   assert.throws(() => createRun({ root, runId: 'occupied', writer: 'a', request }), /run 已存在/);
   assert.deepEqual(fs.readdirSync(path.join(runs, 'occupied')), []);
@@ -86,18 +86,18 @@ test('初始化失败不发布半成品，既有空目录也不能覆盖', (t) =
 test('拒绝路径越界、符号链接和缺失 writer，不污染其他目录', (t) => {
   const root = temporary(t);
   const outside = temporary(t);
-  fs.mkdirSync(path.join(root, '.agents'));
-  fs.symlinkSync(outside, path.join(root, '.agents/ops'), process.platform === 'win32' ? 'junction' : 'dir');
+  fs.mkdirSync(path.join(root, '.agents/skills-hub'), { recursive: true });
+  fs.symlinkSync(outside, path.join(root, '.agents/skills-hub/ops'), process.platform === 'win32' ? 'junction' : 'dir');
   assert.throws(() => createRun({ root, runId: 'test', writer: 'a', request }), /符号链接/);
   assert.deepEqual(fs.readdirSync(outside), []);
-  fs.unlinkSync(path.join(root, '.agents/ops'));
+  fs.unlinkSync(path.join(root, '.agents/skills-hub/ops'));
   assert.throws(() => createRun({ root, runId: '../dev', writer: 'a', request }), /run ID/);
   createRun({ root, runId: 'test', writer: 'a', request });
   const context = { root, runId: 'test', writer: 'a' };
   assert.throws(() => appendStep({ ...context, writer: undefined, stepId: 'x', content: '缺 writer' }), /writer/);
   assert.throws(() => appendStep({ ...context, stepId: '../../other', content: '越界' }), /step ID/);
-  fs.rmdirSync(path.join(root, '.agents/ops/runs/test/steps'));
-  fs.symlinkSync(outside, path.join(root, '.agents/ops/runs/test/steps'), process.platform === 'win32' ? 'junction' : 'dir');
+  fs.rmdirSync(path.join(root, '.agents/skills-hub/ops/runs/test/steps'));
+  fs.symlinkSync(outside, path.join(root, '.agents/skills-hub/ops/runs/test/steps'), process.platform === 'win32' ? 'junction' : 'dir');
   assert.throws(() => appendStep({ ...context, stepId: 'x', content: '不能写到链接目标' }), /符号链接/);
   assert.deepEqual(fs.readdirSync(outside), []);
 });
@@ -106,7 +106,7 @@ test('已有写锁阻止并发修改且不因过期自动清理；释放后可�
   const root = temporary(t);
   const context = { root, runId: 'locked', writer: 'a' };
   createRun({ ...context, request });
-  const lock = path.join(root, '.agents/ops/runs/.locked.write-lock');
+  const lock = path.join(root, '.agents/skills-hub/ops/runs/.locked.write-lock');
   fs.mkdirSync(lock);
   fs.writeFileSync(path.join(lock, 'holder.md'), '原进程现场待核实');
   fs.utimesSync(lock, new Date(0), new Date(0));
@@ -143,13 +143,13 @@ test('索引显式重建，排序、汇总提示和链接来自独立的 run', (
     fs.writeFileSync(record.path, fs.readFileSync(record.path, 'utf8').replace(/^created_at: .+$/m, `created_at: ${createdAt}`));
   }
   appendStep({ ...deploy, stepId: '001-result', content: '迁移失败，后续切换未开始。' });
-  const legacyRequest = path.join(root, '.agents/ops/runs/older/run.md');
+  const legacyRequest = path.join(root, '.agents/skills-hub/ops/runs/older/run.md');
   const requestWithCrlf = fs.readFileSync(legacyRequest, 'utf8').replace(/\n/g, '\r\n');
   fs.writeFileSync(legacyRequest, requestWithCrlf);
   assert.throws(() => summarizeRun({ ...deploy, content: '# 部署', indexTargets: '一行\n另一行' }), /单行/);
   summarizeRun({ ...deploy, content: '# 版本 <v1> | 应用\n\n只有测试环境写入。', indexTargets: '应用 / 测试 [host-a]', indexResult: '迁移失败，切换未开始' });
   const cmd = (...args) => spawnSync(process.execPath, [cli, 'index', '--root', root, ...args], { encoding: 'utf8' });
-  const index = path.join(root, '.agents/ops/runs/INDEX.md');
+  const index = path.join(root, '.agents/skills-hub/ops/runs/INDEX.md');
   assert.equal(cmd('--mode', 'check').status, 1);
   assert.equal(fs.existsSync(index), false);
   const generated = cmd();
@@ -178,7 +178,7 @@ test('索引保留可读 run 并报告损坏记录和工作根外的链接', t =
   createRun({ root, runId: 'good', writer: 'a', request });
   const broken = createRun({ root, runId: 'broken', writer: 'a', request });
   fs.writeFileSync(path.join(path.dirname(broken.path), 'summary.md'), '# 非标准摘要\n');
-  fs.symlinkSync(outside, path.join(root, '.agents/ops/runs/outside'), process.platform === 'win32' ? 'junction' : 'dir');
+  fs.symlinkSync(outside, path.join(root, '.agents/skills-hub/ops/runs/outside'), process.platform === 'win32' ? 'junction' : 'dir');
   const actual = indexRuns({ root });
   assert.equal(actual.count, 1);
   assert.equal(actual.issues.length, 2);

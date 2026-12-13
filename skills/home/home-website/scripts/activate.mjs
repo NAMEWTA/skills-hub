@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
@@ -11,6 +10,17 @@ function nodeJson(script, args, cwd) {
   if (result.error) throw result.error;
   if (result.status !== 0) throw Error(result.stderr.trim() || result.stdout.trim() || '命令退出 '+result.status);
   return JSON.parse(result.stdout);
+}
+
+function reviewDirectory(root) {
+  let directory = root;
+  for (const segment of ['temp','skills-hub','home']) {
+    directory = path.join(directory,segment);
+    try { fs.mkdirSync(directory,{mode:0o700}); }
+    catch (error) { if (error.code !== 'EEXIST') throw error; }
+    if (!fs.lstatSync(directory).isDirectory()) throw Error('网站取证需要普通目录：'+directory);
+  }
+  return fs.mkdtempSync(path.join(directory,'website-review-'));
 }
 
 function ensureBuildDependencies(website) {
@@ -80,7 +90,7 @@ export async function activate(home, title) {
           continue;
         }
         if (plan.status !== 'ready') throw Error('未知 Git 取证状态 '+plan.status);
-        work ??= fs.mkdtempSync(path.join(os.tmpdir(),'home-website-review-'));
+        work ??= reviewDirectory(root);
         const filename = path.join(work,id+'.snapshot.json');
         fs.writeFileSync(filename,JSON.stringify(plan,null,2)+'\n',{mode:0o600,flag:'wx'});
         review.push({id,snapshot:filename,rangeId:plan.record.rangeId,commits:plan.commits.length});

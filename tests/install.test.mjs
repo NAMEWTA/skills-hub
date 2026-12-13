@@ -5,6 +5,22 @@ import path from 'node:path';
 import { repositoryRoot, createInstaller, licenseBundleFiles, select, InstallError } from '../install.mjs';
 import { temporary, write, snapshot, command } from './helpers.mjs';
 
+function linkFixture(target, link) {
+  try { fs.symlinkSync(target, link, 'dir'); }
+  catch (error) {
+    if (process.platform !== 'win32' || error.code !== 'EPERM') throw error;
+    fs.symlinkSync(path.resolve(path.dirname(link), target), link, 'junction');
+  }
+}
+
+// 仅在注入回滚故障的夹具中使用。Windows 的目录联接按绝对路径回读，
+// 将真实联接目标换算为安装器请求的相对路径，仍能检出目标被换走。
+function readRollbackLink(link) {
+  const target = fs.readlinkSync(link);
+  return process.platform === 'win32' && path.isAbsolute(target)
+    ? path.relative(path.dirname(link), target) : target;
+}
+
 class InstallFixture {
   constructor(t) {
     this.t = t;
@@ -55,7 +71,7 @@ class InstallFixture {
   actualAlias(name) { return path.join(fs.realpathSync(this.project), '.claude', 'skills', name); }
   useSymlinkedParent() {
     const parent = path.join(this.root, 'linked-parent');
-    fs.symlinkSync(fs.realpathSync(this.root), parent, 'dir');
+    linkFixture(fs.realpathSync(this.root), parent);
     this.project = path.join(parent, 'project');
     this.target = path.join(this.project, '.agents', 'skills');
     this.licenseTarget = path.join(this.project, '.agents', 'skills-hub-licenses');
@@ -76,6 +92,23 @@ class InstallFixture {
     }
     assert.equal(fs.realpathSync(alias), fs.realpathSync(canonical));
     assert.deepEqual(snapshot(alias), snapshot(canonical));
+  }
+  installedLinks(result, names) {
+    const linked = [];
+    for (const name of names) {
+      const row = result.stdout.split(/\r?\n/).find(line => line.includes('.claude/skills/' + name + ' -> '));
+      assert.ok(row, result.stdout);
+      if (/\|\s+skipped\s+/.test(row)) {
+        assert.equal(process.platform, 'win32');
+        assert.match(result.stderr, /警告.*EPERM/);
+        assert.equal(fs.lstatSync(this.alias(name), { throwIfNoEntry: false }), undefined);
+        assert.ok(fs.lstatSync(path.join(this.target, name, 'SKILL.md')).isFile());
+      } else {
+        this.assertAlias(name);
+        linked.push(name);
+      }
+    }
+    return linked;
   }
   installer(overrides = {}, platform = process.platform) {
     return createInstaller({ repository: this.repository, fsOps: { ...fs, ...overrides }, platform });
@@ -126,10 +159,9 @@ contract('list can filter a domain', (f) => {
   assert.ok(!fs.existsSync(path.join(f.project, '.agents')));
 });
 contract('domain installs flat into the current project', (f) => {
-  f.success(f.cli('install', '--domain', 'dev'));
+  const result = f.success(f.cli('install', '--domain', 'dev'));
   assert.deepEqual(f.names(), new Set(['dev-alpha', 'dev-beta']));
-  for (const name of f.names()) f.assertAlias(name);
-  assert.deepEqual(fs.readdirSync(path.join(f.project, '.claude/skills')), ['dev-alpha', 'dev-beta']);
+  assert.deepEqual(fs.readdirSync(path.join(f.project, '.claude/skills')), f.installedLinks(result, f.names()));
   assert.ok(!fs.existsSync(path.join(f.target, 'dev')));
   assert.ok(!fs.existsSync(path.join(f.repository, '.agents')));
   f.noTemporaryArtifacts();
@@ -154,7 +186,7 @@ contract('mixed and repeated selections form a union', (f) => {
   const result = f.success(f.cli('install', '--domain', 'dev', '--domain', 'dev', '--skill', 'system-clean', 'dev-alpha', '--skill', 'dev-alpha'));
   assert.deepEqual(f.names(), new Set(Object.keys(f.sources)));
   assert.equal(result.stdout.split('\n').filter((line) => line.includes('dev-alpha')).length, 1);
-  for (const name of f.names()) f.assertAlias(name);
+  f.installedLinks(result, f.names());
 });
 contract('all selects every domain', (f) => {
   f.success(f.cli('install', '--all'));
@@ -171,11 +203,11 @@ contract('upstream group lists and installs complete Chinese packages without do
   const preview = f.success(f.cli('install', '--domain', 'upstream-skills', '--dry-run'));
   assert.match(preview.stdout, /would install\s+zh-archify/);
   assert.deepEqual(snapshot(f.project), before);
-  f.success(f.cli('install', '--domain', 'upstream-skills'));
+  const result = f.success(f.cli('install', '--domain', 'upstream-skills'));
   assert.deepEqual(f.names(), new Set(names));
   assert.deepEqual(snapshot(path.join(f.target, 'zh-archify')), snapshot(source));
-  for (const name of names) f.assertAlias(name);
-  assert.deepEqual(fs.readdirSync(path.join(f.project, '.agents')), ['skills']);
+  f.installedLinks(result, names);
+  assert.deepEqual(fs.readdirSync(path.join(f.project, '.agents')), ['skills', 'skills-hub']);
   assert.match(f.success(f.cli('install', '--skill', 'zh-archify')).stdout, /unchanged/);
   f.noTemporaryArtifacts();
 });
@@ -184,7 +216,7 @@ contract('upstream leaves mix with domain selections and all includes both sourc
   f.writeSkill('upstream-skills', 'zh-modern-web-guidance');
   f.success(f.cli('install', '--domain', 'dev', '--skill', 'zh-archify', 'dev-alpha'));
   assert.deepEqual(f.names(), new Set(['dev-alpha', 'dev-beta', 'zh-archify']));
-  assert.ok(fs.existsSync(path.join(f.project, '.agents/dev/AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(f.project, '.agents/skills-hub/dev/AGENTS.md')));
   assert.ok(!fs.existsSync(path.join(f.project, '.agents/upstream-skills')));
   f.success(f.cli('install', '--all'));
   assert.deepEqual(f.names(), new Set([...Object.keys(f.sources), 'zh-archify', 'zh-modern-web-guidance']));
@@ -246,18 +278,22 @@ contract('planning never probes symlink permissions or creates locks', (f) => {
   assert.deepEqual(snapshot(f.project), previous);
 });
 contract('repeated installation is idempotent', (f) => {
-  f.success(f.cli('install', '--all'));
+  const initial = f.success(f.cli('install', '--all'));
+  const linked = f.installedLinks(initial, f.names());
   const before = snapshot(f.project);
   const sample = path.join(f.target, 'dev-alpha/SKILL.md');
   const mtime = fs.statSync(sample, { bigint: true }).mtimeNs;
-  const aliasStat = fs.lstatSync(f.alias('dev-alpha'), { bigint: true });
+  const aliasStat = fs.lstatSync(f.alias('dev-alpha'), { bigint: true, throwIfNoEntry: false });
   const result = f.success(f.cli('install', '--all'));
   assert.equal(result.stdout.match(/unchanged/g)?.length, Object.keys(f.sources).length);
   assert.deepEqual(snapshot(f.project), before);
   assert.equal(fs.statSync(sample, { bigint: true }).mtimeNs, mtime);
-  assert.equal(fs.lstatSync(f.alias('dev-alpha'), { bigint: true }).mtimeNs, aliasStat.mtimeNs);
-  assert.equal(fs.lstatSync(f.alias('dev-alpha'), { bigint: true }).ino, aliasStat.ino);
-  assert.match(result.stdout, /preserved\s+\.claude\/skills\/dev-alpha/);
+  assert.deepEqual(f.installedLinks(result, f.names()), linked);
+  if (aliasStat) {
+    assert.equal(fs.lstatSync(f.alias('dev-alpha'), { bigint: true }).mtimeNs, aliasStat.mtimeNs);
+    assert.equal(fs.lstatSync(f.alias('dev-alpha'), { bigint: true }).ino, aliasStat.ino);
+    assert.match(result.stdout, /preserved\s+\.claude\/skills\/dev-alpha/);
+  }
   f.noTemporaryArtifacts();
 });
 contract('unknown domains or names make no changes', (f) => {
@@ -419,7 +455,7 @@ contract('upstream replacement failure rolls back both roots and preserves its b
   assert.throws(() => installer.apply(f.selected('dev-alpha', 'zh-archify'), f.project), /rolled back/);
   assert.deepEqual(snapshot(f.target), before);
   assert.ok(fs.existsSync(path.join(installed, 'local-note.txt')));
-  assert.ok(!fs.existsSync(path.join(f.project, '.agents/dev')));
+  assert.ok(!fs.existsSync(path.join(f.project, '.agents/skills-hub/dev')));
   f.noTemporaryArtifacts();
   f.success(f.cli('install', '--skill', 'zh-archify'));
   assert.deepEqual(snapshot(installed), snapshot(f.sources['zh-archify']));
@@ -466,7 +502,11 @@ contract('project license symlinks are ignored without following or deleting the
 });
 contract('help and package version do not install anything', (f) => {
   write(path.join(f.repository, 'package.json'), JSON.stringify({ version: '0.0.2' }));
-  assert.match(f.success(f.cli('--help')).stdout, /Usage: skills-hub/);
+  const help = f.success(f.cli('--help')).stdout;
+  assert.match(help, /Usage: skills-hub/);
+  for (const path of ['.agents/skills-hub/version.json', 'temp/skills-hub/', '/.agents/skills-hub/dev/worktree/',
+    '/.agents/skills-hub/home/local.json', '/temp/']) assert.ok(help.includes(path), path);
+  assert.doesNotMatch(help, /marked base block|\/\.agents\/(?:dev|home)\//);
   assert.equal(f.success(f.cli('--version')).stdout.trim(), '0.0.2');
   assert.ok(!fs.existsSync(path.join(f.project, '.agents')));
   assert.ok(!fs.existsSync(path.join(f.project, '.claude')));
@@ -515,7 +555,7 @@ contract('updates replace only the canonical body and preserve an equivalent abs
   const alias = f.alias('dev-alpha');
   fs.mkdirSync(path.dirname(alias), { recursive: true });
   const canonical = path.join(f.target, 'dev-alpha');
-  fs.symlinkSync(canonical, alias, 'dir');
+  linkFixture(canonical, alias);
   const initial = fs.lstatSync(alias, { bigint: true });
   f.success(f.cli('install', '--skill', 'dev-alpha'));
   write(path.join(f.sources['dev-alpha'], 'references/details.md'), 'Updated shared content.\n');
@@ -552,7 +592,7 @@ for (const kind of ['file', 'directory', 'foreign link', 'wrong dangling link'])
     const before = snapshot(outside);
     if (kind === 'file') fs.writeFileSync(alias, 'user entry');
     else if (kind === 'directory') write(path.join(alias, 'SKILL.md'), 'user skill');
-    else fs.symlinkSync(kind === 'foreign link' ? outside : path.join(f.root, 'missing'), alias, 'dir');
+    else linkFixture(kind === 'foreign link' ? outside : path.join(f.root, 'missing'), alias);
     for (const options of [[], ['--dry-run'], ['--replace']]) {
       const result = f.failure('install', '--domain', 'dev', ...options);
       assert.match(result.stderr, /Claude skill entry conflict/);
@@ -572,7 +612,7 @@ for (const parent of ['.claude', '.claude/skills']) {
       const outside = path.join(f.root, 'outside');
       fs.mkdirSync(outside);
       if (kind === 'file') fs.writeFileSync(entry, 'preserve');
-      else fs.symlinkSync(outside, entry, 'dir');
+      else linkFixture(outside, entry);
       const result = f.failure('install', '--all', '--replace');
       assert.ok(result.stderr.includes(entry));
       assert.deepEqual(snapshot(outside), {});
@@ -582,7 +622,8 @@ for (const parent of ['.claude', '.claude/skills']) {
 }
 
 contract('unselected skill entries, personal Claude skills and child projects are untouched', (f) => {
-  f.success(f.cli('install', '--skill', 'dev-beta'));
+  const initial = f.success(f.cli('install', '--skill', 'dev-beta'));
+  if (!f.installedLinks(initial, ['dev-beta']).length) linkFixture(path.join(f.target, 'dev-beta'), f.alias('dev-beta'));
   const oldBody = snapshot(path.join(f.target, 'dev-beta'));
   const oldLink = fs.readlinkSync(f.alias('dev-beta'));
   write(path.join(f.sources['dev-beta'], 'references/details.md'), 'Unselected update.\n');
@@ -592,12 +633,13 @@ contract('unselected skill entries, personal Claude skills and child projects ar
   write(path.join(child, '.agents/skills/dev-alpha/SKILL.md'), 'Independent child version.\n');
   write(path.join(child, '.claude/skills/dev-alpha/SKILL.md'), 'Independent child Claude version.\n');
   const previousChild = snapshot(child);
-  f.success(f.cli('install', '--skill', 'dev-alpha'));
+  const installed = f.success(f.cli('install', '--skill', 'dev-alpha'));
+  const linked = f.installedLinks(installed, ['dev-alpha']);
   assert.deepEqual(snapshot(path.join(f.target, 'dev-beta')), oldBody);
   assert.equal(fs.readlinkSync(f.alias('dev-beta')), oldLink);
   assert.equal(fs.readFileSync(path.join(personal, 'SKILL.md'), 'utf8'), 'User-owned skill.\n');
   assert.deepEqual(snapshot(child), previousChild);
-  assert.deepEqual(fs.readdirSync(path.join(f.project, '.claude/skills')), ['dev-alpha', 'dev-beta', 'personal']);
+  assert.deepEqual(fs.readdirSync(path.join(f.project, '.claude/skills')), [...linked, 'dev-beta', 'personal']);
   for (const name of ['CLAUDE.md', 'GEMINI.md', 'settings.json', 'settings.local.json']) {
     assert.ok(!fs.existsSync(path.join(f.project, name)));
     assert.ok(!fs.existsSync(path.join(f.project, '.claude', name)));
@@ -619,7 +661,7 @@ contract('the link plan is recomputed after both locks before committing any ski
   assert.throws(() => installer.apply(f.selected('dev-alpha'), f.project), /Claude skill entry conflict/);
   assert.deepEqual(snapshot(canonical), previous);
   assert.equal(fs.readFileSync(alias, 'utf8'), 'new user conflict');
-  assert.ok(!fs.existsSync(path.join(f.project, '.agents/dev')));
+  assert.ok(!fs.existsSync(path.join(f.project, '.agents/skills-hub/dev')));
   f.noTemporaryArtifacts();
 });
 
@@ -641,8 +683,8 @@ contract('Windows skips EPERM links and completes skill updates and project init
     assert.deepEqual(snapshot(path.join(f.target, name)), snapshot(source));
     assert.equal(fs.lstatSync(f.alias(name), { throwIfNoEntry: false }), undefined);
   }
-  assert.ok(fs.existsSync(path.join(f.project, '.agents/dev/AGENTS.md')));
-  assert.ok(fs.existsSync(path.join(f.project, '.agents/system/AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(f.project, '.agents/skills-hub/dev/AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(f.project, '.agents/skills-hub/system/AGENTS.md')));
   assert.match(fs.readFileSync(path.join(f.project, '.gitignore'), 'utf8'), /\/temp\//);
   const retry = installer.plan(selected, f.project);
   assert.deepEqual(retry.map(action => [action.kind, action.link.kind]), [['unchanged', 'link'], ['unchanged', 'link']]);
@@ -667,12 +709,13 @@ contract('failure on the second link restores replacements, previous dangling li
   f.seed('dev-beta', true);
   const systemAlias = f.alias('system-clean');
   fs.mkdirSync(path.dirname(systemAlias), { recursive: true });
-  fs.symlinkSync(path.join('..', '..', '.agents', 'skills', 'system-clean'), systemAlias, 'dir');
+  linkFixture(path.join('..', '..', '.agents', 'skills', 'system-clean'), systemAlias);
   const previous = snapshot(f.project);
   let created = 0;
-  const installer = f.installer({ symlinkSync(target, destination, type) {
+  const installer = f.installer({ readlinkSync: readRollbackLink, symlinkSync(target, destination, type) {
     if (++created === 2) throw Object.assign(new Error('fixture second link failed'), { code: 'EACCES' });
-    return fs.symlinkSync(target, destination, type);
+    assert.equal(type, 'dir');
+    return linkFixture(target, destination);
   } });
   assert.throws(() => installer.apply(f.selected('dev-alpha', 'dev-beta', 'system-clean'), f.project), /rolled back.*second link failed/);
   assert.equal(created, 2);
@@ -687,9 +730,11 @@ for (const linkedParent of [false, true]) contract('a failed link cleanup report
   if (linkedParent) f.useSymlinkedParent();
   const denied = [];
   const installer = f.installer({
+    readlinkSync: readRollbackLink,
     symlinkSync(target, destination, type) {
       if (path.basename(destination) === 'dev-beta') throw new Error('fixture link failed');
-      return fs.symlinkSync(target, destination, type);
+      assert.equal(type, 'dir');
+      return linkFixture(target, destination);
     },
     unlinkSync(filename) {
       if (filename === f.actualAlias('dev-alpha')) {
@@ -716,13 +761,14 @@ contract('rollback never follows a Claude parent that changed into an outside sy
   fs.mkdirSync(path.join(outside, 'skills'), { recursive: true });
   const before = snapshot(outside);
   const claude = path.join(f.project, '.claude');
-  const installer = f.installer({ symlinkSync(target, destination, type) {
+  const installer = f.installer({ readlinkSync: readRollbackLink, symlinkSync(target, destination, type) {
     if (path.basename(destination) === 'dev-beta') {
       fs.renameSync(claude, path.join(f.root, 'moved Claude directory'));
-      fs.symlinkSync(outside, claude, 'dir');
+      linkFixture(outside, claude);
       throw new Error('fixture parent changed during installation');
     }
-    return fs.symlinkSync(target, destination, type);
+    assert.equal(type, 'dir');
+    return linkFixture(target, destination);
   } });
   assert.throws(() => installer.apply(f.selected('dev-alpha', 'dev-beta'), f.project), /manual recovery/);
   assert.deepEqual(snapshot(outside), before);

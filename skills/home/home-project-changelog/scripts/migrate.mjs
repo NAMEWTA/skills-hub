@@ -12,7 +12,7 @@ const stat = file => fs.lstatSync(file, { throwIfNoEntry: false });
 
 function oldDirectory(root) {
   let current = root;
-  for (const name of ['.agents', 'home', 'changelogs']) {
+  for (const name of ['.agents', 'skills-hub', 'home', 'changelogs']) {
     current = path.join(current, name);
     const entry = stat(current);
     if (!entry) return null;

@@ -23,7 +23,7 @@ node <本技能目录>/scripts/git.mjs apply-scope --home "<Home 根>" --expect-
 
 默认只用根 `AGENTS.md` 作为可跟踪的 Home 短入口。已授权接入确需的 `CLAUDE.md`、`GEMINI.md` 等额外薄入口按本机派生资料处理，不改白名单或 force-add；已有 environment 记录可保存非秘密的重建方法与验证等级，不把本机文件冒称随 Home 提交的内容。
 
-正式资料按用途判断，Home 的候选、派遣记录、回执、知识、历史、归档、索引和状态 TSV 均可入库。执行日志、截图、录像和临时输出放执行仓库根的 `temp/`，Home 执行原件可用 `temp/home/`。随技能发布并实际需要的图片等资产随技能本体保存。核对各领域自己的本机文件和凭据约定，必要时给其准确路径加规则。检查尤其容易和正式资料混淆的 `env.md`。已有项目的 Git 根、worktree 入口或目录链接是扫描边界。报告被放行或已在索引中的排除项，按授权处理实际冲突，保留项目文件。
+正式资料按用途判断，Home 的候选、派遣记录、回执、知识、历史、归档、索引和状态 TSV 均可入库。执行日志、截图、录像和临时输出放执行仓库根的 `temp/skills-hub/<领域>/`，Home 运行原件放 `temp/skills-hub/home/`。随技能发布并实际需要的图片等资产随技能本体保存。核对各领域自己的本机文件和凭据约定，必要时给其准确路径加规则。检查尤其容易和正式资料混淆的 `env.md`。已有项目的 Git 根、worktree 入口或目录链接是扫描边界。报告被放行或已在索引中的排除项，按授权处理实际冲突，保留项目文件。
 
 检查 `trackable`、`tracked`、`staged`、`head`、`blockedBaseline`、`exposed` 与 `trackedOutside`，按实际结果区分可跟踪、已在索引、已暂存和已有提交。`git status --short` 中的 `??` 表示未忽略的未跟踪路径。`missingSkills` 表示基线还缺哪些 Home 技能入口。建基线时从已经选定的 `skills-hub` 来源补齐缺项并核对本体资源，沿用已验证的技能版本和用户定制。Home 提交同时标识资料和随仓技能版本。接入旧 Home 时查看历史、知识和任务是否存在只能跳到旧机日志或会话的记录，按材料补全正式正文。能确认的事实和未能补齐的缺口分别写清。
 
@@ -39,7 +39,7 @@ node .agents/skills/home-setup/scripts/restore.mjs --home . --apply
 node .agents/skills/home-setup/scripts/restore.mjs --home . --repo project-a --apply
 ```
 
-默认预览所有登记项，`--apply` 恢复缺失项目，可重复 `--repo` 选择准确 ID。源是 `repos.json`。默认路径相对新 Home 根，本机已有合法 `local.json` 时优先使用其覆盖。无须安装技能。可独立查询 `.agents/home/` 正式正文，也可使用同仓 `home-history`、`home-knowledge`、`home-tasks` 的查询入口，项目不可达时这些查询仍可用。
+默认预览所有登记项，`--apply` 恢复缺失项目，可重复 `--repo` 选择准确 ID。源是 `repos.json`。默认路径相对新 Home 根，本机已有合法 `local.json` 时优先使用其覆盖。无须安装技能。可独立查询 `.agents/skills-hub/home/` 正式正文，也可使用同仓 `home-history`、`home-knowledge`、`home-tasks` 的查询入口，项目不可达时这些查询仍可用。
 
 恢复后按新机实际选择的宿主重新核验根入口和技能发现。只有确需且已有授权时，依据既有 environment 的非秘密方法重建本机薄入口；旧机文件不存在或验证等级不同均如实报告。`restore.mjs` 只恢复登记项目，不创建宿主指导文件，也不把旧机的宿主可用性外推到新机。
 
@@ -51,4 +51,4 @@ node .agents/skills/home-setup/scripts/restore.mjs --home . --repo project-a --a
 
 ## 展示站资料
 
-`.agents/home/website/` 中的 `changelogs/`、`site.config.json`、`contributors.json`、模板与用户选定的 `assets/projects/` 和 `assets/contributors/` 图片可以随私有 Home 保存。身份表可能含作者邮箱，先检查仓库可见范围。自动采集的 `contributions/`、构建缓存、依赖和 `dist/` 由本机生成，默认忽略。仅向静态主机复制经核对的 `dist/`。
+`.agents/skills-hub/home/website/` 中的 `changelogs/`、`site.config.json`、`contributors.json`、模板与用户选定的 `assets/projects/` 和 `assets/contributors/` 图片可以随私有 Home 保存。身份表可能含作者邮箱，先检查仓库可见范围。自动采集的 `contributions/`、构建缓存、依赖和 `dist/` 由本机生成，默认忽略。仅向静态主机复制经核对的 `dist/`。

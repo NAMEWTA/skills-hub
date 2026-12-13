@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { planPersistence, applyPersistence, rollbackPersistence } from './scripts/init-persistence.mjs';
+import { planPersistence, applyPersistence, verifyPersistence, rollbackPersistence } from './scripts/init-persistence.mjs';
 
 export const repositoryRoot = path.dirname(fileURLToPath(import.meta.url));
 export const licenseBundleFiles = Object.freeze([
@@ -224,7 +224,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     if (!exists(manifest)?.isFile()) throw new InstallError(`Expected a regular skill entry: ${manifest}`);
   }
 
-  function plan(skills, project, replace = true) {
+  function prepare(skills, project, replace = true) {
     const actualProject = fsOps.realpathSync(project);
     for (const source of [skillRoot, upstreamRoot, licenseRoot]) {
       if (exists(source) && isWithin(actualProject, fsOps.realpathSync(source))) {
@@ -250,20 +250,56 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         actions.push({ ...item, kind, link: planLink(item.name, project, item.destination) });
       } catch (error) { conflicts.push(error.message); }
     }
-    try { planPersistence(skills, project, fsOps); }
+    let persistence;
+    try { persistence = persistencePlan(skills, project); }
     catch (error) { conflicts.push(error.message); }
     if (conflicts.length) {
       throw new InstallError(`Installation conflicts; no files were changed:\n${conflicts.join('\n')}`);
     }
-    return actions;
+    return { actions, persistence };
   }
 
-  function persistencePlan(skills, project) { return planPersistence(skills, project, fsOps); }
+  function plan(skills, project, replace = true) {
+    return prepare(skills, project, replace).actions;
+  }
+
+  function persistencePlan(skills, project) {
+    const metadata = path.join(repository, 'package.json');
+    // 用独立目录做安装演练时可能没有包元数据，不为它编造项目版本。
+    let version;
+    if (exists(metadata)) {
+      version = JSON.parse(readUtf8(metadata, fsOps)).version;
+      if (typeof version !== 'string') throw new InstallError('The package version is missing.');
+    }
+    return planPersistence(skills, project, fsOps, version);
+  }
+
+  function installationInfo(skills, selected, project) {
+    const names = installedNames(skills, project);
+    const entries = persistencePlan(selected, project);
+    const record = entries.find(item => item.version);
+    const moves = entries.filter(item => item.action === 'move');
+    const ignore = entries.find(item => item.ignoreRules);
+    const previous = !names.length ? '项目未安装'
+      : record?.installed ? '项目已安装 ' + record.installed : '项目已安装，版本未知';
+    const lines = [previous + ' → 本次安装 ' + (record?.version ?? '版本未知')];
+    if (record?.previous && !record.installed) lines.push('项目版本无效，成功后更新 ' + record.path);
+    if (names.some(name => !selected.some(skill => skill.name === name))) {
+      lines.push('仅更新所选技能。未选技能可能仍使用旧目录，请用同一版本更新相关领域。');
+    }
+    if (moves.length) {
+      lines.push('将迁移以下目录，请核对自定义资料中的路径引用。');
+      for (const item of moves) lines.push(item.from + ' → ' + item.path);
+    }
+    if (ignore && ignore.action !== 'preserve') {
+      lines.push('核对并补齐 .gitignore 默认规则，保留项目例外：' + ignore.ignoreRules.join('、'));
+    }
+    return { version: record?.version, summary: lines.join('\n'), moves };
+  }
 
   function apply(skills, project, replace = true) {
     project = fsOps.realpathSync(project);
-    let actions = plan(skills, project, replace);
-    let persistence = persistencePlan(skills, project);
+    let { actions, persistence } = prepare(skills, project, replace);
     if (actions.every((action) => action.kind === 'unchanged' && action.link.kind === 'preserved') && persistence.every(item => item.action === 'preserve')) {
       for (const action of actions) verifyLink(action, project);
       return { actions, backup: null, persistence };
@@ -294,8 +330,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         }
         locks.push(lock);
       }
-      actions = plan(skills, project, replace);
-      persistence = persistencePlan(skills, project);
+      ({ actions, persistence } = prepare(skills, project, replace));
       if (actions.some(action => action.kind !== 'unchanged')) staging = fsOps.mkdtempSync(path.join(agents, '.skills-hub-stage-'));
       for (const action of actions) {
         if (action.kind !== 'unchanged') {
@@ -325,7 +360,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         fsOps.renameSync(path.join(staging, action.name), action.destination);
         if (previous === null) journal.skills.push({ destination: action.destination, previous });
       }
-      applyPersistence(persistence, project, fsOps, journal.persistence);
+      applyPersistence(persistence.filter(item => !item.version), project, fsOps, journal.persistence);
       ensureDirectory(path.join(project, '.claude'));
       ensureDirectory(path.join(project, '.claude', 'skills'));
       for (const action of actions) {
@@ -354,8 +389,13 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
           throw new InstallError(`Installed skill verification failed: ${action.destination}`);
         }
       }
-      if (persistencePlan(skills, project).some(item => item.action !== 'preserve')) {
-        throw new InstallError('Project initialization verification failed; check the reported paths and retry.');
+      verifyPersistence(persistence, project, fsOps);
+      // 迁移、内容和兼容入口均核对后，最后才推进项目版本。
+      const record = persistence.find(item => item.version);
+      if (record) {
+        applyPersistence([record], project, fsOps, journal.persistence);
+        const saved = JSON.parse(readUtf8(record.destination, fsOps));
+        if (saved.version !== record.version) throw new InstallError('项目版本记录核对失败：' + record.destination);
       }
     } catch (error) {
       failure = error;
@@ -403,12 +443,9 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       }
       throw new InstallError(`Installation failed; changes to skill directories, Claude links and project initialization files were rolled back: ${failure.message}`);
     }
-    if (recoveryErrors.length) {
-      throw new InstallError(`Installation files were updated, but temporary artifacts need manual cleanup: ${recoveryErrors.join('; ')}`);
-    }
-    return { actions, backup, persistence };
+    return { actions, backup, persistence, cleanupWarnings: recoveryErrors };
   }
-  return { catalog, installedNames, plan, apply, persistencePlan };
+  return { catalog, installedNames, installationInfo, plan, prepare, apply, persistencePlan };
 }
 
 export function catalog(repository = repositoryRoot) { return createInstaller({ repository }).catalog(); }
@@ -420,9 +457,11 @@ Install complete skills into the current project's .agents/skills/ and link each
 On Windows, EPERM while creating a Claude directory symlink skips that link and prints a warning. Reinstall with symlink permission to add it.
 Conflicting Claude entries are never replaced.
 --domain upstream-skills selects the independent Chinese upstream skills; it creates no domain navigation.
-Selected dev/system/ops/home domains initialize domain AGENTS.md navigation; Home updates only its marked base block, and business records are preserved.
-Dev or system selections add /temp/ to the project .gitignore when missing; dev also adds /.agents/dev/worktree/.
-Home selections add /.agents/home/local.json to .gitignore; Home business records are created on demand by their owning skills.
+The installer moves existing dev, system, ops and home directories under .agents/skills-hub/ and temp/skills-hub/.
+It initializes navigation for selected domains and preserves existing Home AGENTS.md files and business records.
+.agents/skills-hub/version.json records the installer version after a successful project install.
+Any selected or existing domain adds /temp/ to .gitignore when missing.
+Dev also protects /.agents/skills-hub/dev/worktree/ and Home protects /.agents/skills-hub/home/local.json.
 --dry-run  Preview without writing files.
 Differing selected skills are backed up and replaced automatically.
 --replace  Accepted for compatibility; replacement is already the default.
@@ -475,8 +514,9 @@ export function main(argv = process.argv.slice(2), {
     }
     const selected = withInstallDependencies(skills, requested);
     const actualProject = fs.realpathSync(project);
-    const { actions, backup, persistence } = args.dryRun
-      ? { actions: installer.plan(selected, actualProject, args.replace), backup: null, persistence: installer.persistencePlan(selected, actualProject) }
+    stdout(installer.installationInfo(skills, selected, actualProject).summary);
+    const { actions, backup, persistence, cleanupWarnings = [] } = args.dryRun
+      ? { ...installer.prepare(selected, actualProject, args.replace), backup: null }
       : installer.apply(selected, actualProject, args.replace);
     stdout(`Destination: ${path.join(actualProject, '.agents', 'skills')}`);
     stdout(`Claude entries: ${path.join(actualProject, '.claude', 'skills')}`);
@@ -486,6 +526,7 @@ export function main(argv = process.argv.slice(2), {
     }
     for (const item of persistence) stdout(`${args.dryRun ? 'would ' : ''}${item.action.padEnd(9)} ${item.path}`);
     if (backup !== null) stdout(`Backups: ${backup}`);
+    for (const issue of cleanupWarnings) warn('警告：安装已完成，以下临时项需要手动清理：' + issue);
     if (actions.some(action => action.link.kind === 'skipped')) {
       warn('警告：标记为 skipped 的 .claude/skills/ 软链接未创建（EPERM）。技能已安装到 .agents/skills/。以管理员身份打开终端，或启用 Windows 开发人员模式，再重跑原安装命令补齐链接。');
     }

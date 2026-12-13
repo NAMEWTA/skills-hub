@@ -19,14 +19,14 @@ export function realParent(target) {
 }
 
 export function readCheckoutState(home) {
-  for (const relative of ['.agents', '.agents/home']) {
+  for (const relative of ['.agents', '.agents/skills-hub', '.agents/skills-hub/home']) {
     const directory = path.join(home, relative);
     const stat = entry(directory);
     if (stat && (!stat.isDirectory() || entry(path.join(directory, '.git')))) fail('HOME_BOUNDARY', '登记位置不是 Home 的真实资料目录。');
   }
   const { registry, registryRevision } = inspectRegistry(home, { includeMap: false });
   if (registryRevision === 'absent') fail('MISSING_REGISTRY', '操作需要已有项目登记 repos.json。');
-  const localFile = path.join(home, '.agents/home/local.json');
+  const localFile = path.join(home, '.agents/skills-hub/home/local.json');
   const stat = entry(localFile);
   if (stat && !stat.isFile()) fail('UNSAFE_LOCAL', 'local.json 必须是同仓普通文件。');
   const localText = stat ? fs.readFileSync(localFile, 'utf8') : null;

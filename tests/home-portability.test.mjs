@@ -49,17 +49,18 @@ function project(root, name) {
 
 test('git initialization preserves custom rules, embedded worktrees and a deliberately empty outer index', t => {
   const home = fixture(t);
-  const originalRules = '# 用户规则\r\n/.agents/home/private.md\r\n';
+  const originalRules = '# 用户规则\r\n/.agents/skills-hub/home/private.md\r\n';
   write(home, '.gitignore', originalRules);
   write(home, 'AGENTS.md', '# Home\n');
-  write(home, '.agents/home/notes/plan.md', '# 已核实的计划\n');
-  write(home, '.agents/home/private.md', '# 本机手记\n');
-  write(home, '.agents/ops/projects/example/env.md', '# 应忽略的本机文件\n');
-  write(home, '.agents/ops/projects/example/notes.md', '# 应跟踪的正式文档\n');
+  write(home, '.agents/skills-hub/home/notes/plan.md', '# 已核实的计划\n');
+  write(home, '.agents/skills-hub/home/private.md', '# 本机手记\n');
+  write(home, '.agents/skills-hub/ops/projects/example/env.md', '# 应忽略的本机文件\n');
+  write(home, '.agents/skills-hub/ops/projects/example/notes.md', '# 应跟踪的正式文档\n');
   write(home, '.agents/skills/example/assets/illustration.png', 'runtime asset');
-  write(home, '.agents/home/capture.png', 'raw capture');
-  write(home, 'temp/home/run.log', 'raw log');
-  write(home, '.agents/home/local.json', '{}');
+  write(home, '.agents/skills-hub/home/capture.png', 'raw capture');
+  write(home, '.agents/skills-hub/dev/worktree/feature/private.md', 'checkout only');
+  write(home, 'temp/skills-hub/home/run.log', 'raw log');
+  write(home, '.agents/skills-hub/home/local.json', '{}');
   const child = project(home, '未登记 项目');
   const worktree = path.join(home, '关联 工作树');
   git(child, 'worktree', 'add', '-b', 'alternate', worktree);
@@ -73,8 +74,8 @@ test('git initialization preserves custom rules, embedded worktrees and a delibe
   assert.equal(initialized.status, 'ready');
   assert.equal(initialized.head, null);
   assert.deepEqual(initialized.tracked, []);
-  assert.deepEqual(initialized.trackable, ['.agents/home/notes/plan.md', '.agents/ops/projects/example/notes.md', '.agents/skills/example/assets/illustration.png', '.gitignore', 'AGENTS.md']);
-  assert.equal(initialized.ignoredFiles[0].path, '.agents/home/private.md');
+  assert.deepEqual(initialized.trackable, ['.agents/skills-hub/home/notes/plan.md', '.agents/skills-hub/ops/projects/example/notes.md', '.agents/skills/example/assets/illustration.png', '.gitignore', 'AGENTS.md']);
+  assert.equal(initialized.ignoredFiles[0].path, '.agents/skills-hub/home/private.md');
   const rules = fs.readFileSync(path.join(home, '.gitignore'), 'utf8');
   assert.ok(rules.endsWith(originalRules));
   assert.deepEqual(initGit(home, initialized.ignoreRevision), initialized);
@@ -94,23 +95,23 @@ test('ancestor and embedded Git roots are refused, while existing scope conflict
   assert.throws(() => applyScope(nested, 'absent'), { code: 'ANCESTOR_REPO' });
   assert.equal(fs.existsSync(path.join(nested, '.git')), false);
   const boundary = path.join(root, 'boundary');
-  write(boundary, '.agents/home/notes.md', '# Home\n');
-  project(path.join(boundary, '.agents/home'), 'subrepo');
+  write(boundary, '.agents/skills-hub/home/notes.md', '# Home\n');
+  project(path.join(boundary, '.agents/skills-hub/home'), 'subrepo');
   assert.throws(() => initGit(boundary, 'absent'), { code: 'HOME_BOUNDARY' });
   assert.throws(() => applyScope(boundary, 'absent'), { code: 'GIT_REQUIRED' });
   assert.equal(fs.existsSync(path.join(boundary, '.gitignore')), false);
 
   const home = path.join(root, 'scope');
   write(home, '.gitignore', '!/temp/\n');
-  write(home, 'temp/home/log.md', 'transient\n');
+  write(home, 'temp/skills-hub/home/log.md', 'transient\n');
   const initialized = initGit(home, inspectGit(home).ignoreRevision);
   assert.equal(initialized.status, 'conflict');
   assert.deepEqual(initialized.exposed, ['temp/']);
-  git(home, 'add', 'temp/home/log.md');
+  git(home, 'add', 'temp/skills-hub/home/log.md');
   const index = fs.readFileSync(path.join(home, '.git/index'));
   const ignore = fs.readFileSync(path.join(home, '.gitignore'));
   const checked = initGit(home, initialized.ignoreRevision);
-  assert.deepEqual(checked.trackedOutside.map(item => item.path), ['temp/home/log.md']);
+  assert.deepEqual(checked.trackedOutside.map(item => item.path), ['temp/skills-hub/home/log.md']);
   assert.deepEqual(fs.readFileSync(path.join(home, '.git/index')), index);
   assert.deepEqual(fs.readFileSync(path.join(home, '.gitignore')), ignore);
 });
@@ -120,7 +121,7 @@ test('apply-scope hides embedded projects in an existing Home with an empty inde
   git(home, 'init', '-b', 'existing-home');
   const originalRules = '# 用户规则\r\n/temp/\r\n';
   const ignoreFile = write(home, '.gitignore', originalRules);
-  const registryPath = '.agents/home/repos.json';
+  const registryPath = '.agents/skills-hub/home/repos.json';
   write(home, registryPath, '{"formatVersion":2,"repos":[]}\n');
   const projects = ['alpha', 'beta'].map(name => {
     const cwd = project(home, name);
@@ -224,16 +225,16 @@ test('a clean Home clone directly reads all three record types and restores regi
     { id: 'beta', purpose: '平级项目', localPath: '../项目 乙', primaryRemote: 'origin', remotes: [{ name: 'origin', urls: [remote], pushUrls: [] }], intent: 'reference' },
     { id: 'local', purpose: '旧机本地项目', localPath: './local-only', primaryRemote: null, remotes: [], intent: 'work' },
   ] };
-  write(old, '.agents/home/repos.json', JSON.stringify(registry));
-  write(old, '.agents/home/local.json', JSON.stringify({ formatVersion: 1, paths: { alpha: './old-only' } }));
-  write(old, 'temp/home/original.log', '旧机原件不得进入新克隆');
-  write(old, '.agents/dev/notes/rules.md', '# 跨领域正式资料\n');
-  const history = write(old, 'temp/event.md', '---\nevent_key: "fixture:event"\nscope: "home"\nsources: ["fixture:old-run"]\noccurred_at: "2026-11-26T00:00:00Z"\nstatus: "verified"\n---\n# 接口回顾\n\n选择稳定分支以减少部署变动，验证了三条读取路径，写入路径未覆盖。\n');
+  write(old, '.agents/skills-hub/home/repos.json', JSON.stringify(registry));
+  write(old, '.agents/skills-hub/home/local.json', JSON.stringify({ formatVersion: 1, paths: { alpha: './old-only' } }));
+  write(old, 'temp/skills-hub/home/original.log', '旧机原件不得进入新克隆');
+  write(old, '.agents/skills-hub/dev/notes/rules.md', '# 跨领域正式资料\n');
+  const history = write(old, 'temp/skills-hub/home/event.md', '---\nevent_key: "fixture:event"\nscope: "home"\nsources: ["fixture:old-run"]\noccurred_at: "2026-11-26T00:00:00Z"\nstatus: "verified"\n---\n# 接口回顾\n\n选择稳定分支以减少部署变动，验证了三条读取路径，写入路径未覆盖。\n');
   tool(old, 'home-history/scripts/history.mjs', ['record', '--home', '.', '--input', history]);
-  const knowledge = write(old, 'temp/knowledge.md', '---\nscope: "home"\nsources: ["fixture:old-run"]\nstatus: "active"\n---\n# 验收约定\n\n发布前必须核查写入路径，因为上次仅覆盖三条读取路径。\n');
+  const knowledge = write(old, 'temp/skills-hub/home/knowledge.md', '---\nscope: "home"\nsources: ["fixture:old-run"]\nstatus: "active"\n---\n# 验收约定\n\n发布前必须核查写入路径，因为上次仅覆盖三条读取路径。\n');
   tool(old, 'home-knowledge/scripts/knowledge.mjs', ['put', '--home', '.', '--path', 'notes/acceptance.md', '--input', knowledge, '--expect', 'missing']);
-  const taskInput = write(old, 'temp/task.md', '# 下一项验收\n\n在稳定分支运行写入测试，观察记录能否重新读取。\n');
-  const reportInput = write(old, 'temp/report.md', '# 结果\n\n三条读取通过，待核对写入。接续者应使用空白数据先试一次。\n');
+  const taskInput = write(old, 'temp/skills-hub/home/task.md', '# 下一项验收\n\n在稳定分支运行写入测试，观察记录能否重新读取。\n');
+  const reportInput = write(old, 'temp/skills-hub/home/report.md', '# 结果\n\n三条读取通过，待核对写入。接续者应使用空白数据先试一次。\n');
   const task = (command, ...args) => tool(old, 'home-tasks/scripts/tasks.mjs', [command, '--home', '.', '--topic', topic, ...args]);
   task('init', '--title', '写入验收', '--input', taskInput);
   task('task', '--repos', 'alpha', '--input', taskInput);
@@ -248,14 +249,14 @@ test('a clean Home clone directly reads all three record types and restores regi
   const home = path.join(root, '新机 Home');
   git(root, 'clone', '--no-local', old, home);
   assert.equal(fs.existsSync(path.join(home, 'temp')), false);
-  assert.equal(fs.existsSync(path.join(home, '.agents/home/local.json')), false);
+  assert.equal(fs.existsSync(path.join(home, '.agents/skills-hub/home/local.json')), false);
   assert.equal(fs.existsSync(path.join(home, '.claude')), false);
-  assert.equal(fs.existsSync(path.join(home, '.agents/dev/notes/rules.md')), true);
+  assert.equal(fs.existsSync(path.join(home, '.agents/skills-hub/dev/notes/rules.md')), true);
   const search = (kind, script, text) => tool(home, `home-${kind}/scripts/${script}.mjs`, ['query', '--home', '.', '--text', text]);
   const event = search('history', 'history', '接口回顾').entries[0];
   const note = search('knowledge', 'knowledge', '验收约定').entries[0];
   const reports = tool(home, 'home-tasks/scripts/tasks.mjs', ['show', '--home', '.', '--topic', topic]);
-  const read = relative => fs.readFileSync(path.join(home, '.agents/home', relative), 'utf8');
+  const read = relative => fs.readFileSync(path.join(home, '.agents/skills-hub/home', relative), 'utf8');
   assert.match(read(event.path), /减少部署变动.*写入路径未覆盖/u);
   assert.match(read(note.path), /发布前必须核查写入路径/u);
   assert.equal(reports.messages[0].reports[0].name, 'report_01.md');
@@ -296,7 +297,7 @@ test('a clean Home clone directly reads all three record types and restores regi
   assert.deepEqual(fs.readFileSync(path.join(alpha, '.git/index')), index);
   assert.equal(git(home, 'status', '--short'), '');
   assert.equal(fs.readFileSync(path.join(home, 'collision/occupied.txt'), 'utf8'), '已有数据');
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, '.agents/home/repos.json'), 'utf8')), registry);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, '.agents/skills-hub/home/repos.json'), 'utf8')), registry);
 });
 
 test('Home Git tracks a single project JSON that resumes the Git interval and hydrates the website after cloning', t => {
@@ -304,27 +305,27 @@ test('Home Git tracks a single project JSON that resumes the Git interval and hy
   const old = path.join(root, 'old');
   const upstream = project(root, 'source');
   const remote = pathToFileURL(upstream).href;
-  const filename = '.agents/home/website/changelogs/alpha.json';
-  const fixtureLock = '.agents/home/website/changelogs/.alpha.lock';
-  const fixtureTemp = '.agents/home/website/changelogs/.alpha-fixture.tmp';
+  const filename = '.agents/skills-hub/home/website/changelogs/alpha.json';
+  const fixtureLock = '.agents/skills-hub/home/website/changelogs/.alpha.lock';
+  const fixtureTemp = '.agents/skills-hub/home/website/changelogs/.alpha-fixture.tmp';
   write(old, 'AGENTS.md', '# Home\n');
   const installed = run(old, process.execPath, [installer, 'install', '--domain', 'home']);
   git(old, 'clone', '-q', remote, 'alpha');
-  write(old, '.agents/home/repos.json', JSON.stringify({ formatVersion: 2, repos: [{
+  write(old, '.agents/skills-hub/home/repos.json', JSON.stringify({ formatVersion: 2, repos: [{
     id: 'alpha', localPath: './alpha', primaryRemote: 'origin', intent: 'reference', purpose: 'Fixture',
     remotes: [{ name: 'origin', urls: [remote], pushUrls: [] }],
   }] }));
   const changelog = 'home-project-changelog/scripts/changelog.mjs';
   function capture(home, selection = []) {
     const route = tool(home, 'home-route/scripts/route.mjs', ['--home', '.', '--repo', 'alpha', '--branch-only']);
-    const location = write(home, 'temp/home/route.json', JSON.stringify(route));
+    const location = write(home, 'temp/skills-hub/home/route.json', JSON.stringify(route));
     const frozen = tool(home, changelog, ['freeze', '--home', '.', '--route', location, ...selection]);
-    const frozenFile = write(home, 'temp/home/frozen.json', JSON.stringify(frozen));
+    const frozenFile = write(home, 'temp/skills-hub/home/frozen.json', JSON.stringify(frozen));
     const plan = tool(home, changelog, ['snapshot', '--home', '.', '--frozen', frozenFile]);
-    const file = write(home, 'temp/home/snapshot.json', JSON.stringify(plan));
+    const file = write(home, 'temp/skills-hub/home/snapshot.json', JSON.stringify(plan));
     return { plan, file };
   }
-  const selection = write(old, 'temp/home/selection.json', '{"mode":"baseline"}');
+  const selection = write(old, 'temp/skills-hub/home/selection.json', '{"mode":"baseline"}');
   const { plan: first, file: firstFile } = capture(old, ['--selection', selection]);
   assert.equal(tool(old, changelog, ['apply', '--home', '.', '--snapshot', firstFile]).status, 'saved');
   const sourceDocument = fs.readFileSync(path.join(old, filename), 'utf8');
@@ -337,7 +338,7 @@ test('Home Git tracks a single project JSON that resumes the Git interval and hy
   const initialized = homeGit(old, 'init', '--home', '.', '--expect-ignore', homeGit(old, 'inspect', '--home', '.').ignoreRevision);
   assert.equal(initialized.status, 'ready');
   assert.deepEqual(initialized.missingSkills, []);
-  assert.deepEqual(initialized.trackable.filter(relative => relative.startsWith('.agents/home/website/')), [filename]);
+  assert.deepEqual(initialized.trackable.filter(relative => relative.startsWith('.agents/skills-hub/home/website/')), [filename]);
   assert.deepEqual(git(old, 'check-ignore', '--', fixtureLock, fixtureTemp).split(/\r?\n/u), [fixtureLock, fixtureTemp]);
   fs.appendFileSync(path.join(old, '.gitignore'), `\n/${filename}\n`);
   const ignored = homeGit(old, 'inspect', '--home', '.').ignoredFiles.find(item => item.path === filename);
@@ -351,7 +352,7 @@ test('Home Git tracks a single project JSON that resumes the Git interval and hy
   const show = run(home, process.execPath, [path.join(home, '.agents/skills', changelog), 'show', '--home', '.', '--repo', 'alpha']);
   assert.equal(show, fs.readFileSync(path.join(home, filename), 'utf8'));
   assert.equal(show.replaceAll('\r\n', '\n'), sourceDocument.replaceAll('\r\n', '\n'));
-  const website = '.agents/home/website';
+  const website = '.agents/skills-hub/home/website';
   assert.deepEqual(fs.readdirSync(path.join(home, website)), ['changelogs']);
   const initializedSite = tool(home, 'home-website/scripts/init.mjs', ['--home', '.', '--title', '克隆后的 Home']);
   assert.equal(initializedSite.status,'initialized');
@@ -367,7 +368,7 @@ test('Home Git tracks a single project JSON that resumes the Git interval and hy
   assert.equal(next.record.from.commit, first.record.to.commit);
   assert.deepEqual(next.commits, [git(upstream, 'rev-parse', 'HEAD')]);
   const batch = tool(home, changelog, ['evidence', '--snapshot', nextFile]);
-  const input = write(home, 'temp/home/candidate.json', JSON.stringify({
+  const input = write(home, 'temp/skills-hub/home/candidate.json', JSON.stringify({
     repoId: 'alpha', rangeId: next.record.rangeId, batches: [batch.evidence.map(item => item.commit)],
     entries: [{ category: '维护', text: '补充新文档。', commits: next.commits }],
   }));
@@ -400,9 +401,9 @@ test('branch refresh uses the registered worktree, never writes on preview or no
   const definition = (id, activeBranch, remotes = []) => ({ id, activeBranch, purpose: id, localPath: `./${id}`, intent: 'work', remotes, primaryRemote: remotes.length ? 'origin' : null });
   const origin = [{ name: 'origin', urls: [source], pushUrls: [] }];
   const registry = { formatVersion: 2, repos: [definition('main', 'stable', origin), definition('detached', 'stable'), definition('unborn', 'stable'), definition('lost', 'preserve', origin), { ...definition('wrong', 'preserve', origin), localPath: './detached' }] };
-  const filename = write(home, '.agents/home/repos.json', JSON.stringify(registry));
-  const local = write(home, '.agents/home/local.json', JSON.stringify({ formatVersion: 1, paths: { main: './当前 工作树' } }));
-  const map = write(home, '.agents/home/repos.md', '# 不修改\n');
+  const filename = write(home, '.agents/skills-hub/home/repos.json', JSON.stringify(registry));
+  const local = write(home, '.agents/skills-hub/home/local.json', JSON.stringify({ formatVersion: 1, paths: { main: './当前 工作树' } }));
+  const map = write(home, '.agents/skills-hub/home/repos.md', '# 不修改\n');
   const original = fs.readFileSync(filename, 'utf8');
   const localText = fs.readFileSync(local, 'utf8');
   const refresh = (status, ...args) => tool(home, 'home-setup/scripts/refresh-branches.mjs', ['--home', '.', ...args], status);
@@ -442,7 +443,7 @@ test('v1 restores without rewriting the registry, and a cross-identity rewrite i
     { id: 'legacy', purpose: '旧登记', localPath: 'legacy', remote, intent: 'work' },
     { id: 'rewritten', purpose: '错向地址', localPath: './rewritten', remote: changed, intent: 'work' },
   ] });
-  const registry = write(home, '.agents/home/repos.json', contents);
+  const registry = write(home, '.agents/skills-hub/home/repos.json', contents);
   homeGit(home, 'init', '--home', '.', '--expect-ignore', homeGit(home, 'inspect', '--home', '.').ignoreRevision);
   git(home, 'config', 'url.https://another.example.invalid/project.git.insteadOf', changed);
   const applied = tool(home, 'home-setup/scripts/restore.mjs', ['--home', '.', '--apply'], 1);

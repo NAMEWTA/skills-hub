@@ -110,7 +110,7 @@ hc attach t7
 
 ### 共享根和任务身份
 
-- 每个主题使用项目中的 `.agents/system/herdr-core/YYYY-MM-DD-topic_name/`。使用可辨认的短名，输出主题和共享根绝对路径。同名主题先确认恢复还是新任务，不覆盖历史。一个主题只对应一个 Lead 侧 Core 连接上下文和一套共享文件。
+- 每个主题使用项目中的 `.agents/skills-hub/system/herdr-core/YYYY-MM-DD-topic_name/`。使用可辨认的短名，输出主题和共享根绝对路径。同名主题先确认恢复还是新任务，不覆盖历史。一个主题只对应一个 Lead 侧 Core 连接上下文和一套共享文件。
 - Lead 在 topic 记录实际连接上下文，如会话、套接字或远程机器，沿用原有标识。记录 Lead 可达地址，或外部 Lead 收取报告的方式。完整任务身份由 Lead 侧共享根绝对路径、Lead 侧完整终端地址、task 文件名共同确定。
 - 用 `encodeURIComponent(terminal_address)` 生成终端目录，如 `t7` 和 `build%2Ft7`。校验它是宿主允许的单个路径组件，拒绝 `.`、`..`、路径分隔符和宿主禁用名称。不同真实地址映射到同一目录时，先解决冲突再派发。TSV 字段不得含 Tab 或换行。
 - 每个终端目录依次使用 `task01.md`、`report01.md`，再用 `task02.md`、`report02.md`。编号至少两位，不复用。代码工作目录另写在 task 中，可位于其他 worktree。
@@ -130,9 +130,9 @@ worker 在报告中写 `done` 只表示其认为任务完成，不能直接改�
 
 ### 业务验收与运行附件
 
-有业务 task 时，派发单链接原票，有报告时一并链接。首次有实际结果时写 `evidences/` 下与票据完全同名的普通 `.md`，不预建占位。独立系统变更使用 `.agents/system/<host>/changes/<change-id>/`；短查询不造业务票。补充、返工或换终端只更换派发身份，不新增业务验收报告。整体验收通过且到达交付终点后，由 Change 负责人写根 `evidence.md`。
+有业务 task 时，派发单链接原票，有报告时一并链接。首次有实际结果时写 `evidences/` 下与票据完全同名的普通 `.md`，不预建占位。独立系统变更使用 `.agents/skills-hub/system/<host>/changes/<change-id>/`；短查询不造业务票。补充、返工或换终端只更换派发身份，不新增业务验收报告。整体验收通过且到达交付终点后，由 Change 负责人写根 `evidence.md`。
 
-Lead 在派发单指定必需附件、worker 可写路径和 Lead 可读路径。Herdr Core 自身日志、诊断、截图和需留存的临时观察写协调项目根 `temp/system/herdr-core/<topic>/<终端目录>/<派发 task-stem>/<run-id>/`，保留已编码的终端目录，如 `build%2Ft7`。开发测试原件仍用目标项目 `temp/dev/`。有附件才建目录；Git 项目先核对忽略和跟踪状态，不把原件提交到 Git。确认实际挂载或已授权的交接方式。
+Lead 在派发单指定必需附件、worker 可写路径和 Lead 可读路径。Herdr Core 自身日志、诊断、截图和需留存的临时观察写协调项目根 `temp/skills-hub/system/herdr-core/<topic>/<终端目录>/<派发 task-stem>/<run-id>/`，保留已编码的终端目录，如 `build%2Ft7`。开发测试原件仍用目标项目 `temp/skills-hub/dev/`。有附件才建目录；Git 项目先核对忽略和跟踪状态，不把原件提交到 Git。确认实际挂载或已授权的交接方式。
 
 worker 交回实际版本、命令、观察及限制，短结果可用终端回告，需留的观察放临时目录。`reportNN.md` 只保存执行状态和指针，Lead 把可复查结论更新到原业务 task 的同名验收报告。同根布局从回执目录退五层到项目根；相对链接中空格写 `%20`，字面 `%` 写 `%25`，如 `build%252Ft7`。必要附件无法回读就记缺口，不予验收。
 
@@ -148,8 +148,8 @@ Lead 侧投递示例。替换成实际地址和路径；远端挂载不同时传
 
 ```powershell
 $workerAddress = 't7'
-$taskPath = 'D:\repo\.agents\system\herdr-core\2026-11-18-review\t7\task01.md'
-$reportPath = 'D:\repo\.agents\system\herdr-core\2026-11-18-review\t7\report01.md'
+$taskPath = 'D:\repo\.agents\skills-hub\system\herdr-core\2026-11-18-review\t7\task01.md'
+$reportPath = 'D:\repo\.agents\skills-hub\system\herdr-core\2026-11-18-review\t7\report01.md'
 $message = '读取 task 文件「{0}」，按其中约定执行并写入 report 文件「{1}」。' -f $taskPath, $reportPath
 hc send $workerAddress $message
 ```

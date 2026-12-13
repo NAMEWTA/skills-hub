@@ -1,6 +1,6 @@
 # 项目 JSON 数据契约
 
-权威记录位于 Home 的 `.agents/home/website/changelogs/<repoId>.json`。每个文件可用[本地 JSON Schema](../assets/project-changelog.schema.json)按 Draft 2020-12 校验结构，写入工具还会检查范围语义。参见[含迁移区间和新任务区间的示例](../assets/project-changelog.example.json)。示例中的 OID 用于演示结构。
+权威记录位于 Home 的 `.agents/skills-hub/home/website/changelogs/<repoId>.json`。每个文件可用[本地 JSON Schema](../assets/project-changelog.schema.json)按 Draft 2020-12 校验结构，写入工具还会检查范围语义。参见[含迁移区间和新任务区间的示例](../assets/project-changelog.example.json)。示例中的 OID 用于演示结构。
 
 ## 项目
 

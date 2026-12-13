@@ -18,17 +18,17 @@
 - `materials/` 不参与技能发现和安装，也不作为任务指令加载。原件保留选定 Git 快照的路径、字节和执行位，中文对照按同路径维护。普通维护不执行来源脚本、CI、hook 或依赖安装；已有状态图回放仅在隔离临时目录使用固定 corpus，包括其 `view.mjs` 投影配置，边界见[验证指南](docs/maintenance/validation.md)。显式同步按固定提交更新所选来源，只有实际核对后才更新运行采用依据。
 - 本项目维护代码、测试和自有技能执行工具使用 JavaScript 与 Node.js 22.14+。独立上游包保留来源工具及实际运行前提，材料保留原扩展名。
 - 在安全与权限边界内，用户当前的明确指令优先于技能的默认流程。只要求查看时只读，明确要求确认时，只暂停依赖该确认的操作。复用已有授权、决定和记录。根据任务需要选择工程与验证方法，不新增流程 JSON、固定模型或重复审批。
-- 项目资料按领域保存于 `.agents/home/`、`.agents/dev/`、`.agents/system/` 或 `.agents/ops/`，不写进技能包。dev 与 system 的运行原件分别放项目根 `temp/dev/`、`temp/system/`；选择任一域时安装器补齐 `/temp/`，dev 另补 `/.agents/dev/worktree/`。根项目指令和业务记录保留原样。`upstream-skills` 不创建业务持久化域。
+- 项目资料从[统一入口](.agents/skills-hub/AGENTS.md)进入，按 home、dev、system、ops 分域保存。四域运行原件放项目根 `temp/skills-hub/<领域>/`。安装器迁移已有领域并保护 `/temp/`、开发工作树和 Home 本机映射。独立上游技能不新建业务域。
 
 ## 文档职责
 
 README 说明用途、安装和导航，AGENTS 保存共通开发约束与阅读指针，CHANGELOG 记录用户可见的版本变化。`docs/` 维护可重复使用的指南与规范，第三方来源和许可归[第三方声明](THIRD_PARTY_NOTICES.md)。
 
-查找已结束任务的规格与验收使用 [Change 归档索引](.agents/dev/archive/index.md)。查找现在仍适用的约束、取舍和错误经验使用[项目知识](.agents/dev/notes/index.md)。
+改功能、查取舍或排错时，从[开发导航](.agents/skills-hub/dev/AGENTS.md)按需读[项目知识](.agents/skills-hub/dev/notes/AGENTS.md)及命中分类，核对当前实现和直接调用方。追溯已结束任务的规格与验收读 [Change 归档索引](.agents/skills-hub/dev/archive/index.md)。收尾时同步受影响的指针，通用约束变化才改根入口。
 
 远端 Issue 或其他需求报告先关联已有 Change，没有合适归属时建立最小 Change；完整来源正文、可取得的讨论和必要方案附件保存到其 `source/` 并纳入 Git。规格、架构取舍、方案讨论、实施计划、确认原型与正式结论随 Change 跟踪，来源更新保留版本。完整方法由 `dev-issue-setup` 维护，资料分类见[持久化规范](docs/reference/persistence-roots.md)。
 
-规划不建占位报告。执行 task 首次有实际结果时，在 `evidences/` 写与票据完全同名的普通 `.md`，复验更新原报告。验收时核对本次范围的报告和结果；整个 Change 完成后才写根 `evidence.md`。日志、调试截图和测量等运行过程原件留 `temp/dev/` 或 `temp/system/`，按资料用途区分，不凭文件扩展名或生成工具判断。长期项目知识写入 `.agents/dev/notes/`；记录实际完成范围和未验证事项。
+规划不建占位报告。执行 task 首次有实际结果时，在 `evidences/` 写与票据完全同名的普通 `.md`，复验更新原报告。验收时核对本次范围的报告和结果；整个 Change 完成后才写根 `evidence.md`。日志、调试截图和测量等运行过程原件留 `temp/skills-hub/<领域>/`，按资料用途区分，不凭文件扩展名或生成工具判断。长期项目知识写入 `.agents/skills-hub/dev/notes/`；记录实际完成范围和未验证事项。
 
 ## 按任务阅读
 

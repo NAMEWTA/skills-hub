@@ -71,6 +71,12 @@ const portalTemplates = new Map([
   ['site/templates/pages.mjs','171a3e322a0956e668d7919375d9e6ba9da69bf5ed732e751bc7f2d71f710f08'],
 ]);
 
+// Pristine scripts released before the Home persistence root moved.
+const persistenceTemplates = new Map([
+  ['scripts/inputs.mjs','36237f4de94eae6b7d35bf89ecbeb2226157937c42df24754bcd1012cbf693b7'],
+  ['scripts/site.mjs','6623ad736062aad6d0d2205b0077ebe0b1408470f210e836deac31faf2f1bb38'],
+]);
+
 const normalized = bytes => bytes.toString('utf8').replace(/\r\n/gu,'\n');
 
 function updatePristine(target, before, expected, mode) {
@@ -99,8 +105,11 @@ function initialize(home, title) {
   const requested = path.resolve(home);
   if (!info(requested)?.isDirectory()) throw Error('Home 根须为已有普通目录。');
   const root = fs.realpathSync(requested);
-  const website = path.join(root,'.agents','home','website');
-  for (const directory of [path.join(root,'.agents'),path.join(root,'.agents','home'),website]) ensureDirectory(directory);
+  let website = root;
+  for (const segment of ['.agents','skills-hub','home','website']) {
+    website = path.join(website,segment);
+    ensureDirectory(website);
+  }
   const created = [], updated = [], existing = [], conflicts = [];
   function copy(from, to, relative='') {
     for (const entry of fs.readdirSync(from,{withFileTypes:true})) {
@@ -128,7 +137,7 @@ function initialize(home, title) {
           if (label === 'contributors.json' || expected.equals(before)
             || !label.endsWith('.png') && normalized(expected) === normalized(before)) {
             existing.push(label);
-          } else if ([previousTemplates, dashboardTemplates, monthlyTemplates, intervalTemplates, portalTemplates].map(templates => templates.get(label))
+          } else if ([previousTemplates, dashboardTemplates, monthlyTemplates, intervalTemplates, portalTemplates, persistenceTemplates].map(templates => templates.get(label))
             .concat(comparisonTemplates.get(label) ?? []).includes(createHash('sha256').update(normalized(before)).digest('hex'))) {
             updatePristine(target,before,expected,current.mode);
             updated.push(label);
@@ -142,8 +151,8 @@ function initialize(home, title) {
   copy(source,website);
   for (const folder of ['assets','assets/projects','assets/contributors']) ensureDirectory(path.join(website,folder));
   return {status:created.length?'initialized':updated.length?'updated':'existing',website,created,updated,existing,conflicts,
-    next:['node .agents/home/website/scripts/site.mjs sources','npm --prefix .agents/home/website ci',
-      'npm --prefix .agents/home/website run build','npm --prefix .agents/home/website run preview']};
+    next:['node .agents/skills-hub/home/website/scripts/site.mjs sources','npm --prefix .agents/skills-hub/home/website ci',
+      'npm --prefix .agents/skills-hub/home/website run build','npm --prefix .agents/skills-hub/home/website run preview']};
 }
 try {
   const {values} = parseArgs({options:{home:{type:'string'},title:{type:'string'},help:{type:'boolean'}}});

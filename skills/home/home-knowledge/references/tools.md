@@ -4,7 +4,7 @@
 
 ## 输入与元数据
 
-每次操作都显式传 `--home`。`--path` 相对 `.agents/home/`，允许 `notes/`、`inbox/`、`archive/notes/` 下非 `index.md` 的 Markdown 正文。`read` 也可读 `exclusions.md`；该文件由 `exclude` 定点追加。工具拒绝路径跳转、根/父目录/文件的链接入口和非普通文件。
+每次操作都显式传 `--home`。`--path` 相对 `.agents/skills-hub/home/`，允许 `notes/`、`inbox/`、`archive/notes/` 下非 `index.md` 的 Markdown 正文。`read` 也可读 `exclusions.md`；该文件由 `exclude` 定点追加。工具拒绝路径跳转、根/父目录/文件的链接入口和非普通文件。
 
 正文仍是普通 Markdown。`put` 所需 frontmatter 只有非空 `scope` 和非空字符串列表 `sources`。可用平面字段 `status`、`evidence_kind`、`observed_at`、`verified_at`、`review_after`、`related`、`derived_from`、`title` 和 `summary`；复杂 YAML 不属于工具解析格式，既有文档可继续由 owner 直接维护。
 

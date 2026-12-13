@@ -5,7 +5,7 @@ description: 查询和维护 Home 直接派给项目的任务、往返回执、�
 
 # Home 派遣记录
 
-从实际 Home 根读取 `./.agents/home/AGENTS.md`，按[记录与操作](references/records.md)使用包内 `scripts/tasks.mjs`。确认实际主题。同一业务目标可覆盖多个项目，来回消息沿用主题。收录范围为 Home 直接派出的项目任务及其回执。
+从实际 Home 根读取 `./.agents/skills-hub/home/AGENTS.md`，按[记录与操作](references/records.md)使用包内 `scripts/tasks.mjs`。确认实际主题。同一业务目标可覆盖多个项目，来回消息沿用主题。收录范围为 Home 直接派出的项目任务及其回执。
 
 主入口已在当前上下文读取且 Home 根和版本相同时可复用；新会话、压缩后缺失、入口更新或换根时重读。入口读不到先核对根、路径和安装状态，可用时调用 `home-doctor`；无需先成功读取才能做最小只读诊断。
 

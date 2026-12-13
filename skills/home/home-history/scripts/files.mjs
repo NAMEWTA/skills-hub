@@ -110,12 +110,12 @@ export function openFiles(homeRoot, { writable, lockName, fsOps = fs }) {
   if (fsOps.lstatSync(requested).isSymbolicLink()) fail('PATH', 'Home 根本身不能是符号链接');
   const root = fsOps.realpathSync(requested);
   if (!fsOps.statSync(root).isDirectory()) fail('PATH', 'Home 根必须是已有目录');
-  const base = path.join(root, '.agents', 'home');
+  const base = path.join(root, '.agents', 'skills-hub', 'home');
 
   function checked(relative, createParents = false) {
-    if (typeof relative !== 'string' || !relative || /[:\\\0\r\n]/.test(relative) || path.posix.isAbsolute(relative) || path.win32.isAbsolute(relative) || path.posix.normalize(relative) !== relative || relative.split('/').some((part) => !part || part === '..' || part === '.')) fail('PATH', '需要 .agents/home 内的规范相对路径');
+    if (typeof relative !== 'string' || !relative || /[:\\\0\r\n]/.test(relative) || path.posix.isAbsolute(relative) || path.win32.isAbsolute(relative) || path.posix.normalize(relative) !== relative || relative.split('/').some((part) => !part || part === '..' || part === '.')) fail('PATH', '需要 .agents/skills-hub/home 内的规范相对路径');
     if (fsOps.realpathSync(requested) !== root || fsOps.lstatSync(requested).isSymbolicLink()) fail('PATH', 'Home 根在操作期间发生变化');
-    const segments = ['.agents', 'home', ...relative.split('/')]; let current = root;
+    const segments = ['.agents', 'skills-hub', 'home', ...relative.split('/')]; let current = root;
     for (let index = 0; index < segments.length; index += 1) {
       current = path.join(current, segments[index]); let stat;
       try { stat = fsOps.lstatSync(current); }

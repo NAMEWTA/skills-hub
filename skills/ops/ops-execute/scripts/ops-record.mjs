@@ -42,7 +42,7 @@ function noLinks(directory, { create = false } = {}) {
 function runsDirectory(root, create = false) {
   if (typeof root !== 'string' || !root) throw new RecordError('必须指定已有运维工作根 root');
   const workRoot = noLinks(root);
-  return noLinks(path.join(workRoot, '.agents', 'ops', 'runs'), { create });
+  return noLinks(path.join(workRoot, '.agents', 'skills-hub', 'ops', 'runs'), { create });
 }
 
 function locations(root, runId, create = false) {
@@ -302,7 +302,7 @@ const usage = `本地运维记录工具（不执行远端操作）
   handoff --root DIR --run ID --writer OLD --to NEW --reason-file FILE --expected HASH
   show --root DIR --run ID
   index --root DIR [--mode write|check]
-记录位置：DIR/.agents/ops/runs/ID/。现有摘要更新及写入责任交接先用 show 读取 SHA-256。
+记录位置：DIR/.agents/skills-hub/ops/runs/ID/。现有摘要更新及写入责任交接先用 show 读取 SHA-256。
 输入文件只读；文件内容须先脱敏。writer 是协作标识，不是身份认证或远端资源锁。`;
 
 export function main(argv = process.argv.slice(2)) {

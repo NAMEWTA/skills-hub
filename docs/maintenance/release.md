@@ -8,7 +8,7 @@
 
 [package.json](../../package.json) 的文件白名单包含安装器、交互模块、持久化初始化资源、两类运行技能以及法律文件。README 和包元数据按 npm 的打包规则分发。`materials/`、`docs/`、开发测试和维护工具不进入包。
 
-安装器将所选技能完整复制到 `.agents/skills/`，为其创建同仓 `.claude/skills/` 目录符号链接，并更新所选领域导航。dev/system 的临时原件、dev 的工作树及 Home 的本机路径覆盖沿用各自忽略规则。完整资源和独立包内的原生法律文本随包保留，脚本由使用者按需执行。来源、版权和修改范围见[第三方声明](../../THIRD_PARTY_NOTICES.md)。
+安装器将所选技能完整复制到 `.agents/skills/`，为其创建同仓 `.claude/skills/` 目录符号链接，并更新所选领域导航。四域 `temp/skills-hub/` 下的临时原件、dev 的工作树及 Home 的本机路径覆盖沿用各自忽略规则。完整资源和独立包内的原生法律文本随包保留，脚本由使用者按需执行。来源、版权和修改范围见[第三方声明](../../THIRD_PARTY_NOTICES.md)。
 
 发布附件使用 npm 实际返回的文件名，另提供 `SHA256SUMS`。包检查在隔离消费者中安装真实 tarball，核对命令入口、运行文件、适用执行位、许可、预览和重复安装。交互依赖由 npm 正常解析；不能把只完成 `npm pack` 写成消费端安装已经验证。
 
@@ -50,7 +50,7 @@
    `check:upstream` 需要可启动的 Chrome/Chromium。命令的环境与覆盖范围见[验证指南](validation.md)，不要把缺少前提记为通过。
 
 5. 按仓库协作方式提交并把通过审查的改动合入 main。工作流验证同一提交后先核验 npm 发布结果，再补齐 `v<version>` 标签与 Release。已核验的 stage 只准备草稿，公开包通过完整性核对后才正式发布 Release；无需提前手动创建第二个标签。
-6. 回读 npm 的包名、版本和完整性，以及 GitHub Release 的标签、提交、公开状态与两个附件。将实际结果保存在 `.agents/dev/deploy/npm/releases/`，环境操作说明保存在相邻 `runbook.md`。
+6. 回读 npm 的包名、版本和完整性，以及 GitHub Release 的标签、提交、公开状态与两个附件。将实际结果保存在 `.agents/skills-hub/dev/deploy/npm/releases/`，环境操作说明保存在相邻 `runbook.md`。
 
 稳定版使用 npm `latest`，含预发布标识的版本使用 `next`，GitHub Release 标为 prerelease。尚未发布且低于 npm 或 GitHub 最新稳定版的版本会失败。已发布且内容一致的旧版可以补齐附件，但不会把 `latest` 指回旧版。
 
@@ -142,7 +142,7 @@ npm stage approve <stage-id> --registry=https://registry.npmjs.org/
 
 ## 领域持久化
 
-用户技能安装目录与项目记录分离，详见[持久化规范](../reference/persistence-roots.md)。本仓库的单次发布结果放 `.agents/dev/deploy/npm/releases/`，不追加到长期发布指南。
+用户技能安装目录与项目记录分离，详见[持久化规范](../reference/persistence-roots.md)。本仓库的单次发布结果放 `.agents/skills-hub/dev/deploy/npm/releases/`，不追加到长期发布指南。
 
 ## 分支清理
 

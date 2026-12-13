@@ -12,7 +12,7 @@
 
 - Lead pane：<实际 pane ID>
 - Herdr 服务端连接：<实际使用的本地调用方连接，或已验证的远程连接选择器及固定命令前缀>
-- 共享根：<.agents/system/herdr/YYYY-MM-DD-topic_name 的绝对路径>
+- 共享根：<.agents/skills-hub/system/herdr/YYYY-MM-DD-topic_name 的绝对路径>
 - pane 目录规则：<原样 pane_id；或全 topic 统一使用 encodeURIComponent(pane_id)>
 - 协调项目根：<Lead 和各 worker 侧实际项目根；注明所属 Change，不使用独立代码 worktree 作为记录根>
 - 共享可达性：<双方读写派发单、回执、必要运行附件的实际位置和验证结果>

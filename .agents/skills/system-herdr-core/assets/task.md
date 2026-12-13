@@ -32,7 +32,7 @@ Lead 发布前填完整，确认各绝对路径在相应执行环境中可达，
 
 <写明可判定的要求、需执行的检查和证据。验证条件不足时记录限制。>
 
-- 运行附件 — <列出必需文件、worker 可写绝对目录及 Lead 可读位置，无则填无。Core 自身取证用协调项目根 temp/system/herdr-core/<topic>/<已编码终端目录>/task01/<run-id>/；开发测试用目标项目 temp/dev/。明确运行目录，不提交原件。>
+- 运行附件 — <列出必需文件、worker 可写绝对目录及 Lead 可读位置，无则填无。Core 自身取证用协调项目根 temp/skills-hub/system/herdr-core/<topic>/<已编码终端目录>/task01/<run-id>/；开发测试用目标项目 temp/skills-hub/dev/。明确运行目录，不提交原件。>
 
 ## worker 执行约定
 

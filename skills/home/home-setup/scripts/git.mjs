@@ -8,27 +8,27 @@ const start = '# BEGIN home-setup Git scope';
 const end = '# END home-setup Git scope';
 const rules = [
   start, '/*', '!/.gitignore', '!/AGENTS.md', '!/.agents/',
-  '/temp/', '/.agents/**/temp/', '/.agents/**/node_modules/', '/.agents/dev/worktree/',
-  '/.agents/.skills-*-backups/', '/.agents/.skills-*-install.lock/', '/.agents/home/local.json',
-  '/.agents/**/.env', '/.agents/**/.env.*', '/.agents/**/.npmrc', '/.agents/ops/**/env.md',
-  '/.agents/home/website/.cache/', '/.agents/home/website/dist/', '/.agents/home/website/contributions/',
+  '/temp/', '/.agents/**/temp/', '/.agents/**/node_modules/', '/.agents/skills-hub/dev/worktree/',
+  '/.agents/.skills-*-backups/', '/.agents/.skills-*-install.lock/', '/.agents/skills-hub/home/local.json',
+  '/.agents/**/.env', '/.agents/**/.env.*', '/.agents/**/.npmrc', '/.agents/skills-hub/ops/**/env.md',
+  '/.agents/skills-hub/home/website/.cache/', '/.agents/skills-hub/home/website/dist/', '/.agents/skills-hub/home/website/contributions/',
   '/.agents/**/*.log', '/.agents/**/*.log.*', '/.agents/**/*.tmp', '/.agents/**/*.lock',
-  '/.agents/home/**/*.png', '/.agents/home/**/*.jpg', '/.agents/home/**/*.jpeg',
-  '!/.agents/home/website/site/templates/favicon.png',
+  '/.agents/skills-hub/home/**/*.png', '/.agents/skills-hub/home/**/*.jpg', '/.agents/skills-hub/home/**/*.jpeg',
+  '!/.agents/skills-hub/home/website/site/templates/favicon.png',
   ...['projects', 'contributors'].flatMap(folder => ['png', 'jpg', 'jpeg'].map(ext =>
-    `!/.agents/home/website/assets/${folder}/**/*.${ext}`)),
-  '/.agents/home/**/*.mp4', '/.agents/home/**/*.webm', end,
+    `!/.agents/skills-hub/home/website/assets/${folder}/**/*.${ext}`)),
+  '/.agents/skills-hub/home/**/*.mp4', '/.agents/skills-hub/home/**/*.webm', end,
 ];
 const requiredSkills = ['home-doctor', 'home-history', 'home-integrate', 'home-knowledge', 'home-map', 'home-project-changelog', 'home-route', 'home-setup', 'home-tasks', 'home-workflow'];
 const noTrack = [
   /(?:^|\/)(?:temp|node_modules)(?:\/|$)/u,
-  /^\.agents\/(?:dev\/worktree|\.skills-[^/]+-(?:backups|install\.lock))(?:\/|$)/u,
-  /^\.agents\/home\/local\.json$/u,
-  /^\.agents\/home\/website\/(?:\.cache|dist|contributions)(?:\/|$)/u,
+  /^\.agents\/(?:skills-hub\/dev\/worktree|\.skills-[^/]+-(?:backups|install\.lock))(?:\/|$)/u,
+  /^\.agents\/skills-hub\/home\/local\.json$/u,
+  /^\.agents\/skills-hub\/home\/website\/(?:\.cache|dist|contributions)(?:\/|$)/u,
   /(?:^|\/)\.(?:env(?:\..*)?|npmrc)$/u,
-  /^\.agents\/ops\/(?:.*\/)?env\.md$/u,
+  /^\.agents\/skills-hub\/ops\/(?:.*\/)?env\.md$/u,
   /(?:\.log(?:\.[^/]*)?|\.tmp|\.lock)(?:\/|$)/u,
-  /^\.agents\/home\/(?!website\/(?:site\/templates\/favicon\.png|assets\/(?:projects|contributors)\/.*\.(?:png|jpe?g))$).*\.(?:png|jpe?g|mp4|webm)$/u,
+  /^\.agents\/skills-hub\/home\/(?!website\/(?:site\/templates\/favicon\.png|assets\/(?:projects|contributors)\/.*\.(?:png|jpe?g))$).*\.(?:png|jpe?g|mp4|webm)$/u,
 ];
 
 function inScope(relative) {
@@ -66,7 +66,7 @@ function ignorePlan(before) {
 
 function scan(root) {
   const files = ['.gitignore'];
-  const excluded = new Set(['temp/', '.agents/home/local.json', '.agents/dev/worktree/', '.agents/ops/env.md']);
+  const excluded = new Set(['temp/', '.agents/skills-hub/home/local.json', '.agents/skills-hub/dev/worktree/', '.agents/skills-hub/ops/env.md']);
   const boundaries = [];
   function visit(relative) {
     const filename = path.join(root, relative);
@@ -138,7 +138,7 @@ export function inspectGit(home) {
   const exposed = excluded.filter(relative => !ignored(relative));
   const exposedRules = exposed.filter(relative => matches.has(relative)).map(relative => ({ path: relative, ...matches.get(relative) }));
   const ignoredFiles = files.filter(ignored).map(relative => ({ path: relative, tracked: indexed.has(relative), ...matches.get(relative) }));
-  const blockedBaseline = ignoredFiles.filter(({ path: relative, tracked }) => !tracked && ['.gitignore', 'AGENTS.md', '.agents/home/repos.json', '.agents/skills/'].some(prefix => prefix.endsWith('/') ? relative.startsWith(prefix) : relative === prefix));
+  const blockedBaseline = ignoredFiles.filter(({ path: relative, tracked }) => !tracked && ['.gitignore', 'AGENTS.md', '.agents/skills-hub/home/repos.json', '.agents/skills/'].some(prefix => prefix.endsWith('/') ? relative.startsWith(prefix) : relative === prefix));
   const head = git(root, ['rev-parse', '--verify', '--quiet', 'HEAD'], { accept: [0, 1] }).stdout.trim() || null;
   const staged = git(root, ['diff', '--cached', '--name-only', '--no-renames', '--no-ext-diff', '-z']).stdout.split('\0').filter(Boolean);
   return {

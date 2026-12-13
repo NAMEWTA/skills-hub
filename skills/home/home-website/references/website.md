@@ -10,28 +10,30 @@ node .agents/skills/home-website/scripts/activate.mjs --home . --title "项目�
 
 `--title` 为新站命名，省略时使用 `HomeRepo`。未改过的 v0.1.49 和 v0.1.57 默认配置升级时采用同一命名规则。用户改过的配置沿用当前标题和其他设置。已有 `website/changelogs/` 时可直接初始化，日志随工程保留。
 
-1. 有指定项目范围时，先在 `.agents/home/website/site.config.json` 设置 `projectIds`。首次需先生成配置时，可运行 `node .agents/skills/home-website/scripts/init.mjs --home . --title "项目进展"`，再编辑配置并激活。
+Home 目录迁移后，首次激活会更新未改动的旧版 `scripts/inputs.mjs` 和 `scripts/site.mjs`，让日志来源与刷新命令都指向 `.agents/skills-hub/home/website/`。自定义脚本原样保留，按 `templateConflicts` 核对其中的路径。待分析的 Git 快照只在需要时写到 Home 根下的 `temp/skills-hub/home/website-review-*/`。
+
+1. 有指定项目范围时，先在 `.agents/skills-hub/home/website/site.config.json` 设置 `projectIds`。首次需先生成配置时，可运行 `node .agents/skills/home-website/scripts/init.mjs --home . --title "项目进展"`，再编辑配置并激活。
 2. 激活补齐网站模板，并迁移展示范围内可从旧日志恢复且缺少新 JSON 的项目。它核对有仓库登记或子模块关系的项目 checkout 和 Git 节点，为缺失或有增量的项目生成冻结区间。
 3. 回执为 `needs-analysis` 时，读取 `review`。激活 `home-project-changelog`，对每个可核实的 snapshot 调用 `evidence`，按日志方法核对提交和实际改动，整理候选并用 `apply` 保存。独立处理可完成的项目，保留不可路由或无法取证的具体原因。提交标题用来定位改动，任务需要 Git 证据。
 4. 重跑激活。对同节点的可路由项目，激活按已保存范围补采贡献明细。已有对应数据时复用，明细缺失时从 Git 还原。核对 `contributions` 和 `contributionStats` 中的提交数、缺失项目与待归并数量。缺少站点依赖时，激活在网站工程目录执行 `npm ci`，随后刷新。以 `built` 或 `unchanged` 回执核对公开项目、条目、统计与排除项。若配置范围仍有缺项，按实际回执报告。
 
-已有日志和依赖时，网站工程可独立构建。`node .agents/home/website/scripts/site.mjs sources` 可只读检查 `eligible`、`needsGeneration` 和 `excluded`。`needsGeneration` 只列尚无项目文件的项目。已存在但损坏或无成功区间的文件，由日志技能核对原件。
+已有日志和依赖时，网站工程可独立构建。`node .agents/skills-hub/home/website/scripts/site.mjs sources` 可只读检查 `eligible`、`needsGeneration` 和 `excluded`。`needsGeneration` 只列尚无项目文件的项目。已存在但损坏或无成功区间的文件，由日志技能核对原件。
 
 ## 打开已构建的网站
 
-双击 `.agents/home/website/dist/index.html` 可离线浏览。浏览器允许本地脚本时可以筛选、搜索和切换主题。移动或分享制品时保留整个 `dist/`。
+双击 `.agents/skills-hub/home/website/dist/index.html` 可离线浏览。浏览器允许本地脚本时可以筛选、搜索和切换主题。移动或分享制品时保留整个 `dist/`。
 
 验证托管路径和 HTTP 404 时，从 Home 根运行：
 
 ~~~sh
-npm --prefix .agents/home/website run preview
+npm --prefix .agents/skills-hub/home/website run preview
 ~~~
 
-打开终端给出的地址。默认是 `http://127.0.0.1:4173/`，配置了 `base` 的站点带部署前缀。按 `Ctrl+C` 结束预览。端口被占用时运行 `node .agents/home/website/scripts/site.mjs preview --port 4174`。
+打开终端给出的地址。默认是 `http://127.0.0.1:4173/`，配置了 `base` 的站点带部署前缀。按 `Ctrl+C` 结束预览。端口被占用时运行 `node .agents/skills-hub/home/website/scripts/site.mjs preview --port 4174`。
 
 ## 公开字段与数据来源
 
-网站配置位于 `.agents/home/website/site.config.json`。
+网站配置位于 `.agents/skills-hub/home/website/site.config.json`。
 
 | 键 | 作用 |
 | --- | --- |
@@ -50,7 +52,7 @@ npm --prefix .agents/home/website run preview
 
 目录、详情、日志、搜索和统计使用同一集合。展示项目须在配置范围内、未被排除且有成功的 JSON 源。零项基线仍是成功区间。已发布且仍在当前范围的项目若缺文件，刷新保留上一版制品并报告需恢复的项目。
 
-- 正式日志在 `.agents/home/website/changelogs/<repo-id>.json`。修改 `ledger.tasks` 的公开任务文字、历史 `legacy.entries` 或项目与区间 `notes` 后刷新，页面、搜索和公开 JSON 同步读取该文件。补采区间与修订任务证据由 `home-project-changelog` 负责。
+- 正式日志在 `.agents/skills-hub/home/website/changelogs/<repo-id>.json`。修改 `ledger.tasks` 的公开任务文字、历史 `legacy.entries` 或项目与区间 `notes` 后刷新，页面、搜索和公开 JSON 同步读取该文件。补采区间与修订任务证据由 `home-project-changelog` 负责。
 - `dist/data/catalog.json` 提供 `schemaVersion: 2`、全站统计、项目记录区间的提交数、最新已记录 HEAD 的累计提交数 `headCommits`，以及 `months` 和 `windows`。
 - 项目页的“项目日志 JSON”链接到 `dist/data/projects/<repo-id>.json`。公开区间提供日期、覆盖状态、统计、说明、`commitMonths` 及 `entries`。任务条目提供显示键、类别、模块、日期、正文和标记。历史条目的模块和日期可以是 `null`。源文件中的私有提交 OID、取证对象、无公开配置的 URL 和本机路径留在 Home。
 
@@ -72,7 +74,7 @@ npm --prefix .agents/home/website run preview
 
 ## 更新和安全切换
 
-若 `publishCommits` 或 `excludePaths` 改变，或贡献明细与日志节点不一致，按[启用或激活网站](#启用或激活网站)补采并核对覆盖。只改日志文字、展示配置、图片、已核实的身份映射或模板时，从 Home 根运行 `node .agents/home/website/scripts/site.mjs refresh`。刷新使用已保存数据，缺少新登记项目的日志时在回执列出。需要补采时执行[激活](#启用或激活网站)。分别报告各仓保存结果和网站结果。
+若 `publishCommits` 或 `excludePaths` 改变，或贡献明细与日志节点不一致，按[启用或激活网站](#启用或激活网站)补采并核对覆盖。只改日志文字、展示配置、图片、已核实的身份映射或模板时，从 Home 根运行 `node .agents/skills-hub/home/website/scripts/site.mjs refresh`。刷新使用已保存数据，缺少新登记项目的日志时在回执列出。需要补采时执行[激活](#启用或激活网站)。分别报告各仓保存结果和网站结果。
 
 刷新在网站目录串行运行。候选制品在 `.cache/`，核对页面、链接、索引和公开数据后替换 `dist/`。上一份完整制品保留于 `.cache/previous-dist/`。可用 `refresh --force` 强制重建。刷新只使用 Home 登记、成功日志、已有贡献明细、身份配置、公开素材和站点工程。
 
@@ -81,11 +83,11 @@ npm --prefix .agents/home/website run preview
 初始化或激活时，程序逐个比对本机文件与已识别的发布模板。完整匹配的文件可自动升级。初始化回执用 `updated` 列出自动升级的路径，用 `conflicts` 列出已有修改的文件。激活回执用 `templateConflicts` 提示配置以外的定制文件。已有身份映射、项目日志和用户图片会保留。需要为有修改的站点脚本或页面合并更新时，在临时 Home 生成一份可比较的模板。下面以 PowerShell 为例。
 
 ~~~powershell
-$website = (Resolve-Path .agents/home/website).Path
+$website = (Resolve-Path .agents/skills-hub/home/website).Path
 $templateHome = Join-Path ([IO.Path]::GetTempPath()) ('home-website-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $templateHome | Out-Null
 node .agents/skills/home-website/scripts/init.mjs --home $templateHome
-$templateSite = Join-Path $templateHome '.agents/home/website'
+$templateSite = Join-Path $templateHome '.agents/skills-hub/home/website'
 $templateBackup = Join-Path $templateHome 'backup'
 New-Item -ItemType Directory -Path $templateBackup | Out-Null
 Copy-Item -LiteralPath "$website/scripts","$website/site" -Destination $templateBackup -Recurse
@@ -98,7 +100,7 @@ git diff --no-index -- "$website/site" "$templateSite/site"
 ## 修复本地刷新
 
 1. 缺依赖时在网站工程运行 `npm ci`。缺 `repos.json` 时核对 Home 根。项目日志 JSON 损坏或丢失时，由 `home-project-changelog` 核对或恢复。
-2. 刷新中断时核对 `.refresh.lock/owner.json` 中的主机和 PID。确认原进程结束后运行 `node .agents/home/website/scripts/site.mjs recover`，再刷新。恢复会在需要时把上一份完整制品放回 `dist/`。
+2. 刷新中断时核对 `.refresh.lock/owner.json` 中的主机和 PID。确认原进程结束后运行 `node .agents/skills-hub/home/website/scripts/site.mjs recover`，再刷新。恢复会在需要时把上一份完整制品放回 `dist/`。
 3. 身份重叠时核对 `contributors.json`。明细过期时重新激活，如校验失败则保留原件，核对来源并用 `home-project-changelog` 的 `contributions --rebuild` 重采。`audit` 可检查当前展示范围的输入，不会改动日志。
 4. 公开预览发现需隐去的文字时，编辑产生该文字的登记、项目 JSON 或展示设置，再刷新并核对该项及其搜索结果。
 

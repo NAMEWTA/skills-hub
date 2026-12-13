@@ -25,7 +25,7 @@ npx @namewta/skills-hub@latest install --domain ops --dry-run
 npx @namewta/skills-hub@latest install --domain ops
 ```
 
-完整领域会安装十个 `.agents/skills/ops-*/` 包，并初始化 `.agents/ops/AGENTS.md`。安装器备份替换所选技能、更新导航并保留业务记录与项目根 `AGENTS.md`。主机档案、项目手册和 run 在实际任务中建立。
+完整领域会安装十个 `.agents/skills/ops-*/` 包，并初始化 `.agents/skills-hub/ops/AGENTS.md`。安装器备份替换所选技能、更新导航并保留业务记录与项目根 `AGENTS.md`。主机档案、项目手册和 run 在实际任务中建立。
 
 首次可安装完整 ops。按需安装使用显式选择，例如部署执行选 `--skill ops-deploy ops-execute`。只安装 `ops-deploy` 可以分析和制定计划。没有所需方法时，说明实际缺口和已完成的准备工作。
 
@@ -40,7 +40,7 @@ npx @namewta/skills-hub@latest install --domain ops
 
 Agent 按 execute 的方法先记录请求，再补充核验后的目标。普通运维文档只留凭据引用；明确选用本地 `env.md` 时由 ops-deploy 按既有凭据约定更新。
 
-希望以后直接说「检查 `01`」时，先让 `ops-inventory` 将已核实的主机登记为 `01`。它会持久使用当前运维根的 `.agents/ops/registry/01.md`，从文件正文取得真实身份和连接引用。改别名时直接改文件名，同一主机只换 IP 或主机名时可保留 `01.md`。详见[主机别名](../../skills/ops/ops-inventory/references/host-alias.md)。
+希望以后直接说「检查 `01`」时，先让 `ops-inventory` 将已核实的主机登记为 `01`。它会持久使用当前运维根的 `.agents/skills-hub/ops/registry/01.md`，从文件正文取得真实身份和连接引用。改别名时直接改文件名，同一主机只换 IP 或主机名时可保留 `01.md`。详见[主机别名](../../skills/ops/ops-inventory/references/host-alias.md)。
 
 ## 十个技能怎样协作
 
@@ -116,7 +116,7 @@ erDiagram
 
 ## 一次操作怎样留记录
 
-运维资料位于实际工作根的 `.agents/ops/`：
+运维资料位于实际工作根的 `.agents/skills-hub/ops/`：
 
 | 位置 | 用途 |
 | --- | --- |

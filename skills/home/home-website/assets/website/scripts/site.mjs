@@ -18,7 +18,7 @@ const previous = path.join(cache,'previous-dist');
 const previousMeta = path.join(cache,'previous.json');
 const lock = path.join(website,'.refresh.lock');
 const meta = path.join(cache,'current.json');
-const retry = 'node .agents/home/website/scripts/site.mjs refresh';
+const retry = 'node .agents/skills-hub/home/website/scripts/site.mjs refresh';
 
 function mkdir(target) {
   if (!directory(target)) fs.mkdirSync(target);

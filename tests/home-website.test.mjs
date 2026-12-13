@@ -30,7 +30,7 @@ function savedProject(repoId, periods) {
 
 test('Home website setup accepts a title, hydrates an existing source directory and preserves user files', t => {
   const root = temporary(t,'home-website-init-');
-  const home = path.join(root,'.agents','home');
+  const home = path.join(root,'.agents','skills-hub','home');
   const registry = writeJson(path.join(home,'repos.json'),{formatVersion:2,repos:[]});
   const website = path.join(home,'website');
   const data = writeJson(path.join(website,'changelogs/alpha.json'),savedProject('alpha',[duplicateRange]));
@@ -54,11 +54,60 @@ test('Home website setup accepts a title, hydrates an existing source directory 
   assert.deepEqual(fs.readFileSync(data),dataBytes);
 });
 
+test('Home website upgrades relocated source and refresh commands once without replacing local edits', t => {
+  const root = temporary(t,'home-website-relocated-');
+  const old = path.join(root,'.agents/home');
+  const website = path.join(root,'.agents/skills-hub/home/website');
+  const installed = name => path.join(root,'.agents/skills',name);
+  const run = () => {
+    const result = command(process.execPath,[installed('home-website/scripts/init.mjs'),'--home',root]);
+    assert.equal(result.status,0,result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const scripts = ['scripts/inputs.mjs','scripts/site.mjs'];
+  const previous = name => fs.readFileSync(path.join(path.dirname(init),'../assets/website',name),'utf8')
+    .replaceAll('.agents/skills-hub/home/', '.agents/home/').replace(/\r?\n/gu,'\r\n');
+  for (const name of scripts) write(path.join(old,'website',name),previous(name));
+  writeJson(path.join(old,'repos.json'),{formatVersion:1,repos:[{
+    id:'alpha', purpose:'项目用途', localPath:'./alpha', remote:'', intent:'work',
+  }]});
+  writeJson(path.join(old,'local.json'),{formatVersion:1,paths:{alpha:'./checkout'}});
+  writeJson(path.join(old,'website/changelogs/alpha.json'),savedProject('alpha',[duplicateRange]));
+  const checkout = path.join(root,'checkout');
+  const env = isolatedGitEnvironment(path.join(root,'config'));
+  const git = command('git',['init','-q','-b','main',checkout],{env});
+  assert.equal(git.status,0,git.stderr);
+  const cli = fileURLToPath(new URL('../install.mjs',import.meta.url));
+  const install = command(process.execPath,[cli,'install','--domain','home'],{cwd:root,env});
+  assert.equal(install.status,0,install.stderr);
+  const route = command(process.execPath,[installed('home-route/scripts/route.mjs'),'--home',root,'--repo','alpha','--branch-only'],{env});
+  assert.equal(route.status,0,route.stderr);
+  assert.equal(JSON.parse(route.stdout).actualCheckout,fs.realpathSync.native(checkout));
+  const upgraded = run();
+  assert.deepEqual(upgraded.updated.sort(),scripts);
+  const sources = command(process.execPath,[path.join(website,'scripts/site.mjs'),'sources']);
+  assert.equal(sources.status,0,sources.stderr);
+  assert.deepEqual(JSON.parse(sources.stdout).eligible,[{
+    id:'alpha',source:'.agents/skills-hub/home/website/changelogs/alpha.json',status:'saved',
+  }]);
+  for (const name of scripts) {
+    const text = fs.readFileSync(path.join(website,name),'utf8');
+    assert.ok(text.includes('.agents/skills-hub/home/website/'));
+    assert.ok(text.includes('\r\n'));
+  }
+  assert.equal(run().status,'existing');
+  const custom = previous(scripts[1]) + '// 用户自定义\r\n';
+  const edited = write(path.join(website,scripts[1]),custom);
+  assert.deepEqual(run().conflicts,[scripts[1]]);
+  assert.equal(fs.readFileSync(edited,'utf8'),custom);
+  assert.equal(fs.existsSync(old),false);
+});
+
 test('Home website upgrades the pristine v0.1.49 title with either default or requested name once', t => {
   const oldConfig = '{\r\n  "title": "Home Atlas",\r\n  "base": "/",\r\n  "scope": "all",\r\n  "overrides": {}\r\n}\r\n';
   for (const title of [null,'旧站新名称']) {
     const root = temporary(t,'home-website-upgrade-');
-    const web = path.join(root,'.agents/home/website');
+    const web = path.join(root,'.agents/skills-hub/home/website');
     function run(...args) {
       const result = command(process.execPath,[init,'--home',root,...args]);
       assert.equal(result.status,0,result.stderr);
@@ -98,7 +147,7 @@ test('selected parent publishes its declared submodule once and respects visibil
 
 test('website accepts only eligible projects with saved JSON and keeps duplicate date ranges independently addressable', t => {
   const root = temporary(t,'home-website-inputs-');
-  const home = path.join(root,'.agents','home');
+  const home = path.join(root,'.agents','skills-hub','home');
   const website = path.join(home,'website');
   writeJson(path.join(website,'site.config.json'),{
     title:'站点',base:'/portfolio/',publicGroups:['公开'],overrides:{private:{hidden:true},quiet:{showChangelog:false}}
@@ -119,7 +168,7 @@ test('website accepts only eligible projects with saved JSON and keeps duplicate
   assert.deepEqual(model.projects.map(p=>[p.id,p.groups,p.periods.length]),[['alpha',['公开'],2]]);
   assert.deepEqual(excluded,[{id:'quiet',reason:'changelog-disabled'},{id:'private',reason:'hidden'},
     {id:'markdown-only',reason:'no-changelog'},{id:'no-log',reason:'no-changelog'}]);
-  assert.deepEqual(needsGeneration, ['markdown-only','no-log'].map(id=>({id,source:'.agents/home/website/changelogs/'+id+'.json',reason:'missing'})));
+  assert.deepEqual(needsGeneration, ['markdown-only','no-log'].map(id=>({id,source:'.agents/skills-hub/home/website/changelogs/'+id+'.json',reason:'missing'})));
   assert.match(warnings.join('\n'),/历史区间/u);
   assert.match(model.projects[0].periods[0].items[0][1],/支持 说明 与 <b>普通文字<\/b>。/u);
   assert.equal(model.projects[0].periods[0].commits,1289);
@@ -130,7 +179,7 @@ test('website accepts only eligible projects with saved JSON and keeps duplicate
 
 test('website classifies missing projects and rejects empty, malformed or unverifiable sources', t => {
   const root = temporary(t,'home-website-incomplete-');
-  const home = path.join(root,'.agents','home'), website = path.join(home,'website');
+  const home = path.join(root,'.agents','skills-hub','home'), website = path.join(home,'website');
   const doc = path.join(website,'changelogs','alpha.json');
   writeJson(path.join(website,'site.config.json'),{title:'站点',base:'/'});
   writeJson(path.join(home,'repos.json'),{formatVersion:2,repos:[{id:'alpha',purpose:'项目用途'}]});
@@ -156,9 +205,9 @@ test('website classifies missing projects and rejects empty, malformed or unveri
 test('sources lists generation targets and refresh protects previously published eligible projects', t => {
   const root = temporary(t,'home-website-source-cli-');
   assert.equal(command(process.execPath,[init,'--home',root]).status,0);
-  const home = path.join(root,'.agents','home'), website = path.join(home,'website');
+  const home = path.join(root,'.agents','skills-hub','home'), website = path.join(home,'website');
   const program = path.join(website,'scripts/site.mjs');
-  const source = '.agents/home/website/changelogs/alpha.json';
+  const source = '.agents/skills-hub/home/website/changelogs/alpha.json';
   const config = path.join(website,'site.config.json');
   assert.equal(JSON.parse(fs.readFileSync(config,'utf8')).title,'HomeRepo');
   writeJson(config,{title:'站点',base:'/',projectIds:['alpha']});
@@ -208,7 +257,7 @@ test('observation windows keep original ranges and summarize verified additions 
 
 test('website renders page-relative assets and preserves prefixed HTTP links', async t => {
   const root = temporary(t,'home-website-assets-');
-  const website = path.join(root,'.agents','home','website');
+  const website = path.join(root,'.agents','skills-hub','home','website');
   const setup = command(process.execPath,[init,'--home',root]);
   assert.equal(setup.status,0,setup.stderr);
   const base = '/portfolio/atlas/';
@@ -257,7 +306,7 @@ test('real Git tasks and text counts feed execution windows while cards use the 
   const fixed = commit('validation','2025-10-06T11:00:00Z');
   commit('housekeeping','2025-11-12T01:00:00Z');
   const repo = {id:'datasets',purpose:'管理数据集',localPath:'../project',remote:''};
-  writeJson(path.join(home,'.agents/home/repos.json'),{formatVersion:1,repos:[repo]});
+  writeJson(path.join(home,'.agents/skills-hub/home/repos.json'),{formatVersion:1,repos:[repo]});
   const route = routeRepo(home,repo,{branchOnly:true});
   const plan = gitSnapshot(home,freeze(home,route,{mode:'from',base,timezone:'Asia/Taipei'}));
   const candidate = {repoId:repo.id,rangeId:plan.record.rangeId,batches:[plan.commits],entries:[
@@ -266,7 +315,7 @@ test('real Git tasks and text counts feed execution windows while cards use the 
     {category:'修复',area:'申请表',text:'阻止提交空名称',commits:[added,fixed],deliveredBy:fixed},
   ]};
   assert.equal(apply(home,plan,candidate).status,'saved');
-  const website = path.join(home,'.agents/home/website');
+  const website = path.join(home,'.agents/skills-hub/home/website');
   const {model} = inputs(website);
   const {source,expectedData} = render(website,path.join(root,'output'),model);
   const catalog = JSON.parse(expectedData.get('data/catalog.json'));
@@ -294,7 +343,7 @@ test('real Git tasks and text counts feed execution windows while cards use the 
   for (const bytes of expectedData.values()) {
     for (const oid of plan.commits) assert.ok(!bytes.includes(oid));
   }
-  const doc = path.join(home,'.agents/home/website/changelogs/datasets.json');
+  const doc = path.join(home,'.agents/skills-hub/home/website/changelogs/datasets.json');
   const data = JSON.parse(fs.readFileSync(doc,'utf8'));
   const range = data.ranges[0];
   const originalTask = range.ledger.tasks.find(entry=>entry.text === '编辑数据集名称');

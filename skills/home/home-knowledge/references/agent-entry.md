@@ -16,8 +16,8 @@
 
 | 位置 | 职责 | 维护方式 |
 | --- | --- | --- |
-| Home 根 AGENTS 或已选宿主的有效等价入口 | 用短指针让 Home 工作进入 `.agents/home/AGENTS.md`，保留原有根规则 | `home-setup` 在完整初始化时合并或复用 |
-| `.agents/home/AGENTS.md` | Home 的约定、作用范围及实际资料入口 | 缺失时安装器创建，此后按本方法和用户授权维护 |
+| Home 根 AGENTS 或已选宿主的有效等价入口 | 用短指针让 Home 工作进入 `.agents/skills-hub/home/AGENTS.md`，保留原有根规则 | `home-setup` 在完整初始化时合并或复用 |
+| `.agents/skills-hub/home/AGENTS.md` | Home 的约定、作用范围及实际资料入口 | 缺失时安装器创建，此后按本方法和用户授权维护 |
 | context、notes、history、coordination、relations 等 | 本次任务需要的配置、现行结论、历史或当前任务 | 原 owner 保持唯一正文 |
 | 实际项目 checkout | 项目有效指令、内部知识、代码和技能 | 项目 Agent 在当地读取与执行 |
 
@@ -84,7 +84,7 @@ AGENTS/SOUL 不属于现有知识 CLI 主题白名单，也不受其 `--expect`�
 
 先找到现有 owner：Home 职责与用户提供的工作背景在 profile，语言、时区、派遣/team、保留和复核偏好在 preferences，现行主题在 notes，历史在 history，当前直接任务在 coordination。已有等价风格文档可原地使用，不强制改名。
 
-只有用户明确要求长期保存、且现成 owner 尚未承担的合作原则和表达方式，才按[SOUL 模板](../assets/soul.md)建立 `.agents/home/SOUL.md`。缺省合法，不建立空人格档案，不新增同义 USER/MEMORY/policies 文件。角色背景或语言已在 profile/preferences 时只引用原件；同项更正交 setup 继续完成。
+只有用户明确要求长期保存、且现成 owner 尚未承担的合作原则和表达方式，才按[SOUL 模板](../assets/soul.md)建立 `.agents/skills-hub/home/SOUL.md`。缺省合法，不建立空人格档案，不新增同义 USER/MEMORY/policies 文件。角色背景或语言已在 profile/preferences 时只引用原件；同项更正交 setup 继续完成。
 
 保存后在 AGENTS 增加有条件的真实链接，例如“制定协作计划与汇报结果前读取合作约定”。已有等价启用指针直接复用。任何宿主是否原生加载另行验证。
 

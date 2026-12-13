@@ -2,7 +2,7 @@
 
 ## 能力与前提
 
-[ops-record.mjs](../scripts/ops-record.mjs) 使用 Node.js 22.14+ 标准库，仅在指定工作根的 `.agents/ops/runs/` 保存 Markdown。它不联网、不启动 SSH、不运行输入字符串、不管理远端锁，也不会从文本中判定授权、领域边界或服务健康。
+[ops-record.mjs](../scripts/ops-record.mjs) 使用 Node.js 22.14+ 标准库，仅在指定工作根的 `.agents/skills-hub/ops/runs/` 保存 Markdown。它不联网、不启动 SSH、不运行输入字符串、不管理远端锁，也不会从文本中判定授权、领域边界或服务健康。
 
 先核实真实已安装的脚本位置和 Node 版本。以下示例在运维工作根运行，完整安装时工具位置为 `.agents/skills/ops-execute/scripts/ops-record.mjs`。如果技能安装在其他被明确允许的位置，读取真实路径，不从父会话的加载状态推断可用。
 

@@ -44,7 +44,7 @@ test('website activation requests full-history evidence once and requests only n
   const home = path.join(root, 'home');
   const checkout = path.join(root, 'datasets');
   const installed = path.join(home, '.agents', 'skills');
-  const website = path.join(home, '.agents', 'home', 'website');
+  const website = path.join(home, '.agents', 'skills-hub', 'home', 'website');
   const projectLog = path.join(website, 'changelogs', 'datasets.json');
   fs.mkdirSync(checkout);
   for (const name of ['home-website', 'home-project-changelog', 'home-route']) {
@@ -77,6 +77,8 @@ test('website activation requests full-history evidence once and requests only n
     assert.deepEqual(result.review.map(({id}) => id), ['datasets']);
     const [{snapshot}] = result.review;
     assert.ok(path.isAbsolute(snapshot));
+    assert.equal(path.dirname(path.dirname(snapshot)),path.join(fs.realpathSync(home),'temp','skills-hub','home'));
+    assert.equal(fs.existsSync(path.join(home,'temp','home')),false);
     return {snapshot, data:JSON.parse(fs.readFileSync(snapshot, 'utf8'))};
   }
   function save({snapshot, data}, tasks) {
@@ -88,7 +90,7 @@ test('website activation requests full-history evidence once and requests only n
       assert.equal(subject, file);
       return {...task, commits:[commit]};
     });
-    const candidate = write(path.join(root, 'candidate.json'), JSON.stringify({
+    const candidate = write(path.join(path.dirname(snapshot), 'candidate.json'), JSON.stringify({
       repoId:data.repoId, rangeId:batch.rangeId, batches:[batch.evidence.map(({commit}) => commit)], entries,
     }));
     const result = run('home-project-changelog', 'changelog.mjs', 'apply', '--home', home, '--snapshot', snapshot, '--candidate', candidate);
@@ -100,9 +102,19 @@ test('website activation requests full-history evidence once and requests only n
   git(['config', 'user.email', 'fixture@example.invalid']);
   const create = commit('create.txt', 'Create dataset', '2025-09-10T12:00:00Z');
   const rename = commit('rename.txt', 'Rename dataset', '2025-10-12T12:00:00Z');
-  write(path.join(home, '.agents', 'home', 'repos.json'), JSON.stringify({
+  write(path.join(home, '.agents', 'skills-hub', 'home', 'repos.json'), JSON.stringify({
     formatVersion:1, repos:[{id:'datasets', purpose:'管理数据集', localPath:'../datasets', remote:''}],
   }));
+  const outside = path.join(root,'outside'), alias = path.join(home,'temp','skills-hub');
+  fs.mkdirSync(outside);
+  fs.mkdirSync(path.dirname(alias));
+  fs.symlinkSync(outside,alias,process.platform === 'win32' ? 'junction' : 'dir');
+  const blocked = command(process.execPath,[path.join(installed,'home-website/scripts/activate.mjs'),
+    '--home',home,'--title','数据集项目站'],{env,cwd:home});
+  assert.equal(blocked.status,1,blocked.stderr);
+  assert.match(JSON.parse(blocked.stdout).blocked[0].message,/网站取证需要普通目录/u);
+  assert.deepEqual(fs.readdirSync(outside),[]);
+  fs.unlinkSync(alias);
   const first = activate('--title', '数据集项目站');
   assert.equal(JSON.parse(fs.readFileSync(path.join(website, 'site.config.json'), 'utf8')).title, '数据集项目站');
   assert.equal(first.data.record.kind, 'full-history');

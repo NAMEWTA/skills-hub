@@ -16,7 +16,7 @@ const second = 'task_02.md';
 function fixture(t) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'home-tasks-fixture-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-  const root = path.join(home, '.agents', 'home', 'coordination');
+  const root = path.join(home, '.agents', 'skills-hub', 'home', 'coordination');
   const input = path.join(home, 'input.md');
   fs.writeFileSync(input, '# 短消息\n\n输入与验收见项目记录。\n');
   const tool = (command, options = {}) => run(command, { home, input, evidence: '本次实际证据位置', title: '集成验证', ...options });

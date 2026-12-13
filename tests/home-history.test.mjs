@@ -12,7 +12,7 @@ const script = fileURLToPath(new URL('../skills/home/home-history/scripts/histor
 function fixture(t, options = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'home 历史-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const local = (relative) => path.join(root, '.agents', 'home', ...relative.split('/'));
+  const local = (relative) => path.join(root, '.agents', 'skills-hub', 'home', ...relative.split('/'));
   const write = (relative, content) => { const target = local(relative); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, content); return target; };
   return { root, local, write, tool: createHistory(root, { now: () => '2026-11-25T12:00:00Z', ...options }) };
 }

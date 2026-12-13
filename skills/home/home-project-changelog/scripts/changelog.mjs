@@ -243,7 +243,7 @@ function json(filename) {
 export function main(argv = process.argv.slice(2)) {
   try {
     if (argv.length === 1 && argv[0] === '--help') {
-      console.log('用法：node changelog.mjs freeze | snapshot | evidence | apply | reopen | revise | contributions | recover | show\n各命令使用 --help 查看参数。正式资料在指定 Home 的 .agents/home/website/changelogs/。');
+      console.log('用法：node changelog.mjs freeze | snapshot | evidence | apply | reopen | revise | contributions | recover | show\n各命令使用 --help 查看参数。正式资料在指定 Home 的 .agents/skills-hub/home/website/changelogs/。');
       return 0;
     }
     const [command, ...args] = argv;

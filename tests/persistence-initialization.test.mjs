@@ -10,15 +10,16 @@ import { isolatedGitEnvironment, snapshot } from './helpers.mjs';
 
 const dev = ['dev', 'dev/changes', 'dev/notes', 'dev/deploy', 'dev/archive',
   'dev/archive/changes/implemented', 'dev/archive/changes/rejected', 'dev/project', 'dev/context']
-  .map(directory => `.agents/${directory}/AGENTS.md`).sort();
-const system = '.agents/system/AGENTS.md';
-const home = '.agents/home/AGENTS.md';
+  .map(directory => `.agents/skills-hub/${directory}/AGENTS.md`).sort();
+const system = '.agents/skills-hub/system/AGENTS.md';
+const home = '.agents/skills-hub/home/AGENTS.md';
+const hub = ['.agents/skills-hub/AGENTS.md', '.agents/skills-hub/version.json'];
 const legacyHome = fs.readFileSync(path.join(repositoryRoot, 'tests/fixtures/home-entry-v0.1.35.md'));
 const homeStart = '<!-- skills-hub:home-entry:start v1 -->';
 const homeEnd = '<!-- skills-hub:home-entry:end -->';
 const tempRule = '/temp/';
-const worktreeRule = '/.agents/dev/worktree/';
-const homeRule = '/.agents/home/local.json';
+const worktreeRule = '/.agents/skills-hub/dev/worktree/';
+const homeRule = '/.agents/skills-hub/home/local.json';
 function project(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skills-hub-init-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -46,26 +47,34 @@ for (const [label, args, expected] of [
   ['one dev skill', ['--skill', 'dev-intake'], [...dev, '.gitignore']],
   ['dev domain', ['--domain', 'dev'], [...dev, '.gitignore']],
   ['system only', ['--skill', 'system-inspect'], [system, '.gitignore'].sort()],
-  ['ops only', ['--domain', 'ops'], ['.agents/ops/AGENTS.md']],
+  ['ops only', ['--domain', 'ops'], ['.agents/skills-hub/ops/AGENTS.md', '.gitignore']],
   ['one home skill', ['--skill', 'home-project-changelog'], [home, '.gitignore'].sort()],
   ['home domain', ['--domain', 'home'], [home, '.gitignore'].sort()],
   ['independent skill only', ['--skill', 'zh-archify'], []],
   ['mixed domains', ['--skill', 'dev-intake', 'system-inspect'], [...dev, system, '.gitignore'].sort()],
-  ['all domains', ['--all'], [...dev, system, home, '.agents/ops/AGENTS.md', '.gitignore'].sort()],
+  ['all domains', ['--all'], [...dev, system, home, '.agents/skills-hub/ops/AGENTS.md', '.gitignore'].sort()],
 ]) test(`installing ${label} bootstraps exactly the selected domain records`, t => {
   const root = project(t);
   const preview = success(run(root, 'install', ...args, '--dry-run'));
   assert.match(preview.stdout, /would install/);
-  if (expected.length) assert.match(preview.stdout, /would create/);
-  else assert.doesNotMatch(preview.stdout, /would create|\.gitignore/);
+  assert.match(preview.stdout, /would create\s+\.agents\/skills-hub\/version.json/);
+  if (!expected.length) assert.doesNotMatch(preview.stdout, /\.gitignore/);
   assert.deepEqual(files(root), []);
   success(run(root, 'install', ...args));
-  assert.deepEqual(records(root), expected);
+  assert.deepEqual(records(root), [...hub, ...expected].sort());
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, hub[1]))), {
+    version: JSON.parse(fs.readFileSync(path.join(repositoryRoot, 'package.json'))).version,
+  });
+  for (const domain of ['dev', 'ops', 'system', 'home']) {
+    assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub', domain)),
+      expected.includes('.agents/skills-hub/' + domain + '/AGENTS.md'));
+  }
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/dev/notes/subsystems')), false);
   assert.equal(fs.existsSync(path.join(root, 'temp')), false);
-  for (const file of expected) {
+  for (const file of [...expected, hub[0]]) {
     const content = fs.readFileSync(path.join(root, file), 'utf8');
     if (file === '.gitignore') {
-      const rules = [expected.includes(dev[0]) && worktreeRule, (expected.includes(dev[0]) || expected.includes(system)) && tempRule,
+      const rules = [expected.includes(dev[0]) && worktreeRule, tempRule,
         expected.includes(home) && homeRule].filter(Boolean);
       assert.equal(content, rules.join('\n') + '\n');
       continue;
@@ -88,17 +97,17 @@ test('a second Claude link failure restores mixed domain navigation, ignore byte
   fs.mkdirSync(path.dirname(installed), { recursive: true });
   fs.cpSync(selected.find(skill => skill.name === 'dev-intake').source, installed, { recursive: true });
   fs.writeFileSync(path.join(installed, 'local.txt'), 'Original skill content.\n');
-  fs.mkdirSync(path.join(root, '.agents/dev/notes'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.agents/dev/notes/user.md'), 'Existing project knowledge.\n');
-  fs.writeFileSync(path.join(root, '.agents/dev/AGENTS.md'), '# Previous managed navigation\n');
-  fs.mkdirSync(path.join(root, '.agents/home'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.agents/skills-hub/dev/notes'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.agents/skills-hub/dev/notes/user.md'), 'Existing project knowledge.\n');
+  fs.writeFileSync(path.join(root, '.agents/skills-hub/dev/AGENTS.md'), '# Previous managed navigation\n');
+  fs.mkdirSync(path.join(root, '.agents/skills-hub/home'), { recursive: true });
   fs.writeFileSync(path.join(root, home), `# 用户的知识入口\r\n\r\n${homeStart}\n旧的基础说明\n${homeEnd}\n\n[约定](notes/policy.md)\n`);
   fs.writeFileSync(path.join(root, '.gitignore'), '\uFEFF# 本地规则\r\n/generated/');
   const previous = snapshot(root);
   let attempts = 0;
   const installer = createInstaller({ fsOps: { ...fs, symlinkSync(target, destination, type) {
     assert.equal(type, 'dir');
-    assert.match(fs.readFileSync(path.join(root, '.gitignore'), 'utf8'), /\/\.agents\/home\/local\.json/);
+    assert.match(fs.readFileSync(path.join(root, '.gitignore'), 'utf8'), /\/\.agents\/skills-hub\/home\/local\.json/);
     assert.ok(fs.existsSync(path.join(root, home)));
     if (++attempts === 2) throw Object.assign(new Error('fixture second alias failed'), { code: 'EIO' });
     return fs.symlinkSync(target, destination, type);
@@ -114,28 +123,28 @@ test('home local defaults preserve explicit Git exceptions and leave business re
   const env = isolatedGitEnvironment(project(t));
   const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', env });
   assert.equal(git('init', '--quiet').status, 0);
-  fs.mkdirSync(path.join(root, '.agents/home/context'), { recursive: true });
-  const local = path.join(root, '.agents/home/local.json');
-  const preferences = path.join(root, '.agents/home/context/preferences.md');
+  fs.mkdirSync(path.join(root, '.agents/skills-hub/home/context'), { recursive: true });
+  const local = path.join(root, '.agents/skills-hub/home/local.json');
+  const preferences = path.join(root, '.agents/skills-hub/home/context/preferences.md');
   const rootRules = path.join(root, 'AGENTS.md');
   const originalRootRules = Buffer.from('# 用户的根规则\r\n');
   fs.writeFileSync(local, '{"formatVersion":1,"paths":{}}\n');
   fs.writeFileSync(preferences, '# 用户明确保存的设置\n');
   fs.writeFileSync(rootRules, originalRootRules);
-  const original = '\uFEFF# Keep the explicitly selected mapping\r\n!/.agents/home/local.json\r\n';
+  const original = '\uFEFF# Keep the explicitly selected mapping\r\n!/.agents/skills-hub/home/local.json\r\n';
   fs.writeFileSync(path.join(root, '.gitignore'), original);
   success(run(root, 'install', '--skill', 'home-setup'));
-  const expected = '\uFEFF/.agents/home/local.json\r\n' + original.slice(1);
+  const expected = '\uFEFF/temp/\r\n/.agents/skills-hub/home/local.json\r\n' + original.slice(1);
   assert.equal(fs.readFileSync(path.join(root, '.gitignore'), 'utf8'), expected);
-  assert.equal(git('check-ignore', '--quiet', '.agents/home/local.json').status, 1);
+  assert.equal(git('check-ignore', '--quiet', '.agents/skills-hub/home/local.json').status, 1);
   assert.equal(fs.readFileSync(local, 'utf8'), '{"formatVersion":1,"paths":{}}\n');
   assert.equal(fs.readFileSync(preferences, 'utf8'), '# 用户明确保存的设置\n');
   assert.deepEqual(fs.readFileSync(rootRules), originalRootRules);
   for (const file of ['repos.json', 'repos.md', 'relations.md', 'context/dispatch', 'context/team', 'notes', 'inbox', 'history', 'coordination']) {
-    assert.equal(fs.existsSync(path.join(root, '.agents/home', file)), false, file);
+    assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/home', file)), false, file);
   }
-  const dispatch = path.join(root, '.agents/home/context/dispatch/native.md');
-  const team = path.join(root, '.agents/home/context/team/default.md');
+  const dispatch = path.join(root, '.agents/skills-hub/home/context/dispatch/native.md');
+  const team = path.join(root, '.agents/skills-hub/home/context/team/default.md');
   fs.mkdirSync(path.dirname(dispatch));
   fs.mkdirSync(path.dirname(team));
   fs.writeFileSync(dispatch, '# 当前宿主原生派遣\n');
@@ -165,11 +174,16 @@ for (const redirected of ['parent', 'file']) test(`link failure rollback does no
   const regular = createInstaller();
   const selected = regular.catalog().filter(skill => skill.name === 'home-setup');
   const installer = createInstaller({ fsOps: { ...fs, symlinkSync() {
-    const redirectedPath = path.join(root, '.agents/home', redirected === 'file' ? 'AGENTS.md' : '');
+    const redirectedPath = path.join(root, '.agents/skills-hub/home', redirected === 'file' ? 'AGENTS.md' : '');
     const moved = path.join(root, 'moved-home-' + redirected);
     fs.renameSync(redirectedPath, moved);
-    fs.symlinkSync(redirected === 'file' ? path.join(outside, 'AGENTS.md') : outside, redirectedPath,
-      redirected === 'file' ? 'file' : 'dir');
+    try {
+      fs.symlinkSync(redirected === 'file' ? path.join(outside, 'AGENTS.md') : outside, redirectedPath,
+        redirected === 'file' ? 'file' : 'dir');
+    } catch (error) {
+      if (process.platform !== 'win32' || error.code !== 'EPERM') throw error;
+      fs.symlinkSync(outside, redirectedPath, 'junction');
+    }
     throw Object.assign(new Error('fixture alias failure after path replacement'), { code: 'EIO' });
   } } });
   assert.throws(() => installer.apply(selected, root), error => {
@@ -184,7 +198,7 @@ for (const redirected of ['parent', 'file']) test(`link failure rollback does no
 
 test('Home replacement preserves the whole navigation byte-for-byte and never reads it', t => {
   const root = project(t);
-  fs.mkdirSync(path.join(root, '.agents/home'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.agents/skills-hub/home'), { recursive: true });
   const navigation = path.join(root, home);
   const prefix = Buffer.from('\uFEFF# 用户的现行约定\r\n本文记录 skills-hub:home-entry: 的使用方法。\r\n\r\n');
   const suffix = Buffer.concat([Buffer.from('\r\n\r\n## 知识入口\r\n[发布规则](notes/release.md)\r\n'), Buffer.from([0xff])]);
@@ -194,7 +208,7 @@ test('Home replacement preserves the whole navigation byte-for-byte and never re
   fs.mkdirSync(installed, { recursive: true });
   fs.writeFileSync(path.join(installed, 'SKILL.md'), '# Old installed skill\n');
   const before = snapshot(root);
-  assert.match(success(run(root, 'install', '--skill', 'home-knowledge', '--dry-run')).stdout, /preserve\s+\.agents\/home\/AGENTS\.md/);
+  assert.match(success(run(root, 'install', '--skill', 'home-knowledge', '--dry-run')).stdout, /preserve\s+\.agents\/skills-hub\/home\/AGENTS\.md/);
   assert.deepEqual(snapshot(root), before);
   const mtime = fs.statSync(navigation, { bigint: true }).mtimeNs;
   const installer = createInstaller({ fsOps: { ...fs, readFileSync(filename, ...args) {
@@ -209,7 +223,7 @@ test('Home replacement preserves the whole navigation byte-for-byte and never re
   assert.deepEqual(fs.readFileSync(navigation), original);
   assert.equal(fs.statSync(navigation, { bigint: true }).mtimeNs, mtime);
   assert.equal(fs.existsSync(path.join(root, 'AGENTS.md')), false);
-  assert.equal(fs.existsSync(path.join(root, '.agents/system')), false);
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/system')), false);
 });
 
 for (const [label, content] of [
@@ -220,7 +234,7 @@ for (const [label, content] of [
   ['unknown version', `<!-- skills-hub:home-entry:start v2 -->\n较新的格式\n${homeEnd}\n`],
 ]) test(`Home ${label} is preserved during a mixed-domain installation`, t => {
   const root = project(t);
-  fs.mkdirSync(path.join(root, '.agents/home'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.agents/skills-hub/home'), { recursive: true });
   const navigation = path.join(root, home);
   const rootRules = path.join(root, 'AGENTS.md');
   fs.writeFileSync(navigation, content);
@@ -228,7 +242,7 @@ for (const [label, content] of [
   const mtime = fs.statSync(navigation, { bigint: true }).mtimeNs;
   const before = snapshot(root);
   const args = ['install', '--skill', 'home-setup', 'dev-intake'];
-  assert.match(success(run(root, ...args, '--dry-run')).stdout, /preserve\s+\.agents\/home\/AGENTS\.md/);
+  assert.match(success(run(root, ...args, '--dry-run')).stdout, /preserve\s+\.agents\/skills-hub\/home\/AGENTS\.md/);
   assert.deepEqual(snapshot(root), before);
   success(run(root, ...args, '--replace'));
   assert.deepEqual(fs.readFileSync(navigation), Buffer.from(content));
@@ -239,7 +253,7 @@ for (const [label, content] of [
 
 test('selecting another domain neither validates nor repairs a conflicting Home entry', t => {
   const root = project(t);
-  fs.mkdirSync(path.join(root, '.agents/home'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.agents/skills-hub/home'), { recursive: true });
   const navigation = path.join(root, home);
   const content = '# 用户自有且未标记的 Home 导航\n';
   fs.writeFileSync(navigation, content);
@@ -255,7 +269,7 @@ test('Home installation preserves old unselected domain navigation and business 
   const domains = ['dev', 'ops', 'system'];
   const previous = new Map();
   for (const domain of domains) {
-    const directory = path.join(root, '.agents', domain);
+    const directory = path.join(root, '.agents/skills-hub', domain);
     fs.mkdirSync(directory, { recursive: true });
     fs.writeFileSync(path.join(directory, 'AGENTS.md'), `# ${domain} 用户导航\r\n`);
     fs.writeFileSync(path.join(directory, 'existing.md'), '原有业务事实\n');
@@ -263,7 +277,7 @@ test('Home installation preserves old unselected domain navigation and business 
   }
   success(run(root, 'install', '--skill', 'home-workflow'));
   for (const domain of domains) {
-    const directory = path.join(root, '.agents', domain);
+    const directory = path.join(root, '.agents/skills-hub', domain);
     assert.deepEqual(snapshot(directory), previous.get(domain).bytes);
     assert.equal(fs.statSync(path.join(directory, 'AGENTS.md'), { bigint: true }).mtimeNs, previous.get(domain).mtime);
   }
@@ -308,7 +322,7 @@ test('system installation adds a default without rewriting user bytes on reinsta
   assert.match(success(run(root, ...mixed)).stdout, /update\s+\.gitignore/);
   assert.match(success(run(root, ...mixed)).stdout, /preserve\s+\.gitignore/);
   assert.equal(fs.readFileSync(ignore, 'utf8'), expected + '\r\n' + worktreeRule + '\r\n');
-  assert.equal(fs.existsSync(path.join(root, '.agents/dev/worktree')), false);
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/dev/worktree')), false);
 });
 
 test('an existing temp rule and project business records are left untouched', t => {
@@ -316,7 +330,7 @@ test('an existing temp rule and project business records are left untouched', t 
   const ignore = path.join(root, '.gitignore');
   const original = '# My rules\r\n/custom/\r\ntemp/\r\n';
   fs.writeFileSync(ignore, original);
-  const record = path.join(root, '.agents', 'system', 'host', 'configuration.md');
+  const record = path.join(root, '.agents/skills-hub', 'system', 'host', 'configuration.md');
   fs.mkdirSync(path.dirname(record), { recursive: true });
   fs.writeFileSync(record, '# 手写配置记录\r\n');
   assert.match(success(run(root, 'install', '--skill', 'system-herdr')).stdout, /preserve\s+\.gitignore/);
@@ -359,14 +373,14 @@ test('working checkouts and raw evidence are ignored while coordination and chan
   assert.equal(git('check-ignore', '-q', '--no-index', '--', tracked).status, 0);
   const ignored = ['herdr', 'herdr-core'].flatMap(host =>
     ['task01/run-01/install.log', 'task01/run-01/diagnostics.json', 'task02/run-02/screenshot.png'].map(file =>
-      `temp/system/${host}/2026-11-20-test/build%2Ft7/${file}`));
-  ignored.push('temp/dev/test/tasks/01-run/attempt-01/report.md', 'temp/dev/test/integration/attempt-01/trace.json',
-    'temp/system/hosts/host/inspect/attempt-01/diagnostics.log', '.agents/dev/worktree/test/src/index.mjs');
+      `temp/skills-hub/system/${host}/2026-11-20-test/build%2Ft7/${file}`));
+  ignored.push('temp/skills-hub/dev/test/tasks/01-run/attempt-01/report.md', 'temp/skills-hub/dev/test/integration/attempt-01/trace.json',
+    'temp/skills-hub/system/hosts/host/inspect/attempt-01/diagnostics.log', '.agents/skills-hub/dev/worktree/test/src/index.mjs');
   const eligible = ['herdr', 'herdr-core'].flatMap(host =>
-    ['manifest.tsv', 'build%2Ft7/task01.md', 'build%2Ft7/report01.md'].map(file => `.agents/system/${host}/2026-11-20-test/${file}`));
-  eligible.push('.agents/dev/changes/test/tasks/01-run.md', '.agents/dev/changes/test/evidences/01-run.md',
-    '.agents/dev/changes/test/evidence.md', '.agents/system/host/audit.md',
-    '.agents/dev/changes/test/prototype/index.html', 'tests/input.mjs', 'src/temp/input.json');
+    ['manifest.tsv', 'build%2Ft7/task01.md', 'build%2Ft7/report01.md'].map(file => `.agents/skills-hub/system/${host}/2026-11-20-test/${file}`));
+  eligible.push('.agents/skills-hub/dev/changes/test/tasks/01-run.md', '.agents/skills-hub/dev/changes/test/evidences/01-run.md',
+    '.agents/skills-hub/dev/changes/test/evidence.md', '.agents/skills-hub/system/host/audit.md',
+    '.agents/skills-hub/dev/changes/test/prototype/index.html', 'tests/input.mjs', 'src/temp/input.json');
   for (const relative of [...ignored, ...eligible]) {
     const file = path.join(root, relative);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -374,7 +388,7 @@ test('working checkouts and raw evidence are ignored while coordination and chan
   }
   const checked = success(git('check-ignore', '-v', '--', ...ignored, ...eligible));
   assert.deepEqual(checked.stdout.trim().split(/\r?\n/).map(line => line.split('\t')[1]), ignored);
-  assert.match(checked.stdout, /\.gitignore:\d+:\/temp\/\ttemp\/dev\//);
+  assert.match(checked.stdout, /\.gitignore:\d+:\/temp\/\ttemp\/skills-hub\/dev\//);
   success(git('add', '--', ...eligible));
   const index = success(git('ls-files', '-z'));
   assert.deepEqual(index.stdout.split('\0').filter(Boolean).sort(), [...eligible, tracked].sort());
@@ -425,7 +439,7 @@ test('list, help, cancellation-equivalent empty selection and invalid selection 
 test('reinstall updates managed instructions and fills missing files while preserving root and unchanged templates', t => {
   const root = project(t);
   success(run(root, 'install', '--skill', 'dev-intake'));
-  const custom = path.join(root, '.agents/dev/AGENTS.md');
+  const custom = path.join(root, '.agents/skills-hub/dev/AGENTS.md');
   fs.writeFileSync(custom, '# 我的规则\r\n不得覆盖\r\n');
   fs.writeFileSync(path.join(root, 'AGENTS.md'), '# 根规则\n');
   const template = fs.readFileSync(path.join(repositoryRoot, 'scripts/persistence/dev.md'), 'utf8');
@@ -438,14 +452,14 @@ test('reinstall updates managed instructions and fills missing files while prese
   success(run(root, 'install', '--skill', 'dev-intake'));
   const mtime = fs.statSync(custom, { bigint: true }).mtimeNs;
   success(run(root, 'install', '--skill', 'dev-intake', '--replace'));
-  assert.deepEqual(records(root), [...dev, 'AGENTS.md', '.gitignore'].sort());
+  assert.deepEqual(records(root), [...dev, ...hub, 'AGENTS.md', '.gitignore'].sort());
   assert.equal(fs.readFileSync(custom, 'utf8'), template);
   assert.equal(fs.statSync(custom, { bigint: true }).mtimeNs, mtime);
   assert.equal(fs.statSync(skillFile, { bigint: true }).mtimeNs, skillMtime);
   assert.equal(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), '# 根规则\n');
 });
 
-for (const conflict of ['.agents/dev/notes', '.agents/dev/archive/changes/rejected/AGENTS.md']) {
+for (const conflict of ['.agents/skills-hub/dev/notes', '.agents/skills-hub/dev/archive/changes/rejected/AGENTS.md']) {
   test(`preflight rejects ${conflict} before installing any skill`, t => {
     const root = project(t);
     const target = path.join(root, conflict);
@@ -463,7 +477,7 @@ for (const conflict of ['.agents/dev/notes', '.agents/dev/archive/changes/reject
   });
 }
 
-for (const target of ['.agents/dev', '.agents/dev/notes/AGENTS.md']) {
+for (const target of ['.agents/skills-hub/dev', '.agents/skills-hub/dev/notes/AGENTS.md']) {
   test(`symlink at ${target} cannot redirect installation initialization`, t => {
     const root = project(t);
     const outside = project(t);
@@ -478,10 +492,10 @@ for (const target of ['.agents/dev', '.agents/dev/notes/AGENTS.md']) {
 
 test('an unrelated domain does not inspect or touch dev records', t => {
   const root = project(t);
-  fs.mkdirSync(path.join(root, '.agents'));
-  fs.writeFileSync(path.join(root, '.agents/dev'), 'custom unrelated entry');
+  fs.mkdirSync(path.join(root, '.agents/skills-hub/dev'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.agents/skills-hub/dev/notes'), 'custom unrelated entry');
   success(run(root, 'install', '--skill', 'system-inspect'));
-  assert.equal(fs.readFileSync(path.join(root, '.agents/dev'), 'utf8'), 'custom unrelated entry');
+  assert.equal(fs.readFileSync(path.join(root, '.agents/skills-hub/dev/notes'), 'utf8'), 'custom unrelated entry');
   assert.equal(fs.existsSync(path.join(root, system)), true);
 });
 
@@ -493,21 +507,21 @@ test('persistence write failure rolls back new files and restores replaced skill
   fs.mkdirSync(path.dirname(installed), { recursive: true });
   fs.cpSync(selected[0].source, installed, { recursive: true });
   fs.writeFileSync(path.join(installed, 'local.txt'), 'keep previous skill');
-  fs.mkdirSync(path.join(root, '.agents/dev/notes'), { recursive: true });
-  const user = path.join(root, '.agents/dev/notes/user.md');
+  fs.mkdirSync(path.join(root, '.agents/skills-hub/dev/notes'), { recursive: true });
+  const user = path.join(root, '.agents/skills-hub/dev/notes/user.md');
   fs.writeFileSync(user, 'keep project knowledge');
-  const managed = path.join(root, '.agents/dev/AGENTS.md');
+  const managed = path.join(root, '.agents/skills-hub/dev/AGENTS.md');
   fs.writeFileSync(managed, '# 旧模板\n' + '旧内容'.repeat(200));
   const originalManaged = fs.readFileSync(managed);
   const installer = createInstaller({ fsOps: { ...fs, openSync(filename, ...args) {
-    if (filename === path.join(root, '.agents/dev/notes/AGENTS.md')) throw new Error('fixture permission denied');
+    if (filename === path.join(root, '.agents/skills-hub/dev/notes/AGENTS.md')) throw new Error('fixture permission denied');
     return fs.openSync(filename, ...args);
   } } });
   assert.throws(() => installer.apply(selected, root, true), /rolled back.*permission denied/);
   assert.equal(fs.readFileSync(path.join(installed, 'local.txt'), 'utf8'), 'keep previous skill');
   assert.equal(fs.readFileSync(user, 'utf8'), 'keep project knowledge');
   assert.deepEqual(fs.readFileSync(managed), originalManaged);
-  assert.equal(fs.existsSync(path.join(root, '.agents/dev/changes')), false);
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/dev/changes')), false);
   assert.equal(fs.existsSync(path.join(root, '.agents/.skills-hub-install.lock')), false);
   assert.equal(fs.existsSync(path.join(root, '.agents/.skills-wta-install.lock')), false);
   regular.apply(selected, root, true);
@@ -519,7 +533,7 @@ test('filling missing records for unchanged skills holds both installer locks', 
   const regular = createInstaller();
   const selected = regular.catalog().filter(skill => skill.name === 'dev-intake');
   regular.apply(selected, root);
-  const missing = path.join(root, '.agents/dev/notes/AGENTS.md');
+  const missing = path.join(root, '.agents/skills-hub/dev/notes/AGENTS.md');
   fs.unlinkSync(missing);
   let observed = false;
   const installer = createInstaller({ fsOps: { ...fs, openSync(filename, ...args) {
@@ -541,13 +555,20 @@ test('generated navigation paths resolve relative to each AGENTS.md, including d
   const root = project(t);
   success(run(root, 'install', '--skill', 'dev-intake', 'system-inspect', 'home-setup'));
   for (const [directory, relative, target] of [
-    ['dev', './changes/', 'dev/changes'],
-    ['dev', '../system/', 'system'],
+    ['', './dev/AGENTS.md', 'dev/AGENTS.md'],
+    ['', './home/AGENTS.md', 'home/AGENTS.md'],
+    ['', './system/AGENTS.md', 'system/AGENTS.md'],
+    ['', './ops/AGENTS.md', 'ops/AGENTS.md'],
+    ['dev', './changes/AGENTS.md', 'dev/changes/AGENTS.md'],
+    ['dev', '../system/AGENTS.md', 'system/AGENTS.md'],
+    ['dev', './notes/AGENTS.md', 'dev/notes/AGENTS.md'],
     ['dev/context', '../notes/context/', 'dev/notes/context'],
-    ['dev/notes', '../archive/', 'dev/archive'],
-    ['dev/archive', './changes/implemented/', 'dev/archive/changes/implemented'],
-    ['dev/archive', './changes/rejected/', 'dev/archive/changes/rejected'],
-    ['dev/archive', '../notes/', 'dev/notes'],
+    ['dev/notes', '../archive/AGENTS.md', 'dev/archive/AGENTS.md'],
+    ['dev/notes', './subsystems/AGENTS.md', 'dev/notes/subsystems/AGENTS.md'],
+    ['dev/notes', './errors/AGENTS.md', 'dev/notes/errors/AGENTS.md'],
+    ['dev/archive', './changes/implemented/AGENTS.md', 'dev/archive/changes/implemented/AGENTS.md'],
+    ['dev/archive', './changes/rejected/AGENTS.md', 'dev/archive/changes/rejected/AGENTS.md'],
+    ['dev/archive', '../notes/AGENTS.md', 'dev/notes/AGENTS.md'],
     ['dev/changes', '../notes/', 'dev/notes'],
     ['dev/changes', '../archive/changes/', 'dev/archive/changes'],
     ['dev/project', '../changes/', 'dev/changes'],
@@ -570,13 +591,13 @@ test('generated navigation paths resolve relative to each AGENTS.md, including d
     ['home', './relations.md', 'home/relations.md'],
     ['home', './coordination/', 'home/coordination'],
   ]) {
-    const parent = path.join(root, '.agents', directory);
+    const parent = path.join(root, '.agents/skills-hub', directory);
     assert.ok(fs.readFileSync(path.join(parent, 'AGENTS.md'), 'utf8').includes('`' + relative + '`'), directory + ': ' + relative);
-    assert.equal(path.resolve(parent, relative), path.join(root, '.agents', target));
+    assert.equal(path.resolve(parent, relative), path.join(root, '.agents/skills-hub', target));
   }
   // A navigation entry for on-demand knowledge must not create empty business directories.
-  assert.equal(fs.existsSync(path.join(root, '.agents/dev/notes/context')), false);
-  assert.deepEqual(fs.readdirSync(path.join(root, '.agents/home')), ['AGENTS.md']);
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/dev/notes/context')), false);
+  assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills-hub/home')), ['AGENTS.md']);
 });
 
 test('initialization ownership is the installer, not an installed skill', t => {

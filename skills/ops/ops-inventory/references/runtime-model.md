@@ -67,8 +67,8 @@ ProjectService 的消费范围可为 PostgreSQL 的 database/schema、Redis 的�
 
 ## 保存位置
 
-- `.agents/ops/registry/INDEX.md` 提供主机导航，可链接已有的跨机项目或共享服务资料。
-- `.agents/ops/registry/<档案名>.md` 保存单机身份、连接、所承载服务及该机的运行观测。端口、Compose 与 systemd 定位、运行时和沙箱等细节在对应档案维护，附来源及核验时间。档案命名与替换按[主机档案与别名](host-alias.md)。
+- `.agents/skills-hub/ops/registry/INDEX.md` 提供主机导航，可链接已有的跨机项目或共享服务资料。
+- `.agents/skills-hub/ops/registry/<档案名>.md` 保存单机身份、连接、所承载服务及该机的运行观测。端口、Compose 与 systemd 定位、运行时和沙箱等细节在对应档案维护，附来源及核验时间。档案命名与替换按[主机档案与别名](host-alias.md)。
 - 需要持续维护的多主机或共享依赖关系按实际归属使用项目环境手册或共享服务资料，可按[关系模板](../assets/registry.md)裁剪。沿用既有权威位置和稳定 ID，链接参与主机档案。项目配置和发布方法沿用其权威资料。
 
 更新当前视图时由当前负责人串行整合已核验事实；并行采集者先把独立证据回到同一任务，不同时覆盖相同清单。先保存运维 run 中的当时证据，再更新现行视图。`ops-execute` 拥有 run 写入与并发记录方法，`ops-history` 查询旧事实；本技能不建立另一份操作流水。

@@ -13,7 +13,9 @@ npx @namewta/skills-hub@latest install --domain home
 
 随后可直接说“把这个目录作为我的 Home，管理 A 和 B，沿用我现在的派遣方式”，也可用 `$home-setup 初始化 Home`。完整初始化会合并或复用根短入口、建立 Home Git 白名单，按真实路径和 Git 身份登记项目，并保存已确认的默认派遣方式与 team。只发 `$home-setup` 时，先只读检查当前状态，再选完整初始化、项目登记、补 Git 或补派遣等操作。维护知识或历史也可单选对应技能。
 
-安装任一 Home 技能时，安装器创建缺失的 `.agents/home/AGENTS.md`，并补齐 `/.agents/home/local.json` 忽略规则。只选 Home 就只初始化 Home 域。Home 技能先读实际入口，再沿各自 `SKILL.md` 及当前任务找到相关正文。普通安装、查询登记或局部配置保留根 `AGENTS.md`，完整初始化合并其中的 Home 短指针。每个所选技能以 `.agents/skills/<name>/` 为本体，`.claude/skills/<name>` 提供同仓目录符号链接。详见[安装契约](../usage/installation.md)。
+安装任一 Home 技能时，安装器补齐缺失的 `.agents/skills-hub/home/AGENTS.md`，为运行原件 `/temp/` 和本机映射 `/.agents/skills-hub/home/local.json` 补齐忽略规则。新项目只选 Home 就只初始化 Home 域。每个所选技能以 `.agents/skills/<name>/` 为本体，`.claude/skills/<name>` 提供同仓目录符号链接。详见[安装契约](../usage/installation.md)。
+
+已有项目先用预览核对项目版本和要移动的目录。安装会将已有领域资料、临时原件分别移到 `.agents/skills-hub/<领域>/`、`temp/skills-hub/<领域>/`，保留 Home 入口、登记、本机映射和历史。项目版本见 `.agents/skills-hub/version.json`。升级后核对根导航和自定义背景页引用。地图按需重新导出，展示站重新激活时更新未改过的旧脚本。普通安装、查询登记或局部配置保留根 `AGENTS.md`，完整初始化合并其中的 Home 短指针。
 
 当前实际宿主已是已知选择，不要求重复报出厂商。默认复用根 AGENTS 和现有技能发现，不生成额外厂商文件、全局设置或 hooks。确需且已有授权允许的宿主薄入口属于本机接入适配，不扩大 Home Git 白名单；换机后按实际宿主重新核验并重建。只允许 AGENTS 的环境继续由已发现技能显式读取 Home 主入口，实际原生装载能力按[验证说明](validation.md)记录。
 
@@ -21,7 +23,8 @@ npx @namewta/skills-hub@latest install --domain home
 
 | 层次 | 读取条件与作用 |
 | --- | --- |
-| Home 根短入口 | 启动时定位 `.agents/home/AGENTS.md`，保留用户原规则 |
+| Home 根短入口 | 启动时定位 `.agents/skills-hub/home/AGENTS.md`，保留用户原规则 |
+| `.agents/skills-hub/AGENTS.md` | 从统一入口按领域导航到 `home/AGENTS.md` |
 | Home 主入口 | 所有 Home 技能先读；明确领域边界、读取顺序、技能分支和资料 owner |
 | context、notes、history、coordination 等正文 | 按当前项目、主题或意图展开，完整读取相关结论与条件 |
 | 目标项目当地资料 | 项目 Agent 在真实 checkout 读取指令、知识、代码和技能 |
@@ -101,7 +104,7 @@ flowchart TD
 
 每层管理自己的直接子任务。实际方法提供投递、会话和恢复证据。Home 用 `home-tasks` 记录它直接派出的业务任务、回执和占用。项目 A 同时是上层执行者和当地派发者时，上层回执与当地子任务分属各自 owner。
 
-Home 从 `./.agents/home/context/preferences.md` 跟随相对链接读取派遣方式和 team。每个需要自行派遣的项目按当地配置定位入口，沿用所选方法的投递、记录与恢复协议。入口不可用时报告具体缺项，并由用户选择替代方式。
+Home 从 `./.agents/skills-hub/home/context/preferences.md` 跟随相对链接读取派遣方式和 team。每个需要自行派遣的项目按当地配置定位入口，沿用所选方法的投递、记录与恢复协议。入口不可用时报告具体缺项，并由用户选择替代方式。
 
 每个业务任务一个主题。一次派给多个项目仍是一条 `task_序号.md`，每次回复另存 `report_序号.md`。主题的 `status.tsv` 按派发消息列出各项目状态，全局 `all.status.tsv` 按主题列出项目与结论。同项目另一主题仍占用时可以先记录，空闲项目可先接收独立部分。Home 验收项目交付或确认取消后释放占用。详细用法见 [Home 派遣记录](../../skills/home/home-tasks/SKILL.md)。
 
@@ -109,7 +112,7 @@ Home 从 `./.agents/home/context/preferences.md` 跟随相对链接读取派遣�
 
 ## 查看和更新项目变更
 
-“整理项目 A 和项目 B 自上次记录以来的变更”会按实际 Git 引用冻结各仓节点，在 `.agents/home/website/changelogs/<repo-id>.json` 追加成功区间。每条任务记录可独立验收的行为、分类和完成依据。这个 JSON 可单独维护、查询和随 Home 同步。[元数据格式](../../skills/home/home-project-changelog/references/schema.md)
+“整理项目 A 和项目 B 自上次记录以来的变更”会按实际 Git 引用冻结各仓节点，在 `.agents/skills-hub/home/website/changelogs/<repo-id>.json` 追加成功区间。每条任务记录可独立验收的行为、分类和完成依据。这个 JSON 可单独维护、查询和随 Home 同步。[元数据格式](../../skills/home/home-project-changelog/references/schema.md)
 
 “构建项目展示站”会初始化网站、检查展示范围内的数据和新增提交，再从分仓 JSON 构建。初次可指定站名，省略时使用 HomeRepo。受众可以从产品卡片进入项目，按项目和采集区间展开任务，在日志和提交之间跳转。只需调整展示或重绘数据时可以直接刷新。[网站操作](../../skills/home/home-website/references/website.md)
 
@@ -127,7 +130,7 @@ Home 可以保存单个项目的用途、负责人、基本背景、交付约束
 | --- | --- | --- |
 | Home 职责和用户背景 | `context/profile.md` | setup 维护用户实际提供的背景及权威资料指针 |
 | 语言、时区、执行默认和资料偏好 | `context/preferences.md` | setup 维护唯一配置真源 |
-| 尚无现成 owner 的长期合作原则或表达风格 | 可选 `.agents/home/SOUL.md` 或已有等价文档 | knowledge 维护；只有明确要求保存时创建，由入口有条件启用 |
+| 尚无现成 owner 的长期合作原则或表达风格 | 可选 `.agents/skills-hub/home/SOUL.md` 或已有等价文档 | knowledge 维护；只有明确要求保存时创建，由入口有条件启用 |
 | 现在有何可复用的管理结论 | `notes/` | 有来源、范围与事实核验时间的现行主题 |
 | 尚未确认的材料是什么 | `inbox/` | 候选，不自动升级为事实或指令 |
 | 当时为何这样决定，后来发生了什么 | `history/` | 有事件发生时间、整理时间和结果边界的记录 |
@@ -146,7 +149,7 @@ SOUL 缺省合法，已有 profile/preferences 的角色、语言或运行默认
 
 ## 展示项目与变更
 
-展示站和分仓 JSON 共用 `.agents/home/website/`。首页展示产品介绍、精选项目、更新与贡献榜。项目页和跨仓页按采集区间展示分类统计和可展开的任务。网站只部署 `dist/`，其中的分仓 JSON 可供外部读者下载。[安装、配置与预览](../../skills/home/home-website/references/website.md)
+展示站和分仓 JSON 共用 `.agents/skills-hub/home/website/`。首页展示产品介绍、精选项目、更新与贡献榜。项目页和跨仓页按采集区间展示分类统计和可展开的任务。网站只部署 `dist/`，其中的分仓 JSON 可供外部读者下载。[安装、配置与预览](../../skills/home/home-website/references/website.md)
 
 “将 atlas 的 admin 与 WTA 归为同一人”会按已核实的映射维护 `website/contributors.json`。个人页按真实提交日期绘制热力图，榜单可按项目、公开分组和时间范围筛选。贡献只计提交次数和逐笔新增文本行，日志沿用区间首尾增删。换机后可用已恢复的项目重新激活并补采。[账号归并和统计口径](../../skills/home/home-website/references/contributors.md)
 

@@ -19,7 +19,7 @@ export function openStore(home, filesystem = fs) {
   requireThat(regularDirectory(info(requested)), 'UNSAFE_HOME', 'Home 根必须是已有普通目录。');
   const root = filesystem.realpathSync.native(requested);
 
-  function directory(create = false, segments = ['.agents', 'home', 'website', 'changelogs']) {
+  function directory(create = false, segments = ['.agents', 'skills-hub', 'home', 'website', 'changelogs']) {
     requireThat(regularDirectory(info(requested)) && filesystem.realpathSync.native(requested) === root,
       'UNSAFE_HOME', 'Home 根在操作期间发生变化。');
     let current = root;
@@ -194,7 +194,7 @@ export function openStore(home, filesystem = fs) {
   function resolveId(query) {
     const tracked = list();
     if (tracked.includes(query)) return query;
-    const bytes = read('repos.json', ['.agents', 'home']);
+    const bytes = read('repos.json', ['.agents', 'skills-hub', 'home']);
     const registry = bytes ? JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes)) : {repos:[]};
     requireThat(Array.isArray(registry.repos), 'INVALID_REGISTRY', 'repos.json 缺少项目登记数组。');
     const registered = new Map(registry.repos.map(repo => [repo.id, repo]));
@@ -204,7 +204,7 @@ export function openStore(home, filesystem = fs) {
     const unchecked = [query, ...[...names].filter(([, name]) => name === query).map(([id]) => id)]
       .filter(id => isId(id) && !knownIds.has(id));
     if (unchecked.length) {
-      const config = read('site.config.json', ['.agents', 'home', 'website']);
+      const config = read('site.config.json', ['.agents', 'skills-hub', 'home', 'website']);
       const bindings = config && JSON.parse(config).overrides;
       for (const id of unchecked) if (registered.has(bindings?.[id]?.submoduleOf)) knownIds.add(id);
       if (knownIds.has(query)) return query;
@@ -216,7 +216,7 @@ export function openStore(home, filesystem = fs) {
     return query;
   }
 
-  const website = ['.agents', 'home', 'website'];
+  const website = ['.agents', 'skills-hub', 'home', 'website'];
   const contributions = [...website, 'contributions'];
   function activityInputs(id) {
     return { before: read(projectName(id), contributions), config: read('site.config.json', website), log: view(id) };

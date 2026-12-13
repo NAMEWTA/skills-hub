@@ -2,7 +2,7 @@
 
 需要集中核验环境或评估当前项目容量时，可单独使用 `dev-setup`。报告先给包含主会话的建议 Agent 总数、当前可新增数、同时运行的重任务及其内部 worker，再给 worktree 保留量、硬件和证据。完整方法和模板由[技能入口](../../skills/dev/dev-setup/SKILL.md)维护。
 
-开发任务需要环境信息时，直接复用 `.agents/dev/context/environment.md` 或已有权威位置中仍有效的内容；记录缺失、过期或执行主机变化时，按本次任务补查实际运行条件。创建环境文档和调用 `dev-setup` 都不是其他阶段的前置步骤。
+开发任务需要环境信息时，直接复用 `.agents/skills-hub/dev/context/environment.md` 或已有权威位置中仍有效的内容；记录缺失、过期或执行主机变化时，按本次任务补查实际运行条件。创建环境文档和调用 `dev-setup` 都不是其他阶段的前置步骤。
 
 ## 选择这次需要的评估
 
@@ -26,7 +26,7 @@
 
 只观测到当前执行器时，报告就写“当前执行器”，不能称为用户电脑。只指定本机时不发现其他主机。远端仅核对用户指定且已有连接能力的目标；不可达就记录未知，不把假定容量加入本机。每台机器分别给结论，共享父宿主、配额和存储另列共同约束。
 
-需要保存环境记录时，默认使用 `.agents/dev/context/environment.md`。已有等价权威记录原地维护，各工作树、Change 与执行者引用同一位置；存在原生调度器时引用其预算入口。记录包括：
+需要保存环境记录时，默认使用 `.agents/skills-hub/dev/context/environment.md`。已有等价权威记录原地维护，各工作树、Change 与执行者引用同一位置；存在原生调度器时引用其预算入口。记录包括：
 
 - 实际执行主机、容器/虚拟机边界、版本要求与核对结果。
 - CPU 有效配额、可用内存与压力、真实卷剩余空间，以及适用的 PID/inode 等限制。
@@ -77,7 +77,7 @@
 ## 复用报告分批执行
 
 ```text
-复用 .agents/dev/context/environment.md 中仍有效的预算执行本次任务。
+复用 .agents/skills-hub/dev/context/environment.md 中仍有效的预算执行本次任务。
 优先让现有 worker 接续多个 task；重任务按可用名额排队，
 每项使用报告中的 jobs 或 workers 设置。
 启动前检查实时余量和已有预留，缺失或过期的部分按实际主机补查。
@@ -116,8 +116,8 @@
 普通环境评估不创建团队文件。用户明确要求保存时，按团队主题分别存放：
 
 ```text
-.agents/dev/context/team/capture-annotations.md
-.agents/dev/context/team/release-review.md
+.agents/skills-hub/dev/context/team/capture-annotations.md
+.agents/skills-hub/dev/context/team/release-review.md
 ```
 
 用户给定名称或文件时沿用；没有名称时从 topic 生成单段名称，并检查重名。每份只保存这个团队实际使用的角色、模型/推理意图、成本与协作约定，具体参数必须由当前宿主能力证实。
@@ -125,7 +125,7 @@
 使用时明确引用，例如：
 
 ```text
-本次按 .agents/dev/context/team/capture-annotations.md 协作，
+本次按 .agents/skills-hub/dev/context/team/capture-annotations.md 协作，
 实现当前已确认的截图批注规格。
 ```
 

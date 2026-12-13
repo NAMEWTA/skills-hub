@@ -52,7 +52,7 @@
 - 新版订阅覆写以用户提供的脚本为底稿。2026-12-03 对照了 [Clash Party 配置生成器](https://github.com/mihomo-party-org/clash-party/blob/8cf3515a20c0d73ceb077a9ab831e791fa4b8e6d/src/main/core/factory.ts)、[Verge 订阅脚本](https://www.clashverge.dev/guide/script.html)、[Mihomo 规则](https://wiki.metacubex.one/config/rules/)、[策略组](https://wiki.metacubex.one/config/proxy-groups/)和[代理集合](https://wiki.metacubex.one/config/proxy-providers/)的运行语义。系统方法参考 [Microsoft 出站规则优先级](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules)、[域名规则限制](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/dynamic-keywords)、[Apple TN3165](https://developer.apple.com/documentation/technotes/tn3165-packet-filter-is-not-api)和 [nft 手册](https://netfilter.org/projects/nftables/manpage.html)。这些依据用于区分订阅策略、主机出口限制和会话域名识别。
 - Mihomo v1.19.33 的[通配符实现](https://github.com/MetaCubeX/mihomo/blob/v1.19.33/component/wildcard/wildcard.go)、[代理集合解析](https://github.com/MetaCubeX/mihomo/blob/v1.19.33/adapter/provider/provider.go)与[健康检查请求](https://github.com/MetaCubeX/mihomo/blob/v1.19.33/adapter/adapter.go)用于核对域名匹配、筛空处理和 DNS 主备探测。
 - ops 将调查、经验和只读观测方法适配到本领域的 registry、run、项目资料与实际工具能力。领域之间不因此产生自动安装依赖。
-- home 采用 Matt 的直接负责人、上下文指针、按主题组织知识和交接资料方法，将来源中常驻会话、固定回顾频率和整套开发链改为用户按需选择的项目协作；现行知识、历史和用户配置分别由所属技能维护。nanobot 的记忆方法适配为 `.agents/home/` 下的 Markdown，保留项目当地知识归属，不接入其全局工作区、私有 history.jsonl、游标或 Dream 运行时。具体来源和研究取舍见 [Home 来源](docs/home/sources.md)。
+- home 采用 Matt 的直接负责人、上下文指针、按主题组织知识和交接资料方法，将来源中常驻会话、固定回顾频率和整套开发链改为用户按需选择的项目协作；现行知识、历史和用户配置分别由所属技能维护。nanobot 的记忆方法适配为 `.agents/skills-hub/home/` 下的 Markdown，保留项目当地知识归属，不接入其全局工作区、私有 history.jsonl、游标或 Dream 运行时。具体来源和研究取舍见 [Home 来源](docs/home/sources.md)。
 - Home 入口与可选合作风格的组织参考 Agent Skills、OpenAI、Claude、Gemini、Grok、GitHub 的官方发现机制，以及 Orca 的生成/用户文件生命周期和 OpenClaw 的工作区职责划分。此轮新增模板、迁移逻辑和诊断由本项目实现，没有复制这些产品的源码或网页正文，也未新增第三方代码来源单元。研究版本和采用边界见 [Home 入口研究](docs/home/sources.md#入口与宿主研究)。
 - issue 初始化、分诊和复现修复保留 pstack 较早 [Benny 自动化资料](https://github.com/cursor/plugins/tree/6b0300214a09fd6029cfb7077043125758cd1fd2/pstack/automations/benny)的方法；通用来源接口和项目配置属于本地适配，原 Slack 分支保留其身份核对与回读要求。
 
@@ -133,6 +133,8 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 
 ## 方法与规范参考
 
+[Magpie 的项目指令与分层方法](https://github.com/yetone/magpie/tree/484d33eb2ed690e1d07bbdbb968ea07b31168c66)（© 2026 yetone，[MIT](https://github.com/yetone/magpie/blob/484d33eb2ed690e1d07bbdbb968ea07b31168c66/LICENSE)）为子系统契约、归档复盘和文档与回归同步提供实践依据。结合 [OpenAI 的工程经验](https://openai.com/index/harness-engineering/)、[Codex 项目指令](https://developers.openai.com/codex/guides/agents-md/)与 [Claude Code 项目记忆](https://code.claude.com/docs/en/memory)，本仓自行编写显式逐级导航和项目级复盘方法，不分发 Magpie 源文件。
+
 以下资料用于概念、格式或工具语义对照，未整篇转载，也未作为新增材料树或运行依赖收录。实际采用的开源方法和许可已列在前文；查看文章或较新提交不代表本地材料已整体更新。
 
 ### 技能组织、写作与知识管理
@@ -175,7 +177,7 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 | [Git worktree](https://git-scm.com/docs/git-worktree) | 保留 remove、锁、未保存内容和 prune 的真实语义，复用现有只读审计与清理。 |
 | obra/superpowers [using-git-worktrees](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/using-git-worktrees/SKILL.md)、[finishing-a-development-branch](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/finishing-a-development-branch/SKILL.md) | 先识别现有隔离与管理归属，初始化后验证，从目标检出外按归属收尾；不复制额外确认菜单或与本次任务无关的固定流程。 |
 
-逐主机共享预算、未兑现峰值增长、允许新增量为零和 `.agents/dev/context/team/<team_name>.md` 是上述机制在本项目的适配，不是各来源共同制定的标准。v0.1.28 按用户纠正，删除其他阶段方法和帮助中的团队/模型配置转介、默认继承与通用模型选择提醒；保留独立判断、盲评覆盖和资源准入机制。来源证据与未采用事项见[研究记录](.agents/dev/archive/changes/implemented/feature_2026-11-24-resource-aware-setup/research.md)。
+逐主机共享预算、未兑现峰值增长、允许新增量为零和 `.agents/skills-hub/dev/context/team/<team_name>.md` 是上述机制在本项目的适配，不是各来源共同制定的标准。v0.1.28 按用户纠正，删除其他阶段方法和帮助中的团队/模型配置转介、默认继承与通用模型选择提醒；保留独立判断、盲评覆盖和资源准入机制。来源证据与未采用事项见[研究记录](.agents/skills-hub/dev/archive/changes/implemented/feature_2026-11-24-resource-aware-setup/research.md)。
 
 v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化技能的提及。环境与资源信息改为直接复用已有记录的有效部分，缺失或过期时依据实际执行主机核对；模板不要求预先建立环境文件。该调整保留资源预留、独立判断、覆盖和工作树回收机制，不改变上游来源版本或已复核对象。
 
@@ -209,7 +211,7 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 | Matt Pocock [to-spec](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/engineering/to-spec/SKILL.md)、[to-tickets](https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/engineering/to-tickets/SKILL.md) | 核对完整上下文和独立接手要求；沿用现有负责技能，不新增重复方法。源码定位作为带版本的证据，不把猜测路径固定成需求。 |
 | [OpenSpec 规格驱动 schema](https://github.com/Fission-AI/OpenSpec/blob/0c737dc1b543249b38b0f4716816fcf493d894dd/schemas/spec-driven/schema.yaml)、[设计模板](https://github.com/Fission-AI/OpenSpec/blob/0c737dc1b543249b38b0f4716816fcf493d894dd/schemas/spec-driven/templates/design.md) | 分清问题、行为、设计和任务；只为真实复杂度展开设计，任务附完成验证，阻塞选择如实保留。 |
 
-本次来源核对、当前技能复用关系及裁剪理由见[开发记录](.agents/dev/archive/changes/implemented/feature_2026-11-23-dev-issue/source-adaptations.md)。上游没有共同制定这份 Issue 流程；已发布的正文与本地契约如何同步是本项目的维护约定。
+本次来源核对、当前技能复用关系及裁剪理由见[开发记录](.agents/skills-hub/dev/archive/changes/implemented/feature_2026-11-23-dev-issue/source-adaptations.md)。上游没有共同制定这份 Issue 流程；已发布的正文与本地契约如何同步是本项目的维护约定。
 
 ### 上下文交接
 
@@ -219,13 +221,13 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 布局方法适配自 DeepSeek 的 [alignment.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/skills/dsh-client-ui-ux/references/alignment.md) 与 [spacing.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/skills/dsh-client-ui-ux/references/spacing.md)。项目取证、语义别名和落地页转化方法继续适配 Elaya 的设计技能。两项来源及内嵌 taste-skill 的原许可见本页材料表。各文件的采用范围保存在对应材料子清单。
 
-2026-11-29 的[研究记录与固定来源](.agents/dev/archive/changes/implemented/feature_2026-11-29-dev-ui-design/source/github-issue-24.md)列出作者、版本、链接和具体取舍。分发包读者可查阅[公开研究与来源索引](https://github.com/NAMEWTA/skills-hub/issues/24)。OpenAI 与 Anthropic 的方法用于对照项目取证与独立评价，Google DESIGN.md、Stitch、Fluent 2 和 Material 用于对照角色与值源。Apple、xAI 与 VoltAgent 的案例用于区分产品任务与品牌风格。Impeccable 和 Vercel 提供页面目的、可达性与复验方面的参考。菜单参考 Floating UI、Radix 与 WAI-ARIA APG。尺寸与对比度按 WCAG 2.2，几何按 Reicon 实现。动效与测量参考 Apple、Fluent、Android、Motion、Chrome、MDN 和 Playwright。上述研究以链接与方法摘要保存；运行包使用本项目的中文方法。极简预设中的视觉比例、字级、间距和延时起点来自用户方案。
+2026-11-29 的[研究记录与固定来源](.agents/skills-hub/dev/archive/changes/implemented/feature_2026-11-29-dev-ui-design/source/github-issue-24.md)列出作者、版本、链接和具体取舍。分发包读者可查阅[公开研究与来源索引](https://github.com/NAMEWTA/skills-hub/issues/24)。OpenAI 与 Anthropic 的方法用于对照项目取证与独立评价，Google DESIGN.md、Stitch、Fluent 2 和 Material 用于对照角色与值源。Apple、xAI 与 VoltAgent 的案例用于区分产品任务与品牌风格。Impeccable 和 Vercel 提供页面目的、可达性与复验方面的参考。菜单参考 Floating UI、Radix 与 WAI-ARIA APG。尺寸与对比度按 WCAG 2.2，几何按 Reicon 实现。动效与测量参考 Apple、Fluent、Android、Motion、Chrome、MDN 和 Playwright。上述研究以链接与方法摘要保存；运行包使用本项目的中文方法。极简预设中的视觉比例、字级、间距和延时起点来自用户方案。
 
 本次分发沿用已有 MIT 许可原件。外部项目仅作研究对照，没有新增复制其实现、字体、图标、品牌资产或网页全文。OpenAI 插件的许可依据为插件清单声明；Vercel 正文的许可依据为 web-interface-guidelines 仓库。固定 Apache-2.0、MIT、Geist OFL 以及品牌素材各自的依据按研究记录区分。
 
 ### UI 细节审美与原创案例
 
-2026-12-04 的 [Issue #27](https://github.com/NAMEWTA/skills-hub/issues/27)及[本次来源快照](.agents/dev/archive/changes/implemented/feature_2026-12-04-ui-micro-aesthetics/source/github-issue-27.md)保存研究过程、来源身份与舍弃范围。本次新增中文诊断、条件与反例、离线 HTML/CSS/JS 和 SVG 示意图由本项目编写，没有引入来源的实现代码、字体、品牌图片或网页全文。
+2026-12-04 的 [Issue #27](https://github.com/NAMEWTA/skills-hub/issues/27)及[本次来源快照](.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-04-ui-micro-aesthetics/source/github-issue-27.md)保存研究过程、来源身份与舍弃范围。本次新增中文诊断、条件与反例、离线 HTML/CSS/JS 和 SVG 示意图由本项目编写，没有引入来源的实现代码、字体、品牌图片或网页全文。
 
 | 固定研究来源 | 本次采用的判断与本地落点 | 适配边界 |
 | --- | --- | --- |

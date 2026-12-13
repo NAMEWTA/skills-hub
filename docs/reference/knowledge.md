@@ -8,30 +8,37 @@
 
 ## 资料分区
 
-项目记忆按领域维护，以下开发路径相对目标项目根目录。系统记录位于 `.agents/system/<host>/`，运行运维事实位于 `.agents/ops/`。技能安装目录 `.agents/skills/` 保存方法，不保存项目知识；根 `AGENTS.md` 提供当前事实的读取入口。完整目录及托管导航规则见[持久化规范](persistence-roots.md)。
+项目记忆按领域维护，以下开发路径相对目标项目根目录。系统记录位于 `.agents/skills-hub/system/<host>/`，运行运维事实位于 `.agents/skills-hub/ops/`。技能安装目录 `.agents/skills/` 保存方法，不保存项目知识；根 `AGENTS.md` 提供当前事实的读取入口。完整目录及托管导航规则见[持久化规范](persistence-roots.md)。
 
 | 类型 | 位置 | 更新方式 |
 | --- | --- | --- |
-| 当前任务 | `.agents/dev/changes/<日期-主题>/` | 随任务更新实际进展，完成后归档 |
+| 当前任务 | `.agents/skills-hub/dev/changes/<日期-主题>/` | 随任务更新实际进展，完成后归档 |
 | 需求来源 | Change 内 `source/` | 保存完整 Issue、可取得的讨论与必要方案附件，同源更新保留版本 |
-| 简短入口 | `AGENTS.md`、`.agents/dev/notes/index.md` | 指向有关主题和条件，不复制全部知识 |
-| 术语 | `.agents/dev/notes/glossary.md` | 核实同义词、边界、关系及代码映射 |
-| 背景 | `.agents/dev/notes/context/` | 记录非显而易见的约束与由来，事实变化时更新 |
-| 决策 | `.agents/dev/notes/decisions/` | 保留为什么、替代方案和后果；真正反转时建后继 |
-| 错误经验 | `.agents/dev/notes/errors/` | 保留复发识别、根因证据、修复与恢复条件 |
-| 学习导读 | `.agents/dev/notes/learning/` | 指出完整用例、入口、边界和二次开发位置 |
-| 部署现状 | 实际运维根 `.agents/ops/projects/<项目>/<环境>/runbook.md` | 核对当前实际环境后更新 |
+| 简短入口 | `AGENTS.md`、`.agents/skills-hub/dev/notes/index.md` | 指向有关主题和条件，不复制全部知识 |
+| 术语 | `.agents/skills-hub/dev/notes/glossary.md` | 核实同义词、边界、关系及代码映射 |
+| 背景 | `.agents/skills-hub/dev/notes/context/` | 记录非显而易见的约束与由来，事实变化时更新 |
+| 现行子系统契约 | `.agents/skills-hub/dev/notes/subsystems/` | 模块入口、接口、直接消费者、失败边界与验证 |
+| 决策 | `.agents/skills-hub/dev/notes/decisions/` | 保留为什么、替代方案和后果；真正反转时建后继 |
+| 错误经验 | `.agents/skills-hub/dev/notes/errors/` | 保留复发识别、根因证据、修复与恢复条件 |
+| 学习导读 | `.agents/skills-hub/dev/notes/learning/` | 指出完整用例、入口、边界和二次开发位置 |
+| 部署现状 | 实际运维根 `.agents/skills-hub/ops/projects/<项目>/<环境>/runbook.md` | 核对当前实际环境后更新 |
 | 历史发布 | 对应的 ops run；历史发布档案保留原路径 | 保存当时事实，不能当当前环境说明 |
-| 任务历史 | `.agents/dev/archive/changes/<result>/<type>_<YYYY-MM-DD>-<slug>/` | result 为 implemented 或 rejected；归档时分类重命名，沿用创建日期，旧历史不自动迁移 |
-| 退役知识 | `.agents/dev/archive/notes/` | 保留原分类，明确历史用途并修复引用 |
-| 项目配置 | `.agents/dev/project/` | 保存项目专用的非秘密配置、自动化功能图和分流规则 |
-| 开发环境与资源 | `.agents/dev/context/environment.md` | 按执行主机保存采样、峰值预算和预留，条件变化时重新核验 |
-| 按需团队配置 | `.agents/dev/context/team/<team_name>.md` | 用户明确要求时创建或更新，由用户在任务中显式引用 |
-| 系统维护 | `.agents/system/<主机标识>/` | 记录对应主机的实际操作与验证，秘密只留安全引用 |
+| 任务历史 | `.agents/skills-hub/dev/archive/changes/<result>/<type>_<YYYY-MM-DD>-<slug>/` | result 为 implemented 或 rejected；归档时分类重命名，沿用创建日期，旧历史不自动迁移 |
+| 退役知识 | `.agents/skills-hub/dev/archive/notes/` | 保留原分类，明确历史用途并修复引用 |
+| 项目配置 | `.agents/skills-hub/dev/project/` | 保存项目专用的非秘密配置、自动化功能图和分流规则 |
+| 开发环境与资源 | `.agents/skills-hub/dev/context/environment.md` | 按执行主机保存采样、峰值预算和预留，条件变化时重新核验 |
+| 按需团队配置 | `.agents/skills-hub/dev/context/team/<team_name>.md` | 用户明确要求时创建或更新，由用户在任务中显式引用 |
+| 系统维护 | `.agents/skills-hub/system/<主机标识>/` | 记录对应主机的实际操作与验证，秘密只留安全引用 |
 
-开发领域的导航由安装器管理，业务目录和记录在真实内容出现时建立。目录 `AGENTS.md` 说明职责，不代替主题笔记，也不保证宿主自动加载。已有 `docs/adr`、`docs/architecture` 或运维手册时，在 `.agents/dev/notes/` 的有关主题或入口记录其真实路径，引用有效内容；不复制一套重复正文。用户明确指定其他资料位置时遵循该要求，并在导航中记录。
+开发领域的导航由安装器管理，业务目录和记录在真实内容出现时建立。目录 `AGENTS.md` 说明职责，不代替主题笔记，也不保证宿主自动加载。已有 `docs/adr`、`docs/architecture` 或运维手册时，在 `.agents/skills-hub/dev/notes/` 的有关主题或入口记录其真实路径，引用有效内容；不复制一套重复正文。用户明确指定其他资料位置时遵循该要求，并在导航中记录。
 
-旧目录和重复资料按[迁移规范](persistence-roots.md#从早期-agentswtadev-迁移)逐项处理冲突、保留有效内容并修复导航；安装技能不会自动搬动业务记录。
+旧目录和重复资料按[迁移规范](persistence-roots.md#从早期-agentswtadev-迁移)逐项处理冲突、保留有效内容并修复导航；安装器会[整体迁移四域旧目录](../usage/installation.md#项目版本与目录迁移)，不改写业务正文。
+
+## 从问题找到正文
+
+从 `.agents/skills-hub/AGENTS.md` 进入 dev，读 `notes/AGENTS.md` 及匹配分类的 `AGENTS.md`，再打开命中的主题。例如果要改统一导出，从 `subsystems/AGENTS.md` 按模块名或 barrel 找到入口和调用方。遇到 EPERM 从 `errors/AGENTS.md` 进入错误主题。缺页、绕回或同名错指都要停下来核对，不能凭文件名推断。
+
+每个实际使用的知识目录都维护本层 `AGENTS.md`，嵌套分类也一样。主题新增、移动、合并或退役时更新上下级指针与已有索引。通用规则和阅读路径发生变化时才改根指令。用户自有内容保留，索引仅提供触发条件和下一跳。按需显式读取，避免依赖宿主递归发现。
 
 ## Home 入口与合作约定
 
@@ -66,12 +73,14 @@ AGENTS 与 SOUL 用普通文件编辑，先读取基线，写前重新核对并�
 
 ## 每次归档做什么
 
+先核对每项终点。对可收尾项复用覆盖本轮的项目反思，缺少时使用 [dev-reflect](../../skills/dev/dev-reflect/SKILL.md) 做一次项目复盘。跨任务证据可以揭示共因，交付证据仍逐项核对。只更新知识时返回原任务，不移动 Change。
+
 1. 核对需求实际交付结果、最新代码与部署记录。区分已实现、已验证、已上线和未完成，不能把关闭文件夹当作完成。
 2. 从本次工作挑出会影响以后决定的知识，找到已有的主题所有者。已有知识就更新，不再创建同义副本。
 3. 逐项处理事实过期、真实决定反转、完整替代和部分替代。修复过期路径；决定反转建立带关系的新记录；部分替代保留仍生效的约束。
 4. 完整合并前保留旧记录中独有的动机、替代方案、代价、负面保证、未覆盖风险与重新引入条件。不能只说“Git 有历史”就删掉仍重要的理由。
 5. 移动或删除后检查所有入链、常用入口、术语映射和导读；更新当前文档指向现行主题，历史引用注明历史用途。
-6. 把已结束的 Change 按[change 收尾](../../skills/dev/dev-archive/references/change-closure.md)归档：已交付进入 implemented，明确不实施进入 rejected，归档时增加五类主类型前缀并保留原创建日期；尚待决定、暂缓、阻塞或必要交付未完成仍留 changes。保留 `source/`、规格、设计与方案讨论、计划、确认原型、task、同名验收和总报告。执行过程原件留 `temp/`；误放其中的来源或正式资料先按[持久化规范](persistence-roots.md)核对迁入。修复移动、改名和目录深度变化造成的引用；旧历史不自动迁移。把最新代码导航、决策与经验留在现役知识里，否决理由也可有长期价值，但不冒充已实现事实。简要报告路径映射、保留、合并、更新、归档或删除了什么及原因。
+6. 把已结束的 Change 按[change 收尾](../../skills/dev/dev-archive/references/change-closure.md)归档：已交付进入 implemented，明确不实施进入 rejected，归档时增加五类主类型前缀并保留原创建日期；尚待决定、暂缓、阻塞或必要交付未完成仍留 changes。保留 `source/`、规格、设计与方案讨论、计划、确认原型、task、同名验收和总报告。执行过程原件留 `temp/skills-hub/dev/`；误放其中的来源或正式资料先按[持久化规范](persistence-roots.md)核对迁入。修复移动、改名和目录深度变化造成的引用；旧历史不自动迁移。把最新代码导航、决策与经验留在现役知识里，否决理由也可有长期价值，但不冒充已实现事实。简要报告路径映射、保留、合并、更新、归档或删除了什么及原因。
 
 归档依据是**未来决策价值**。内容旧、文件长、数量多都不是单独的删除理由。小 UI 调整和机械日志通常可删除或留在工作历史；短短一段安全边界也可能必须长期保留。
 

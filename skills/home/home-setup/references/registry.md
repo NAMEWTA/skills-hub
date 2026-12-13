@@ -19,7 +19,7 @@ Home 是用户选定的工作入口仓库，可以是现有 Git 仓库。默认�
 
 ## 登记合同
 
-真源是 `.agents/home/repos.json`。初始化、登记、路由和校验直接读取它，不依赖地图文件。可读地图按需生成，显式导出时写入 `.agents/home/repos.md`。schema 见 [repos.schema.json](../assets/repos.schema.json)。
+真源是 `.agents/skills-hub/home/repos.json`。初始化、登记、路由和校验直接读取它，不依赖地图文件。可读地图按需生成，显式导出时写入 `.agents/skills-hub/home/repos.md`。schema 见 [repos.schema.json](../assets/repos.schema.json)。
 
 | 字段 | 规则 |
 | --- | --- |
@@ -81,7 +81,7 @@ node <本技能目录>/scripts/registry.mjs name --home . --input names.json
 
 既有网站上已经确定要沿用的显示名也可迁入这份映射。核对刷新结果后，可清理 `site.config.json` 中已被取代的 `displayName`。项目地图单列已命名但无独立登记的项目。
 
-`repos[].aliases` 可保存一个已登记仓库的其他日常称呼。网站展示首选名称，项目网址、日志和派遣均使用稳定 ID。已有网站时运行 `node .agents/home/website/scripts/site.mjs refresh`，让卡片、区间明细、贡献榜和搜索索引一起更新。贡献者身份归并由 `home-website` 的 `contributors.json` 管理，与项目别名分开。
+`repos[].aliases` 可保存一个已登记仓库的其他日常称呼。网站展示首选名称，项目网址、日志和派遣均使用稳定 ID。已有网站时运行 `node .agents/skills-hub/home/website/scripts/site.mjs refresh`，让卡片、区间明细、贡献榜和搜索索引一起更新。贡献者身份归并由 `home-website` 的 `contributors.json` 管理，与项目别名分开。
 
 ## 原地接入和可恢复编辑
 
@@ -93,7 +93,7 @@ node <本技能目录>/scripts/registry.mjs name --home . --input names.json
    node <本技能目录>/scripts/registry.mjs inspect --home "<Home 根>"
    ```
 
-4. 从读到的完整登记和现场 `remotes` 生成 v2 候选，只改授权字段。新登记用同一份 route 结果取 `activeBranch`：有 `head` 且有 `branch` 时保存原分支名；已确认 detached 或 unborn 时写 `null`。不要用远端默认分支代填。共享路径明确写成 `./` 或 `../`，含中文和空格的目录保留原名。保存时会规范化裸相对写法，绝对路径和盘符相对路径拒绝写入共享登记。候选文件由调用方放在其已有工作位置，不要求创建 `temp/home/`。校验结构：
+4. 从读到的完整登记和现场 `remotes` 生成 v2 候选，只改授权字段。新登记用同一份 route 结果取 `activeBranch`：有 `head` 且有 `branch` 时保存原分支名；已确认 detached 或 unborn 时写 `null`。不要用远端默认分支代填。共享路径明确写成 `./` 或 `../`，含中文和空格的目录保留原名。保存时会规范化裸相对写法，绝对路径和盘符相对路径拒绝写入共享登记。仅在需要候选文件时使用 Home 根下的 `temp/skills-hub/home/`。校验结构：
 
    ```sh
    node <本技能目录>/scripts/registry.mjs validate --input "<候选登记.json>"
@@ -140,11 +140,11 @@ node <本技能目录>/scripts/registry.mjs map --home "<Home 根>"
 node <本技能目录>/scripts/registry.mjs map --home "<Home 根>" --write --expect "<registryRevision>" --expect-map "<mapRevision>"
 ```
 
-地图显示路径及 remote 名称和地址。目录链接以 `.agents/home/` 为基准计算，只使用登记默认位置，不掺入本机路径覆盖。工具只覆盖带自身生成标记的地图。手写地图、符号链接或不可读的导出目标保持原样，普通登记保存不受这些可选目标影响。已有旧地图不自动删除；需要保留时显式重建，移除时先检查用户导航入链并沿用已有授权。
+地图显示路径及 remote 名称和地址。目录链接以 `.agents/skills-hub/home/` 为基准计算，只使用登记默认位置，不掺入本机路径覆盖。工具只覆盖带自身生成标记的地图。手写地图、符号链接或不可读的导出目标保持原样，普通登记保存不受这些可选目标影响。已有旧地图不自动删除；需要保留时显式重建，移除时先检查用户导航入链并沿用已有授权。
 
 ## 本机路径与移址
 
-`.agents/home/local.json` 默认忽略，格式见 [local.schema.json](../assets/local.schema.json)：
+`.agents/skills-hub/home/local.json` 默认忽略，格式见 [local.schema.json](../assets/local.schema.json)：
 
 ```json
 {"formatVersion":1,"paths":{"project-a":"/本机位置/项目 A"}}
@@ -158,7 +158,7 @@ node <本技能目录>/scripts/registry.mjs map --home "<Home 根>" --write --ex
 
 ## 根导航与交付
 
-安装和日常操作按 Home 根下的 `./.agents/home/AGENTS.md` 查找领域资料。完整初始化 Home 或用户单独要求补根导航时，在根 `AGENTS.md` 合并[短入口](../assets/home-navigation.md)。这一步属于已授权的初始化，不为同一目标重复确认。普通安装、升级、只登记、查询或只改偏好不修改根指令。
+安装和日常操作按 Home 根下的 `./.agents/skills-hub/home/AGENTS.md` 查找领域资料。完整初始化 Home 或用户单独要求补根导航时，在根 `AGENTS.md` 合并[短入口](../assets/home-navigation.md)。这一步属于已授权的初始化，不为同一目标重复确认。普通安装、升级、只登记、查询或只改偏好不修改根指令。
 
 1. 读取根文件及实际 Home 入口，检查文件类型、现有内容和相对链接。已有等价指针直接复用；根文件不存在时按短入口建立，已有规则保留原位。路径异常、内容冲突或无法读取时报告具体位置，不沿链接覆盖其他文件。
 2. 以根文件为基准合并最小指针，写前复核读取基线，变化时重读合并。写后回读正文与链接，确认未重复插入、未覆盖用户规则。根文件只说明进入哪个领域入口，不复制九技能路由、项目知识、SOUL 或执行默认。
@@ -172,4 +172,4 @@ node <本技能目录>/scripts/registry.mjs map --home "<Home 根>" --write --ex
 
 ## 刷新已启用的展示站
 
-登记实际新增、删除或变更后，若真实 Home 已有 `.agents/home/website/scripts/site.mjs`，整批保存并回读后，从 Home 根运行一次 `node .agents/home/website/scripts/site.mjs refresh`。只有 `website/changelogs/` 时，按独立日志模式完成登记。同一请求也更新日志时，两个 owner 共同完成后由当前执行者调用一次。查询、只导出地图及无变化时结束于原步骤。展示站缺依赖或刷新失败时，报告登记已保存和网站待刷新，附同一重试命令。初始化网站和核对公开制品交给 home-website。
+登记实际新增、删除或变更后，若真实 Home 已有 `.agents/skills-hub/home/website/scripts/site.mjs`，整批保存并回读后，从 Home 根运行一次 `node .agents/skills-hub/home/website/scripts/site.mjs refresh`。只有 `website/changelogs/` 时，按独立日志模式完成登记。同一请求也更新日志时，两个 owner 共同完成后由当前执行者调用一次。查询、只导出地图及无变化时结束于原步骤。展示站缺依赖或刷新失败时，报告登记已保存和网站待刷新，附同一重试命令。初始化网站和核对公开制品交给 home-website。

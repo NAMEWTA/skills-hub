@@ -4,7 +4,7 @@
 
 悬停卡片会在用户通过悬停或聚焦表达对链接的兴趣时，提供可交互的内容预览。它在导航前显示，既可以直接提供用户需要的内容，也可以帮助用户确认链接包含其正在寻找的信息。
 
-如果需要纯文本、不可交互的工具提示，而非结构化链接预览，参见 `interest-triggered-tooltips`（通过 `npx -y modern-web-guidance@latest retrieve "interest-triggered-tooltips"` 获取）。
+如果需要纯文本、不可交互的工具提示，而非结构化链接预览，参见 `tooltip`（通过 `npx -y modern-web-guidance@latest retrieve "tooltip"` 获取）。
 
 <a id="1-triggering-the-hovercard"></a>
 
@@ -253,6 +253,15 @@ if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
 [popover]:is(:popover-open, .\:popover-open) {
   display: block;
 }
+```
+
+该 polyfill 修改文档和元素的 `querySelector`、`querySelectorAll`、`matches` 和 `closest`，使查询 `:popover-open` 时也匹配 `.\:popover-open` 类，因此只需写前者。
+
+```js
+// Good:
+const isOpen = element.matches(':popover-open');
+// Bad:
+const isOpen = element.matches(':popover-open, .\:popover-open');
 ```
 
 为防止 polyfill 加载前显示浮层，请用 CSS 将它们隐藏：

@@ -51,19 +51,16 @@ export async function interactive({ argv = [], project = process.cwd(), ui = pro
     const selected = withInstallDependencies(skills, select(skills, [], names));
     if (!selected.length) throw new Error('请至少勾选一个技能。');
     ui.note(formatSummary(selected.map(skill => skill.name)), `${selected.length} 个技能`);
+    try { ui.note(installer.installationInfo(skills, selected, project).summary, '项目安装计划'); }
+    catch (error) {
+      ui.note(error.message, '安装冲突');
+      ui.outro(pc.red('安装失败，未修改项目文件。'));
+      return 1;
+    }
     const domains = [...new Set(selected.map(skill => skill.domain).filter(domain => ['dev', 'system', 'ops', 'home'].includes(domain)))].sort();
     ui.note(domains.length ? domains.join('、') : '无；独立上游技能不初始化业务领域。', '本次最终涉及的领域');
     if (domains.length) {
       ui.note('将补齐所选领域的持久化目录和简短 AGENTS.md。Home 入口缺失时创建，已有文件原样保留。预览不写入。', '领域初始化');
-    }
-    if (selected.some(skill => skill.domain === 'dev' || skill.domain === 'system')) {
-      ui.note('如缺少规则，将补项目根 .gitignore 的 /temp/ 默认规则，保留项目例外；运行附件目录按需创建。', '临时取证');
-    }
-    if (selected.some(skill => skill.domain === 'dev')) {
-      ui.note('如缺少规则，将在项目根 .gitignore 追加 /.agents/dev/worktree/。', '开发工作树');
-    }
-    if (selected.some(skill => skill.domain === 'home')) {
-      ui.note('如缺少规则，将补项目根 .gitignore 的 /.agents/home/local.json 默认规则，保留项目例外；Home 业务资料由相应技能按需创建。', 'Home 本机映射');
     }
     if (!await ask(ui.confirm({ message: dryRun ? '检查安装计划？（不写入文件）' : '安装或更新以上技能？（有差异的现有技能会先备份）', initialValue: true }))) {
       ui.cancel('已取消，未修改文件。'); return 0;

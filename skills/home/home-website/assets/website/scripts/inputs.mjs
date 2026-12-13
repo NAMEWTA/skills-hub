@@ -279,7 +279,7 @@ export function inputs(website, {checkOnly = false} = {}) {
     if (override.hidden) { excluded.push({id,reason:'hidden'}); continue; }
     if (override.showChangelog === false) { excluded.push({id,reason:'changelog-disabled'}); continue; }
     const filename = id+'.json';
-    const source = '.agents/home/website/changelogs/'+filename;
+    const source = '.agents/skills-hub/home/website/changelogs/'+filename;
     const bytes = take(path.join(logs,filename));
     const saved = bytes && readProject(id,parse(bytes,filename));
     const status = saved ? 'saved' : 'missing';

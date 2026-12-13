@@ -240,7 +240,7 @@ herdr agent start <name> --kind agy --pane <returned-pane-id> -- --dangerously-s
 
 ### 目录与身份
 
-在项目的 `.agents/system/herdr/YYYY-MM-DD-topic_name/` 建立主题目录，包含 `topic.md`、`manifest.tsv`，以及每个已派发 pane 的目录。Lead 从当前任务标题生成 `topic_name`，创建后输出主题和共享根绝对路径。pane 目录内按数字递增保存 `task01.md/report01.md`、`task02.md/report02.md`。编号至少两位，不复用；同名主题先判断恢复还是新工作，不覆盖既有文件。
+在项目的 `.agents/skills-hub/system/herdr/YYYY-MM-DD-topic_name/` 建立主题目录，包含 `topic.md`、`manifest.tsv`，以及每个已派发 pane 的目录。Lead 从当前任务标题生成 `topic_name`，创建后输出主题和共享根绝对路径。pane 目录内按数字递增保存 `task01.md/report01.md`、`task02.md/report02.md`。编号至少两位，不复用；同名主题先判断恢复还是新工作，不覆盖既有文件。
 
 - 一个 topic 只对应一个 Herdr 服务端和一个共享根。Lead 在 `topic.md` 记录实际连接上下文、Lead pane、共享根绝对路径、目标、验收、约束与必要结论；不要另造会话 ID。
 - 完整任务身份是“共享根 + 真实 pane ID + task 文件名”。编号或 pane ID 单独都不够；报告必须写全这三个值。
@@ -262,9 +262,9 @@ herdr agent start <name> --kind agy --pane <returned-pane-id> -- --dangerously-s
 
 ### 业务验收与运行附件
 
-有业务 task 时，派发单链接原票，有报告时一并链接。首次有实际结果时写 `evidences/` 下与票据完全同名的普通 `.md`，不预建占位。独立系统变更使用 `.agents/system/<host>/changes/<change-id>/`；短查询不造业务票。补充、返工与换 pane 不另建业务验收报告；整体验收通过且到达交付终点后，由 Change 负责人写根 `evidence.md`。
+有业务 task 时，派发单链接原票，有报告时一并链接。首次有实际结果时写 `evidences/` 下与票据完全同名的普通 `.md`，不预建占位。独立系统变更使用 `.agents/skills-hub/system/<host>/changes/<change-id>/`；短查询不造业务票。补充、返工与换 pane 不另建业务验收报告；整体验收通过且到达交付终点后，由 Change 负责人写根 `evidence.md`。
 
-Lead 在派发单内指定必需附件、worker 可写路径和 Lead 可读路径。Herdr 自身的日志、诊断、截图和需保留的临时观察写协调项目根 `temp/system/herdr/<topic>/<pane 目录>/<派发 task-stem>/<run-id>/`，开发测试原件用项目根 `temp/dev/`。有附件才建目录；在 Git 项目先核对实际忽略和跟踪状态，不强制提交或复制进持久目录。跨挂载确认确实能访问文件；不能共享时使用已授权的交接方式。
+Lead 在派发单内指定必需附件、worker 可写路径和 Lead 可读路径。Herdr 自身的日志、诊断、截图和需保留的临时观察写协调项目根 `temp/skills-hub/system/herdr/<topic>/<pane 目录>/<派发 task-stem>/<run-id>/`，开发测试原件用项目根 `temp/skills-hub/dev/`。有附件才建目录；在 Git 项目先核对实际忽略和跟踪状态，不强制提交或复制进持久目录。跨挂载确认确实能访问文件；不能共享时使用已授权的交接方式。
 
 worker 返回实际版本、命令、观察与限制，短结果可在终端交回，需留存的本轮观察放临时运行目录。`reportNN.md` 只保存执行状态、成果与指针，Lead 把可复查结论写入唯一同名验收报告。若回执用相对路径引用临时附件，默认同根布局从回执目录退五层到项目根；空格编码为 `%20`，字面 `%` 编码为 `%25`。不能回读必需附件时记录缺口，不据此验收。
 

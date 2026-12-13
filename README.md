@@ -42,6 +42,8 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 技能的完整本体安装到当前项目的 `.agents/skills/<技能名>/`，并尝试建立 `.claude/skills/<技能名>` 到该本体的目录符号链接。两个入口读取同一份资源。Windows 创建链接遇到 `EPERM` 时，安装器继续安装技能，并提示如何补建链接。重复安装会保留相同的本体并尝试补齐缺失链接，有差异的同名本体先备份再替换。入口位置有用户文件、目录或错向链接时会报告冲突。技能由实际宿主发现，也可显式读取 `SKILL.md`。安装过程中技能工具不会运行。
 
+安装确认会显示项目已记录的版本和本次包版本。升级时，安装器把已有四域资料和运行原件分别整体移入 `.agents/skills-hub/` 和 `temp/skills-hub/`，不合并同名新旧目录。可先用 `install --domain dev --dry-run` 查看移动清单。
+
 全局命令、源码离线安装、备份恢复和旧版本迁移见[安装说明](docs/usage/installation.md)。
 
 ## 选择技能
@@ -105,7 +107,7 @@ $dev-restate 我说完了。把刚才几段合起来，讲讲你理解的目标�
 
 在自己的 Home 仓库安装 `home` 后，可以直接要求“把这里作为我的 Home，管理这些项目，沿用当前派遣方式”，也可用 `$home-setup 初始化 Home`。完整初始化建立 Git 白名单、合并根短入口、登记已有 clone，并沿用或补齐已选派遣方式与 Home team。只发 `$home-setup` 会先检查状态，由用户选择操作。`home-workflow` 用所选方式派发任务，`home-tasks` 保存直接任务、回执和项目状态。
 
-Home 技能从 `.agents/home/AGENTS.md` 按需读取资料，执行方法随已安装的技能更新。安装器仅在入口缺失时创建文件，已有入口原样保留。`home-knowledge` 按授权维护入口和可选 `SOUL.md`，profile/preferences 保持各自职责。初始化按本次选中的 domain 进行。
+Home 技能从 `.agents/skills-hub/home/AGENTS.md` 按需读取资料，执行方法随已安装的技能更新。安装器仅在入口缺失时创建文件，已有入口原样保留。`home-knowledge` 按授权维护入口和可选 `SOUL.md`，profile/preferences 保持各自职责。初始化按本次选中的 domain 进行。
 
 Home 了解各项目基本背景和管理关系。涉及项目内部知识、代码、技能或验证时，由当地 Agent 进入实际项目读取和完成；项目可继续依当地规则派遣子 Agent。每层派遣记录归当地所选技能，Home 保留管理摘要与证据指针。Home 的现行知识、历史事件和当前执行状态各有明确位置，可由新会话读取普通 Markdown 接续。
 
@@ -132,7 +134,7 @@ Home 了解各项目基本背景和管理关系。涉及项目内部知识、代
 
 安装器直接扫描两个运行根，完整复制所选技能的 `SKILL.md`、`references/`、`assets/`、`scripts/` 和其他配套资源。安装后所有技能位于 `.agents/skills/` 同一层级。`materials/` 供维护时对照，不参与技能发现或安装。
 
-项目资料按领域保存：Home 在 `.agents/home/`，开发在 `.agents/dev/`，系统维护在 `.agents/system/`，运维在 `.agents/ops/`。远端 Issue 的完整正文、讨论和必要方案附件归所属 Change 的 `source/`，设计、计划、确认原型及正式结论随 Change 跟踪。安装 dev 或 system 技能时，安装器补根 `.gitignore` 的 `/temp/`；执行日志、调试截图和测量等过程原件按需写到 `temp/dev/` 或 `temp/system/`。执行有结果时才写 `evidences/` 下的同名报告，完整交付 Change 后才写根 `evidence.md`。独立上游分组不创建 `.agents/upstream-skills/`。详见[领域持久化与迁移](docs/reference/persistence-roots.md)。
+项目资料按领域保存：Home 在 `.agents/skills-hub/home/`，开发在 `.agents/skills-hub/dev/`，系统维护在 `.agents/skills-hub/system/`，运维在 `.agents/skills-hub/ops/`。远端 Issue 的完整正文、讨论和必要方案附件归所属 Change 的 `source/`，设计、计划、确认原型及正式结论随 Change 跟踪。安装任一业务域时补齐根 `.gitignore` 的 `/temp/`，日志、截图和测量按需写入 `temp/skills-hub/<领域>/`。执行有结果时才写 `evidences/` 下的同名报告，完整交付 Change 后才写根 `evidence.md`。独立上游分组不创建 `.agents/upstream-skills/`。详见[领域持久化与迁移](docs/reference/persistence-roots.md)。
 
 ## 文档导航
 

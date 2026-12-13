@@ -20,4 +20,4 @@ description: 在 NAMEWTA/skills-hub 仓库执行补丁发布。用户要求 comm
 - 用 `gh run list -w release.yml --commit <SHA>` 和 `gh run view <RUN_ID>` 跟踪精确提交。main 和 tag 可触发两个运行，先读已有状态；不要因排队重复触发，也不要先用 `gh release create` 绕过 npm 完整性核验。现有工作流负责公开 GitHub Release 和上传附件。
 - 验证未通过就看对应任务日志。macOS 排队、`publish` 被跳过、npm 扫描或 stage 待审批是不同状态。排队不等于漏打标签；确认 npm 尚未公开时不要盲目重复上传或移动标签。需要本人审批的 stage 按发布契约交接。
 - 用 `npm view @namewta/skills-hub@<VERSION> version dist.integrity --registry=https://registry.npmjs.org/` 回读精确版本与摘要，核对稳定版 `latest`；用 `gh release view v<VERSION> --json url,isDraft,isPrerelease,tagName,assets` 确认公开 Release，并按发布契约核对 tarball、`SHA256SUMS` 和 npm 完整性。只有上述结果确认后才说发布完成。
-- 在 `.agents/dev/deploy/npm/releases/` 记实际提交、标签、工作流、制品摘要及外部状态。尚未完成时说明阻塞位置、已完成范围和工作流链接，不把已推送写成已发布。
+- 在 `.agents/skills-hub/dev/deploy/npm/releases/` 记实际提交、标签、工作流、制品摘要及外部状态。尚未完成时说明阻塞位置、已完成范围和工作流链接，不把已推送写成已发布。

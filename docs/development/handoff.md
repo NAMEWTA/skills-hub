@@ -1,6 +1,6 @@
 # 开发交接与接续
 
-`dev-handoff` 保存当前开发现场，或根据已有交接核对恢复点并继续原任务。它属于 dev 领域，可以单独安装，资料保存在 `.agents/dev/`。完整方法见[技能入口](../../skills/dev/dev-handoff/SKILL.md)。
+`dev-handoff` 保存当前开发现场，或根据已有交接核对恢复点并继续原任务。它属于 dev 领域，可以单独安装，资料保存在 `.agents/skills-hub/dev/`。完整方法见[技能入口](../../skills/dev/dev-handoff/SKILL.md)。
 
 ## 何时使用
 
@@ -44,7 +44,7 @@ npx @namewta/skills-hub@latest install --skill dev-workflow dev-handoff
 ```
 
 ```text
-使用 dev-handoff 读取 .agents/dev/changes/<日期-主题>/handoff.md，
+使用 dev-handoff 读取 .agents/skills-hub/dev/changes/<日期-主题>/handoff.md，
 按其中的下一会话重点核对当前工作区，说明恢复点后继续原任务。
 ```
 
@@ -56,9 +56,9 @@ npx @namewta/skills-hub@latest install --skill dev-workflow dev-handoff
 
 ## 交接文件保存什么
 
-沿用当前需求的真实目录，需要新建时使用 `.agents/dev/changes/<日期-主题>/handoff.md`。先读取已有交接，再更新仍有效的事实。按实际情况填写模板，不为小任务新增整套文档，也不猜测未知字段。
+沿用当前需求的真实目录，需要新建时使用 `.agents/skills-hub/dev/changes/<日期-主题>/handoff.md`。先读取已有交接，再更新仍有效的事实。按实际情况填写模板，不为小任务新增整套文档，也不猜测未知字段。
 
-记录目标与完成条件、下一会话重点、规格或原始来源、工作区与版本、已完成结果、实际验证及证据、决定理由、失败尝试、未完成事项和恢复第一步。规格、计划、ADR、问题、提交、差异及同名 task 报告引用真实位置，不重复维护正文。来源引用 Change 的 `source/` 快照、版本和原生链接，明确缺失讨论或附件；方案、讨论决定、原型与正式结论随 Change 传递。需要交接的 `temp/dev/` 过程输出须确认接收者能读；不可用时附重跑方法和限制，不复制进 Change。误放在临时目录的源资料先核对归属、迁入并修链。敏感信息只保留安全引用。
+记录目标与完成条件、下一会话重点、规格或原始来源、工作区与版本、已完成结果、实际验证及证据、决定理由、失败尝试、未完成事项和恢复第一步。规格、计划、ADR、问题、提交、差异及同名 task 报告引用真实位置，不重复维护正文。来源引用 Change 的 `source/` 快照、版本和原生链接，明确缺失讨论或附件；方案、讨论决定、原型与正式结论随 Change 传递。需要交接的 `temp/skills-hub/dev/` 过程输出须确认接收者能读；不可用时附重跑方法和限制，不复制进 Change。误放在临时目录的源资料先核对归属、迁入并修链。敏感信息只保留安全引用。
 
 建议使用的 dev 技能写在交接文件内，并说明使用条件；没有额外需要时直接说明。单独安装 `dev-handoff` 仍可保存和恢复，未安装的可选技能不成为接续阻塞。
 

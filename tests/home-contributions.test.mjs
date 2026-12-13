@@ -24,7 +24,7 @@ const mapping = { contributors: [{ id:'wta', displayName:'WTA',
 function fixture(t) {
   const root = temporary(t, 'home-contributions-');
   const home = path.join(root, 'Home');
-  const website = path.join(home, '.agents/home/website');
+  const website = path.join(home, '.agents/skills-hub/home/website');
   fs.mkdirSync(home);
   const env = isolatedGitEnvironment(path.join(root,'git-config'));
   function run(bin,args,options={}) {
@@ -267,12 +267,12 @@ test('Home Git ignores private samples but preserves curated images and identity
   assert.match(fs.readFileSync(original,'utf8'),/\/contributions\/\r\n/u);
   assert.deepEqual(read(path.join(website,'contributors.json')),before);
   const initialized = initGit(home,inspectGit(home).ignoreRevision);
-  const files = initialized.trackable.filter(f=>f.startsWith('.agents/home/website/')).map(f=>f.slice('.agents/home/website/'.length));
+  const files = initialized.trackable.filter(f=>f.startsWith('.agents/skills-hub/home/website/')).map(f=>f.slice('.agents/skills-hub/home/website/'.length));
   assert.ok(files.includes(logo) && files.includes(avatar) && files.includes('contributors.json'));
   assert.ok(files.includes('site/templates/favicon.png'));
   assert.ok(!files.includes('assets/unused.png') && !files.includes('assets/projects/alpha/no.mp4'));
   assert.ok(!files.includes('contributions/alpha.json'));
-  assert.match(run('git',['-C',home,'check-ignore','--','.agents/home/website/contributions/alpha.json']),/contributions/u);
+  assert.match(run('git',['-C',home,'check-ignore','--','.agents/skills-hub/home/website/contributions/alpha.json']),/contributions/u);
   configure({alpha:{cover:'assets/projects/../../outside.png'}});
   assert.throws(()=>inputs(website),/图片/u);
   configure({alpha:{cover:'assets/projects/not.png'}});

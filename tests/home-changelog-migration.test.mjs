@@ -40,8 +40,8 @@ function markdown(id,{ dated = true, added = 1 } = {}) {
 
 function fixture(t) {
   const home = temporary(t,'home-log-migration-');
-  const old = path.join(home,'.agents/home/changelogs');
-  const website = path.join(home,'.agents/home/website');
+  const old = path.join(home,'.agents/skills-hub/home/changelogs');
+  const website = path.join(home,'.agents/skills-hub/home/website');
   const projects = {};
   const json = (filename,value) => write(filename,JSON.stringify(value)+'\n');
   function source(id, options) {
@@ -96,7 +96,7 @@ test('legacy preflight is read-only and migration saves dated and undated logs i
   fs.renameSync(old,path.join(home,'legacy-source-outside-active-layout'));
   assert.equal(run().status,'no-legacy');
   assert.deepEqual(store.list(),['alpha','older']);
-  json(path.join(home,'.agents/home/repos.json'),{formatVersion:2,repos:['alpha','older'].map(id=>({id,purpose:'迁移夹具'}))});
+  json(path.join(home,'.agents/skills-hub/home/repos.json'),{formatVersion:2,repos:['alpha','older'].map(id=>({id,purpose:'迁移夹具'}))});
   json(path.join(website,'site.config.json'),{title:'迁移夹具',base:'/'});
   const [project,legacy] = inputs(website).model.projects;
   assert.deepEqual(project.periods[0].commitMonths,{'2026-10':1});
@@ -167,7 +167,7 @@ test('migration protects old incomplete transactions, locks and a different save
 
   assert.equal(run(['--apply']).status,'migrated');
   const saved = openStore(home).view('alpha').project;
-  const filename = path.join(home,'.agents/home/website/changelogs/alpha.json');
+  const filename = path.join(home,'.agents/skills-hub/home/website/changelogs/alpha.json');
   write(filename,JSON.stringify({...saved,notes:['保留这一手工补记。']}));
   before = snapshot(home);
   assert.equal(run(['--apply'],1).code,'PROJECT_EXISTS');

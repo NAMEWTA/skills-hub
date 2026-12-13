@@ -28,7 +28,11 @@ test('A single Web installation upgrades the moved Tooltip guide with its group 
   const group = select(catalog, ['upstream-skills']);
   const { actions, backup, persistence } = installer.apply(group, workspace);
   assert.equal(actions.find(item => item.name === name).kind, 'replace');
-  assert.deepEqual(persistence, []);
+  assert.deepEqual(persistence.map(item => [item.path, item.action]), [
+    ['.agents/skills-hub/AGENTS.md', 'preserve'],
+    ['.agents/skills-hub/version.json', 'preserve'],
+  ]);
+  assert.deepEqual(readdirSync(join(workspace, '.agents/skills-hub')).sort(), ['AGENTS.md', 'version.json']);
   assert.equal(readFileSync(join(backup, name, previous), 'utf8'), contents);
   assert.equal(existsSync(join(installed, previous)), false);
   assert.equal(readFileSync(join(installed, current), 'utf8'), contents);

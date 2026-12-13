@@ -22,6 +22,24 @@ function context(names, confirm = true) {
     spinner: () => ({ start() {}, stop() {} }) }, choose: async () => names };
 }
 
+function assertInstalledEntry(project, ctx, name, expected = 'link') {
+  const output = ctx.ui.notes.join('\n');
+  const alias = path.join(project, '.claude/skills', name);
+  const source = path.join(project, '.agents/skills', name);
+  assert.ok(fs.lstatSync(path.join(source, 'SKILL.md')).isFile());
+  const line = output.split(/\r?\n/).find(row => row.includes('.claude/skills/' + name + ' -> '));
+  assert.ok(line, output);
+  if (/\|\s+skipped\s+/.test(line)) {
+    assert.equal(process.platform, 'win32');
+    assert.match(output, /警告.*EPERM.*管理员.*开发人员模式/);
+    assert.equal(fs.lstatSync(alias, { throwIfNoEntry: false }), undefined);
+  } else {
+    assert.equal(line.split('|')[1].trim().split(/\s+/)[0], expected);
+    assert.ok(fs.lstatSync(alias).isSymbolicLink());
+    assert.equal(fs.realpathSync(alias), fs.realpathSync(source));
+  }
+}
+
 test('update checks compare stable npm versions numerically and tolerate unavailable metadata', async () => {
   for (const [version, hasUpdate] of [
     ['0.1.9', true], ['0.1.18-rc.1', true], ['0.1.18', false], ['0.1.18+build-id', false], ['0.2.0', false],
@@ -140,15 +158,12 @@ test('tree skill install, repeat and preview preserve core behavior', async t =>
     assert.equal(ctx.ui.notes[0], currentVersion);
     assert.ok(ctx.ui.notes.join('\n').includes(i ? 'replace' : 'install'));
     assert.match(ctx.ui.notes.join('\n'), /Windows 创建链接遇到 EPERM 时仍会安装技能/);
-    assert.match(ctx.ui.notes.join('\n'), i ? /preserved\s+\.claude\/skills\/dev-spec/ : /link\s+\.claude\/skills\/dev-spec/);
-    const alias = path.join(project, '.claude/skills/dev-spec');
-    assert.ok(fs.lstatSync(alias).isSymbolicLink());
-    assert.equal(fs.realpathSync(alias), fs.realpathSync(path.join(project, '.agents/skills/dev-spec')));
+    assertInstalledEntry(project, ctx, 'dev-spec', i ? 'preserved' : 'link');
   }
   assert.ok(fs.existsSync(path.join(project, '.agents/skills/dev-spec/SKILL.md')));
-  assert.ok(fs.existsSync(path.join(project, '.agents/dev/AGENTS.md')));
-  assert.ok(fs.existsSync(path.join(project, '.agents/dev/archive/changes/rejected/AGENTS.md')));
-  assert.equal(fs.existsSync(path.join(project, '.agents/system')), false);
+  assert.ok(fs.existsSync(path.join(project, '.agents/skills-hub/dev/AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(project, '.agents/skills-hub/dev/archive/changes/rejected/AGENTS.md')));
+  assert.equal(fs.existsSync(path.join(project, '.agents/skills-hub/system')), false);
   assert.equal(fs.existsSync(path.join(project, '.agents/skills-hub-licenses')), false);
 });
 
@@ -163,15 +178,15 @@ test('one tree mixes a domain, a child exclusion and another domain leaf', async
   assert.equal(await interactive({ project, ...ctx }), 0);
   assert.ok(fs.existsSync(path.join(project, '.agents/skills/dev-build/SKILL.md')));
   assert.ok(fs.existsSync(path.join(project, '.agents/skills/system-clash-proxy-config/SKILL.md')));
-  assert.ok(fs.existsSync(path.join(project, '.agents/dev/AGENTS.md')));
-  assert.ok(fs.existsSync(path.join(project, '.agents/system/AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(project, '.agents/skills-hub/dev/AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(project, '.agents/skills-hub/system/AGENTS.md')));
   assert.match(ctx.ui.notes.join('\n'), /\.gitignore/);
   assert.match(ctx.ui.notes.join('\n'), /\/temp\//);
-  assert.equal(fs.readFileSync(path.join(project, '.gitignore'), 'utf8'), '/.agents/dev/worktree/\n/temp/\n');
+  assert.equal(fs.readFileSync(path.join(project, '.gitignore'), 'utf8'), '/.agents/skills-hub/dev/worktree/\n/temp/\n');
   assert.equal(fs.existsSync(path.join(project, '.agents/skills/dev-spec')), false);
   assert.equal(fs.existsSync(path.join(project, '.agents/skills/system-clean')), false);
   assert.equal(fs.existsSync(path.join(project, '.claude/skills/dev-spec')), false);
-  assert.ok(fs.lstatSync(path.join(project, '.claude/skills/system-clash-proxy-config')).isSymbolicLink());
+  assertInstalledEntry(project, ctx, 'system-clash-proxy-config');
 });
 
 test('interactive upstream installation uses the shared installer without domain initialization', async t => {
@@ -181,7 +196,7 @@ test('interactive upstream installation uses the shared installer without domain
   assert.equal(fs.existsSync(path.join(project, '.agents')), false);
   assert.equal(await interactive({ project, ...ctx }), 0);
   assert.ok(fs.existsSync(path.join(project, '.agents/skills/zh-archify/SKILL.md')));
-  assert.deepEqual(fs.readdirSync(path.join(project, '.agents')), ['skills']);
+  assert.deepEqual(fs.readdirSync(path.join(project, '.agents')), ['skills', 'skills-hub']);
   assert.ok(!ctx.ui.notes.some(note => note.includes('将补齐所选领域')));
   const root = path.join(project, '.agents', 'skills');
   const installed = path.join(root, 'zh-archify', 'SKILL.md');
@@ -215,6 +230,27 @@ test('tree cancellation and declined confirmation do not write', async t => {
   assert.equal(fs.existsSync(path.join(project, '.claude')), false);
 });
 
+test('确认前展示项目版本、包版本和实际迁移范围，拒绝时不写入', async t => {
+  const project = temporary(t);
+  fs.mkdirSync(path.join(project, '.agents/skills/dev-intake'), { recursive: true });
+  fs.writeFileSync(path.join(project, '.agents/skills/dev-intake/SKILL.md'), '# 已有入口');
+  fs.mkdirSync(path.join(project, '.agents/skills-hub'));
+  fs.writeFileSync(path.join(project, '.agents/skills-hub/version.json'), '{"version":"0.0.1"}');
+  fs.mkdirSync(path.join(project, '.agents/home'));
+  fs.mkdirSync(path.join(project, 'temp/ops'), { recursive: true });
+  const before = snapshot(project);
+  const ctx = context(['dev-intake']);
+  ctx.ui.confirm = async () => {
+    const output = ctx.ui.notes.join('\n');
+    assert.ok(output.includes('项目已安装 0.0.1 → 本次安装 ' + currentVersion));
+    assert.ok(output.includes('.agents/home → .agents/skills-hub/home'));
+    assert.ok(output.includes('temp/ops → temp/skills-hub/ops'));
+    return false;
+  };
+  assert.equal(await interactive({ project, ...ctx }), 0);
+  assert.deepEqual(snapshot(project), before);
+});
+
 test('interactive link conflicts return failure and preserve the complete project', async t => {
   const project = temporary(t, 'skills-hub Claude conflict ');
   const entry = path.join(project, '.claude/skills/dev-spec');
@@ -241,7 +277,7 @@ test('interactive Windows EPERM reports the missing Claude link as a warning', {
   assert.match(output, /警告.*EPERM.*管理员.*开发人员模式/);
   assert.match(ctx.ui.outros.join('\n'), /安装完成/);
   assert.ok(fs.existsSync(path.join(project, '.agents/skills/home-doctor/SKILL.md')));
-  assert.ok(fs.existsSync(path.join(project, '.agents/home/AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(project, '.agents/skills-hub/home/AGENTS.md')));
   assert.equal(fs.lstatSync(path.join(project, '.claude/skills/home-doctor'), { throwIfNoEntry: false }), undefined);
 });
 
@@ -249,16 +285,16 @@ test('interactive Home selection reports its local mapping rule and creates the 
   const project = temporary(t, 'skills-hub Home tree ');
   const ctx = context(['home-setup']);
   assert.equal(await interactive({ project, ...ctx }), 0);
-  assert.match(ctx.ui.notes.join('\n'), /\/\.agents\/home\/local\.json/);
-  assert.equal(fs.readFileSync(path.join(project, '.gitignore'), 'utf8'), '/.agents/home/local.json\n');
-  assert.ok(fs.lstatSync(path.join(project, '.claude/skills/home-setup')).isSymbolicLink());
-  assert.deepEqual(fs.readdirSync(path.join(project, '.agents/home')), ['AGENTS.md']);
+  assert.match(ctx.ui.notes.join('\n'), /\/\.agents\/skills-hub\/home\/local\.json/);
+  assert.equal(fs.readFileSync(path.join(project, '.gitignore'), 'utf8'), '/temp/\n/.agents/skills-hub/home/local.json\n');
+  assertInstalledEntry(project, ctx, 'home-setup');
+  assert.deepEqual(fs.readdirSync(path.join(project, '.agents/skills-hub/home')), ['AGENTS.md']);
 });
 
 test('the confirmation reports final selected domains after an installed domain is deselected', async t => {
   const project = temporary(t, 'skills-hub Home final selection ');
   assert.equal(await interactive({ project, ...context(['dev-spec']) }), 0);
-  const navigation = path.join(project, '.agents/dev/AGENTS.md');
+  const navigation = path.join(project, '.agents/skills-hub/dev/AGENTS.md');
   const original = fs.readFileSync(navigation);
   const mtime = fs.statSync(navigation, { bigint: true }).mtimeNs;
   const ctx = context([]);
@@ -269,13 +305,13 @@ test('the confirmation reports final selected domains after an installed domain 
   ctx.ui.confirm = async () => {
     assert.ok(ctx.ui.notes.includes('home'));
     assert.ok(!ctx.ui.notes.includes('dev、home'));
-    assert.ok(!fs.existsSync(path.join(project, '.agents/home')));
+    assert.ok(!fs.existsSync(path.join(project, '.agents/skills-hub/home')));
     return true;
   };
   assert.equal(await interactive({ project, ...ctx }), 0);
   assert.deepEqual(fs.readFileSync(navigation), original);
   assert.equal(fs.statSync(navigation, { bigint: true }).mtimeNs, mtime);
-  assert.deepEqual(fs.readdirSync(path.join(project, '.agents/home')), ['AGENTS.md']);
+  assert.deepEqual(fs.readdirSync(path.join(project, '.agents/skills-hub/home')), ['AGENTS.md']);
 });
 
 test('search matches names, abbreviations, domains and Chinese descriptions', () => {

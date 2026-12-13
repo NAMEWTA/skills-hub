@@ -131,6 +131,6 @@ test('Dashboard Design can be selected and installed alone without extra domain 
   assert.deepEqual(files(installed), paths);
   for (const path of paths) assert.equal(read(installed, path), read(runtime, path));
   assert.ok(!existsSync(join(target, '.agents/upstream-skills')));
-  assert.ok(!existsSync(join(target, '.agents/dev')));
+  assert.ok(!existsSync(join(target, '.agents/skills-hub/dev')));
   assert.match(cli('install', '--skill', 'zh-dashboard-design'), /unchanged/i);
 });

@@ -108,12 +108,12 @@ function homePaths(home) {
   if (fs.lstatSync(requestedRoot).isSymbolicLink()) fail('UNSAFE_HOME', 'Home 根不能是符号链接；请明确选择真实协调仓库。');
   const homeRoot = fs.realpathSync(requestedRoot);
   if (!fs.statSync(homeRoot).isDirectory()) fail('INVALID_HOME', 'Home 必须是用户明确选定的现有目录。');
-  for (const relative of ['.agents', '.agents/home']) {
+  for (const relative of ['.agents', '.agents/skills-hub', '.agents/skills-hub/home']) {
     const target = path.join(homeRoot, relative);
     try { const stat = fs.lstatSync(target); if (!stat.isDirectory() || stat.isSymbolicLink()) fail('UNSAFE_PARENT', `拒绝通过非普通目录写入 ${relative}。`); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  const domainRoot = path.join(homeRoot, '.agents/home');
+  const domainRoot = path.join(homeRoot, '.agents/skills-hub/home');
   return { homeRoot, domainRoot, registryFile: path.join(domainRoot, 'repos.json'), mapFile: path.join(domainRoot, 'repos.md') };
 }
 
@@ -122,7 +122,7 @@ const linkPath = value => value.split(path.sep).map(segment => encodeURIComponen
 export function renderMap(registry, { homeRoot, registryRevision } = {}) {
   validateRegistry(registry);
   const root = path.resolve(homeRoot || '.');
-  const mapDir = path.join(root, '.agents/home');
+  const mapDir = path.join(root, '.agents/skills-hub/home');
   const names = new Map(Object.entries(registry.projectNames ?? {}));
   const registered = new Set(registry.repos.map(repo => repo.id));
   const otherNames = [...names].filter(([id]) => !registered.has(id)).map(([id, name]) => `| ${id} | ${md(name)} |`);
@@ -134,7 +134,7 @@ export function renderMap(registry, { homeRoot, registryRevision } = {}) {
     const label = names.has(repo.id) ? `${repo.id}（${md(names.get(repo.id))}）` : repo.id;
     return `| ${label} | ${md(repo.purpose)} | ${md((repo.aliases || []).join('、'))} | ${md((repo.groups || []).join('、'))} | ${repo.intent} | [${md(repo.localPath)}](${target}) | ${md(remoteSummary)} | ${background} |`;
   });
-  return `${MARKER}\n<!-- registry-revision: ${registryRevision || revision(`${JSON.stringify(registry, null, 2)}\n`)} -->\n# 项目地图\n\n本页按需从 repos.json 生成，保存登记不会自动维护此导出。相对链接以 .agents/home/ 为基准；本机路径覆盖见 local.json，实际任务先用 home-route 解析。\n\n| repo ID | 一句话用途 | 别名 | 分组 | 用途 | 默认位置 | Git remote | Home 背景 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}${rows.length ? '\n' : ''}\n涉及项目内部功能、代码、永久知识或验证时，由进入该项目实际 checkout 的 Agent 读取本地 AGENTS.md、有关 .agents 资料与所需 SKILL。地图指针不代表资料已读取或获得执行授权。\n${namedProjects}`;
+  return `${MARKER}\n<!-- registry-revision: ${registryRevision || revision(`${JSON.stringify(registry, null, 2)}\n`)} -->\n# 项目地图\n\n本页按需从 repos.json 生成，保存登记不会自动维护此导出。相对链接以 .agents/skills-hub/home/ 为基准；本机路径覆盖见 local.json，实际任务先用 home-route 解析。\n\n| repo ID | 一句话用途 | 别名 | 分组 | 用途 | 默认位置 | Git remote | Home 背景 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}${rows.length ? '\n' : ''}\n涉及项目内部功能、代码、永久知识或验证时，由进入该项目实际 checkout 的 Agent 读取本地 AGENTS.md、有关 .agents 资料与所需 SKILL。地图指针不代表资料已读取或获得执行授权。\n${namedProjects}`;
 }
 
 export function inspectRegistry(home, { includeMap = true } = {}) {

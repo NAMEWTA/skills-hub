@@ -4,7 +4,7 @@ Lead 发布前替换全部占位内容，确认每个绝对路径在执行环境
 
 ## 定位
 
-- 共享根：<.agents/system/herdr/YYYY-MM-DD-topic_name 的绝对路径>
+- 共享根：<.agents/skills-hub/system/herdr/YYYY-MM-DD-topic_name 的绝对路径>
 - topic：<共享根/topic.md 的绝对路径>
 - manifest：<共享根/manifest.tsv 的绝对路径>
 - pane_id：<本任务执行者的真实 pane ID>
@@ -31,7 +31,7 @@ Lead 发布前替换全部占位内容，确认每个绝对路径在执行环境
 
 <列出可判断的验收要求、应执行的验证及证据。说明无法完成验证时应报告的限制，不要求凭空声称通过。>
 
-- 运行附件：<列出必需文件、worker 可写绝对目录和 Lead 可读位置，无则填无。Herdr 自身取证用协调项目根 temp/system/herdr/<topic>/<pane 目录>/task01/<run-id>/；开发测试原件用目标项目 temp/dev/。明确运行目录，不提交原件。>
+- 运行附件：<列出必需文件、worker 可写绝对目录和 Lead 可读位置，无则填无。Herdr 自身取证用协调项目根 temp/skills-hub/system/herdr/<topic>/<pane 目录>/task01/<run-id>/；开发测试原件用目标项目 temp/skills-hub/dev/。明确运行目录，不提交原件。>
 
 ## worker 执行约定
 

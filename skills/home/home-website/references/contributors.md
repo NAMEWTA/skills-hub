@@ -1,6 +1,6 @@
 # 项目卡片与贡献者
 
-在已启用的网站中，`.agents/home/website/` 是下文的工程目录。命令从 Home 根执行。先用 [网站操作](website.md) 确认展示范围和已保存的项目日志。
+在已启用的网站中，`.agents/skills-hub/home/website/` 是下文的工程目录。命令从 Home 根执行。先用 [网站操作](website.md) 确认展示范围和已保存的项目日志。
 
 ## 配置首页和项目卡片
 
@@ -36,8 +36,8 @@
 ## 采集与归并
 
 1. 运行 `node .agents/skills/home-website/scripts/activate.mjs --home .`。需要分析时先完成项目日志，再次激活。已同节点的旧项目可直接补采贡献。查看各仓 `contributions` 的 `count` 与本次新增采集量 `collected`。
-2. 运行 `node .agents/home/website/scripts/site.mjs identities` 查看本机待归并的作者、邮箱、项目和提交次数。该结果含私有身份。核实账号归属后更新 `contributors.json`，不要把身份表或命令结果发到公开站点。
-3. 运行 `node .agents/home/website/scripts/site.mjs audit` 核对各仓覆盖、提交量、行数缺失和待归并数量。运行 `node .agents/home/website/scripts/site.mjs refresh`。修改映射、名称、展示时区或图片只需离线刷新。
+2. 运行 `node .agents/skills-hub/home/website/scripts/site.mjs identities` 查看本机待归并的作者、邮箱、项目和提交次数。该结果含私有身份。核实账号归属后更新 `contributors.json`，不要把身份表或命令结果发到公开站点。
+3. 运行 `node .agents/skills-hub/home/website/scripts/site.mjs audit` 核对各仓覆盖、提交量、行数缺失和待归并数量。运行 `node .agents/skills-hub/home/website/scripts/site.mjs refresh`。修改映射、名称、展示时区或图片只需离线刷新。
 
 下面的 `contributors.json` 将两个经过确认的账号归到同一人。示例邮箱是占位值。用实际核实的邮箱替换，或仅保留准确的项目与作者名组合。
 

@@ -51,7 +51,7 @@ npx @namewta/skills-hub@latest install --skill dev-build dev-prototype
 
 ## 交付、确认和内容版本
 
-默认产物位于同一需求的 `.agents/dev/changes/<日期-主题>/`，已有有效位置可继续沿用：
+默认产物位于同一需求的 `.agents/skills-hub/dev/changes/<日期-主题>/`，已有有效位置可继续沿用：
 
 | 位置 | 用途 |
 | --- | --- |
@@ -68,8 +68,8 @@ npx @namewta/skills-hub@latest install --skill dev-build dev-prototype
 固定提交或可恢复快照必须包含 HTML 及全部依赖资源。可使用包内工具计算和复核目录内容：
 
 ```text
-node .agents/skills/dev-prototype/scripts/fingerprint.mjs .agents/dev/changes/<日期-主题>/prototype
-node .agents/skills/dev-prototype/scripts/fingerprint.mjs .agents/dev/changes/<日期-主题>/prototype --expect <64位SHA256>
+node .agents/skills/dev-prototype/scripts/fingerprint.mjs .agents/skills-hub/dev/changes/<日期-主题>/prototype
+node .agents/skills/dev-prototype/scripts/fingerprint.mjs .agents/skills-hub/dev/changes/<日期-主题>/prototype --expect <64位SHA256>
 ```
 
 工具只用 Node 标准库，按排序后的相对路径和文件内容计算 SHA-256。文件增删、修改和改名改变摘要，目录移动与修改时间不影响摘要。目录中须有 `.html` 或 `.htm` 文件，工具拒绝空目录、符号链接和特殊文件，全程只读。
@@ -88,7 +88,7 @@ node .agents/skills/dev-prototype/scripts/fingerprint.mjs .agents/dev/changes/<�
 
 在可用浏览器中走通适用的用户旅程、异常恢复和键盘焦点行为，记录页面、状态、视口、主题及实际结果。结构检查只能核对资源和引用，模拟状态检查只能说明对应逻辑；两者不能代替浏览器观察、真实用户反馈或生产接口验证。
 
-缺少浏览器时交付可检查产物并写明未验证范围。复核只针对变化、矛盾和剩余风险，已有有效确认与证据继续使用。完整资源、确认范围和恢复入口随同一需求交接与归档。走查截图及录屏留项目根 `temp/dev/`；实施 task 的验收结论写同名 Markdown，不用临时截图替代已确认资源。
+缺少浏览器时交付可检查产物并写明未验证范围。复核只针对变化、矛盾和剩余风险，已有有效确认与证据继续使用。完整资源、确认范围和恢复入口随同一需求交接与归档。走查截图及录屏留项目根 `temp/skills-hub/dev/`；实施 task 的验收结论写同名 Markdown，不用临时截图替代已确认资源。
 
 <a id="调研与具体参考"></a>
 <a id="最新研究与收录基线分开"></a>

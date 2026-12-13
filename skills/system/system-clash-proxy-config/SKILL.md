@@ -18,4 +18,4 @@ description: 配置 Clash Party、Mihomo Party 或 Clash Verge Rev 的指定订�
 
 用户只要求生成脚本时，交付可导入的文件和目标订阅挂载位置。已要求激活时，保存差异、备份和恢复入口，应用到真实持久来源并读回；只报告亲自核对的行为。公网白名单目标会看到本机出口。远程切换前保住独立管理路径，先装主机出口限制，再允许核心接管。
 
-主机约定归 `.agents/system/<host>/`，脱敏运行原件按需放在 `temp/system/hosts/<host>/<主题>/<run-id>/`。系统 Change 使用[网络记录](assets/network.md)或[配置记录](assets/configuration.md)更新 `evidences/` 下与 task 同名的报告。订阅、节点凭据、控制密钥、完整有效配置和恢复副本存放在主机私有位置。
+主机约定归 `.agents/skills-hub/system/<host>/`，脱敏运行原件按需放在 `temp/skills-hub/system/hosts/<host>/<主题>/<run-id>/`。系统 Change 使用[网络记录](assets/network.md)或[配置记录](assets/configuration.md)更新 `evidences/` 下与 task 同名的报告。订阅、节点凭据、控制密钥、完整有效配置和恢复副本存放在主机私有位置。

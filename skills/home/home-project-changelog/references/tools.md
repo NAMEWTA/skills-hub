@@ -1,6 +1,6 @@
 # 项目变更日志工具
 
-使用 Node.js 22.14+ 执行 `scripts/changelog.mjs`。以下示例从技能目录运行，`HOME_ROOT` 替换为已核实的 Home 根。`TMP_DIR` 使用会话临时目录。命令返回 JSON，错误带 `code`，退出码为 2。`--output` 创建新的临时文件。CLI 参数可用各命令的 `--help` 核对。
+使用 Node.js 22.14+ 执行 `scripts/changelog.mjs`。以下示例从技能目录运行，`HOME_ROOT` 替换为已核实的 Home 根。需要保存运行原件时，在 Home 根下的 `temp/skills-hub/home/` 新建本次工作目录，用它的绝对路径替换 `TMP_DIR`。命令返回 JSON，错误带 `code`，退出码为 2。`--output` 创建新的临时文件。CLI 参数可用各命令的 `--help` 核对。
 
 ## 查看
 
@@ -16,7 +16,7 @@ node scripts/changelog.mjs show --home HOME_ROOT --repo "结算平台"
 
 ## 只读数据边界
 
-按已登记项目生成目录或跨仓视图时，先取 Home 登记的稳定 `repo.id`，再读取 `.agents/home/website/changelogs/<repoId>.json`。解除登记后日志可以留在磁盘，因此 `show` 列出的集合可能比当前登记多。网站只展示有成功日志、符合公开范围的项目，已声明的子模块和 `projectIds` 显式选取的日志存档也可纳入。
+按已登记项目生成目录或跨仓视图时，先取 Home 登记的稳定 `repo.id`，再读取 `.agents/skills-hub/home/website/changelogs/<repoId>.json`。解除登记后日志可以留在磁盘，因此 `show` 列出的集合可能比当前登记多。网站只展示有成功日志、符合公开范围的项目，已声明的子模块和 `projectIds` 显式选取的日志存档也可纳入。
 
 网站从 `ranges[].ledger` 读取结构化任务、日期、模块和月份提交数，按白名单投影公开字段。[数据契约](schema.md)说明公开字段、内部证据和 `legacy` 的展示口径。人工备注可写入项目或区间的 `notes`。
 
@@ -104,11 +104,11 @@ node scripts/migrate.mjs --home HOME_ROOT
 node scripts/migrate.mjs --home HOME_ROOT --apply
 ~~~
 
-先查看默认预检结果，再按实际范围应用迁移。迁移读取旧的 `.agents/home/changelogs/state.json` 与对应 Markdown，映射至每仓 JSON。已完成项目可重复核对。预检与应用保留原件，遇到不一致资料时依据原文件和迁移结果核查。
+先查看默认预检结果，再按实际范围应用迁移。迁移读取旧的 `.agents/skills-hub/home/changelogs/state.json` 与对应 Markdown，映射至每仓 JSON。已完成项目可重复核对。预检与应用保留原件，遇到不一致资料时依据原文件和迁移结果核查。
 
 ## 贡献明细
 
-启用了新版 Home 展示站，先从 Home 根运行 `node .agents/home/website/scripts/site.mjs sources`，只采集展示范围内已核实路线且已成功保存日志的项目。显式运行 `home-website` 的 `activate` 会完成这一步。单独更新日志时，也可用同一次核实的路由在本技能目录运行以下命令。
+启用了新版 Home 展示站，先从 Home 根运行 `node .agents/skills-hub/home/website/scripts/site.mjs sources`，只采集展示范围内已核实路线且已成功保存日志的项目。显式运行 `home-website` 的 `activate` 会完成这一步。单独更新日志时，也可用同一次核实的路由在本技能目录运行以下命令。
 
 ~~~sh
 node scripts/changelog.mjs contributions --home HOME_ROOT --route TMP_DIR/route.json

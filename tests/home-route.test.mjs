@@ -105,7 +105,7 @@ test('exact IDs precede alias collisions while explicit groups preserve every ma
 });
 
 test('Home registration readers reject linked parents, files and invalid local configuration', t => {
-  const { root, home, repo, entry } = fixture(t); const project = repo('项目甲'); const directory = path.join(home, '.agents/home'); fs.mkdirSync(directory, { recursive: true });
+  const { root, home, repo, entry } = fixture(t); const project = repo('项目甲'); const directory = path.join(home, '.agents/skills-hub/home'); fs.mkdirSync(directory, { recursive: true });
   const registry = { formatVersion: 1, repos: [entry(project)] }; fs.writeFileSync(path.join(directory, 'repos.json'), JSON.stringify(registry));
   assert.equal(readRegistry(home).repos.length, 1); assert.deepEqual(readLocalPaths(home, registry), {});
   for (const value of [null, false, { formatVersion: 1, paths: {}, defaultTool: 'invented' }, { formatVersion: 1, paths: { missing: '/other' } }]) { fs.writeFileSync(path.join(directory, 'local.json'), JSON.stringify(value)); assert.throws(() => readLocalPaths(home, registry)); }
@@ -139,7 +139,7 @@ test('v2 registration round-trips named remotes, ordered URLs and explicit push 
   const loaded = readRegistry(home); assert.deepEqual(loaded, input);
   const routed = routeRepo(home, loaded.repos[0]);
   assert.equal(routed.status, 'resolved'); assert.equal(routed.identityEvidence.selection, 'primary-remote'); assert.equal(routed.identityEvidence.fetchUrlIndex, 0); assert.equal(routed.registryMatches, true); assert.deepEqual(routed.remoteDrift, []);
-  assert.equal(fs.existsSync(path.join(home, '.agents/home/repos.md')), false);
+  assert.equal(fs.existsSync(path.join(home, '.agents/skills-hub/home/repos.md')), false);
   const index = fs.readFileSync(path.join(project, '.git/index')); routeRepo(home, loaded.repos[0]); assert.deepEqual(fs.readFileSync(path.join(project, '.git/index')), index);
 });
 
@@ -172,7 +172,7 @@ test('without origin v2 needs an explicit primary and reports additional remote 
 
 test('v1 bare paths still resolve without rewriting while v2 supports nested paths, local overrides and local-only worktrees', t => {
   const { root, home, git, repo, entry, entryV2 } = fixture(t); const project = repo('个人 Home/项目甲');
-  const directory = path.join(home, '.agents/home'); fs.mkdirSync(directory, { recursive: true });
+  const directory = path.join(home, '.agents/skills-hub/home'); fs.mkdirSync(directory, { recursive: true });
   const legacy = { formatVersion: 1, repos: [entry(project)] }; const text = JSON.stringify(legacy); fs.writeFileSync(path.join(directory, 'repos.json'), text);
   assert.equal(legacy.repos[0].localPath, '项目甲');
   const result = routeRepo(home, readRegistry(home).repos[0]); assert.equal(result.actualCheckout, fs.realpathSync.native(project)); assert.equal(result.registryMatches, null); assert.equal(fs.readFileSync(path.join(directory, 'repos.json'), 'utf8'), text);

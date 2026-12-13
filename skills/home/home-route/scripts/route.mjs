@@ -18,7 +18,7 @@ function homePath(inputHome) {
   if (fs.lstatSync(requested).isSymbolicLink()) fail('UNSAFE_HOME', 'Home 根不能是符号链接；使用明确的真实协调仓库。');
   const root = fs.realpathSync.native(requested);
   if (!fs.statSync(root).isDirectory()) fail('UNSAFE_HOME', 'Home 根必须是已有目录。');
-  for (const relative of ['.agents', '.agents/home']) {
+  for (const relative of ['.agents', '.agents/skills-hub', '.agents/skills-hub/home']) {
     const filename = path.join(root, relative);
     if (!exists(filename)) continue;
     const stat = fs.lstatSync(filename);
@@ -85,7 +85,7 @@ function readJson(filename, optional = false) {
 
 export function readRegistry(homeRoot, { optional = false } = {}) {
   homeRoot = homePath(homeRoot);
-  const value = readJson(path.join(homeRoot, '.agents/home/repos.json'), optional);
+  const value = readJson(path.join(homeRoot, '.agents/skills-hub/home/repos.json'), optional);
   if (value === undefined) return { formatVersion: 2, repos: [] };
   if (![1, 2].includes(value?.formatVersion) || !Array.isArray(value.repos)) fail('REGISTRY_VERSION', '只读取 formatVersion: 1 或 2 的 repos 数组；未知版本不猜测迁移。');
   const names = value.projectNames;
@@ -132,7 +132,7 @@ function validateRemotes(repo) {
 
 export function readLocalPaths(homeRoot, registry) {
   homeRoot = homePath(homeRoot);
-  const value = readJson(path.join(homeRoot, '.agents/home/local.json'), true);
+  const value = readJson(path.join(homeRoot, '.agents/skills-hub/home/local.json'), true);
   if (value === undefined) return {};
   if (!value || typeof value !== 'object' || value.formatVersion !== 1 || !value.paths || typeof value.paths !== 'object' || Array.isArray(value.paths) || Object.keys(value).some(key => !['formatVersion', 'paths'].includes(key))) {
     fail('INVALID_LOCAL', 'local.json 只接受 formatVersion: 1 与 paths（repo ID → 本机路径）。');
@@ -150,7 +150,7 @@ function trackedProjects(homeRoot, registry, query) {
     .filter(([id, name]) => name === query && !registered.has(id)).map(([id]) => id));
   if (/^[a-z0-9][a-z0-9-]*$/u.test(query) && !registered.has(query)) ids.add(query);
   if (!ids.size) return [];
-  const website = path.join(homeRoot, '.agents/home/website');
+  const website = path.join(homeRoot, '.agents/skills-hub/home/website');
   const logs = path.join(website, 'changelogs');
   function hasDirectory(directory) {
     const entry = fs.lstatSync(directory, { throwIfNoEntry: false });
@@ -165,7 +165,7 @@ function trackedProjects(homeRoot, registry, query) {
     const entry = hasLogs && fs.lstatSync(path.join(logs, id + '.json'), {throwIfNoEntry:false});
     if (entry && !entry.isFile()) fail('UNSAFE_FILE', '项目日志须为普通文件。');
     const binding = site?.overrides?.[id];
-    if (entry || binding?.submoduleOf) projects.push({id, ...(entry && {changelog:'.agents/home/website/changelogs/' + id + '.json'}),
+    if (entry || binding?.submoduleOf) projects.push({id, ...(entry && {changelog:'.agents/skills-hub/home/website/changelogs/' + id + '.json'}),
       ...(binding?.submoduleOf && {parent:binding.submoduleOf, submodulePath:binding.submodulePath ?? id})});
   }
   return projects;

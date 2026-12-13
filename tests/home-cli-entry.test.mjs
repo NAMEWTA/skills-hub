@@ -71,9 +71,9 @@ test('standalone Home CLIs run help and read-only commands through real installe
     const invalid = run([script, '--unknown']);
     assert.equal(invalid.status, entry.errorStatus, JSON.stringify(invalid)); assert.equal(invalid.stdout, '');
     assert.equal(typeof JSON.parse(invalid.stderr).message, 'string');
-    assert.equal(fs.existsSync(path.join(home, '.agents/home')), false);
+    assert.equal(fs.existsSync(path.join(home, '.agents/skills-hub/home')), false);
   });
-  const navigation = path.join(home, '.agents/home/AGENTS.md');
+  const navigation = path.join(home, '.agents/skills-hub/home/AGENTS.md');
   fs.mkdirSync(path.dirname(navigation), { recursive: true });
   fs.writeFileSync(navigation, fs.readFileSync(new URL('../scripts/persistence/home.md', import.meta.url)));
   const repaired = run([path.join(aliases, 'home-doctor/scripts/doctor.mjs'), '--home', home]);
@@ -102,5 +102,5 @@ test('importing standalone Home modules does not run their CLIs with existing, a
     const result = run(argv); assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, 'imported\n'); assert.equal(result.stderr, '');
   }
-  assert.equal(fs.existsSync(path.join(home, '.agents/home')), false);
+  assert.equal(fs.existsSync(path.join(home, '.agents/skills-hub/home')), false);
 });

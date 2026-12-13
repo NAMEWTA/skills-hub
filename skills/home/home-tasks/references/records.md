@@ -3,7 +3,7 @@
 ## 资料位置与权限
 
 ```text
-.agents/home/coordination/
+.agents/skills-hub/home/coordination/
   all.status.tsv
   YYYY-MM-DD-topic/
     topic.md

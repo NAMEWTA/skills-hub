@@ -15,7 +15,7 @@ const writeJson = (file, value) => write(file, JSON.stringify(value));
 
 test('one preferred name works across offline logs, routing and publication while IDs keep their meaning', t => {
   const home = temporary(t, 'home-project-names-');
-  const domain = path.join(home, '.agents/home');
+  const domain = path.join(home, '.agents/skills-hub/home');
   const website = path.join(domain, 'website');
   const source = write(path.join(website,'changelogs/project-a.json'), original);
   const registry = writeJson(path.join(domain, 'repos.json'), {formatVersion:2, repos:[
@@ -37,7 +37,7 @@ test('one preferred name works across offline logs, routing and publication whil
   function lookup(name, ...args) {
     return JSON.parse(command(process.execPath, [route,'--home',home,'--repo',name,...args]).stdout);
   }
-  assert.deepEqual(lookup('结算平台'), {status:'changelog_only',repoId:'project-a',changelog:'.agents/home/website/changelogs/project-a.json',displayName:'结算平台'});
+  assert.deepEqual(lookup('结算平台'), {status:'changelog_only',repoId:'project-a',changelog:'.agents/skills-hub/home/website/changelogs/project-a.json',displayName:'结算平台'});
   assert.equal(lookup('结算平台','--branch-only').code, 'CHECKOUT_NOT_REGISTERED');
   const show = name => command(process.execPath, [changelog,'show','--home',home,'--repo',name]);
   assert.equal(show('结算平台').stdout, original);
@@ -75,7 +75,7 @@ test('a named submodule resolves through its registered parent and verified Git 
   }
   git(parent,'-c','protocol.file.allow=always','submodule','add','-q','--name','component',child,'modules/backend');
   git(parent,'commit','-qm','add component');
-  const domain = path.join(home,'.agents/home');
+  const domain = path.join(home,'.agents/skills-hub/home');
   const config = path.join(domain,'website/site.config.json');
   writeJson(path.join(domain,'repos.json'), {formatVersion:2,repos:[
     {id:'parent',purpose:'父项目',intent:'work',localPath:'./parent',remotes:[],primaryRemote:null},

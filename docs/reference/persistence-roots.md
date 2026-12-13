@@ -8,40 +8,43 @@
 
 | 目录 | 职责 |
 | --- | --- |
+| `.agents/skills-hub/AGENTS.md` | 统一导航，按任务进入现有领域 |
+| `.agents/skills-hub/version.json` | 上次成功安装的包版本，部分更新不推断未选技能版本 |
 | `.agents/skills/<技能名>/` | 安装的完整技能，不存业务记录 |
 | `.claude/skills/<技能名>` | 同仓本体的目录符号链接，不保存独立知识或配置 |
-| `.agents/home/` | Home 的项目登记、用户配置、关系、管理知识、历史、Git 变更日志和协调摘要。细分 owner 见 [Home 说明](../home/overview.md) |
-| `.agents/dev/changes/<日期-主题>/` | 当前需求、规格、架构与方案讨论、计划、进度、确认原型和正式验收 |
-| `.agents/dev/changes/<日期-主题>/source/` | 远端 Issue 等来源的完整正文、可取得的讨论、来源元数据与必要方案附件 |
-| `.agents/dev/notes/` | 术语、架构取舍、背景、错误经验与学习导读 |
-| `.agents/dev/deploy/` | 既有项目部署档案和项目专用发布记录，按实际路径引用 |
-| `.agents/dev/archive/changes/implemented/` | 已完成交付的历史 change |
-| `.agents/dev/archive/changes/rejected/` | 有明确依据决定不实施的历史 change |
-| `.agents/dev/archive/notes/` | 退役知识，按原分类保留 |
-| `.agents/dev/project/` | 项目专用非秘密配置 |
-| `.agents/dev/context/environment.md` | 当前及用户指定主机的开发环境、资源快照、峰值预算和预留 |
-| `.agents/dev/context/team/<team_name>.md` | 按需保存的团队配置，由用户在任务中显式引用 |
-| `.agents/dev/worktree/<任务名>/` | 主检出下按需创建的 Git 工作树，根 `.gitignore` 排除 |
-| `.agents/system/<host>/` | 主机配置、操作知识及 `changes/<change-id>/` 下的系统 Change |
-| `.agents/system/herdr/`、`.agents/system/herdr-core/` | Herdr 的主题、派发单和回执，不重复写业务验收 |
-| `temp/dev/`、`temp/system/` | 两域运行原件，位于目标项目根，由 `/temp/` 忽略 |
-| `.agents/ops/registry/` | `INDEX.md` 提供索引，各主机档案记录身份、连接、单机运行事实及证据 |
-| `.agents/ops/projects/` | 项目运维知识、`<项目>/<环境>/runbook.md` 和既有权威资料引用 |
-| `.agents/ops/runs/` | 运维和部署的原始事实、步骤、摘要与可重建 `INDEX.md` |
+| `.agents/skills-hub/home/` | Home 的项目登记、用户配置、关系、管理知识、历史、Git 变更日志和协调摘要。细分 owner 见 [Home 说明](../home/overview.md) |
+| `.agents/skills-hub/dev/changes/<日期-主题>/` | 当前需求、规格、架构与方案讨论、计划、进度、确认原型和正式验收 |
+| `.agents/skills-hub/dev/changes/<日期-主题>/source/` | 远端 Issue 等来源的完整正文、可取得的讨论、来源元数据与必要方案附件 |
+| `.agents/skills-hub/dev/notes/` | 术语、架构取舍、背景、错误经验与学习导读 |
+| `.agents/skills-hub/dev/notes/subsystems/` | 项目现行子系统契约。分类的 `AGENTS.md` 按功能和别名引导到主题与直接调用方 |
+| `.agents/skills-hub/dev/deploy/` | 既有项目部署档案和项目专用发布记录，按实际路径引用 |
+| `.agents/skills-hub/dev/archive/changes/implemented/` | 已完成交付的历史 change |
+| `.agents/skills-hub/dev/archive/changes/rejected/` | 有明确依据决定不实施的历史 change |
+| `.agents/skills-hub/dev/archive/notes/` | 退役知识，按原分类保留 |
+| `.agents/skills-hub/dev/project/` | 项目专用非秘密配置 |
+| `.agents/skills-hub/dev/context/environment.md` | 当前及用户指定主机的开发环境、资源快照、峰值预算和预留 |
+| `.agents/skills-hub/dev/context/team/<team_name>.md` | 按需保存的团队配置，由用户在任务中显式引用 |
+| `.agents/skills-hub/dev/worktree/<任务名>/` | 主检出下按需创建的 Git 工作树，根 `.gitignore` 排除 |
+| `.agents/skills-hub/system/<host>/` | 主机配置、操作知识及 `changes/<change-id>/` 下的系统 Change |
+| `.agents/skills-hub/system/herdr/`、`.agents/skills-hub/system/herdr-core/` | Herdr 的主题、派发单和回执，不重复写业务验收 |
+| `temp/skills-hub/<领域>/` | 四域运行原件，位于目标项目根，由 `/temp/` 忽略 |
+| `.agents/skills-hub/ops/registry/` | `INDEX.md` 提供索引，各主机档案记录身份、连接、单机运行事实及证据 |
+| `.agents/skills-hub/ops/projects/` | 项目运维知识、`<项目>/<环境>/runbook.md` 和既有权威资料引用 |
+| `.agents/skills-hub/ops/runs/` | 运维和部署的原始事实、步骤、摘要与可重建 `INDEX.md` |
 
-其他领域按 `.agents/<domain>/` 扩展。`upstream-skills` 只表示安装分组，不建立对应业务目录，也不强制独立上游技能改用 dev 的记录方式。
+其他领域按 `.agents/skills-hub/<domain>/` 扩展。`upstream-skills` 只表示安装分组，不建立对应业务目录，也不强制独立上游技能改用 dev 的记录方式。
 
 Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作](../usage/herdr-coordination.md)
 
 跨领域引用已有事实，避免复制第二份现行知识。开发资料不放进系统或运维记录，系统主机记录不嵌入 dev。
 
-环境记录保存真实检查所得的事实；采样原件仍留 `temp/dev/`，已有协调器维护预留时只记录引用。开发任务有适用记录就复用，缺失或过期时按当前执行环境核对，不以创建文件为前置。团队配置仅按用户明确请求创建，未指定名称时按主题生成，不预建默认团队或改写根项目指令。其他开发技能沿用本次任务上下文。
+环境记录保存真实检查所得的事实；采样原件仍留 `temp/skills-hub/dev/`，已有协调器维护预留时只记录引用。开发任务有适用记录就复用，缺失或过期时按当前执行环境核对，不以创建文件为前置。团队配置仅按用户明确请求创建，未指定名称时按主题生成，不预建默认团队或改写根项目指令。其他开发技能沿用本次任务上下文。
 
 ## Change 的来源与正式资料
 
 实际获取并处理远端 Issue 或其他需求报告时，先按当前任务与稳定来源身份关联已有 Change；没有合适归属时建立最小 Change。来源身份包含平台实例、项目或仓库及原生 ID，不限 GitHub。多个来源可以属于同一 Change，重复获取复用已有归属。
 
-`source/` 保存完整正文、可取得的全部讨论、来源更新时间、实际获取时点和必要方案附件。未取得的分页、附件和受权限限制的内容明确标注；源文与我们的分析分开。同源更新先保留旧版本，不能覆盖未保存内容。完整导入、更新和旧 `temp/dev/` 来源迁移方法归 [dev-issue-setup](../../skills/dev/dev-issue-setup/SKILL.md)。
+`source/` 保存完整正文、可取得的全部讨论、来源更新时间、实际获取时点和必要方案附件。未取得的分页、附件和受权限限制的内容明确标注；源文与我们的分析分开。同源更新先保留旧版本，不能覆盖未保存内容。完整导入、更新和旧 `temp/skills-hub/dev/` 来源迁移方法归 [dev-issue-setup](../../skills/dev/dev-issue-setup/SKILL.md)。
 
 规格、架构取舍、方案讨论、实施计划、确认原型和正式测试结论记录 Change 的始末，随 Change 纳入版本管理。独立决策访谈用 `decisions.md`，探路写 `map.md` 和 `questions/`；`brief.md` 承载需求背景与来源，`spec.md` 承载正式行为契约。正式规划依据规格保存 `plan.md` 和 `tasks/`。归档资料及旧 Change 的只读引用按真实位置查阅。源附件保存在 `source/`，原型资源跟随 `prototype/`。
 
@@ -51,27 +54,27 @@ Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作
 
 ## 运行原件与验收
 
-执行日志、调试截图录像、原始测量、临时响应、状态库和未经整理的工具输出不进 Git。开发 task 用目标项目根 `temp/dev/<change-id>/tasks/<task-stem>/<run-id>/`，其中 `task-stem` 是票据去掉 `.md` 的名称；组合验证用 `temp/dev/<change-id>/integration/<run-id>/`。主机诊断用 `temp/system/hosts/<host>/<change-id-or-topic>/<run-id>/`，Herdr 自身取证按其协调协议。重跑和并发用新目录，只有确需保留才创建。来源和正式结论按上节跟踪；源码、可复用测试、模型、确认原型、发布制品和恢复备份沿用各自位置。
+执行日志、调试截图录像、原始测量、临时响应、状态库和未经整理的工具输出不进 Git。开发 task 用目标项目根 `temp/skills-hub/dev/<change-id>/tasks/<task-stem>/<run-id>/`，其中 `task-stem` 是票据去掉 `.md` 的名称；组合验证用 `temp/skills-hub/dev/<change-id>/integration/<run-id>/`。主机诊断用 `temp/skills-hub/system/hosts/<host>/<change-id-or-topic>/<run-id>/`，Herdr 自身取证按其协调协议。重跑和并发用新目录，只有确需保留才创建。来源和正式结论按上节跟踪；源码、可复用测试、模型、确认原型、发布制品和恢复备份沿用各自位置。
 
 执行 task 首次有实际结果时，在 `evidences/` 写与票据完全同名的普通 `.md`。该目录只存这些报告，复验更新原文件。验收时核对所验票据的报告和实际结果。整体验收通过且达到指定交付点后才写 Change 根的 `evidence.md`。纯查询不为附件建任务。
 
-Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前核对目标确实被忽略且未跟踪；来源和正式资料则核对目标未被忽略并纳入版本管理。安装器不搬迁既有业务记录。本次发现误放的来源或正式资料时，先核对归属、迁入并修复引用，验证可读和 Git 跟踪后再按授权处理旧副本。详细报告和只读目录检查见 [dev-verify 取证方法](../../skills/dev/dev-verify/references/evidence-storage.md)。
+Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前核对目标确实被忽略且未跟踪；来源和正式资料则核对目标未被忽略并纳入版本管理。安装器只移动旧领域目录，不按内容重新分类。本次发现误放的来源或正式资料时，先核对归属、迁入并修复引用，验证可读和 Git 跟踪后再按授权处理旧副本。详细报告和只读目录检查见 [dev-verify 取证方法](../../skills/dev/dev-verify/references/evidence-storage.md)。
 
 ## 安装时初始化
 
-[初始化模块](../../scripts/init-persistence.mjs)按最终选择管理固定导航：
+[初始化模块](../../scripts/init-persistence.mjs)维护统一入口和项目版本。选择任一业务域或迁移旧域都会保护 `/temp/`。各域另按选择管理固定导航。
 
 | 选择包含 | 创建或更新的导航 |
 | --- | --- |
-| 任意 dev 技能 | dev 领域的九份 `AGENTS.md`；根 `.gitignore` 的 `/.agents/dev/worktree/` 和 `/temp/` |
-| 任意 system 技能 | `.agents/system/AGENTS.md`；根 `.gitignore` 的 `/temp/` |
-| 任意 ops 技能 | `.agents/ops/AGENTS.md` |
-| 任意 home 技能 | `.agents/home/AGENTS.md`；根 `.gitignore` 的 `/.agents/home/local.json` |
+| 任意 dev 技能 | dev 领域的九份 `AGENTS.md`；根 `.gitignore` 的 `/.agents/skills-hub/dev/worktree/` 和 `/temp/` |
+| 任意 system 技能 | `.agents/skills-hub/system/AGENTS.md`；根 `.gitignore` 的 `/temp/` |
+| 任意 ops 技能 | `.agents/skills-hub/ops/AGENTS.md` |
+| 任意 home 技能 | `.agents/skills-hub/home/AGENTS.md`；根 `.gitignore` 的 `/.agents/skills-hub/home/local.json` |
 | 仅独立上游技能 | 无领域导航 |
 
-安装器导航模板归 `scripts/persistence/`。dev、system、ops 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 和已有业务记录保持原位置。
+安装器导航模板归 `scripts/persistence/`。dev、system、ops 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 由项目维护。已有业务记录随旧目录整体移动，不改正文。
 
-初始化集合严格等于本次最终选择的业务 domain；正文引用、建议调用和历史目录都不会扩大集合。交互确认显示最终范围，未选领域的内容与 mtime 保持。list、help、version、取消、非法选择和 dry-run 不初始化。其余子目录在真实内容出现时建立；选择 ops 不先造 registry、projects 或 runs，选择 system 不先造主机，选择 home 不先造 registry、profile、SOUL、默认团队、知识、历史或任务目录。失败回滚及路径检查见[安装契约](../usage/installation.md#更新与冲突)。
+初始化集合严格等于本次最终选择的业务 domain；正文引用、建议调用和历史目录都不会扩大集合。交互确认显示最终范围，未选领域的内容与 mtime 保持。已有四域从 `.agents/<领域>/`、`temp/<领域>/` 分别移入两处 `skills-hub/`，遇冲突不合并。见[版本与迁移](../usage/installation.md#项目版本与目录迁移)。list、help、version、取消、非法选择和 dry-run 不初始化。其余子目录在真实内容出现时建立；选择 ops 不先造 registry、projects 或 runs，选择 system 不先造主机，选择 home 不先造 registry、profile、SOUL、默认团队、知识、历史或任务目录。失败回滚及路径检查见[安装契约](../usage/installation.md#更新与冲突)。
 
 目录说明提供职责与导航，不保证宿主递归加载。使用相关技能时显式读取所需导航，已有 docs、ADR 和部署手册继续引用真实位置。普通 Markdown 只保存凭据用途和安全引用。项目明确指定的本地凭据文件（例如项目选用的 `env.md`）可由原部署流程保存实际值，不随技能、操作记录或发布制品分发。
 
@@ -93,13 +96,13 @@ registry、projects、runs、incidents、lessons 和可重建 index 按真实内
 
 Home 安装只建立导航和本机路径忽略规则。setup 按需写 `repos.json`、`local.json` 与 `context/`，显式初始化时在 `context/dispatch/` 和 `context/team/` 确定派遣方式与 Home team，在 `context/preferences.md` 保存两个独立的默认链接。项目登记地图默认只读生成，显式导出时才写派生 `repos.md`。map 写 `relations.md`，knowledge 写 `notes/` 等现行知识，history 写 `history/` 等历史。`home-tasks` 在 `coordination/<主题>/` 保存 Home 直接任务、回执和验收状态，用主题 `status.tsv` 和全局 `all.status.tsv` 展示状态。
 
-完整 Home 初始化由 setup 合并或复用根短指针，使其指向 `.agents/home/AGENTS.md`。knowledge 按授权维护 Home 主入口的渐进式披露和资料指针。可选 `.agents/home/SOUL.md` 保存尚无现成 owner 的长期合作原则，profile/preferences 继续由 setup 维护。AGENTS/SOUL 采用读基线、最小编辑、写前复核和回读，独立于知识 CLI 的主题写锁。
+完整 Home 初始化由 setup 合并或复用根短指针，使其指向 `.agents/skills-hub/home/AGENTS.md`。knowledge 按授权维护 Home 主入口的渐进式披露和资料指针。可选 `.agents/skills-hub/home/SOUL.md` 保存尚无现成 owner 的长期合作原则，profile/preferences 继续由 setup 维护。AGENTS/SOUL 采用读基线、最小编辑、写前复核和回读，独立于知识 CLI 的主题写锁。
 
-显式建立 Home Git 时，各领域正式资料和 `.agents/skills/` 本体可随 Home 提交。运行原件放执行仓库根的 `temp/`，Home 可用 `temp/home/`。正式正文保存使用结论、明白理由和接续工作需要的事实，换机时可脱离旧机原件阅读。项目 checkout 与本机配置继续按各自边界维护。换机恢复使用同仓 `home-setup` 入口。 [Home Git 方法](../home/overview.md#从已提交的-home-换机)
+显式建立 Home Git 时，各领域正式资料和 `.agents/skills/` 本体可随 Home 提交。运行原件放执行仓库根的 `temp/`，Home 可用 `temp/skills-hub/home/`。正式正文保存使用结论、明白理由和接续工作需要的事实，换机时可脱离旧机原件阅读。项目 checkout 与本机配置继续按各自边界维护。换机恢复使用同仓 `home-setup` 入口。 [Home Git 方法](../home/overview.md#从已提交的-home-换机)
 
-`home-project-changelog` 在 `.agents/home/website/changelogs/<repo-id>.json` 保存每仓的成功区间、任务、Git 依据、提交月份和游标。数据可以脱离网页独立使用并随 Home 提交。候选与取证原件用 `temp/home/` 或系统临时目录，分仓锁和同目录临时文件按 Home Git 规则排除。升级已有 Home 时用日志技能的迁移命令一次性读取旧 Markdown 和 `state.json`。[分仓 JSON](../../skills/home/home-project-changelog/references/schema.md)
+`home-project-changelog` 在 `.agents/skills-hub/home/website/changelogs/<repo-id>.json` 保存每仓的成功区间、任务、Git 依据、提交月份和游标。数据可以脱离网页独立使用并随 Home 提交。候选与取证原件用 `temp/skills-hub/home/` 或系统临时目录，分仓锁和同目录临时文件按 Home Git 规则排除。升级已有 Home 时用日志技能的迁移命令一次性读取旧 Markdown 和 `state.json`。[分仓 JSON](../../skills/home/home-project-changelog/references/schema.md)
 
-`home-website` 在用户选用后生成 `.agents/home/website/`。包锁、展示配置、`contributors.json` 身份映射、`assets/projects/` 和 `assets/contributors/` 中的选定图片、模板与脚本可随私有 Home 版本管理。身份表可含作者邮箱，需核对仓库可见范围。日志技能从成功节点重建 `contributions/<repo-id>.json`。该目录和网站的 `node_modules/`、`.cache/`、`dist/` 与刷新锁是本机状态，静态主机只取得通过构建检查的 `dist/`。
+`home-website` 在用户选用后生成 `.agents/skills-hub/home/website/`。包锁、展示配置、`contributors.json` 身份映射、`assets/projects/` 和 `assets/contributors/` 中的选定图片、模板与脚本可随私有 Home 版本管理。身份表可含作者邮箱，需核对仓库可见范围。日志技能从成功节点重建 `contributions/<repo-id>.json`。该目录和网站的 `node_modules/`、`.cache/`、`dist/` 与刷新锁是本机状态，静态主机只取得通过构建检查的 `dist/`。
 
 项目内部知识由当地 Agent 读取维护。派遣技能的任务、回执、日志与当前执行状态留在相应协调仓库；它们不因上层是 Home 而改写原有目录或方法。跨 owner 的忘记请求明确范围、分别处理源资料和派生入口，不宣称 Git 历史、备份或宿主私有存储已一并删除。完整规则见 [Home 方法归属](../home/method-ownership.md)。
 
@@ -108,7 +111,7 @@ Home 安装只建立导航和本机路径忽略规则。setup 按需写 `repos.j
 这是使用者项目资料的显式迁移，安装器升级不会代为执行：
 
 1. 清点旧目录和目标目录，核对所属项目，保存文件、链接、权限及备份位置，避免输出凭据。
-2. 将 `system/<host>/` 对应到 `.agents/system/<host>/`；将 changes、notes、deploy、archive、project、context 对应到 `.agents/dev/` 的同名子目录。
+2. 将 `system/<host>/` 对应到 `.agents/skills-hub/system/<host>/`；将 changes、notes、deploy、archive、project、context 对应到 `.agents/skills-hub/dev/` 的同名子目录。
 3. 目标不存在时复制并核对字节；相同内容保留一份；不同内容逐项按语义和证据合并，不能用整目录覆盖丢弃历史决定。
 4. 修复根规则、主题索引、规格、手册和文档链接。按当前代码及环境核对现行事实，有历史价值的旧记录注明历史范围。
 5. 验证读取、引用和资料完整性，保留备份。按用户明确要求和验证结果决定是否清理旧路径。

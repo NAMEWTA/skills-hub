@@ -11,7 +11,7 @@ const script = fileURLToPath(new URL('../skills/home/home-setup/scripts/registry
 function fixture(t) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'home-registry-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-  return { home, file: relative => path.join(home, '.agents/home', relative) };
+  return { home, file: relative => path.join(home, '.agents/skills-hub/home', relative) };
 }
 const registry = (purpose = '项目甲的用途') => ({ formatVersion: 2, repos: [{ id: 'project-a', purpose, aliases: ['项目 甲'], groups: ['产品'], remotes: [{ name: 'origin', urls: ['https://git.example.invalid/team/project-a.git'], pushUrls: [] }, { name: 'mirror', urls: ['ssh://git@mirror.example.invalid/team/project-a.git'], pushUrls: [] }], primaryRemote: 'origin', localPath: '../项目 甲', intent: 'work' }] });
 const expectations = current => ({ expectedRevision: current.registryRevision, expectedMapRevision: current.mapRevision });
@@ -35,6 +35,8 @@ test('read-only inspect does not initialize business data; save writes only the 
   const current = inspectRegistry(home); assert.equal(current.mapStatus, 'absent');
   assert.deepEqual(current.registry, registry());
   const map = renderMap(current.registry, { homeRoot: home }); assert.match(map, /项目甲的用途/); assert.match(map, /%E9%A1%B9%E7%9B%AE%20%E7%94%B2/); assert.match(map, /origin（主）/); assert.match(map, /mirror/);
+  const projectLink = map.match(/\]\(([^)]+)\)/u)[1];
+  assert.equal(path.resolve(file(''), decodeURIComponent(projectLink)), path.resolve(home, current.registry.repos[0].localPath));
   assert.equal(saveRegistry(home, registry(), expectations(current)).status, 'unchanged');
   assert.deepEqual(fs.readdirSync(file('')).sort(), ['repos.json']);
 });

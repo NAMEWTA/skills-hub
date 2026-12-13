@@ -26,7 +26,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 
 交互安装启动时先显示当前版本号。通过 npm 运行时，安装器最多等待 3 秒查询 npm 的最新稳定版本。查到后会显示最新版本号，只有它比当前版本更新时才询问 **是否现在更新？**。离线、查询失败或 3 秒内未查到时，会显示「未检测到最新版本号」并进入技能选择。
 
-选择 **是，立即更新** 会安装并启动新版本。全局安装会更新全局包，`npx` 或项目本地安装会通过 npm 缓存启动新版本。选择 **否，直接进入** 会使用当前版本进入技能选择，下次启动仍会检查。源码和 `--dry-run` 的交互启动只显示当前版本号，不查询 npm。带明确技能选择的安装命令和 `list` 等非交互命令不检查更新。
+选择 **是，立即更新** 会安装并启动新版本。全局安装会更新全局包，`npx` 或项目本地安装会通过 npm 缓存启动新版本。选择 **否，直接进入** 会使用当前版本进入技能选择，下次启动仍会检查。源码和 `--dry-run` 的交互启动只跳过 npm 版本查询，仍在预览中显示项目版本。带明确技能选择的安装命令和 `list` 等非交互命令不检查更新。
 
 树的根节点控制全部技能，领域和 `upstream-skills` 节点控制整组。可以整组与跨组单项混选，也可以全选后取消个别技能。`■` 表示全选，`◩` 表示部分选中，`□` 表示未选；部分选中的分组再次勾选会补齐全选，全选分组再次勾选会清空该组。
 
@@ -82,13 +82,19 @@ node /path/to/skills-hub/install.mjs install --domain dev
 
 安装器为每个本次选中的技能规划 Claude 入口 `.claude/skills/<name>`。新链接使用相对路径 `../../.agents/skills/<name>`，指向同仓的完整技能目录，移动整个项目后仍然有效。两个入口共享同一份本体。`.claude/skills/` 本身是普通目录。未选中的技能和用户自有入口保持原样。Home 与各项目分别安装、分别更新。
 
-业务目录只由本次最终选中技能的 domain 决定。选择任意 dev 技能会生成或更新开发根及 changes、notes、deploy、archive、project、context、两类 change 归档目录的托管 `AGENTS.md`。ops 和 Home 技能分别触发本领域根导航。Home 入口只在缺失时创建，已有文件原样保留。目录职责与自定义规则位置见[持久化规范](../reference/persistence-roots.md)。
+## 项目版本与目录迁移
 
-只选 Home 不创建 dev、ops 或 system。仅装上游独立技能不创建四个业务域；混选建立对应集合，`--all` 才明确选择所有业务域。技能文档提到其他 domain 不构成安装依赖。旧目录保留在原处，未选领域的导航与业务内容不补齐、不更新、不删除。全局 npm 安装或升级只更新工具，项目领域仍需实际安装选择。
+安装预览会对照项目状态和本次包版本。只有本项目中有可识别的已安装技能，才把 `.agents/skills-hub/version.json` 中的 `{"version":"0.1.59"}` 视为安装记录。没有技能显示未安装，旧项目缺记录显示版本未知。无法确认归属的损坏文件保留并报出位置。版本字段格式无效时显示未知。版本只表示上次成功安装所用的包，部分更新不会让所有技能变成同一版本。`--version` 仍指安装器自身。
 
-选择任意 dev 或 system 技能时，在项目根 `.gitignore` 补齐 `/temp/`。dev 另补 `/.agents/dev/worktree/`，system 同时补系统根导航。home 补 `/.agents/home/local.json`；仅装 home 不加 `/temp/`。混装只加一条 `/temp/`；仅 ops 或独立上游包不加忽略项。缺少 `.gitignore` 时创建，已有等效条目不重复写；新增 `/temp/` 和 Home 本机映射默认规则放在既有项目规则之前，保留 `!/temp/`、`!/.agents/home/local.json` 等明确例外。实际忽略结果以 Git 判定为准。任务按需建立工作树和附件目录。交互和显式命令使用同一规则；`--dry-run` 只预览。list、help、取消和 dry-run 均不写入，也不创建链接探测或安装锁。
+首次升级时，先查看 `install --domain dev --dry-run`。对 dev、home、ops、system，安装器将现有 `.agents/<领域>/` 和 `temp/<领域>/` 整目录移到 `.agents/skills-hub/<领域>/` 和 `temp/skills-hub/<领域>/`。无论本次选了哪些技能，旧目录都一起处理。已迁移的域直接复用。发现同域新旧并存、目录被文件或链接占用、已登记工作树等冲突时保留原件，按提示处理后再运行。中断后先核实路径与安装锁。
 
-忽略规则不取消跟踪。安装器不扫描、迁移或兼容旧证据，也不写入业务 Change；旧资料由使用者处理。实际取证和报告路径见[运行原件与验收](../reference/persistence-roots.md#运行原件与验收)。
+安装器维护 `.agents/skills-hub/AGENTS.md` 作为四域导航，在成功核对后才更新项目版本。其余初始化由本轮选择决定。选择任意 dev 技能会生成或更新开发根及 changes、notes、deploy、archive、project、context、两类 change 归档目录的托管 `AGENTS.md`。ops 和 Home 技能分别触发本领域根导航。Home 入口只在缺失时创建，已有文件原样保留。目录职责与自定义规则位置见[持久化规范](../reference/persistence-roots.md)。
+
+只选 Home 不创建 dev、ops 或 system。仅装上游独立技能不创建四个业务域；混选建立对应集合，`--all` 才明确选择所有业务域。技能文档提到其他 domain 不构成安装依赖。未选域随目录移动，原有导航和资料按原字节保留。用相同版本更新仍引用旧根的已装技能，并按移动清单核对项目自有指针、生成物与跨目录引用。全局 npm 安装或升级只更新工具，项目领域仍需实际安装选择。
+
+选择任一业务域或迁移已有领域时，在项目根 `.gitignore` 补齐 `/temp/`。dev 另补 `/.agents/skills-hub/dev/worktree/`，system 同时补系统根导航。home 补 `/.agents/skills-hub/home/local.json`。旧安装默认规则和 Home 托管规则随之更新。混装只加一条 `/temp/`，空项目仅选独立上游不加忽略项。缺少 `.gitignore` 时创建，已有等效条目不重复写；新增 `/temp/` 和 Home 本机映射默认规则放在既有项目规则之前，保留 `!/temp/`、`!/.agents/skills-hub/home/local.json` 等明确例外。实际忽略结果以 Git 判定为准。任务按需建立工作树和附件目录。交互和显式命令使用同一规则；`--dry-run` 只预览。list、help、取消和 dry-run 均不写入，也不创建链接探测或安装锁。
+
+忽略规则不取消跟踪。安装器只移动领域目录，不重写业务记录、根指令、原始来源和历史正文。实际取证和报告路径见[运行原件与验收](../reference/persistence-roots.md#运行原件与验收)。
 
 根 `licenses/` 和 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)随源码及 npm 包分发，独立技能内的原生法律文件随包保留。安装器不创建、维护或删除项目的 `.agents/skills-hub-licenses/`。
 
@@ -110,9 +116,9 @@ CLI 的 `--skill` 使用完整 `zh-` 安装名；交互搜索可输入原名。�
 
 备份位于 `.agents/.skills-hub-backups/<UTC时间-随机后缀>/<技能名>/`，处于技能扫描目录之外。安装前的自行修改保存在备份中，不会自动合并回新版。需要长期项目特化时，在项目自己的技能源码或规则文件维护，再按宿主机制使用。
 
-安装器先检查技能本体、逐技能 Claude 入口、领域导航及适用的 `.gitignore` 路径，再取得 `.agents/.skills-wta-install.lock/` 与 `.agents/.skills-hub-install.lock/` 两把锁。旧锁名用于与早期安装器互斥。取得锁后重新检查计划，把需要更新的本体复制到同一文件系统的临时目录，切换技能，写入导航和忽略规则，再尝试补齐链接。安装器核对本体、初始化文件和已创建或保留的链接，并报告缺失且跳过的链接。
+安装器先检查技能本体、逐技能 Claude 入口、领域导航及适用的 `.gitignore` 路径，再取得 `.agents/.skills-wta-install.lock/` 与 `.agents/.skills-hub-install.lock/` 两把锁。旧锁名用于与早期安装器互斥。取得锁后重新检查计划，把需要更新的本体复制到同一文件系统的临时目录，切换技能，在写入导航前完成旧目录移动，写入导航和忽略规则，再尝试补齐链接。安装器核对本体、初始化文件和已创建或保留的链接，并报告缺失且跳过的链接。
 
-除 Windows 创建 Claude 目录符号链接返回 `EPERM` 外，复制、切换、初始化或创建链接出错时，安装器尝试恢复本次替换前的技能、导航和 `.gitignore` 原字节，撤销本轮创建的链接，并清理本轮创建且仍为空的目录。已有正确链接和业务资料保持原样。回滚会拒绝被替换成链接的父目录。恢复失败会报告需要人工处理的路径与可用备份。断电、强制结束及外部程序并发修改超出事务保证范围。
+除 Windows 创建 Claude 目录符号链接返回 `EPERM` 外，复制、切换、初始化或创建链接出错时，安装器尝试恢复本次替换前的技能、导航和 `.gitignore` 原字节，撤销本轮创建的链接，恢复本轮移动的目录和原版本，并清理本轮创建且仍为空的目录。已有正确链接和业务资料保持原样。回滚会拒绝被替换成链接的父目录。恢复失败会报告需要人工处理的路径与可用备份。安装已核对成功后，若仅清理临时目录或锁失败，保留结果与版本，按告警核实残留路径。断电、强制结束及外部程序并发修改超出事务保证范围。
 
 异常终止留下锁时，先确认没有新旧安装进程，再移除遗留锁并检查备份。运行中的锁必须保留。即使技能全部 `unchanged`，补齐缺失链接、补齐或更新导航也会取得相同锁。输出分别列出本体的 `install`、`replace` 或 `unchanged`，以及链接的 `link`、`preserved` 或 `skipped`。重复安装会保留正确的入口。
 
@@ -138,13 +144,13 @@ npx @namewta/skills-hub@latest install --domain home --dry-run
 npx @namewta/skills-hub@latest install --domain home
 ```
 
-安装只处理选中技能本体、同仓 Claude 入口、`.agents/home/AGENTS.md` 与本机映射默认忽略项。不创建 repos.json、用户背景与偏好、团队配置、知识、候选、历史、协调记录、clone 或 worktree，也不遍历子项目安装其他领域。
+安装只处理选中技能本体、同仓 Claude 入口、`.agents/skills-hub/home/AGENTS.md` 与本机映射默认忽略项。不创建 repos.json、用户背景与偏好、团队配置、知识、候选、历史、协调记录、clone 或 worktree，也不遍历子项目安装其他领域。
 
-安装后可以自然表达“把这个目录作为我的 Home，管理这些项目，沿用当前派遣方式”，也可用 `$home-setup 初始化 Home`。完整初始化会合并或复用根 `AGENTS.md` 的 Home 短指针，保留原有规则；普通安装、只查登记或局部配置不修改根。只发 `$home-setup` 会先检查状态并询问操作范围。Home 资料以 `./.agents/home/AGENTS.md` 为主要必读入口，业务资料按需建立。已保存完整技能本体的 Home 克隆可直接调用同仓恢复工具。 [Home 说明](../home/overview.md)
+安装后可以自然表达“把这个目录作为我的 Home，管理这些项目，沿用当前派遣方式”，也可用 `$home-setup 初始化 Home`。完整初始化会合并或复用根 `AGENTS.md` 的 Home 短指针，保留原有规则；普通安装、只查登记或局部配置不修改根。只发 `$home-setup` 会先检查状态并询问操作范围。Home 资料以 `./.agents/skills-hub/home/AGENTS.md` 为主要必读入口，业务资料按需建立。已保存完整技能本体的 Home 克隆可直接调用同仓恢复工具。 [Home 说明](../home/overview.md)
 
 ### Home 入口更新与迁移
 
-Home 安装器在缺少 `.agents/home/AGENTS.md` 时使用 `scripts/persistence/home.md` 创建初始入口。各技能的当前执行方法随已安装的 `SKILL.md` 和包内参考更新。入口记录用户约定和实际资料指针，由 `home-knowledge` 按授权维护。
+Home 安装器在缺少 `.agents/skills-hub/home/AGENTS.md` 时使用 `scripts/persistence/home.md` 创建初始入口。各技能的当前执行方法随已安装的 `SKILL.md` 和包内参考更新。入口记录用户约定和实际资料指针，由 `home-knowledge` 按授权维护。
 
 | 安装前状态 | 结果 |
 | --- | --- |
@@ -161,9 +167,9 @@ npx @namewta/skills-hub@latest install --domain ops --dry-run
 npx @namewta/skills-hub@latest install --domain ops
 ```
 
-任意 ops 选择只触发 `.agents/ops/AGENTS.md`，不生成服务器清单、项目、run 或其他业务事实，也不连接服务器。完整领域方法和独立工作根用法见[ops 说明](../operations/overview.md)。
+任意 ops 选择只触发 `.agents/skills-hub/ops/AGENTS.md`，不生成服务器清单、项目、run 或其他业务事实，也不连接服务器。完整领域方法和独立工作根用法见[ops 说明](../operations/overview.md)。
 
-安装器不自动安装兄弟依赖。需要完整领域协作时选择整组；只选择专门技能时，缺少的方法需要另行安装或由实际能力完成。
+除上述 Home 网站的既有依赖外，各领域不自动补装兄弟技能。需要完整领域协作时选择整组；只选择专门技能时，缺少的方法需要另行安装或由实际能力完成。
 
 环境部署已迁至 `ops-deploy`。按需使用源码安装器时，在实际工作根执行 `node /path/to/skills-hub/install.mjs install --skill ops-deploy ops-execute`。同时更新使用部署入口的已安装调用方。验证新入口后，按[卸载方法](#恢复与卸载)移出旧 `dev-deploy` 入口和本体。旧环境手册和发布记录沿原路径引用。
 
@@ -175,7 +181,7 @@ npx @namewta/skills-hub@latest install --domain ops
 
 ## 领域持久化根目录迁移
 
-安装器升级不自动移动或删除项目资料。旧 `.agents/wtadev/` 中的开发资料对应到 `.agents/dev/` 同职责子目录，`system/<host>/` 对应到 `.agents/system/<host>/`。先清点和备份，再逐文件核对冲突、合并内容并修复链接，详见[迁移顺序](../reference/persistence-roots.md#从早期-agentswtadev-迁移)。
+安装器升级不自动移动或删除项目资料。旧 `.agents/wtadev/` 中的开发资料对应到 `.agents/skills-hub/dev/` 同职责子目录，`system/<host>/` 对应到 `.agents/skills-hub/system/<host>/`。先清点和备份，再逐文件核对冲突、合并内容并修复链接，详见[迁移顺序](../reference/persistence-roots.md#从早期-agentswtadev-迁移)。
 
 ## 从需求整理迁出意图复述
 

@@ -19,7 +19,7 @@ export function openStorage(home) {
     const parts = relative.split('/');
     if (parts.some(part => !part || part === '.' || part === '..' || /[:\\\u0000-\u001f]/u.test(part))) fail('PATH', '需要 Home 协调目录内的相对路径');
     if (fs.lstatSync(requested).isSymbolicLink() || fs.realpathSync(requested) !== root) fail('PATH', 'Home 根已变更');
-    const segments = ['.agents', 'home', 'coordination', ...parts];
+    const segments = ['.agents', 'skills-hub', 'home', 'coordination', ...parts];
     let current = root;
     for (const [index, segment] of segments.entries()) {
       current = path.join(current, segment);

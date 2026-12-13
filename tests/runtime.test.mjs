@@ -324,7 +324,7 @@ test("TLC 包装器保留实际子进程参数、日志和非零退出码", (t) 
   const config = path.join(folder, "Example.cfg");
   const jar = path.join(folder, "local.jar");
   for (const file of [spec, config, jar]) fs.writeFileSync(file, "fixture");
-  const output = path.join(folder, "temp/dev/test change/tasks/01-check/run-01/tlc");
+  const output = path.join(folder, "temp/skills-hub/dev/test change/tasks/01-check/run-01/tlc");
   const log = path.join(folder, "args.jsonl");
   const script = absolute("skills/dev/dev-formal-verify/assets/run-tlc.mjs");
   const cwd = path.join(folder, "worker checkout");
@@ -353,7 +353,7 @@ test("TLC 包装器保留实际子进程参数、日志和非零退出码", (t) 
 test("SVG 渲染只写显式指定的独立输出，拒绝覆盖", (t) => {
   const folder = temporary(t);
   const source = path.join(folder, "models/chart.mmd");
-  const output = path.join(folder, "temp/dev/test change/integration/run-01/chart.svg");
+  const output = path.join(folder, "temp/skills-hub/dev/test change/integration/run-01/chart.svg");
   const fixture = path.join(folder, "local render.mjs");
   const render = "skills/dev/dev-statechart/scripts/render.mjs";
   const env = { ...process.env, STATECHART_PELE_MODULE: fixture };

@@ -9,7 +9,7 @@ description: 对明确范围的服务器和现有服务执行计划性运行维�
 
 ## 确定范围
 
-读取实际运维工作根 .agents/ops/AGENTS.md 与相关维护手册，沿用当前 run。需要补身份、同机服务或共享消费者时调用 ops-inventory；检查现状时调用 ops-inspect。
+读取实际运维工作根 .agents/skills-hub/ops/AGENTS.md 与相关维护手册，沿用当前 run。需要补身份、同机服务或共享消费者时调用 ops-inventory；检查现状时调用 ops-inspect。
 
 按[维护方法](references/maintenance-method.md)核对实际动作、已有授权、维护窗口、冗余、冲突和恢复条件。授权范围内持续完成，不把每步变成新审批；实质目标或影响扩大时先完成可做准备，再说明缺口。
 

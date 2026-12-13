@@ -245,7 +245,7 @@ async function checkDocumentLinks(page, origin) {
 }
 
 export async function runVisualRefinement() {
-  const outputDir = path.join(repositoryRoot, 'temp/dev/ui-micro-aesthetics/browser');
+  const outputDir = path.join(repositoryRoot, 'temp/skills-hub/dev/ui-micro-aesthetics/browser');
   fs.mkdirSync(outputDir, { recursive: true });
   const summary = {
     kind: 'browser-runtime-evidence', status: 'running', startedAt: new Date().toISOString(),

@@ -14,7 +14,7 @@ skills-hub 是技能源码、来源对照和安装工具的仓库。安装器把
 | `scripts/init-persistence.mjs`、`scripts/persistence/` | 所选领域的托管导航模板 | 按领域维护导航与忽略项，已有 Home 入口原样保留 |
 | `scripts/`、`tests/` | 维护检查、隔离测试、同步与发布 | 除安装所需初始化资源外不分发 |
 | `docs/` | 长期架构、用法、接口与开发规范 | 不安装 |
-| `.agents/dev/` | 本仓库开发过程、项目知识和发布记录 | 不安装 |
+| `.agents/skills-hub/dev/` | 本仓库开发过程、项目知识和发布记录 | 不安装 |
 | `licenses/`、`THIRD_PARTY_NOTICES.md` | 第三方声明与法律原文 | 随源码及 npm 分发；包内原生法律文件随对应技能保留 |
 
 原件、译文和运行包的差别见[资源组织](resources.md)。法律范围和具体来源以[统一第三方声明](../../THIRD_PARTY_NOTICES.md)为准。
@@ -61,7 +61,7 @@ flowchart TD
 
 ## 技能、项目资料与宿主能力
 
-技能保存可复用的方法。目标项目的 `.agents/home/`、`.agents/dev/`、`.agents/system/`、`.agents/ops/` 保存该项目的事实与过程；安装目录不承载这些记录。安装器维护领域导航、工作树和根 `/temp/` 忽略规则。任务按需建立运行目录，把持久验收写在 Change 的 Markdown 报告中。完整职责见[持久化目录](persistence-roots.md)。
+技能保存可复用的方法。目标项目的 `.agents/skills-hub/home/`、`.agents/skills-hub/dev/`、`.agents/skills-hub/system/`、`.agents/skills-hub/ops/` 保存该项目的事实与过程；安装目录不承载这些记录。安装器维护领域导航、工作树和根 `/temp/` 忽略规则。任务按需建立运行目录，把持久验收写在 Change 的 Markdown 报告中。完整职责见[持久化目录](persistence-roots.md)。
 
 宿主负责发现技能、提供模型、文件访问、子代理和外部工具。技能中的调用名称不等于每个宿主都存在同名 API；自动发现、并行或后台执行都需要实际能力支持。独立包保留原有工具前提，外部工具的最新响应也不因本地翻译而自动变成中文。
 

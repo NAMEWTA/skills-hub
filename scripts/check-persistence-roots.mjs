@@ -11,14 +11,16 @@ export function persistenceIssues(filename, content) {
   const lines = content.split(/\r?\n/);
   for (let index = 0; index < lines.length; index += 1) {
     const text = lines[index];
+    const oldRoot = /(?:\.agents|\btemp)(?:[\\/]+|['"],\s*['"])(?:dev|home|ops|system)(?![\w-])/.exec(text);
+    if (oldRoot) errors.push(filename + ':' + (index + 1) + ': 旧领域路径 ' + oldRoot[0] + '，请使用 .agents/skills-hub/<domain>/ 或 temp/skills-hub/<domain>/');
     if (text.includes('.agents/wtadev')) {
-      errors.push(filename + ':' + (index + 1) + ': 运行技能仍引用弃用的 .agents/wtadev/；改用 .agents/<domain>/');
+      errors.push(filename + ':' + (index + 1) + ': 运行技能仍引用弃用的 .agents/wtadev/；改用 .agents/skills-hub/<domain>/');
     }
-    if (text.includes('.agents/dev/system/')) {
-      errors.push(filename + ':' + (index + 1) + ': 系统领域资料不能嵌入 dev；应使用 .agents/system/<host>/');
+    if (text.includes('.agents/skills-hub/dev/system/')) {
+      errors.push(filename + ':' + (index + 1) + ': 系统领域资料不能嵌入 dev；应使用 .agents/skills-hub/system/<host>/');
     }
-    if (text.includes('.agents/system/ignore/')) {
-      errors.push(filename + ':' + (index + 1) + ': 系统运行取证应使用项目根 temp/system/');
+    if (text.includes('.agents/skills-hub/system/ignore/')) {
+      errors.push(filename + ':' + (index + 1) + ': 系统运行取证应使用项目根 temp/skills-hub/system/');
     }
   }
   return errors;
@@ -48,7 +50,7 @@ export function main(args = process.argv.slice(2)) {
   else if (args.length) { console.error('Usage: node scripts/check-persistence-roots.mjs [--root DIRECTORY]'); return 2; }
   const problems = check(root);
   if (problems.length) { for (const problem of problems) console.error(problem); return 1; }
-  console.log('Domain persistence paths passed: records use .agents/<domain>/ (home/dev/system/ops); dev/system raw evidence uses temp/dev/ or temp/system/.');
+  console.log('Domain persistence paths passed: records use .agents/skills-hub/<domain>/ (home/dev/system/ops); runtime artifacts use temp/skills-hub/<domain>/.');
   return 0;
 }
 

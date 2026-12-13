@@ -9,8 +9,8 @@ import { apply, evidence, freeze, reopen, revise, snapshot } from '../skills/hom
 import { openStore } from '../skills/home/home-project-changelog/scripts/storage.mjs';
 
 const cli = fileURLToPath(new URL('../skills/home/home-project-changelog/scripts/changelog.mjs', import.meta.url));
-const projectPath = (home, id) => path.join(home, '.agents/home/website/changelogs', id + '.json');
-const oldPath = home => path.join(home, '.agents/home/changelogs');
+const projectPath = (home, id) => path.join(home, '.agents/skills-hub/home/website/changelogs', id + '.json');
+const oldPath = home => path.join(home, '.agents/skills-hub/home/changelogs');
 
 function fixture(t) {
   const root = temporary(t, 'home-changelog-');

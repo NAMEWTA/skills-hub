@@ -50,7 +50,7 @@ npm 包检查先实际打包，再在临时消费者中解析依赖并运行包�
 
 ## 技能选择与实际使用
 
-UI 微案例专项由 Linux CI 执行，Playwright 与中文字体属于验证环境，不进入产品依赖。原件写 `temp/dev/ui-micro-aesthetics/browser/` 并作为 Actions artifact 上传。`summary.json` 记录源码摘要、实际浏览器与字体、断言和截图；自动检查不能给审美评分，截图需另行审阅。200% 使用案例的文字开关，forced-colors/reduced-motion 为媒体仿真，不代表完整读屏器、实体设备或跨浏览器认证。
+UI 微案例专项由 Linux CI 执行，Playwright 与中文字体属于验证环境，不进入产品依赖。原件写 `temp/skills-hub/dev/ui-micro-aesthetics/browser/` 并作为 Actions artifact 上传。`summary.json` 记录源码摘要、实际浏览器与字体、断言和截图；自动检查不能给审美评分，截图需另行审阅。200% 使用案例的文字开关，forced-colors/reduced-motion 为媒体仿真，不代表完整读屏器、实体设备或跨浏览器认证。
 
 调整 description、路由、读取条件或交接边界时，用真实意图或合成请求检查入口选择，再实际读取所选方法。需要独立观察时使用未参与编写的上下文，记录原始请求和真实产物；不能把执行者自查写成独立评审。
 
@@ -66,10 +66,10 @@ ops 的记录工具、真实隔离 SSH 和自然请求验证见[专项指南](..
 
 ## 记录结果和处理失败
 
-验收写所属 Change 的 `evidences/` 内与 task 完全同名的一份 `.md`，至少保留实际版本、环境、命令、结果和限制。先保存失败现象，修复和复验仍更新原文件。原始工具输出放项目根 `temp/dev/` 或 `temp/system/`。只在整体验收完成后写 Change 根 `evidence.md`；环境部署验收另存对应的 ops run 并在 Change 中引用。
+验收写所属 Change 的 `evidences/` 内与 task 完全同名的一份 `.md`，至少保留实际版本、环境、命令、结果和限制。先保存失败现象，修复和复验仍更新原文件。原始工具输出放项目根 `temp/skills-hub/dev/` 或 `temp/skills-hub/system/`。只在整体验收完成后写 Change 根 `evidence.md`；环境部署验收另存对应的 ops run 并在 Change 中引用。
 
 区分检查未启动、环境前提缺失、断言失败、超时和远端状态未知。没有现场证据时保留未知，不因为脚本存在、授权已经给出、模型报告成功或 CLI 接受请求就写成任务完成。
 
 ## 历史证据
 
-早期的逐次验证结果见[历史验证归档](../../.agents/dev/archive/changes/implemented/process_2026-11-17-doc-cleanup/evidence/validation-history.md)。归档中的工具、数量和发布状态对应各次记录的版本。
+早期的逐次验证结果见[历史验证归档](../../.agents/skills-hub/dev/archive/changes/implemented/process_2026-11-17-doc-cleanup/evidence/validation-history.md)。归档中的工具、数量和发布状态对应各次记录的版本。

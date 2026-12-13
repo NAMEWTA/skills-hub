@@ -8,9 +8,9 @@ const inside = (root, target) => { const relative = path.relative(root, target);
 const sha = text => `sha256:${createHash('sha256').update(text).digest('hex')}`;
 const stat = filename => { try { return fs.lstatSync(filename); } catch (error) { if (error.code === 'ENOENT') return null; throw error; } };
 function owner(relative) {
-  if (['.agents/home/AGENTS.md', '.agents/home/SOUL.md'].includes(relative)) return 'home-knowledge';
-  if (/^\.agents\/home\/(?:website\/)?changelogs(?:\/|$)/u.test(relative)) return 'home-project-changelog';
-  if (/^\.agents\/home\/website(?:\/|$)/u.test(relative)) return 'home-website';
+  if (['.agents/skills-hub/home/AGENTS.md', '.agents/skills-hub/home/SOUL.md'].includes(relative)) return 'home-knowledge';
+  if (/^\.agents\/skills-hub\/home\/(?:website\/)?changelogs(?:\/|$)/u.test(relative)) return 'home-project-changelog';
+  if (/^\.agents\/skills-hub\/home\/website(?:\/|$)/u.test(relative)) return 'home-website';
   if (relative.includes('/coordination/')) return /\/coordination\/\d{4}-\d{2}-\d{2}-[^/]+\//u.test(relative) ? 'home-tasks' : 'home-workflow';
   if (/(?:^|\/)history(?:\/|$)/u.test(relative)) return 'home-history';
   if (/(?:^|\/)(?:notes|inbox)(?:\/|$)/u.test(relative) || relative.endsWith('exclusions.md')) return 'home-knowledge';
@@ -43,7 +43,7 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
   const homeRoot = fs.realpathSync(requestedRoot);
   if (!fs.statSync(homeRoot).isDirectory()) throw new Error('Home 根必须是已有目录。');
   for (const value of [maxFiles, maxBytes, maxDepth]) if (!Number.isSafeInteger(value) || value < 1) throw new Error('检查预算必须是正整数。');
-  const domainRoot = path.join(homeRoot, '.agents/home');
+  const domainRoot = path.join(homeRoot, '.agents/skills-hub/home');
   const findings = [], checked = { markdownFiles: 0, changelogFiles: 0, contributionFiles: 0, localLinks: 0, externalPointers: 0, requestedSkills: requiredSkills.length, bytes: 0, directories: 0 };
   let complete = true;
   const add = (severity, code, target, method, message) => findings.push({ severity, code, path: path.relative(homeRoot, target).split(path.sep).join('/'), owner: method, message });
@@ -56,7 +56,7 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
   };
   let registry = null;
   const registryFile = path.join(domainRoot, 'repos.json');
-  for (const parent of [path.join(homeRoot, '.agents'), domainRoot]) {
+  for (const parent of [path.join(homeRoot, '.agents'), path.dirname(domainRoot), domainRoot]) {
     const entry = stat(parent);
     if (entry && (!entry.isDirectory() || entry.isSymbolicLink())) {
       add('error', 'UNSAFE_HOME_PARENT', parent, 'home-setup', 'Home 资料父目录不是同仓普通目录；没有沿该入口读取。');
@@ -124,6 +124,7 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
   if (mapText !== null) {
     if (!mapText.startsWith('<!-- home-setup:generated repos map v1 -->')) add('warning', 'MAP_UNMANAGED', mapFile, 'home-setup', '已有手写地图；保留原件，由 setup 按授权接入，不能直接覆盖。');
     else if (registryText === null || !mapText.includes(`<!-- registry-revision: ${sha(registryText)} -->`)) add('warning', 'MAP_SOURCE_STALE', mapFile, 'home-setup', '地图标记与当前登记真源不同；核对后重建，不刷新项目事实时间。');
+    else if (!mapText.includes('.agents/skills-hub/home/')) add('warning', 'MAP_ROOT_STALE', mapFile, 'home-setup', '项目地图未标明当前目录，迁移后请核对相对链接，按需重新导出。');
   }
   const changelogMethod = 'home-project-changelog';
   const website = path.join(domainRoot, 'website');
