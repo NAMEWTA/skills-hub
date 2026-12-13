@@ -59,12 +59,35 @@ function checkWorktrees(project, moves, fsOps) {
     env, cwd: project, encoding: 'utf8', windowsHide: true,
   });
   if (result.status !== 0) throw new Error('无法核对已登记的 Git 工作树，保留原目录：' + project);
-  for (const field of result.stdout.split(/\0[\r\n]*/)) {
-    if (!field.startsWith('worktree ')) continue;
-    const registered = path.resolve(project, field.slice('worktree '.length));
+  const paths = new Set(result.stdout.split(/\0[\r\n]*/).filter(field => field.startsWith('worktree '))
+    .map(field => path.resolve(project, field.slice('worktree '.length))));
+  // Windows 的 Git 工作树列表可能使用不同的驱动器表示。另核对主检出中实际登记的反向指针。
+  const gitRoot = path.join(project, '.git');
+  if (fsOps.lstatSync(gitRoot).isDirectory()) {
+    const registrations = path.join(gitRoot, 'worktrees');
+    if (fsOps.lstatSync(registrations, { throwIfNoEntry: false })?.isDirectory()) {
+      for (const entry of fsOps.readdirSync(registrations, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const marker = path.join(registrations, entry.name, 'gitdir');
+        if (!fsOps.lstatSync(marker, { throwIfNoEntry: false })?.isFile()) continue;
+        const pointer = fsOps.readFileSync(marker, 'utf8').trimEnd();
+        if (pointer) paths.add(path.dirname(path.resolve(path.dirname(marker), pointer)));
+      }
+    }
+  }
+  for (const registered of paths) {
     // Git 和 Node 在 Windows 上可能分别返回短路径和长路径。保留已失效登记的原始路径。
     const worktree = fsOps.existsSync(registered) ? fsOps.realpathSync(registered) : registered;
     for (const move of moves) {
+      // 先用域内相对后缀定位检出，再核对 .git 文件，避免盘符别名绕过迁移保护。
+      const suffix = ('/' + worktree.replaceAll('\\', '/')).toLowerCase();
+      const offset = suffix.lastIndexOf('/' + move.from + '/');
+      if (offset >= 0) {
+        const nested = path.join(move.source, worktree.slice(offset + move.from.length + 1), '.git');
+        if (fsOps.lstatSync(nested, { throwIfNoEntry: false })?.isFile()) {
+          throw new Error('无法直接移动已登记的 Git 工作树，请先处理：' + worktree);
+        }
+      }
       const relative = path.relative(fsOps.realpathSync(move.source), worktree);
       if (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) {
         throw new Error('无法直接移动已登记的 Git 工作树，请先处理：' + worktree);

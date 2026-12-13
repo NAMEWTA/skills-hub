@@ -154,7 +154,7 @@ test('仍登记的工作树阻止旧域移动', t => {
   git('worktree', 'add', '-q', '--detach', 'temp/dev/session/active');
   const before = snapshot(root);
   const result = install(root, 'dev-intake');
-  assert.notEqual(result.status, 0);
+  assert.notEqual(result.status, 0, result.stdout + result.stderr + JSON.stringify(before['.git/worktrees/active/gitdir']));
   assert.match(result.stderr, /工作树.*active/);
   assert.deepEqual(snapshot(root), before);
 });
