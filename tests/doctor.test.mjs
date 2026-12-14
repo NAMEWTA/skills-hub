@@ -1,0 +1,145 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {spawnSync,execFileSync} from 'node:child_process';
+import {repositoryRoot} from '../install.mjs';
+
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),'doctor case '));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const file = name => path.join(root,name);
+  const put = (name,body) => {
+    fs.mkdirSync(path.dirname(file(name)),{recursive:true});
+    fs.writeFileSync(file(name),body);
+  };
+  const git = (...args) => execFileSync('git',args,{cwd:root,windowsHide:true,encoding:'utf8'});
+  git('init','-q');
+  put('.agents/skills/example/SKILL.md','---\nname: example\n---\n[资料](../../dev/notes/a.md)');
+  put('.agents/dev/notes/a.md','[readme](../../../README.md)');
+  put('README.md','[a](.agents/dev/notes/a.md)');
+  put('.agents/skills-hub/dev/notes/b.md','b');
+  put('temp/dev/.hidden','abc');
+  put('.agents/skills-hub/version.json','{"version":"0.1.64"}');
+  const run = (...args) => {
+    const result = spawnSync(process.execPath,[path.join(repositoryRoot,'install.mjs'),'doctor',...args],
+      {cwd:root,windowsHide:true,encoding:'utf8'});
+    assert.ok([0,3].includes(result.status),result.stderr);
+    const data = JSON.parse(result.stdout);
+    assert.equal(result.status,data.待处理.length ? 3 : 0);
+    return data;
+  };
+  return {root,file,put,git,run,get:name=>fs.readFileSync(file(name),'utf8')};
+}
+
+test('doctor 同版本混装、合并、引用、隐藏文件、只读与重跑',t=>{
+  const {root,run,file,get,put} = fixture(t);
+  put('.agents/home/AGENTS.md','个人导航');
+  put('.agents/dev/AGENTS.md',fs.readFileSync(path.join(repositoryRoot,'scripts/persistence/dev.md')));
+  const snapshot = () => fs.readdirSync(root,{recursive:true}).map(name=>[name,fs.lstatSync(file(name)).mtimeMs]);
+  const before = snapshot();
+  run('--dry-run');
+  assert.deepEqual(snapshot(),before);
+  const result=run();
+  assert.deepEqual(result.待处理.filter(x=>!x.includes('Claude')),[]);
+  assert.equal(get('.agents/skills-hub/dev/notes/a.md'),'[readme](../../../../README.md)');
+  assert.equal(get('.agents/skills-hub/dev/notes/b.md'),'b');
+  assert.equal(get('temp/skills-hub/dev/.hidden'),'abc');
+  assert.equal(get('.agents/skills-hub/home/AGENTS.md'),'个人导航');
+  assert.match(get('README.md'),/skills-hub\/dev/);
+  assert.match(get('.agents/skills/example/SKILL.md'),/skills-hub\/dev/);
+  assert.ok(!fs.existsSync(file('.agents/dev')));
+  const again = run();
+  assert.deepEqual(again.备份,[]);
+  assert.equal(again.待迁移,0);
+});
+test('doctor 保留冲突，交接后移动 Herdr，不改写回执',t=>{
+  const {run,put,get}=fixture(t);
+  put('.agents/system/herdr-core/topic/report.md','ref .agents/dev/notes/a.md');
+  put('.agents/dev/notes/b.md','other');
+  const first=run();
+  assert.ok(first.待处理.some(x=>x.includes('Herdr')));
+  assert.equal(get('.agents/dev/notes/b.md'),'other');
+  assert.equal(get('.agents/skills-hub/dev/notes/b.md'),'b');
+  run('--herdr-stopped');
+  assert.equal(get('.agents/skills-hub/tools/herdr-core/topic/report.md'),'ref .agents/dev/notes/a.md');
+});
+test('doctor 真实 Git 工作树随安装迁移',t=>{
+  const {git,file,run,get}=fixture(t);
+  git('-c','user.name=Test','-c','user.email=test@example.com','commit','--allow-empty','-qm','initial');
+  git('worktree','add','-q','--detach',file('.agents/worktrees/demo'));
+  fs.writeFileSync(file('.agents/worktrees/demo/new.txt'),'hello');
+  run();
+  assert.equal(get('temp/skills-hub/worktree/demo/new.txt'),'hello');
+  assert.match(git('worktree','list','--porcelain'),/skills-hub\/worktree\/demo/);
+});
+
+test('doctor 命中官方 v0.1.59 Core 时识别旧包并保存备份',t=>{
+  const {file,put,run}=fixture(t);
+  const prefix='skills/system/system-herdr-core/';
+  const read=(...args)=>execFileSync('git',args,{cwd:repositoryRoot,windowsHide:true});
+  let files;
+  try { files=read('ls-tree','-r','--name-only','v0.1.59',prefix).toString().trim().split('\n'); }
+  catch { return t.skip('标签在无 Git 快照中不可用'); }
+  for (const filename of files) put('.agents/skills/system-herdr-core/'+filename.slice(prefix.length),read('show','v0.1.59:'+filename));
+  const data=run();
+  assert.ok(!fs.existsSync(file('.agents/skills/system-herdr-core')));
+  assert.ok(fs.existsSync(file('.agents/skills/tools-herdr-core/SKILL.md')));
+  assert.ok(data.备份.length);
+});
+test('doctor 断点恢复，保留固定来源并补齐索引',t=>{
+  const {file,get,put,run}=fixture(t);
+  put('.agents/skills-hub/dev/notes/a.md','[readme](../../../../README.md)');
+  put('.agents/dev/notes/errors/a.md','主题');
+  put('.agents/dev/archive/changes/implemented/example/evidence.md','验收');
+  put('.agents/dev/changes/test/source/report.md','[a](.agents/dev/notes/a.md)');
+  const data=run();
+  assert.deepEqual(data.待处理.filter(x=>!x.includes('Claude')),[]);
+  assert.ok(!fs.existsSync(file('.agents/dev')));
+  assert.match(get('.agents/skills-hub/dev/notes/errors/AGENTS.md'),/a\.md/);
+  assert.match(get('.agents/skills-hub/dev/archive/index.md'),/example\/evidence/);
+  assert.equal(get('.agents/skills-hub/dev/changes/test/source/report.md'),'[a](.agents/dev/notes/a.md)');
+});
+test('doctor 不跟随来源 junction，释放安装锁',t=>{
+  const {file,put,get,root}=fixture(t);
+  put('elsewhere/private','private');
+  fs.symlinkSync(file('elsewhere'),file('.agents/dev/foreign'),'junction');
+  const result=spawnSync(process.execPath,[path.join(repositoryRoot,'install.mjs'),'doctor'],{cwd:root,windowsHide:true});
+  assert.equal(result.status,1);
+  assert.equal(get('elsewhere/private'),'private');
+  assert.ok(!fs.existsSync(file('.agents/.skills-hub-install.lock')));
+});
+test('doctor 不覆盖自定义 Claude 普通文件或异常旧包',t=>{
+  const {put,get,run}=fixture(t);
+  put('.claude/skills/example','text');
+  put('.agents/skills/system-herdr-core/SKILL.md','local');
+  const data=run();
+  assert.ok(data.待处理.some(x=>x.includes('system-herdr-core')));
+  assert.equal(get('.claude/skills/example'),'text');
+  assert.equal(get('.agents/skills/system-herdr-core/SKILL.md'),'local');
+});
+
+test('doctor 识别 120000 占位文本，权限不足时恢复且重跑不追加备份',t=>{
+  const {file,get,put,run,git}=fixture(t);
+  const entry='.claude/skills/example';
+  const canonical='../../.agents/skills/example';
+  put(entry,canonical);
+  git('config','core.symlinks','false');
+  git('update-index','--add','--cacheinfo','120000,'+git('hash-object','-w',entry).trim()+','+entry);
+  put('.agents/home/local.json','{}');
+  put('.agents/ops/demo/env.md','fixture');
+  const result=run();
+  if (fs.lstatSync(file(entry)).isFile()) {
+    assert.ok(result.待处理.some(x=>x.includes('Claude') && x.includes('example')));
+    assert.equal(get(entry),canonical);
+  } else assert.equal(fs.realpathSync(file(entry)),fs.realpathSync(file('.agents/skills/example')));
+  const backup=()=>fs.readdirSync(file('temp/skills-hub/backups'),{recursive:true}).sort();
+  const before=backup();
+  assert.ok(before.length);
+  run();
+  assert.deepEqual(backup(),before);
+  assert.equal(get('.agents/skills-hub/ops/demo/env.md'),'fixture');
+  assert.equal(get('.agents/skills-hub/home/local.json'),'{}');
+  assert.doesNotMatch(get('.gitignore'),/^\/temp\/dev\//m);
+});

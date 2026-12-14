@@ -176,10 +176,16 @@ function ensureIgnoreRules(previous, rules, domains) {
 }
 
 // Home 已有入口由用户维护。计划只检查路径，缺少文件时才读取模板。
-export function planPersistence(skills, project, fsOps = fs, version, { owners, needsBackup } = {}) {
+export function planPersistence(skills, project, fsOps = fs, version, { owners, needsBackup, doctor } = {}) {
   const domains = new Set(skills.map(skill => skill.domain));
   if (!targets.some(([domain]) => domains.has(domain)) && !domains.has('upstream-skills')) return [];
-  const { moves, existing, pending } = planMoves(project, fsOps, domains, owners);
+  // doctor 逐文件合并普通资料，工作树和备份仍由安装事务移动。
+  for (const domain of doctor?.domains ?? []) domains.add(domain);
+  const { moves, existing, pending } = doctor
+    ? { moves: planSpecialMoves(project, fsOps, domains.has('dev'), inspect, owners, [...oldTrees, '.agents/worktrees']),
+        existing: new Set(), pending: new Set() }
+    : planMoves(project, fsOps, domains, owners);
+  if (doctor) checkWorktrees(project, moves, fsOps);
   const selected = targets.filter(([domain]) => domains.has(domain));
   const entries = [['', 'skills-hub', ''], ...selected]
     .map(([domain, template, directory]) => [
@@ -227,12 +233,14 @@ export function planPersistence(skills, project, fsOps = fs, version, { owners, 
     const current = move ? move.from + relative.slice(move.path.length) : relative;
     const exists = inspect(project, current, fsOps);
     const destination = path.join(project, relative);
-    if (exists && createOnly) return { path: relative, destination, action: 'preserve' };
+    if (exists && (createOnly || doctor?.preserve.has(relative))) return { path: relative, destination, action: 'preserve' };
     const previous = exists ? fsOps.readFileSync(path.join(project, current)) : null;
     if (relative === '.gitignore' && /^\/?temp\/ *\r?$/m.test(previous?.toString() ?? '')) {
       warnings.push('保留既有 temp/ 规则，避免暴露其他内容。请核对后自行收窄。');
     }
-    const content = contentFor(previous);
+    const content = relative === '.gitignore' && doctor?.protect
+      ? ensureIgnoreRules(previous ?? Buffer.alloc(0), [...ignoreRules, ...doctor.protect], new Set())
+      : contentFor(previous);
     if (relative === '.gitignore' && gitProject && protectedPaths.length &&
         /^!\/?temp\/skills-hub\/? *\r?$/m.test(content.toString())) {
       throw new Error('项目例外可能暴露工作树或备份，请先核对 .gitignore 中的 temp/skills-hub 规则');

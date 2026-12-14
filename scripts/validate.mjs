@@ -114,7 +114,7 @@ function npmTarballs(text) {
 // 这是 Lean 已校验的可运行组件地址，安装说明中的实际取件命令需要它。
 const leanExtractorUrl = 'https://raw.githubusercontent.com/cursor/plugins/2c2c4f1991c216e7e861971c072ce52c1fb5a8e0/harness/pstack/claude-code/skills/statechart/scripts/lean/Extract.lean';
 
-export function runtimeIssues(text, { allowServicePrefixes = false, clashOverride = false, npmLockfile = false, leanToolGuide = false } = {}) {
+export function runtimeIssues(text, { allowServicePrefixes = false, clashOverride = false, npmLockfile = false, doctorLauncher = false, leanToolGuide = false } = {}) {
   const failures = [];
   const source = (leanToolGuide ? text.replaceAll(leanExtractorUrl, '') : text).match(provenance);
   if (source) failures.push(`source attribution/name belongs outside skills: ${source[0]}`);
@@ -123,6 +123,7 @@ export function runtimeIssues(text, { allowServicePrefixes = false, clashOverrid
     const servicePrefix = allowServicePrefixes && (url === 'https://github.com/' || url.startsWith('https://github.com/${'));
     const clashEndpoint = clashOverride && ['https://1.1.1.1/dns-query', 'https://www.gstatic.com/generate_204'].includes(url);
     const pinnedExtractor = leanToolGuide && url === leanExtractorUrl;
+    if (doctorLauncher && url === 'https://registry.npmjs.org') continue;
     if (!operationalExample(url) && !servicePrefix && !clashEndpoint && !pinnedExtractor && !tarballs.has(url)) failures.push(`external URL in runtime package: ${url}`);
   }
   for (const destination of markdownDestinations(text)) {
@@ -279,6 +280,7 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
         allowServicePrefixes: ['.js', '.mjs'].includes(path.extname(filename)),
         clashOverride: relative.split(path.sep).join('/') === 'skills/system/system-clash-proxy-config/assets/clash-override.js',
         npmLockfile: path.basename(filename) === 'package-lock.json',
+        doctorLauncher: relative.split(path.sep).join('/') === 'skills/tools/tools-doctor/scripts/run.mjs',
         leanToolGuide: relative.split(path.sep).join('/') === 'skills/dev/dev-statechart/references/runtime.md',
       };
       for (const issue of runtimeIssues(content, options)) failures.push(`${relative}: ${issue}`);

@@ -30,7 +30,7 @@ temp/skills-hub/tools/herdr/2026-12-14-review/pane%3A7/task01/run-01/install log
 
 ## 从旧入口交接
 
-仅 `system-herdr-core` 可切换到 `tools-herdr-core`。TUI 已退役，已有包、链接和历史派发保留在原位。先核对要切换的本体、实际 Claude 链接和旧主题。仅安装 `tools-doctor` 或 `tools-playbook` 不会启动迁移。发现定制或冲突时先保留原件和差异，按[安装契约](installation.md)处理。
+仅 `system-herdr-core` 可切换到 `tools-herdr-core`。TUI 已退役，普通安装保留已有包、链接和历史派发。主动运行 doctor 并确认交接后可归位历史资料、备份并退出已核实的退役入口。先核对要切换的本体、实际 Claude 链接和旧主题。仅安装 `tools-doctor` 或 `tools-playbook` 不会启动迁移。发现定制或冲突时先保留原件和差异，按[安装契约](installation.md)处理。
 
 1. 由原 Lead 读取 topic、manifest、当前派发单和回执，在真实连接中确认 worker 已停止或完成交接。仍有旧绝对路径依赖时保持原位置，避免中断写入。
 2. 获授权后用 `tools-doctor` 整理对应的正式记录和临时附件。只迁移 Herdr 的主题与附件，主机维护资料仍归 system。未授权迁移时记录原位置，不自动回退搜索。

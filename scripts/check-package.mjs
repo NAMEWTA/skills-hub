@@ -137,6 +137,7 @@ function checkTools(cli, temporary, root) {
         }
       }
     }
+    if (choice.includes('tools-doctor')) runNode(cli, ['doctor','--dry-run'], project);
     if (choice.includes('tools-doctor')) runNode(join(directory, 'tools-doctor/scripts/inspect.mjs'), [project, 'tools'], project);
   }
 }

@@ -57,7 +57,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
 | `upstream-skills` | 保持独立结构的一对一中文技能 | 下表中的 `zh-*` 技能 |
 
-要反复使用一套工作方式，可[安装 tools](docs/usage/installation.md#安装工具与修复旧项目)，让 `tools-playbook` 根据项目已有的技能、文档和代码[编写场景剧本](docs/usage/tools.md)，在步骤中引用共用规则。比如先说“把先确认规格再开发保存成剧本”，下次再说“按这个剧本处理需求”。已有新旧目录冲突时，单装 `tools-doctor` 可先只读检查。
+要反复使用一套工作方式，可[安装 tools](docs/usage/installation.md#安装工具与修复旧项目)，让 `tools-playbook` 根据项目已有的技能、文档和代码[编写场景剧本](docs/usage/tools.md)，在步骤中引用共用规则。比如先说“把先确认规格再开发保存成剧本”，下次再说“按这个剧本处理需求”。运行 `$tools-doctor` 可[一键升级已有项目](docs/usage/installation.md#自动升级已有项目)，迁移资料并清理旧位置。仅诊断时明确说“只检查”。
 
 开发任务可以从 `dev-workflow` 开始，也可以直接选择当前需要的方法。多个已有 Change 要统一推进时，用 [dev-program](skills/dev/dev-program/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
 

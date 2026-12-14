@@ -83,6 +83,20 @@ node /path/to/skills-hub/install.mjs install --domain dev
 
 安装器为每个本次选中的技能规划 Claude 入口 `.claude/skills/<name>`。新链接使用相对路径 `../../.agents/skills/<name>`，指向同仓的完整技能目录，移动整个项目后仍然有效。两个入口共享同一份本体。`.claude/skills/` 本身是普通目录。未选中的技能和用户自有入口保持原样。Home 与各项目分别安装、分别更新。
 
+## 自动升级已有项目
+
+直接运行新版 `$tools-doctor`。仍使用旧版技能的项目可在主检出根直接调用含 doctor 的新版 npm 包。仅安装技能不会自动运行升级。
+
+```sh
+npx --yes --ignore-scripts @namewta/skills-hub@latest doctor --dry-run
+npx --yes --ignore-scripts @namewta/skills-hub@latest doctor
+node /path/to/skills-hub/install.mjs doctor
+```
+
+显式源码命令使用该检出的版本。doctor 按已有安装补齐改名、历史拆分和依赖，保留项目自建技能，合并已确认的旧领域资料，核验后清理旧副本。请先核对项目归属、独有定制、工作树及同名旧目录。按[自动升级方法](../../skills/tools/tools-doctor/references/upgrade.md)完成内容判断、引用与索引复核。
+
+选项 `--herdr-stopped` 声明已核实全部旧派发停止或已交接。`--repair-links` 允许 Windows 建链失败后集中请求一次本项目 UAC 提权，并在链接齐全后修正本仓库的 core.symlinks。外仓检出需显式 `--worktree-owner PATH`。预览不写项目。退出码 0 表示自动步骤通过，3 表示有待处理项，1 表示出错，2 表示参数有误。重试时核对已复制的目标和备份，保留未确认原件。普通 install 的事务仅覆盖安装步骤。
+
 ## 安装工具与修复旧项目
 
 在目标项目根使用包含 tools 的安装器，按实际需要选择一条命令。
@@ -94,7 +108,7 @@ node /path/to/skills-hub/install.mjs install --skill tools-doctor
 node /path/to/skills-hub/install.mjs install --skill tools-playbook
 ```
 
-其他域新旧目录并存时可先单装 doctor，要求只检查，再按需要明确修复范围。安装不会运行 doctor，单装管理工具不切换原终端。当前项目的公共路径、版本或所选包本身异常时仍须保全原件并先排除阻断项。见[使用方法](tools.md)。
+其他域新旧目录并存时可先单装 doctor，再主动运行完整升级或明确要求只检查。安装不会运行 doctor，单装管理工具不切换原终端。当前项目的公共路径、版本或所选包本身异常时仍须保全原件并先排除阻断项。见[使用方法](tools.md)。
 
 选中 `tools-herdr-core`时核对已知原分发的文件清单和内容、旧链接及派发状态。可识别的原包与旧链接退出发现并备份。切换只涉及所选入口，保留历史主题位置。旧主题目录非空时，安装器无法证明现有 worker 已停止，即使清单显示 done 也会停下并列出位置。未获资料迁移授权时保留原入口和回执地点，仍可单装 doctor。遇到定制、活动记录、未知来源或错链时请先按[交接方法](herdr-coordination.md)核对。若原 Claude 入口可用而新链接创建失败，安装器尝试恢复原入口。恢复备份时，旧链接须放回原路径才能解析相对目标。
 

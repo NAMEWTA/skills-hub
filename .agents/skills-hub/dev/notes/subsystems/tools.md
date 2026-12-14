@@ -4,6 +4,8 @@
 
 [安装器](../../../../../install.mjs)按所选领域初始化。[持久化模块](../../../../../scripts/init-persistence.mjs)只搬迁已选择且可安全整体移动的旧域，未选旧位置保留忽略保护。别的域新旧并存时可单装 doctor。已安装版本只代表上次成功分发。升级或重装不得重写用户剧本索引、正式记录或由 Home 维护的导航。
 
+主动运行 [doctor](../../../../../skills/tools/tools-doctor/SKILL.md) 使用 npm latest，显式指定源码时按该检出运行。命令入口调用随分发包提供的执行器。只读预览用 `doctor --dry-run`。合并、修链和清理在安装事务外，失败先核实备份及已复制目标。旧包以发布原件摘要判定，v0.1.59 与 v0.1.60 的 Core 字节不同。Windows 的 Git 占位文件按索引原文和目标复核，链接失败时保留占位并按摘要复用备份。见[自动迁移用例](../../../../../tests/doctor.test.mjs)。
+
 模板改动后用 `node scripts/sync-doctor.mjs` 同步 doctor 的独立修复资源。核对 [分批升级](../../../../../tests/project-migration.test.mjs)和[诊断用例](../../../../../tests/tools-doctor.test.mjs)。旧 Herdr 目录非空时先读[交接规则](../../../../../skills/tools/tools-doctor/references/herdr.md)。原回执中的根与终端地址属于派发身份，移动后通过当前交接说明查原件，不能只换字符串。
 
 ## Windows 安装与关联检出

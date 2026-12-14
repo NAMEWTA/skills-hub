@@ -88,7 +88,7 @@ export function withInstallDependencies(skills, selected) {
   return select(skills, [], [...names]);
 }
 
-export function createInstaller({ repository = repositoryRoot, fsOps = fs, platform = process.platform, wait, owners = [] } = {}) {
+export function createInstaller({ repository = repositoryRoot, fsOps = fs, platform = process.platform, wait, owners = [], doctor } = {}) {
   const options = { platform, wait };
   const skillRoot = path.join(repository, 'skills');
   const upstreamRoot = path.join(repository, 'upstream-skills');
@@ -244,7 +244,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         blocked.push(directory);
       }
     }
-    if (blocked.length) throw new InstallError('旧 Herdr 主题待核实，请先用 tools-doctor 核对派发、回执和交接：' + blocked.join('、'));
+    if (blocked.length && !doctor?.herdrStopped) throw new InstallError('旧 Herdr 主题待核实，请先用 tools-doctor 核对派发、回执和交接：' + blocked.join('、'));
     return locations;
   }
 
@@ -268,7 +268,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       hash.update(relative + '\0' + bytes.length + '\0').update(bytes);
     }
     const entries = fsOps.readdirSync(directory, { recursive: true });
-    if (entries.length !== 6 || hash.digest('hex') !== expected) {
+    if (entries.length !== 6 || !([expected, ...(doctor?.coreHashes ?? [])].includes(hash.digest('hex')))) {
       throw new InstallError('旧 Herdr 包有定制或来源未知，请用 tools-doctor 核对并保存差异：' + directory);
     }
     if (item.kind === 'replace') {
@@ -332,7 +332,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       version = JSON.parse(readUtf8(metadata, fsOps)).version;
       if (typeof version !== 'string') throw new InstallError('The package version is missing.');
     }
-    return planPersistence(skills, mainRoot(project, fsOps), fsOps, version, { owners, needsBackup });
+    return planPersistence(skills, mainRoot(project, fsOps), fsOps, version, { owners, needsBackup, doctor });
   }
 
   function installationInfo(skills, selected, project) {
@@ -396,7 +396,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     try {
       ensureDirectory(agents);
       // 先取得旧版共用锁；链接补建也与现有安装事务互斥。
-      for (const name of ['.skills-wta-install.lock', '.skills-hub-install.lock']) {
+      if (!doctor?.locked) for (const name of ['.skills-wta-install.lock', '.skills-hub-install.lock']) {
         const lock = path.join(agents, name);
         try { fsOps.mkdirSync(lock); }
         catch (error) {
@@ -573,6 +573,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
 export function catalog(repository = repositoryRoot) { return createInstaller({ repository }).catalog(); }
 
 const usage = `Usage: skills-hub <list|install> [--domain DOMAIN ...] [--skill NAME ...] [--all]
+       skills-hub doctor [--dry-run] [--herdr-stopped] [--repair-links] [--worktree-owner PATH]
        skills-hub install <selection> [--dry-run] [--replace]
 
 Install complete skills into the current project's .agents/skills/ and link each selected .claude/skills/<name> to that same skill. No destination option.
@@ -669,7 +670,13 @@ export function main(argv = process.argv.slice(2), {
 if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2);
   const interactiveRequest = argv.length === 0 || (argv[0] === 'install' && argv.slice(1).every(value => ['--replace', '--dry-run'].includes(value)));
-  if (interactiveRequest && process.stdin.isTTY && process.stdout.isTTY) {
+  if (argv[0] === 'doctor') {
+    Promise.all([import('./skills/tools/tools-doctor/scripts/doctor.mjs'), import(import.meta.url),
+      import('./scripts/install-moves.mjs'), import('./scripts/init-persistence.mjs')])
+      .then(([entry, installer, moves, persistence]) => entry.run(argv.slice(1), { ...installer, ...moves, ...persistence }))
+      .then(code => { process.exitCode = code; })
+      .catch(error => { console.error(error.message); process.exitCode = 1; });
+  } else if (interactiveRequest && process.stdin.isTTY && process.stdout.isTTY) {
     // 不在本模块顶层 await：cli.mjs 会导入本模块，等待会形成模块求值死锁。
     import('./cli.mjs').then(({ interactive }) => interactive({ argv }))
       .then(code => { process.exitCode = code; })

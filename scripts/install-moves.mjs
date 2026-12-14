@@ -129,10 +129,10 @@ function inspectTree(fsOps, directory, owners) {
   return { owner, state: JSON.stringify([admin, tree.fields, index, status, fingerprint(fsOps, directory, true)]) };
 }
 
-export function planSpecialMoves(project, fsOps, dev, inspect, allowed = []) {
+export function planSpecialMoves(project, fsOps, dev, inspect, allowed = [], trees = oldTrees) {
   const moves = [];
   const roots = [[oldBackups, backupRoot]];
-  if (dev) for (const root of oldTrees) roots.push([root, treeRoot]);
+  if (dev) for (const root of trees) roots.push([root, treeRoot]);
   for (const [parent, target] of roots) {
     if (!inspect(project, parent, fsOps, true)) continue;
     for (const name of fsOps.readdirSync(path.join(project, parent))) {

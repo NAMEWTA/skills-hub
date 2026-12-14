@@ -32,6 +32,6 @@ node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file
 
 ## 旧项目怎么升级
 
-若旧 dev 和新 dev 都有资料，先单装 [tools-doctor](../../skills/tools/tools-doctor/SKILL.md)，要求“只检查这个项目的持久化结构”。它会按已装技能、使用事实和当前规则区分必需入口与尚无资料的业务目录。若需要修复，可明确要求“按现行规则迁移旧 dev 资料，修复引用，核实后清理已迁副本”。
+直接运行 [tools-doctor](../../skills/tools/tools-doctor/SKILL.md) 或单独发送其入口路径，按 npm 最新版升级当前项目。明确说“只检查这个项目的持久化结构”可只读诊断。详见[安装与复验](installation.md#自动升级已有项目)。
 
-以正文、来源身份、附件和真实链接核对结果。遇到在途派发、登记工作树、未知归属或并发变化时保留原件，列出未处理位置。中断后先核对已到位的内容再接续。诊断工具不会自动更新安装包、提交或发布。Home 内部地图与登记问题由 `home-doctor` 分诊。
+以正文、来源身份、附件和真实链接核对结果。遇到在途派发、登记工作树、未知归属或并发变化时保留原件，列出未处理位置。中断后先核对已到位的内容再接续。升级不会自动提交或发布。Home 内部地图与登记问题由 `home-doctor` 分诊。

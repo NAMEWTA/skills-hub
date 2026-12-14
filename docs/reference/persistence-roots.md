@@ -113,7 +113,7 @@ Home 安装只建立导航和本机路径忽略规则。setup 按需写 `repos.j
 
 ## 从早期 `.agents/wtadev/` 迁移
 
-这是使用者项目资料的显式迁移，安装器升级不会代为执行：
+运行 [tools-doctor](../usage/installation.md#自动升级已有项目) 可迁移已核实的旧资料。普通 install 不处理这一代目录。逐项核对方法如下。
 
 1. 清点旧目录和目标目录，核对所属项目，保存文件、链接、权限及备份位置，避免输出凭据。
 2. 将 `system/<host>/` 对应到 `.agents/skills-hub/system/<host>/`；将 changes、notes、deploy、archive、project、context 对应到 `.agents/skills-hub/dev/` 的同名子目录。
