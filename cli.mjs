@@ -1,4 +1,6 @@
 import * as prompts from '@clack/prompts';
+import fs from 'node:fs';
+import { mainRoot } from './scripts/install-moves.mjs';
 import pc from 'picocolors';
 import stringWidth from 'string-width';
 import wrapAnsi from 'wrap-ansi';
@@ -41,8 +43,9 @@ export async function interactive({ argv = [], project = process.cwd(), ui = pro
         catch (error) { ui.note(error.message, '更新失败，可以继续使用当前版本'); }
       }
     }
+    project = mainRoot(project, fs);
     ui.note(project, '目标项目（技能写入 .agents/skills/）');
-    ui.note('安装器尝试在 .claude/skills/ 建立指向 .agents/skills/ 的目录符号链接。Windows 新建链接遇到 EPERM 时仍安装本体，接替已有 Herdr 链接失败会回滚。同名文件、目录或错向链接会阻止安装。', '技能入口');
+    ui.note('安装器尝试在 .claude/skills/ 建立指向 .agents/skills/ 的目录符号链接。Windows 新建链接遇到 EPERM 时仍安装本体，接替已有 Herdr 链接失败会回滚。仅接替可用旧链接时要求新链接成功。失效 Core 链接先备份。同名文件、目录或错向链接会阻止安装。', '技能入口');
     const installer = createInstaller();
     const skills = installer.catalog();
     const initialNames = installer.installedNames(skills, project);

@@ -14,6 +14,7 @@ for (const argv of [[], ['install'], ['install', '--dry-run']]) {
     fs.copyFileSync(path.join(repositoryRoot, 'install.mjs'), entry);
     fs.mkdirSync(path.join(root, 'scripts'));
     fs.copyFileSync(path.join(repositoryRoot, 'scripts/init-persistence.mjs'), path.join(root, 'scripts/init-persistence.mjs'));
+    fs.copyFileSync(path.join(repositoryRoot, 'scripts/install-moves.mjs'), path.join(root, 'scripts/install-moves.mjs'));
     // 保留真实模块依赖环，仅用确定性 UI 替代终端输入。
     write(path.join(root, 'cli.mjs'), `import { main } from './install.mjs';
 export async function interactive({argv}) {

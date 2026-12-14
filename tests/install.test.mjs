@@ -46,6 +46,7 @@ class InstallFixture {
     fs.copyFileSync(path.join(repositoryRoot, 'install.mjs'), path.join(this.repository, 'install.mjs'));
     fs.mkdirSync(path.join(this.repository, 'scripts'));
     fs.copyFileSync(path.join(repositoryRoot, 'scripts/init-persistence.mjs'), path.join(this.repository, 'scripts/init-persistence.mjs'));
+    fs.copyFileSync(path.join(repositoryRoot, 'scripts/install-moves.mjs'), path.join(this.repository, 'scripts/install-moves.mjs'));
     fs.cpSync(path.join(repositoryRoot, 'scripts/persistence'), path.join(this.repository, 'scripts/persistence'), { recursive: true });
     this.skillRoot = path.join(this.repository, 'skills');
     this.upstreamRoot = path.join(this.repository, 'upstream-skills');
@@ -152,7 +153,7 @@ class InstallFixture {
     if (fs.existsSync(agents)) assert.deepEqual(fs.readdirSync(agents).filter((name) => name.startsWith('.skills-hub-stage-')), []);
   }
   backups(suffix = '') {
-    const parent = path.join(this.project, '.agents', '.skills-hub-backups');
+    const parent = path.join(this.project, 'temp/skills-hub/backups');
     return fs.readdirSync(parent).map((name) => path.join(parent, name, suffix)).filter((name) => fs.existsSync(name));
   }
 }
@@ -479,7 +480,7 @@ contract('failed rollback preserves a recoverable backup', (f) => {
   const old = f.seed('dev-alpha', true); const previous = snapshot(old);
   const installer = f.installer({ renameSync(source, destination) {
     if (path.basename(source) === 'dev-beta' && path.basename(path.dirname(source)).startsWith('.skills-hub-stage-')) throw new Error('simulated publish failure');
-    if (source.split(path.sep).includes('.skills-hub-backups')) throw new Error('simulated restore failure');
+    if (source.split(path.sep).includes('backups')) throw new Error('simulated restore failure');
     return fs.renameSync(source, destination);
   } });
   let failure;
@@ -518,7 +519,7 @@ contract('help and package version do not install anything', (f) => {
   write(path.join(f.repository, 'package.json'), JSON.stringify({ version: '0.0.2' }));
   const help = f.success(f.cli('--help')).stdout;
   assert.match(help, /Usage: skills-hub/);
-  for (const path of ['.agents/skills-hub/version.json', 'temp/skills-hub/', '/.agents/skills-hub/dev/worktree/',
+  for (const path of ['.agents/skills-hub/version.json', 'temp/skills-hub/', 'temp/skills-hub/worktree/',
     '/.agents/skills-hub/home/local.json', '/temp/']) assert.ok(help.includes(path), path);
   assert.doesNotMatch(help, /marked base block|\/\.agents\/(?:dev|home)\//);
   assert.equal(f.success(f.cli('--version')).stdout.trim(), '0.0.2');

@@ -5,7 +5,7 @@ description: "当用户明确要求使用 herdr-core、hc 或 tools-herdr-core �
 
 # Herdr Core
 
-用户明确选用 Core 后，沿用当前任务和已有授权。单独出现 `HC_TERMINAL_ID` 或泛称并行、后台任务时，沿用当前工作方式。明确选用 `herdr` 或 Herdr TUI 时，由 `tools-herdr` 处理。窗口的空间、标签页、布局、mod 和显示内容读取 `herdr-app --skill`。
+用户明确选用 Core 后，沿用当前任务和已有授权。单独出现 `HC_TERMINAL_ID` 或泛称并行、后台任务时，沿用当前工作方式。TUI 旧任务沿用原交接地址，不自动切换到 Core。窗口的空间、标签页、布局、mod 和显示内容读取 `herdr-app --skill`。
 
 先运行 `hc --skill`，再按需查看 `hc <子命令> --help`。用本机手册核对版本、目标机器、会话和工作目录。处在 Core 终端内时，`HC_TERMINAL_ID` 是自身终端 ID；在外部时，使用调用返回的终端地址。用户已明确授权使用 Core 时，无需因在外部再问一次。
 

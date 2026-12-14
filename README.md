@@ -137,7 +137,7 @@ Home 了解各项目基本背景和管理关系。涉及项目内部知识、代
 
 安装器直接扫描两个运行根，完整复制所选技能的 `SKILL.md`、`references/`、`assets/`、`scripts/` 和其他配套资源。安装后所有技能位于 `.agents/skills/` 同一层级。`materials/` 供维护时对照，不参与技能发现或安装。
 
-项目资料按领域保存：Home 在 `.agents/skills-hub/home/`，开发在 `.agents/skills-hub/dev/`，系统维护在 `.agents/skills-hub/system/`，运维在 `.agents/skills-hub/ops/`，剧本和终端协作在 `.agents/skills-hub/tools/`。远端 Issue 的完整正文、讨论和必要方案附件归所属 Change 的 `source/`，设计、计划、确认原型及正式结论随 Change 跟踪。安装任一业务域时补齐根 `.gitignore` 的 `/temp/`，日志、截图和测量按需写入 `temp/skills-hub/<领域>/`。执行有结果时才写 `evidences/` 下的同名报告，完整交付 Change 后才写根 `evidence.md`。独立上游分组不创建 `.agents/upstream-skills/`。详见[领域持久化与迁移](docs/reference/persistence-roots.md)。
+项目资料按领域保存：Home 在 `.agents/skills-hub/home/`，开发在 `.agents/skills-hub/dev/`，系统维护在 `.agents/skills-hub/system/`，运维在 `.agents/skills-hub/ops/`，剧本和终端协作在 `.agents/skills-hub/tools/`。远端 Issue 的完整正文、讨论和必要方案附件归所属 Change 的 `source/`，设计、计划、确认原型及正式结论随 Change 跟踪。安装任一业务域时补齐根 `.gitignore` 的 `/temp/skills-hub/`，日志、截图和测量按需写入 `temp/skills-hub/<领域>/`。执行有结果时才写 `evidences/` 下的同名报告，完整交付 Change 后才写根 `evidence.md`。独立上游分组不创建 `.agents/upstream-skills/`。详见[领域持久化与迁移](docs/reference/persistence-roots.md)。
 
 ## 文档导航
 
@@ -150,7 +150,7 @@ Home 了解各项目基本背景和管理关系。涉及项目内部知识、代
 | 新建完整 Issue、更新正文或追加评论 | [Issue 撰写与维护](docs/development/issues.md) |
 | 构建、运营和管理个人 Home | [Home 说明](docs/home/overview.md)、[方法归属](docs/home/method-ownership.md) |
 | 维护服务器和项目运行关系 | [运维说明](docs/operations/overview.md) |
-| 用 Herdr TUI 或 Core 启动 agent、派发任务和收取结果 | [Herdr 协作](docs/usage/herdr-coordination.md) |
+| 用 Herdr Core 启动 agent、派发任务和收取结果 | [Herdr 协作](docs/usage/herdr-coordination.md) |
 | 使用和更新独立中文技能 | [上游独立技能](docs/usage/upstream-skills.md) |
 | 理解技能归属和资源组织 | [开发方法归属](docs/development/method-ownership.md)、[资源组织](docs/reference/resources.md) |
 | 维护项目知识和记录位置 | [领域持久化](docs/reference/persistence-roots.md)、[知识与记忆](docs/reference/knowledge.md) |

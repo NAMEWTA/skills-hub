@@ -83,7 +83,7 @@ description: 协调跨阶段开发、接续后阶段尚不明确的任务，或�
 
 查项目事实时由 `.agents/skills-hub/AGENTS.md` 或最近相关索引进入 dev，沿 `notes/AGENTS.md` 的任务条件查对应分类索引和正文，核实代码与证据后停止。历史只在追溯时读取。
 
-安装器选中任意 dev 技能时补齐 `.agents/skills-hub/dev/AGENTS.md`、开发六类目录和两个归档结果目录的九份短导航；选中 system 技能时另补系统根说明。安装或迁移任一业务域会补根 `.gitignore` 的 `/temp/`，dev 另补 `/.agents/skills-hub/dev/worktree/`。固定模板更新，根指令和业务记录不覆盖，不预建运行目录。按任务从 `.agents/skills-hub/AGENTS.md` 显式读取开发根与相关目录说明，不假定宿主自动递归加载。活跃 change 保持原命名，各阶段沿用同一真实路径，分类只发生在收尾。
+安装器选中任意 dev 技能时补齐 `.agents/skills-hub/dev/AGENTS.md`、开发六类目录和两个归档结果目录的九份短导航；选中 system 技能时另补系统根说明。安装或迁移任一业务域会补根 `.gitignore` 的 `/temp/skills-hub/`。工作树与安装备份分别放在主检出根 `temp/skills-hub/worktree/`、`temp/skills-hub/backups/`，清理日志时保留。固定模板更新，根指令和业务记录不覆盖，不预建运行目录。按任务从 `.agents/skills-hub/AGENTS.md` 显式读取开发根与相关目录说明，不假定宿主自动递归加载。活跃 change 保持原命名，各阶段沿用同一真实路径，分类只发生在收尾。
 
 这些是目标项目的资料，不能写进安装包 `.agents/skills/`。需要保存上下文、交接、接续或明确暂停时调用 `dev-handoff`，沿用同一变更目录和已有规格、计划与证据；具体方法和模板由它维护。接续后继续当前执行阶段，只有阶段尚不明确时才由本技能协调。
 

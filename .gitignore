@@ -1,7 +1,7 @@
 /.agents/skills-hub/home/local.json
 node_modules/
 .DS_Store
-/.agents/skills-hub/dev/worktree/
+/.agents/skills-hub/ops/**/env.md
 .agents/skills-hub-licenses/
 .agents/.skills-hub-*/
 # Retain ignores for installations made before the project rename.
@@ -14,4 +14,6 @@ node_modules/
 dist/
 .npmrc
 npm-debug.log*
-temp/
+/temp/skills-hub/
+/temp/pi-global-config/
+/temp/plan.md

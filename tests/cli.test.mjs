@@ -182,7 +182,7 @@ test('one tree mixes a domain, a child exclusion and another domain leaf', async
   assert.ok(fs.existsSync(path.join(project, '.agents/skills-hub/system/AGENTS.md')));
   assert.match(ctx.ui.notes.join('\n'), /\.gitignore/);
   assert.match(ctx.ui.notes.join('\n'), /\/temp\//);
-  assert.equal(fs.readFileSync(path.join(project, '.gitignore'), 'utf8'), '/.agents/skills-hub/dev/worktree/\n/temp/\n');
+  assert.equal(fs.readFileSync(path.join(project, '.gitignore'), 'utf8'), '/temp/skills-hub/\n');
   assert.equal(fs.existsSync(path.join(project, '.agents/skills/dev-spec')), false);
   assert.equal(fs.existsSync(path.join(project, '.agents/skills/system-clean')), false);
   assert.equal(fs.existsSync(path.join(project, '.claude/skills/dev-spec')), false);
@@ -286,7 +286,7 @@ test('interactive Home selection reports its local mapping rule and creates the 
   const ctx = context(['home-setup']);
   assert.equal(await interactive({ project, ...ctx }), 0);
   assert.match(ctx.ui.notes.join('\n'), /\/\.agents\/skills-hub\/home\/local\.json/);
-  assert.equal(fs.readFileSync(path.join(project, '.gitignore'), 'utf8'), '/temp/\n/.agents/skills-hub/home/local.json\n');
+  assert.equal(fs.readFileSync(path.join(project, '.gitignore'), 'utf8'), '/temp/skills-hub/\n/.agents/skills-hub/home/local.json\n');
   assertInstalledEntry(project, ctx, 'home-setup');
   assert.deepEqual(fs.readdirSync(path.join(project, '.agents/skills-hub/home')), ['AGENTS.md']);
 });
@@ -332,7 +332,7 @@ test('non-TTY requires explicit selection; Chinese/emoji summary wraps', () => {
 test('tools 搜索、选择树、最终预览与安装一致', async t => {
   const project = temporary(t);
   const ctx = context([]);
-  const names = ['tools-doctor', 'tools-herdr', 'tools-herdr-core', 'tools-playbook'];
+  const names = ['tools-doctor', 'tools-herdr-core', 'tools-playbook'];
   ctx.choose = async ({skills}) => {
     const tree = createSkillTree(skills);
     tree.toggle('@domain:tools');

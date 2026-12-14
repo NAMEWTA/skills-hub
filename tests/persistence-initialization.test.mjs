@@ -17,8 +17,7 @@ const hub = ['.agents/skills-hub/AGENTS.md', '.agents/skills-hub/version.json'];
 const legacyHome = fs.readFileSync(path.join(repositoryRoot, 'tests/fixtures/home-entry-v0.1.35.md'));
 const homeStart = '<!-- skills-hub:home-entry:start v1 -->';
 const homeEnd = '<!-- skills-hub:home-entry:end -->';
-const tempRule = '/temp/';
-const worktreeRule = '/.agents/skills-hub/dev/worktree/';
+const tempRule = '/temp/skills-hub/';
 const homeRule = '/.agents/skills-hub/home/local.json';
 function project(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skills-hub-init-')));
@@ -74,7 +73,7 @@ for (const [label, args, expected] of [
   for (const file of [...expected, hub[0]]) {
     const content = fs.readFileSync(path.join(root, file), 'utf8');
     if (file === '.gitignore') {
-      const rules = [expected.includes(dev[0]) && worktreeRule, tempRule,
+      const rules = [tempRule,
         expected.includes(home) && homeRule, expected.includes('.agents/skills-hub/ops/AGENTS.md') && '/.agents/skills-hub/ops/**/env.md'].filter(Boolean);
       assert.equal(content, rules.join('\n') + '\n');
       continue;
@@ -134,7 +133,7 @@ test('home local defaults preserve explicit Git exceptions and leave business re
   const original = '\uFEFF# Keep the explicitly selected mapping\r\n!/.agents/skills-hub/home/local.json\r\n';
   fs.writeFileSync(path.join(root, '.gitignore'), original);
   success(run(root, 'install', '--skill', 'home-setup'));
-  const expected = '\uFEFF/temp/\r\n/.agents/skills-hub/home/local.json\r\n' + original.slice(1);
+  const expected = '\uFEFF/temp/skills-hub/\r\n/.agents/skills-hub/home/local.json\r\n' + original.slice(1);
   assert.equal(fs.readFileSync(path.join(root, '.gitignore'), 'utf8'), expected);
   assert.equal(git('check-ignore', '--quiet', '.agents/skills-hub/home/local.json').status, 1);
   assert.equal(fs.readFileSync(local, 'utf8'), '{"formatVersion":1,"paths":{}}\n');
@@ -319,9 +318,8 @@ test('system installation adds a default without rewriting user bytes on reinsta
   assert.equal(fs.statSync(ignore, { bigint: true }).mtimeNs, mtime);
   assert.equal(fs.existsSync(path.join(root, 'temp')), false);
   const mixed = [...args, 'dev-intake'];
-  assert.match(success(run(root, ...mixed)).stdout, /update\s+\.gitignore/);
   assert.match(success(run(root, ...mixed)).stdout, /preserve\s+\.gitignore/);
-  assert.equal(fs.readFileSync(ignore, 'utf8'), expected + '\r\n' + worktreeRule + '\r\n');
+  assert.equal(fs.readFileSync(ignore, 'utf8'), expected);
   assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/dev/worktree')), false);
 });
 
@@ -333,8 +331,8 @@ test('an existing temp rule and project business records are left untouched', t 
   const record = path.join(root, '.agents/skills-hub', 'system', 'host', 'configuration.md');
   fs.mkdirSync(path.dirname(record), { recursive: true });
   fs.writeFileSync(record, '# 手写配置记录\r\n');
-  assert.match(success(run(root, 'install', '--skill', 'tools-herdr')).stdout, /preserve\s+\.gitignore/);
-  assert.equal(fs.readFileSync(ignore, 'utf8'), original);
+  assert.match(success(run(root, 'install', '--skill', 'tools-herdr-core')).stdout, /update\s+\.gitignore/);
+  assert.equal(fs.readFileSync(ignore, 'utf8'), tempRule + '\r\n' + original);
   assert.equal(fs.readFileSync(record, 'utf8'), '# 手写配置记录\r\n');
   assert.equal(fs.existsSync(path.join(root, 'temp')), false);
 });
@@ -351,8 +349,8 @@ test('existing project exceptions, legacy rules and tracked files survive a syst
   fs.mkdirSync(path.join(root, 'temp'));
   fs.writeFileSync(path.join(root, tracked), 'owner retained this file\n');
   success(git('add', '--', tracked));
-  success(run(root, 'install', '--skill', 'tools-herdr', 'dev-intake'));
-  assert.equal(fs.readFileSync(ignore, 'utf8'), tempRule + '\n' + original + worktreeRule + '\n');
+  success(run(root, 'install', '--skill', 'tools-herdr-core', 'dev-intake'));
+  assert.equal(fs.readFileSync(ignore, 'utf8'), tempRule + '\n' + original);
   assert.equal(git('check-ignore', '-q', '--', 'temp/not-ignored.log').status, 1);
   assert.equal(git('check-ignore', '-q', '--', '.agents/system/ignore/old.log').status, 0);
   assert.equal(success(git('ls-files', '--', tracked)).stdout.trim(), tracked);
@@ -368,14 +366,14 @@ test('working checkouts and raw evidence are ignored while coordination and chan
   fs.mkdirSync(path.join(root, 'temp'));
   fs.writeFileSync(path.join(root, tracked), 'already tracked\n');
   success(git('add', '--', tracked));
-  success(run(root, 'install', '--skill', 'tools-herdr', 'tools-herdr-core', 'dev-worktree'));
+  success(run(root, 'install', '--skill', 'tools-herdr-core', 'dev-worktree'));
   assert.equal(git('check-ignore', '-q', '--', tracked).status, 1);
-  assert.equal(git('check-ignore', '-q', '--no-index', '--', tracked).status, 0);
+  assert.equal(git('check-ignore', '-q', '--no-index', '--', tracked).status, 1);
   const ignored = ['herdr', 'herdr-core'].flatMap(host =>
     ['task01/run-01/install.log', 'task01/run-01/diagnostics.json', 'task02/run-02/screenshot.png'].map(file =>
       `temp/skills-hub/tools/${host}/2026-11-20-test/build%2Ft7/${file}`));
   ignored.push('temp/skills-hub/dev/test/tasks/01-run/attempt-01/report.md', 'temp/skills-hub/dev/test/integration/attempt-01/trace.json',
-    'temp/skills-hub/system/hosts/host/inspect/attempt-01/diagnostics.log', '.agents/skills-hub/dev/worktree/test/src/index.mjs');
+    'temp/skills-hub/system/hosts/host/inspect/attempt-01/diagnostics.log', 'temp/skills-hub/worktree/test/src/index.mjs');
   const eligible = ['herdr', 'herdr-core'].flatMap(host =>
     ['manifest.tsv', 'build%2Ft7/task01.md', 'build%2Ft7/report01.md'].map(file => `.agents/skills-hub/tools/${host}/2026-11-20-test/${file}`));
   eligible.push('.agents/skills-hub/dev/changes/test/tasks/01-run.md', '.agents/skills-hub/dev/changes/test/evidences/01-run.md',
@@ -388,7 +386,7 @@ test('working checkouts and raw evidence are ignored while coordination and chan
   }
   const checked = success(git('check-ignore', '-v', '--', ...ignored, ...eligible));
   assert.deepEqual(checked.stdout.trim().split(/\r?\n/).map(line => line.split('\t')[1]), ignored);
-  assert.match(checked.stdout, /\.gitignore:\d+:\/temp\/\ttemp\/skills-hub\/dev\//);
+  assert.match(checked.stdout, /\.gitignore:\d+:\/temp\/skills-hub\/\ttemp\/skills-hub\/dev\//);
   success(git('add', '--', ...eligible));
   const index = success(git('ls-files', '-z'));
   assert.deepEqual(index.stdout.split('\0').filter(Boolean).sort(), [...eligible, tracked].sort());

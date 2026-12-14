@@ -1,6 +1,6 @@
 # 工具、剧本与项目资料诊断
 
-在要工作的项目根[选择安装](installation.md#安装工具与修复旧项目)。`tools` 接入通用工具并组合已有方法。指定终端协作时，按[Herdr 使用说明](herdr-coordination.md)区分 TUI 与 Core。检查主机、清理和网络配置仍使用 system。
+在要工作的项目根[选择安装](installation.md#安装工具与修复旧项目)。`tools` 接入通用工具并组合已有方法。指定终端协作时，按[Herdr 使用说明](herdr-coordination.md)使用 Core，旧 TUI 任务按原地址交接。检查主机、清理和网络配置仍使用 system。
 
 ## 把工作方式保存下来
 

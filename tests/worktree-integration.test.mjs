@@ -31,13 +31,13 @@ function repository(t) {
   git(root, 'config', 'user.email', 'worktree@example.invalid');
   git(root, 'config', 'commit.gpgSign', 'false');
   git(root, 'config', 'core.autocrlf', 'false');
-  commit(root, '.gitignore', '/.agents/skills-hub/dev/worktree/\n', 'ignore linked checkouts');
+  commit(root, '.gitignore', '/temp/skills-hub/\n', 'ignore linked checkouts');
   commit(root, 'contract.txt', 'mode=base\n', 'add base contract');
   return root;
 }
 
 function checkout(root, branch, base) {
-  const target = path.join(root, '.agents/skills-hub/dev/worktree', branch);
+  const target = path.join(root, 'temp/skills-hub/worktree', branch);
   git(root, 'worktree', 'add', '-b', branch, target, base);
   return target;
 }

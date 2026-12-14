@@ -13,7 +13,7 @@ npx @namewta/skills-hub@latest install --domain home
 
 随后可直接说“把这个目录作为我的 Home，管理 A 和 B，沿用我现在的派遣方式”，也可用 `$home-setup 初始化 Home`。完整初始化会合并或复用根短入口、建立 Home Git 白名单，按真实路径和 Git 身份登记项目，并保存已确认的默认派遣方式与 team。只发 `$home-setup` 时，先只读检查当前状态，再选完整初始化、项目登记、补 Git 或补派遣等操作。维护知识或历史也可单选对应技能。
 
-安装任一 Home 技能时，安装器补齐缺失的 `.agents/skills-hub/home/AGENTS.md`，为运行原件 `/temp/` 和本机映射 `/.agents/skills-hub/home/local.json` 补齐忽略规则。新项目只选 Home 就只初始化 Home 域。每个所选技能以 `.agents/skills/<name>/` 为本体，`.claude/skills/<name>` 提供同仓目录符号链接。详见[安装契约](../usage/installation.md)。
+安装任一 Home 技能时，安装器补齐缺失的 `.agents/skills-hub/home/AGENTS.md`，为运行原件 `/temp/skills-hub/` 和本机映射 `/.agents/skills-hub/home/local.json` 补齐忽略规则。新项目只选 Home 就只初始化 Home 域。每个所选技能以 `.agents/skills/<name>/` 为本体，`.claude/skills/<name>` 提供同仓目录符号链接。详见[安装契约](../usage/installation.md)。
 
 已有项目先用预览核对项目版本和要移动的目录。安装会将已有领域资料、临时原件分别移到 `.agents/skills-hub/<领域>/`、`temp/skills-hub/<领域>/`，保留 Home 入口、登记、本机映射和历史。项目版本见 `.agents/skills-hub/version.json`。升级后核对根导航和自定义背景页引用。地图按需重新导出，展示站重新激活时更新未改过的旧脚本。普通安装、查询登记或局部配置保留根 `AGENTS.md`，完整初始化合并其中的 Home 短指针。
 

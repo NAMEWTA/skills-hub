@@ -22,7 +22,7 @@ export function regularFiles(directory, prefix = '') {
 }
 
 function persistenceResources(root) {
-  return ['scripts/init-persistence.mjs', ...regularFiles(join(root, 'scripts/persistence')).map(file => 'scripts/persistence/' + file)];
+  return ['scripts/init-persistence.mjs', 'scripts/install-moves.mjs', ...regularFiles(join(root, 'scripts/persistence')).map(file => 'scripts/persistence/' + file)];
 }
 
 export function validatePack(info, root = ROOT) {
@@ -37,6 +37,7 @@ export function validatePack(info, root = ROOT) {
   const installerResources = persistenceResources(root);
   for (const resource of installerResources) allowedRoot.add(resource);
   for (const file of info.files) {
+    if (file.path.startsWith('skills/tools/tools-herdr/')) throw new Error('npm 包仍含已退役的 TUI 文件 ' + file.path);
     if (!allowedRoot.has(file.path) && !/^(skills|upstream-skills|licenses)\//.test(file.path)) {
       throw new Error(`npm 包包含范围外文件：${file.path}`);
     }
@@ -118,7 +119,7 @@ function checkTools(cli, temporary, root) {
   const packages = catalog(root);
   const tools = packages.filter(item => item.domain === 'tools').map(item => item.name).sort();
   if (!tools.length && root !== ROOT) return; // 支持最小分发夹具
-  const expected = ['tools-doctor', 'tools-herdr', 'tools-herdr-core', 'tools-playbook'];
+  const expected = ['tools-doctor', 'tools-herdr-core', 'tools-playbook'];
   if (tools.join() !== expected.join()) throw new Error('tools 清单不完整：' + tools.join());
   for (const choice of [...tools.map(name => [name]), ['tools-playbook', 'dev-spec'], tools]) {
     const project = mkdtempSync(join(temporary, 'tools-'));
@@ -218,7 +219,7 @@ export function checkPackage(root = ROOT) {
     }
     const skippedAgain = skippedSkillLinks(runNode(cli, ['install', '--all'], prefix));
     const links = names.filter(name => verifySkillLink(prefix, name, skippedAgain)).length;
-    const ignores = [domains.has('dev') && '/.agents/skills-hub/dev/worktree/', ['dev', 'system', 'home', 'ops', 'tools'].some(domain => domains.has(domain)) && '/temp/', domains.has('home') && '/.agents/skills-hub/home/local.json', domains.has('ops') && '/.agents/skills-hub/ops/**/env.md'].filter(Boolean);
+    const ignores = [['dev', 'system', 'home', 'ops', 'tools'].some(domain => domains.has(domain)) && '/temp/skills-hub/', domains.has('home') && '/.agents/skills-hub/home/local.json', domains.has('ops') && '/.agents/skills-hub/ops/**/env.md'].filter(Boolean);
     if (ignores.length && readFileSync(join(prefix, '.gitignore'), 'utf8') !== ignores.join('\n') + '\n') {
       throw new Error('安装和重复安装应只写入所选领域需要的忽略规则');
     }

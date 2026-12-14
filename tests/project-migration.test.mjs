@@ -78,7 +78,7 @@ test('旧资料和临时目录整体移动，迁移所选领域并保护本机�
   assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills')), ['dev-intake', 'home-setup', 'ops-inspect', 'system-inspect']);
   assert.equal(fs.readFileSync(path.join(root, 'temp/other/artifact'), 'utf8'), '无关内容');
   const rules = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
-  for (const rule of ['/temp/', '!/temp/', '/.agents/skills-hub/dev/worktree/', '/.agents/skills-hub/home/local.json']) {
+  for (const rule of ['/temp/skills-hub/', '!/temp/', '/.agents/skills-hub/home/local.json']) {
     assert.ok(rules.split('\n').includes(rule), rules);
   }
   const after = snapshot(root);
@@ -179,13 +179,13 @@ test('按选中域分次迁移 Home 托管规则，避免本机路径、网站�
     assert.ok(fs.existsSync(path.join(root, '.agents', relative)));
   }
   assert.equal(install(root, 'home-setup','ops-inspect').status, 0);
-  for (const relative of ['home/local.json', 'home/website/dist/index.html', 'ops/project/env.md', 'dev/worktree/a']) {
+  for (const relative of ['home/local.json', 'home/website/dist/index.html', 'ops/project/env.md']) {
     assert.equal(git('check-ignore', '-q', hub + '/' + relative).status, 0, relative);
   }
   assert.equal(git('check-ignore', '-q', hub + '/home/website/site/templates/favicon.png').status, 1);
   const content = fs.readFileSync(ignore, 'utf8');
   assert.ok(content.endsWith(user));
-  assert.ok(content.includes(block.join('\r\n').replaceAll('/.agents/', '/.agents/skills-hub/')));
+  assert.ok(content.includes(block.filter(line => !line.includes('worktree')).join('\r\n').replaceAll('/.agents/', '/.agents/skills-hub/')));
 });
 
 test('旧目录缺席时也拒绝新根异常，不接触重定向目标', t => {
@@ -228,7 +228,7 @@ test('中断后只装上游也按现有资料补齐忽略规则，不生成未�
     assert.equal(result.status, 0, result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /私有资料/);
     const rules = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
-    assert.equal(rules, (domain === 'dev' ? '/.agents/skills-hub/dev/worktree/\n' : '') + '/temp/\n' +
+    assert.equal(rules, '/temp/skills-hub/\n' + (domain === 'dev' ? '/.agents/skills-hub/dev/worktree/\n' : '') +
       (domain === 'home' ? '/.agents/skills-hub/home/local.json\n' : ''));
     assert.equal(fs.existsSync(path.join(root, hub, domain, 'AGENTS.md')), false);
     assert.equal(fs.readFileSync(path.join(root, secret), 'utf8'), '私有资料');

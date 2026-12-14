@@ -96,19 +96,19 @@ node /path/to/skills-hub/install.mjs install --skill tools-playbook
 
 其他域新旧目录并存时可先单装 doctor，要求只检查，再按需要明确修复范围。安装不会运行 doctor，单装管理工具不切换原终端。当前项目的公共路径、版本或所选包本身异常时仍须保全原件并先排除阻断项。见[使用方法](tools.md)。
 
-选中对应 Herdr 新包时核对已知原分发的文件清单和内容、旧链接及派发状态。可识别的原包与旧链接退出发现并备份。切换只涉及所选入口，保留历史主题位置。旧主题目录非空时，安装器无法证明现有 worker 已停止，即使清单显示 done 也会停下并列出位置。未获资料迁移授权时保留原入口和回执地点，仍可单装 doctor。遇到定制、活动记录、未知来源或错链时请先按[交接方法](herdr-coordination.md)核对。若原 Claude 入口可用而新链接创建失败，安装器尝试恢复原入口。恢复备份时，旧链接须放回原路径才能解析相对目标。
+选中 `tools-herdr-core`时核对已知原分发的文件清单和内容、旧链接及派发状态。可识别的原包与旧链接退出发现并备份。切换只涉及所选入口，保留历史主题位置。旧主题目录非空时，安装器无法证明现有 worker 已停止，即使清单显示 done 也会停下并列出位置。未获资料迁移授权时保留原入口和回执地点，仍可单装 doctor。遇到定制、活动记录、未知来源或错链时请先按[交接方法](herdr-coordination.md)核对。若原 Claude 入口可用而新链接创建失败，安装器尝试恢复原入口。恢复备份时，旧链接须放回原路径才能解析相对目标。
 
 ## 项目版本与目录迁移
 
 安装预览会对照项目状态和本次包版本。只有本项目中有可识别的已安装技能，才把 `.agents/skills-hub/version.json` 中的 `{"version":"0.1.59"}` 视为安装记录。没有技能显示未安装，旧项目缺记录显示版本未知。无法确认归属的损坏文件保留并报出位置。版本字段格式无效时显示未知。版本只表示上次成功安装所用的包，部分更新不会让所有技能变成同一版本。`--version` 仍指安装器自身。
 
-首次升级时，先查看 `install --domain dev --dry-run`。对 dev、home、ops、system，安装器将现有 `.agents/<领域>/` 和 `temp/<领域>/` 整目录移到 `.agents/skills-hub/<领域>/` 和 `temp/skills-hub/<领域>/`。仅处理本次已选领域，未选旧目录与相应忽略规则保留。旧 system 含 Herdr 时须先核对交接。已迁移的域直接复用。发现同域新旧并存、目录被文件或链接占用、已登记工作树等冲突时保留原件，按提示处理后再运行。中断后先核实路径与安装锁。
+首次升级时，先查看 `install --domain dev --dry-run`。对 dev、home、ops、system，安装器将现有 `.agents/<领域>/` 和 `temp/<领域>/` 整目录移到 `.agents/skills-hub/<领域>/` 和 `temp/skills-hub/<领域>/`。仅处理本次已选领域，未选旧目录与相应忽略规则保留。旧 system 含 Herdr 时须先核对交接。已迁移的域直接复用。发现同域新旧并存、目录被文件或链接占用、未核实的工作树等冲突时保留原件，按提示处理后再运行。中断后先核实路径与安装锁。
 
 安装器维护 `.agents/skills-hub/AGENTS.md` 作为五域导航，在成功核对后才更新项目版本。其余初始化由本轮选择决定。选择任意 dev 技能会生成或更新开发根及 changes、notes、deploy、archive、project、context、两类 change 归档目录的托管 `AGENTS.md`。tools、ops 和 Home 技能分别触发本领域根导航。Home 入口只在缺失时创建，已有文件原样保留。目录职责与自定义规则位置见[持久化规范](../reference/persistence-roots.md)。
 
 只选 Home 不创建 dev、ops、tools 或 system。仅装上游独立技能不创建业务域；混选建立对应集合，`--all` 才明确选择所有业务域。技能文档提到其他 domain 不构成安装依赖。未选域保持原位，原有导航和资料按原字节保留。用相同版本更新仍引用旧根的已装技能，并按移动清单核对项目自有指针、生成物与跨目录引用。全局 npm 安装或升级只更新工具，项目领域仍需实际安装选择。
 
-选择任一业务域或迁移已有领域时，在项目根 `.gitignore` 补齐 `/temp/`。dev 另补 `/.agents/skills-hub/dev/worktree/`，system 同时补系统根导航。home 补 `/.agents/skills-hub/home/local.json`。旧安装默认规则和 Home 托管规则随之更新。混装只加一条 `/temp/`，空项目仅选独立上游不加忽略项。缺少 `.gitignore` 时创建，已有等效条目不重复写；新增 `/temp/` 和 Home 本机映射默认规则放在既有项目规则之前，保留 `!/temp/`、`!/.agents/skills-hub/home/local.json` 等明确例外。实际忽略结果以 Git 判定为准。任务按需建立工作树和附件目录。交互和显式命令使用同一规则；`--dry-run` 只预览。list、help、取消和 dry-run 均不写入，也不创建链接探测或安装锁。
+选择任一业务域或迁移已有领域时，在项目根 `.gitignore` 补齐 `/temp/skills-hub/`。system 同时补系统根导航。home 补 `/.agents/skills-hub/home/local.json`。旧安装默认规则和 Home 托管规则随之更新。混装只加一条 `/temp/skills-hub/`，空项目仅选独立上游不加忽略项。缺少 `.gitignore` 时创建，已有等效条目不重复写；新增 `/temp/skills-hub/` 和 Home 本机映射默认规则放在既有项目规则之前，保留 `!/temp/`、`!/.agents/skills-hub/home/local.json` 等明确例外。实际忽略结果以 Git 判定为准。任务按需建立工作树和附件目录。交互和显式命令使用同一规则；`--dry-run` 只预览。list、help、取消和 dry-run 均不写入，也不创建链接探测或安装锁。
 
 忽略规则不取消跟踪。安装器只移动领域目录，不重写业务记录、根指令、原始来源和历史正文。实际取证和报告路径见[运行原件与验收](../reference/persistence-roots.md#运行原件与验收)。
 
@@ -126,11 +126,19 @@ npx @namewta/skills-hub@latest install --domain upstream-skills
 
 CLI 的 `--skill` 使用完整 `zh-` 安装名；交互搜索可输入原名。原版技能可与中文名并存，安装器不会自动删除原版。每个技能的用途、工具前提与中文覆盖边界见[上游独立技能](upstream-skills.md)。
 
+### 工作树和备份迁移
+
+从关联检出启动时，先核对安装计划显示的主检出。选中 dev 后，安装器检查两代 dev 根下的 worktree 子目录，通过所属仓的 Git 登记和反向指针确认身份，逐个执行 `git worktree move`，再迁移其他资料。若有外仓，在确认允许改动该仓登记后，为每个外仓追加一次 `--worktree-owner "<外仓主检出>"`。先加 `--dry-run` 核对计划。锁定、子模块、混入其他检出或重名会阻止迁移。请原负责人核对，保留 .git 文件。
+
+任意安装都检查旧的 `.agents/.skills-hub-backups/`，按批次迁移。清理日志时保留 `temp/skills-hub/worktree/` 和 `temp/skills-hub/backups/`。既有宽泛规则可能保护用户文件，安装器保留并提示核对。用 `git check-ignore -v --no-index` 和 `git ls-files` 检查实际范围，安装器不会更改索引。
+
+仅当旧 Core 链接精确指向已缺失的同仓本体时，切换才会单独备份失效链接。遇到旧主题或未知包，先运行 `skills-hub install --skill tools-doctor`，核对派发、回执及定制差异。Windows 目录移动遇 EPERM 或 EBUSY 时依次等待 50、100、200、400、500 毫秒，每次复查路径和身份。持续失败时按错误中的路径检查占用及恢复结果。
+
 ## 更新与冲突
 
 更新 npm 包或源码后，重新安装所选技能。第一次安装直接复制；路径、文件内容及适用执行位相同时返回 `unchanged`；内容不同则先备份再完整替换。未选中的技能保持原样，替换会移除新包已经不含的旧资源。
 
-备份位于 `.agents/.skills-hub-backups/<UTC时间-随机后缀>/<技能名>/`，处于技能扫描目录之外。安装前的自行修改保存在备份中，不会自动合并回新版。需要长期项目特化时，在项目自己的技能源码或规则文件维护，再按宿主机制使用。
+备份位于 `temp/skills-hub/backups/<UTC时间-随机后缀>/<技能名>/`，处于技能扫描目录之外。安装前的自行修改保存在备份中，不会自动合并回新版。需要长期项目特化时，在项目自己的技能源码或规则文件维护，再按宿主机制使用。
 
 安装器先检查技能本体、逐技能 Claude 入口、领域导航及适用的 `.gitignore` 路径，再取得 `.agents/.skills-wta-install.lock/` 与 `.agents/.skills-hub-install.lock/` 两把锁。旧锁名用于与早期安装器互斥。取得锁后重新检查计划，把需要更新的本体复制到同一文件系统的临时目录，切换技能，在写入导航前完成旧目录移动，写入导航和忽略规则，再尝试补齐链接。安装器核对本体、初始化文件和已创建或保留的链接，并报告缺失且跳过的链接。
 

@@ -8,7 +8,7 @@ const start = '# BEGIN home-setup Git scope';
 const end = '# END home-setup Git scope';
 const rules = [
   start, '/*', '!/.gitignore', '!/AGENTS.md', '!/.agents/',
-  '/temp/', '/.agents/**/temp/', '/.agents/**/node_modules/', '/.agents/skills-hub/dev/worktree/',
+  '/temp/skills-hub/', '/.agents/**/temp/', '/.agents/**/node_modules/',
   '/.agents/.skills-*-backups/', '/.agents/.skills-*-install.lock/', '/.agents/skills-hub/home/local.json',
   '/.agents/**/.env', '/.agents/**/.env.*', '/.agents/**/.npmrc', '/.agents/skills-hub/ops/**/env.md',
   '/.agents/skills-hub/home/website/.cache/', '/.agents/skills-hub/home/website/dist/', '/.agents/skills-hub/home/website/contributions/',
@@ -22,7 +22,7 @@ const rules = [
 const requiredSkills = ['home-doctor', 'home-history', 'home-integrate', 'home-knowledge', 'home-map', 'home-project-changelog', 'home-route', 'home-setup', 'home-tasks', 'home-workflow'];
 const noTrack = [
   /(?:^|\/)(?:temp|node_modules)(?:\/|$)/u,
-  /^\.agents\/(?:skills-hub\/dev\/worktree|\.skills-[^/]+-(?:backups|install\.lock))(?:\/|$)/u,
+  /^\.agents\/(?:(?:skills-hub\/)?dev\/worktree|\.skills-[^/]+-(?:backups|install\.lock))(?:\/|$)/u,
   /^\.agents\/skills-hub\/home\/local\.json$/u,
   /^\.agents\/skills-hub\/home\/website\/(?:\.cache|dist|contributions)(?:\/|$)/u,
   /(?:^|\/)\.(?:env(?:\..*)?|npmrc)$/u,
@@ -48,7 +48,7 @@ function revision(bytes) {
   return bytes === null ? 'absent' : `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 }
 
-function ignorePlan(before) {
+function ignorePlan(before, excluded = []) {
   const text = before?.toString('utf8') || '';
   const lines = text.replace(/^\uFEFF/u, '').split(/\r?\n/u);
   const begin = lines.indexOf(start), finish = lines.indexOf(end);
@@ -59,14 +59,15 @@ function ignorePlan(before) {
     return { state: 'managed', bytes: before };
   }
   const newline = text.includes('\r\n') ? '\r\n' : '\n';
-  const block = Buffer.from(`${rules.join(newline)}${newline}${text ? newline : ''}`);
+  const legacy = excluded.filter(p => /^\.agents\/(?:skills-hub\/)?dev\/worktree\/$/.test(p)).map(p => '/' + p);
+  const block = Buffer.from(`${[...rules.slice(0, -1), ...legacy, end].join(newline)}${newline}${text ? newline : ''}`);
   const bomLength = text.startsWith('\uFEFF') ? 3 : 0;
   return { state: before === null ? 'absent' : 'unmanaged', bytes: Buffer.concat([before?.subarray(0, bomLength) || Buffer.alloc(0), block, before?.subarray(bomLength) || Buffer.alloc(0)]) };
 }
 
 function scan(root) {
   const files = ['.gitignore'];
-  const excluded = new Set(['temp/', '.agents/skills-hub/home/local.json', '.agents/skills-hub/dev/worktree/', '.agents/skills-hub/ops/env.md']);
+  const excluded = new Set(['temp/', '.agents/skills-hub/home/local.json', '.agents/skills-hub/ops/env.md']);
   const boundaries = [];
   function visit(relative) {
     const filename = path.join(root, relative);
@@ -183,7 +184,7 @@ function updateGitScope(current, expected) {
     const filename = path.join(root, '.gitignore');
     const before = readIgnore(filename);
     if (revision(before) !== expected) fail('STALE_IGNORE', '.gitignore 已变化，请重新检查。');
-    const { bytes } = ignorePlan(before);
+    const { bytes } = ignorePlan(before, scan(root).excluded);
     if (!before?.equals(bytes)) { writeIgnore(filename, before, bytes); ignoreWritten = true; }
     if (!current.gitRoot) git(root, ['init', '--template=', '-b', 'main']);
     return inspectGit(root);

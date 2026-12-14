@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import { createInstaller } from '../install.mjs';
 import { temporary, write, snapshot } from './helpers.mjs';
 
-for (const suffix of ['herdr', 'herdr-core']) {
+{
+  const suffix = 'herdr-core';
   test('保留定制旧包及仍有派发的主题 ' + suffix, t => {
     const project = temporary(t);
     const installer = createInstaller();

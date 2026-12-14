@@ -15,14 +15,18 @@ for (const [kind, key, address] of [
 ]) {
   test(`${kind} uses its own dispatch identity and resolves the published attachment URI`, t => {
     const folder = 'skills/tools/tools-' + kind;
-    const skill = read(folder + '/SKILL.md');
+    const historical = kind === 'herdr';
     const asset = name => read(folder + '/assets/' + name);
     const record = '.agents/skills-hub/tools/' + kind;
     const runtime = 'temp/skills-hub/tools/' + kind;
-    assert.ok(skill.includes(record + '/YYYY-MM-DD-topic_name/'));
-    assert.ok(asset('topic.md').includes(record + '/'));
-    assert.ok(asset('task.md').includes(runtime + '/'));
-    assert.ok(asset('report.md').includes(key));
+    if (historical) assert.ok(!fs.existsSync(path.join(root, folder)));
+    else {
+      const skill = read(folder + '/SKILL.md');
+      assert.ok(skill.includes(record + '/YYYY-MM-DD-topic_name/'));
+      assert.ok(asset('topic.md').includes(record + '/'));
+      assert.ok(asset('task.md').includes(runtime + '/'));
+      assert.ok(asset('report.md').includes(key));
+    }
     assert.ok(!fs.existsSync(path.join(root, 'skills/system/system-' + kind)));
 
     const project = fs.mkdtempSync(path.join(os.tmpdir(), 'hub herdr-'));
@@ -35,7 +39,7 @@ for (const [kind, key, address] of [
     const file = path.join(project, runtime, topic, directory, 'task01', 'run-01', 'install log.txt');
     fs.mkdirSync(worker, { recursive: true });
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    const header = asset('manifest.tsv').trimEnd();
+    const header = historical ? 'pane_id\ttask\tstatus' : asset('manifest.tsv').trimEnd();
     assert.equal(header, key + '\ttask\tstatus');
     const manifest = path.join(shared, 'manifest.tsv');
     fs.writeFileSync(manifest, header + '\n' + address + '\ttask01.md\tactive\n');

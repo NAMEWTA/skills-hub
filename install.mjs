@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { backupRoot, identity, mainRoot, moveEntry } from './scripts/install-moves.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -87,7 +88,8 @@ export function withInstallDependencies(skills, selected) {
   return select(skills, [], [...names]);
 }
 
-export function createInstaller({ repository = repositoryRoot, fsOps = fs, platform = process.platform } = {}) {
+export function createInstaller({ repository = repositoryRoot, fsOps = fs, platform = process.platform, wait, owners = [] } = {}) {
+  const options = { platform, wait };
   const skillRoot = path.join(repository, 'skills');
   const upstreamRoot = path.join(repository, 'upstream-skills');
   const licenseRoot = path.join(repository, 'licenses');
@@ -224,14 +226,14 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     if (!exists(manifest)?.isFile()) throw new InstallError(`Expected a regular skill entry: ${manifest}`);
   }
 
-  // 仅识别 v0.1.60 已核对的两份原包。摘要覆盖有序相对路径、长度和原字节。
+  // 仅识别 v0.1.60 已核对的 Core 原包。摘要覆盖有序相对路径、长度和原字节。
   const herdrIdentity = new Map([
-    ['tools-herdr', '271baf16ca5e788ad23ae3f60ed3c8cececb7a7f8688f86512a0971928892058'],
     ['tools-herdr-core', '00fba5ea1121091bb9a519aceaa255dc8ed6b5e4a61f272d4be6b7009d2d304c'],
   ]);
 
   function checkHerdrTopics(project, suffix) {
     const locations = [];
+    const blocked = [];
     for (const parent of ['.agents/system', '.agents/skills-hub/system']) {
       const directory = path.join(project, parent, suffix);
       checkDirectoryPath(project, directory);
@@ -239,24 +241,26 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       locations.push(directory);
       // 即使清单全为 done，也不能确定 worker 已交回，历史主题由 doctor 核实并归位。
       if (fsOps.readdirSync(directory).length) {
-        throw new InstallError('旧 Herdr 主题待核实，请先用 tools-doctor 完成交接和归位：' + directory);
+        blocked.push(directory);
       }
     }
+    if (blocked.length) throw new InstallError('旧 Herdr 主题待核实，请先用 tools-doctor 核对派发、回执和交接：' + blocked.join('、'));
     return locations;
   }
 
   function previousHerdr(item, project) {
     const expected = herdrIdentity.get(item.name);
     if (!expected) return;
-    checkHerdrTopics(project, item.name.slice(6));
     const name = item.name.replace(/^tools-/, 'system-');
     const directory = path.join(project, '.agents', 'skills', name);
     checkDirectory(directory);
     const link = planLink(name, project, directory);
     if (!exists(directory) && link.kind === 'link') return;
-    if (!exists(directory) || item.kind === 'replace') {
-      throw new InstallError('Herdr 新旧入口存在冲突，请用 tools-doctor 核对：' + directory);
+    link.id = identity(exists(link.destination));
+    if (!exists(directory) && link.kind === 'preserved' && link.target !== path.relative(path.dirname(link.destination), directory)) {
+      throw new InstallError('旧链接必须准确指向同仓相对路径 ' + link.destination + ' → ' + link.target + '，预期 ' + directory);
     }
+    if (!exists(directory)) return { name, directory, link, orphan: true };
     const hash = createHash('sha256');
     for (const file of regularFiles(directory, fsOps)) {
       const relative = path.relative(directory, file).split(path.sep).join('/');
@@ -267,11 +271,14 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     if (entries.length !== 6 || hash.digest('hex') !== expected) {
       throw new InstallError('旧 Herdr 包有定制或来源未知，请用 tools-doctor 核对并保存差异：' + directory);
     }
-    return { name, directory, link };
+    if (item.kind === 'replace') {
+      throw new InstallError('Herdr 新旧入口存在冲突，请用 tools-doctor 核对：' + directory + ' 和 ' + item.destination);
+    }
+    return { name, directory, link, id: identity(exists(directory)) };
   }
 
   function prepare(skills, project, replace = true) {
-    const actualProject = fsOps.realpathSync(project);
+    const actualProject = mainRoot(project, fsOps);
     for (const source of [skillRoot, upstreamRoot, licenseRoot]) {
       if (exists(source) && isWithin(actualProject, fsOps.realpathSync(source))) {
         throw new InstallError("Run from the target project, outside this repository's source skills and licenses directories (including upstream-skills).");
@@ -281,10 +288,15 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     const agents = path.join(project, '.agents');
     const target = path.join(agents, 'skills');
     for (const filename of [agents, target, path.join(agents, '.skills-hub-backups')]) checkDirectory(filename);
+    checkDirectoryPath(project, path.join(project, backupRoot));
     checkLinkParents(project);
     const actions = [];
     const conflicts = [];
     const packages = skills.map((skill) => ({ source: skill.source, name: skill.name, destination: path.join(target, skill.name) }));
+    if (packages.some(item => herdrIdentity.has(item.name))) {
+      try { checkHerdrTopics(project, 'herdr-core'); }
+      catch (error) { conflicts.push(error.message); }
+    }
     for (const item of packages) {
       try {
         checkDirectory(item.destination);
@@ -300,10 +312,10 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       } catch (error) { conflicts.push(error.message); }
     }
     let persistence;
-    try { persistence = persistencePlan(skills, project); }
+    try { persistence = persistencePlan(skills, project, actions.some(a => a.legacy || a.kind === 'replace')); }
     catch (error) { conflicts.push(error.message); }
     if (conflicts.length) {
-      throw new InstallError(`Installation conflicts; no files were changed:\n${conflicts.join('\n')}`);
+      throw new InstallError(`Installation conflicts; no files were changed:\n${conflicts.join('\n')}\n后续检查未全部完成。可单装诊断工具 skills-hub install --skill tools-doctor`);
     }
     return { actions, persistence };
   }
@@ -312,7 +324,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     return prepare(skills, project, replace).actions;
   }
 
-  function persistencePlan(skills, project) {
+  function persistencePlan(skills, project, needsBackup) {
     const metadata = path.join(repository, 'package.json');
     // 用独立目录做安装演练时可能没有包元数据，不为它编造项目版本。
     let version;
@@ -320,12 +332,13 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       version = JSON.parse(readUtf8(metadata, fsOps)).version;
       if (typeof version !== 'string') throw new InstallError('The package version is missing.');
     }
-    return planPersistence(skills, project, fsOps, version);
+    return planPersistence(skills, mainRoot(project, fsOps), fsOps, version, { owners, needsBackup });
   }
 
   function installationInfo(skills, selected, project) {
+    project = mainRoot(project, fsOps);
     const names = installedNames(skills, project);
-    const entries = persistencePlan(selected, project);
+    const { persistence: entries, actions } = prepare(selected, project);
     const record = entries.find(item => item.version);
     const moves = entries.filter(item => item.action === 'move');
     const ignore = entries.find(item => item.ignoreRules);
@@ -334,6 +347,12 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     const previous = !names.length && !installed.length ? '项目未安装'
       : record?.installed ? '项目已安装 ' + record.installed : '项目已安装，版本未知';
     const lines = [previous + ' → 本次安装 ' + (record?.version ?? '版本未知')];
+    lines.push('备份根 ' + backupRoot + '/');
+    for (const action of actions) {
+      const old = action.legacy;
+      if (old?.orphan) lines.push('拟备份失效链接 ' + old.link.destination + ' → ' + old.link.target + '，本体缺失 ' + old.directory);
+    }
+    lines.push(...(ignore?.warnings ?? []));
     if (installed.length) lines.push('发现旧入口 ' + installed.join('、') + '。仅切换明确选中的对应新包，原业务记录留在原处。');
     for (const item of selected) {
       if (!herdrIdentity.has(item.name)) continue;
@@ -345,16 +364,16 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     }
     if (moves.length) {
       lines.push('将迁移以下目录，请核对自定义资料中的路径引用。');
-      for (const item of moves) lines.push(item.from + ' → ' + item.path);
+      for (const item of moves) lines.push(item.from + ' → ' + item.path + (item.owner ? ' 所属仓 ' + item.owner : ''));
     }
     if (ignore && ignore.action !== 'preserve') {
       lines.push('核对并补齐 .gitignore 默认规则，保留项目例外：' + ignore.ignoreRules.join('、'));
     }
-    return { version: record?.version, summary: lines.join('\n'), moves };
+    return { version: record?.version, summary: lines.join('\n'), moves, actions, persistence: entries };
   }
 
   function apply(skills, project, replace = true) {
-    project = fsOps.realpathSync(project);
+    project = mainRoot(project, fsOps);
     let { actions, persistence } = prepare(skills, project, replace);
     if (actions.every((action) => !action.legacy && action.kind === 'unchanged' && action.link.kind === 'preserved') && persistence.every(item => item.action === 'preserve')) {
       for (const action of actions) verifyLink(action, project);
@@ -386,7 +405,11 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         }
         locks.push(lock);
       }
+      const original = actions;
       ({ actions, persistence } = prepare(skills, project, replace));
+      if (actions.some((a, i) => JSON.stringify(a.legacy) !== JSON.stringify(original[i].legacy))) {
+        throw new InstallError('Herdr 旧入口已变化，请重新检查。');
+      }
       if (actions.some(action => action.kind !== 'unchanged')) staging = fsOps.mkdtempSync(path.join(agents, '.skills-hub-stage-'));
       for (const action of actions) {
         if (action.kind !== 'unchanged') {
@@ -397,10 +420,13 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
           }
         }
       }
+      applyPersistence(persistence.filter(item => !item.version), project, fsOps, journal.persistence, options);
       ensureDirectory(path.join(agents, 'skills'));
       if (actions.some(action => action.legacy || action.kind === 'replace')) {
         const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-        const backups = path.join(agents, '.skills-hub-backups');
+        const backups = path.join(project, backupRoot);
+        ensureDirectory(path.join(project, 'temp'));
+        ensureDirectory(path.join(project, 'temp/skills-hub'));
         ensureDirectory(backups);
         backup = path.join(backups, `${stamp}-${randomUUID().replaceAll('-', '').slice(0, 8)}`);
         ensureDirectory(backup);
@@ -408,18 +434,26 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       for (const action of actions) {
         if (herdrIdentity.has(action.name)) {
           checkLinkParents(project);
+          checkHerdrTopics(project, 'herdr-core');
           const old = previousHerdr(action, project);
-          if (old?.link.target !== action.legacy?.link.target || old?.link.kind !== action.legacy?.link.kind) {
+          if (JSON.stringify(old) !== JSON.stringify(action.legacy)) {
             throw new InstallError('Herdr 旧入口已变化，请重新检查。');
           }
           if (old) {
             const retire = (destination, filename) => {
               const previous = path.join(backup, filename);
-              fsOps.renameSync(destination, previous);
-              journal.skills.push({ destination, previous });
+              const target = destination === old.link.destination ? old.link.target : undefined;
+              moveEntry(fsOps, project, destination, previous, '备份旧入口', options);
+              journal.skills.push({ destination, previous, target });
+              if (target && fsOps.readlinkSync(previous) !== target) throw new Error('旧链接备份核对失败 ' + previous);
             };
-            if (old.link.kind === 'preserved') retire(old.link.destination, old.name + '.link');
-            retire(old.directory, old.name);
+            if (old.link.kind === 'preserved') {
+              retire(old.link.destination, old.name + '.link');
+              const record = path.join(backup, old.name + '.link.json');
+              fsOps.writeFileSync(record, JSON.stringify({ path: old.link.path, target: old.link.target }) + '\n', { flag: 'wx' });
+              journal.skills.push({ destination: record, metadata: fsOps.readFileSync(record) });
+            }
+            if (!old.orphan) retire(old.directory, old.name);
           }
         }
         if (action.kind === 'unchanged') continue;
@@ -427,14 +461,13 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         let previous = null;
         if (action.kind === 'replace') {
           previous = path.join(backup, action.name);
-          fsOps.renameSync(action.destination, previous);
+          moveEntry(fsOps, project, action.destination, previous, '备份技能', options);
         }
         const entry = { destination: action.destination, previous };
         journal.skills.push(entry);
-        fsOps.renameSync(path.join(staging, action.name), action.destination);
+        moveEntry(fsOps, project, path.join(staging, action.name), action.destination, '切换技能', options);
         entry.digest = digest;
       }
-      applyPersistence(persistence.filter(item => !item.version), project, fsOps, journal.persistence);
       ensureDirectory(path.join(project, '.claude'));
       ensureDirectory(path.join(project, '.claude', 'skills'));
       for (const action of actions) {
@@ -447,7 +480,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         if (action.link.kind === 'link') {
           try { fsOps.symlinkSync(action.link.target, action.link.destination, 'dir'); }
           catch (error) {
-            if (platform === 'win32' && error.code === 'EPERM' && action.legacy?.link.kind !== 'preserved') {
+            if (platform === 'win32' && error.code === 'EPERM' && (action.legacy?.orphan || action.legacy?.link.kind !== 'preserved')) {
               action.link.kind = 'skipped';
               continue;
             }
@@ -484,10 +517,16 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
           fsOps.unlinkSync(link.destination);
         } catch (recoveryError) { recoveryErrors.push(`${link.destination}: ${recoveryError.message}`); }
       }
-      recoveryErrors.push(...rollbackPersistence(journal.persistence, fsOps));
       for (const item of [...journal.skills].reverse()) {
         try {
           checkDirectoryPath(project, path.dirname(item.destination));
+          if (item.metadata) {
+            if (!exists(item.destination)?.isFile() || !fsOps.readFileSync(item.destination).equals(item.metadata)) {
+              throw new InstallError('链接记录已变化，请人工核对');
+            }
+            fsOps.unlinkSync(item.destination);
+            continue;
+          }
           if (item.previous !== null) checkDirectoryPath(project, path.dirname(item.previous));
           if (exists(item.destination)) {
             if (!item.digest || treeDigest(item.destination, fsOps) !== item.digest) {
@@ -495,9 +534,13 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
             }
             fsOps.rmSync(item.destination, { recursive: true });
           }
-          if (item.previous !== null) fsOps.renameSync(item.previous, item.destination);
+          if (item.previous !== null) {
+            moveEntry(fsOps, project, item.previous, item.destination, '恢复技能', options);
+            if (item.target && fsOps.readlinkSync(item.destination) !== item.target) throw new Error('恢复链接核对失败');
+          }
         } catch (recoveryError) { recoveryErrors.push(`${item.destination}: ${recoveryError.message}`); }
       }
+      recoveryErrors.push(...rollbackPersistence(journal.persistence, fsOps, recoveryErrors.length > 0));
     } finally {
       if (staging !== null) {
         try { checkDirectoryPath(project, path.dirname(staging)); fsOps.rmSync(staging, { recursive: true, force: true }); }
@@ -538,11 +581,13 @@ Otherwise on Windows, EPERM while creating a Claude directory symlink skips that
 Conflicting Claude entries are never replaced.
 --domain upstream-skills selects the independent Chinese upstream skills; it creates no domain navigation.
 Only selected dev, system, ops and home domains move to .agents/skills-hub/ and temp/skills-hub/ when safe.
---domain tools selects Herdr, playbooks and tools-doctor. Install --skill tools-doctor separately to diagnose conflicts.
+--domain tools selects Herdr Core, playbooks and tools-doctor. Install --skill tools-doctor separately to diagnose conflicts.
 It initializes navigation for selected domains and preserves existing Home AGENTS.md files and business records.
 .agents/skills-hub/version.json records the installer version after a successful project install.
-Any selected or existing domain adds /temp/ to .gitignore when missing.
-Dev also protects /.agents/skills-hub/dev/worktree/ and Home protects /.agents/skills-hub/home/local.json.
+Any selected or existing domain adds /temp/skills-hub/ to .gitignore when missing.
+Dev moves registered checkouts to temp/skills-hub/worktree/ and backups go to temp/skills-hub/backups/.
+--worktree-owner PATH  Authorize a specific external main checkout for Git worktree moves.
+Home protects /.agents/skills-hub/home/local.json.
 --dry-run  Preview without writing files.
 Differing selected skills are backed up and replaced automatically.
 --replace  Accepted for compatibility; replacement is already the default.
@@ -556,7 +601,11 @@ function parseArguments(argv) {
   const result = { command, domains: [], names: [], all: false, dryRun: false, replace: true };
   for (let index = 0; index < tokens.length; index += 1) {
     const token = tokens[index];
-    if (token === '--all') result.all = true;
+    if (token === '--worktree-owner' && command === 'install') {
+      if (!tokens[index + 1] || tokens[index + 1].startsWith('-')) throw new Error('Missing worktree owner path');
+      (result.owners ??= []).push(path.resolve(tokens[++index]));
+    }
+    else if (token === '--all') result.all = true;
     else if (token === '--dry-run' && command === 'install') result.dryRun = true;
     else if (token === '--replace' && command === 'install') result.replace = true;
     else if (token === '--domain' || token === '--skill') {
@@ -583,7 +632,7 @@ export function main(argv = process.argv.slice(2), {
       stdout(version);
       return 0;
     }
-    const installer = createInstaller({ repository });
+    const installer = createInstaller({ repository, owners: args.owners });
     const skills = installer.catalog();
     const everything = args.all || (args.command === 'list' && !args.domains.length && !args.names.length);
     const requested = select(skills, args.domains, args.names, everything);
@@ -594,10 +643,11 @@ export function main(argv = process.argv.slice(2), {
       return 0;
     }
     const selected = withInstallDependencies(skills, requested);
-    const actualProject = fs.realpathSync(project);
-    stdout(installer.installationInfo(skills, selected, actualProject).summary);
+    const actualProject = mainRoot(project, fs);
+    const preview = installer.installationInfo(skills, selected, actualProject);
+    stdout(preview.summary);
     const { actions, backup, persistence, cleanupWarnings = [] } = args.dryRun
-      ? { ...installer.prepare(selected, actualProject, args.replace), backup: null }
+      ? { ...preview, backup: null }
       : installer.apply(selected, actualProject, args.replace);
     stdout(`Destination: ${path.join(actualProject, '.agents', 'skills')}`);
     stdout(`Claude entries: ${path.join(actualProject, '.claude', 'skills')}`);

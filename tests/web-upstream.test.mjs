@@ -30,6 +30,7 @@ test('A single Web installation upgrades the moved Tooltip guide with its group 
   assert.equal(actions.find(item => item.name === name).kind, 'replace');
   assert.deepEqual(persistence.map(item => [item.path, item.action]), [
     ['.agents/skills-hub/AGENTS.md', 'preserve'],
+    ['.gitignore', 'create'],
     ['.agents/skills-hub/version.json', 'preserve'],
   ]);
   assert.deepEqual(readdirSync(join(workspace, '.agents/skills-hub')).sort(), ['AGENTS.md', 'version.json']);

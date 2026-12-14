@@ -6,6 +6,12 @@
 
 模板改动后用 `node scripts/sync-doctor.mjs` 同步 doctor 的独立修复资源。核对 [分批升级](../../../../../tests/project-migration.test.mjs)和[诊断用例](../../../../../tests/tools-doctor.test.mjs)。旧 Herdr 目录非空时先读[交接规则](../../../../../skills/tools/tools-doctor/references/herdr.md)。原回执中的根与终端地址属于派发身份，移动后通过当前交接说明查原件，不能只换字符串。
 
+## Windows 安装与关联检出
+
+先用相同选择预览。目录移动 EPERM、EBUSY 由[移动模块](../../../../../scripts/install-moves.mjs)限次重试。新建链接 EPERM 可标记 skipped，接替可用 Core 链接失败则恢复。诊断旧链接要同时查原始文本与本体，断链不能仅用 existsSync 判断。历史 TUI 只保留交接语义。
+
+工作树登记与目录必须一起迁移。核对主检出、反向指针和外仓授权后用 Git 移动，不能直接重命名父目录。日志清理跳过主检出下的 `temp/skills-hub/worktree/` 和 `temp/skills-hub/backups/`。复验见[故障与真实检出测试](../../../../../tests/install-moves.test.mjs)。打包验证会比对当前源码字节，运行中修改源码需要重新打包。
+
 ## 剧本等在哪一步
 
 按[工具指南](../../../../../docs/usage/tools.md)从统一索引或明确路径找到定义。文件名确定 ID，标题确定名称。技能在步骤点名，共用规则从 `playbooks/common/AGENTS.md` 找到后就地链接。接续时看原句上下文，核对正文和实际使用的规则版本。一次执行以原任务进展、真实产物及确认版本为准，首次等待可能尚无计划。无可取回提交时需保留实际正文。修订或停用前保全在途依据。外部结果不确定时先核实远端身份，不能据状态文字重发。

@@ -20,12 +20,13 @@ test('the scoped tarball installs offline and exposes the skills-hub command', (
   write(path.join(root, 'package.json'), JSON.stringify({
     name: '@namewta/skills-hub', version: '0.0.2', type: 'module',
     bin: { 'skills-hub': './install.mjs' },
-    files: ['install.mjs', 'scripts/init-persistence.mjs', 'scripts/persistence/', 'skills/', 'upstream-skills/', 'licenses/', 'LICENSE', 'THIRD_PARTY_NOTICES.md'],
+    files: ['install.mjs', 'scripts/init-persistence.mjs', 'scripts/install-moves.mjs', 'scripts/persistence/', 'skills/', 'upstream-skills/', 'licenses/', 'LICENSE', 'THIRD_PARTY_NOTICES.md'],
     license: 'MIT',
   }));
   fs.copyFileSync(path.join(repositoryRoot, 'install.mjs'), path.join(root, 'install.mjs'));
   fs.mkdirSync(path.join(root, 'scripts'));
   fs.copyFileSync(path.join(repositoryRoot, 'scripts/init-persistence.mjs'), path.join(root, 'scripts/init-persistence.mjs'));
+  fs.copyFileSync(path.join(repositoryRoot, 'scripts/install-moves.mjs'), path.join(root, 'scripts/install-moves.mjs'));
   fs.cpSync(path.join(repositoryRoot, 'scripts/persistence'), path.join(root, 'scripts/persistence'), { recursive: true });
   for (const name of ['README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md']) write(path.join(root, name), '测试发布文档。\n');
   for (const name of licenseBundleFiles) write(path.join(root, 'licenses', name), '测试许可。\n');

@@ -24,13 +24,14 @@
 | `.agents/skills-hub/dev/project/` | 项目专用非秘密配置 |
 | `.agents/skills-hub/dev/context/environment.md` | 当前及用户指定主机的开发环境、资源快照、峰值预算和预留 |
 | `.agents/skills-hub/dev/context/team/<team_name>.md` | 按需保存的团队配置，由用户在任务中显式引用 |
-| `.agents/skills-hub/dev/worktree/<任务名>/` | 主检出下按需创建的 Git 工作树，根 `.gitignore` 排除 |
+| `temp/skills-hub/worktree/<任务名>/` | 主检出下按需创建的 Git 工作树，根 `.gitignore` 排除 |
 | `.agents/skills-hub/system/<host>/` | 主机配置、操作知识及 `changes/<change-id>/` 下的系统 Change |
 | `.agents/skills-hub/tools/playbooks/` | 每个场景一份 Markdown，文件名给出 ID，同目录 `AGENTS.md` 按需建索引，升级保留 |
 | `.agents/skills-hub/tools/playbooks/common/` | 可复用的项目规则，首条规则才建目录和 `AGENTS.md`，步骤用相对链接引用，重装保留 |
 | `.agents/skills-hub/tools/runs/` | 确需恢复且无领域负责人时的单次摘要，正式结果归原业务位置 |
 | `.agents/skills-hub/tools/herdr/`、`.agents/skills-hub/tools/herdr-core/` | Herdr 的主题、派发单和回执，不重复写业务验收 |
-| `temp/skills-hub/<领域>/` | 各域运行原件，位于目标项目根，由 `/temp/` 忽略 |
+| `temp/skills-hub/backups/<批次>/` | 保留的安装恢复副本，清理日志时跳过备份与工作树 |
+| `temp/skills-hub/<领域>/` | 各域运行原件，位于目标项目根，由 `/temp/skills-hub/` 忽略 |
 | `.agents/skills-hub/ops/registry/` | `INDEX.md` 提供索引，各主机档案记录身份、连接、单机运行事实及证据 |
 | `.agents/skills-hub/ops/projects/` | 项目运维知识、`<项目>/<环境>/runbook.md` 和既有权威资料引用 |
 | `.agents/skills-hub/ops/runs/` | 运维和部署的原始事实、步骤、摘要与可重建 `INDEX.md` |
@@ -65,13 +66,13 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 
 ## 安装时初始化
 
-[初始化模块](../../scripts/init-persistence.mjs)维护统一入口和项目版本。选择任一业务域或迁移旧域都会保护 `/temp/`。各域另按选择管理固定导航。
+[初始化模块](../../scripts/init-persistence.mjs)维护统一入口和项目版本。选择任一业务域或迁移旧域都会保护 `/temp/skills-hub/`。各域另按选择管理固定导航。
 
 | 选择包含 | 创建或更新的导航 |
 | --- | --- |
-| 任意 dev 技能 | dev 领域的九份 `AGENTS.md`；根 `.gitignore` 的 `/.agents/skills-hub/dev/worktree/` 和 `/temp/` |
-| 任意 tools 技能 | `.agents/skills-hub/tools/AGENTS.md` 与根 `/temp/` 忽略项，不初始化剧本或运行记录 |
-| 任意 system 技能 | `.agents/skills-hub/system/AGENTS.md`；根 `.gitignore` 的 `/temp/` |
+| 任意 dev 技能 | dev 领域的九份 `AGENTS.md`；根 `.gitignore` 的 `/temp/skills-hub/` |
+| 任意 tools 技能 | `.agents/skills-hub/tools/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项，不初始化剧本或运行记录 |
+| 任意 system 技能 | `.agents/skills-hub/system/AGENTS.md`；根 `.gitignore` 的 `/temp/skills-hub/` |
 | 任意 ops 技能 | `.agents/skills-hub/ops/AGENTS.md` 与根 `/.agents/skills-hub/ops/**/env.md` 忽略项 |
 | 任意 home 技能 | `.agents/skills-hub/home/AGENTS.md`；根 `.gitignore` 的 `/.agents/skills-hub/home/local.json` |
 | 仅独立上游技能 | 无领域导航 |

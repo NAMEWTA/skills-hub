@@ -102,7 +102,7 @@ test('ancestor and embedded Git roots are refused, while existing scope conflict
   assert.equal(fs.existsSync(path.join(boundary, '.gitignore')), false);
 
   const home = path.join(root, 'scope');
-  write(home, '.gitignore', '!/temp/\n');
+  write(home, '.gitignore', '!/temp/\n!/temp/skills-hub/\n');
   write(home, 'temp/skills-hub/home/log.md', 'transient\n');
   const initialized = initGit(home, inspectGit(home).ignoreRevision);
   assert.equal(initialized.status, 'conflict');
