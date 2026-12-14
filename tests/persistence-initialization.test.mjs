@@ -50,6 +50,7 @@ for (const [label, args, expected] of [
   ['one home skill', ['--skill', 'home-project-changelog'], [home, '.gitignore'].sort()],
   ['home domain', ['--domain', 'home'], [home, '.gitignore'].sort()],
   ['independent skill only', ['--skill', 'zh-archify'], []],
+  ['offices domain', ['--domain', 'offices'], []],
   ['mixed domains', ['--skill', 'dev-intake', 'system-inspect'], [...dev, system, '.gitignore'].sort()],
   ['all domains', ['--all'], [...dev, system, home, '.agents/skills-hub/tools/AGENTS.md', '.agents/skills-hub/ops/AGENTS.md', '.gitignore'].sort()],
 ]) test(`installing ${label} bootstraps exactly the selected domain records`, t => {

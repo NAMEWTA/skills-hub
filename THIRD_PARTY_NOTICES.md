@@ -22,6 +22,17 @@
 | [HumanLayer](https://github.com/humanlayer/humanlayer) / [Dex Horthy](https://github.com/dexhorthy)，QueryTale, Inc. d/b/a HumanLayer | 既有 PR 视觉说明中的 show-me 方法；已作中文翻译和流程适配。NOTICE 中列出的其他程序组件未因此一并收录。 | [Apache 2.0](licenses/humanlayer-Apache-2.0.txt)、[NOTICE](licenses/humanlayer-NOTICE.txt) |
 | [abdiraimov-otabek/dashboard-design-skill](https://github.com/abdiraimov-otabek/dashboard-design-skill)，Otabek Abdiraimov | `skills/dashboard-design/` 完整目录及中文对照。独立运行包 `zh-dashboard-design` 的采用版本见下表。 | [MIT](licenses/dashboard-design-skill-MIT.txt)、[清单](materials/dashboard-design-skill/manifest.tsv) |
 | [HKUDS/nanobot](https://github.com/HKUDS/nanobot)，Xubin Ren 与 nanobot 贡献者 | `nanobot/skills/memory` 的完整短技能及中文底稿；采用按需读取、来源边界、已确认长期知识、读后更新、修复引用和历史检索方法。 | [MIT](licenses/nanobot-MIT.txt)；[清单](materials/nanobot-memory/manifest.tsv) |
+| [anthropics/skills](https://github.com/anthropics/skills) | [DOCX](materials/anthropic-docx/manifest.tsv)、[PDF](materials/anthropic-pdf/manifest.tsv)、[PPTX](materials/anthropic-pptx/manifest.tsv)、[XLSX](materials/anthropic-xlsx/manifest.tsv) | [Apache-2.0](licenses/anthropic-skills-Apache-2.0.txt) |
+| [MiniMax-AI/skills](https://github.com/MiniMax-AI/skills) | [PDF](materials/minimax-pdf/manifest.tsv)、[XLSX](materials/minimax-xlsx/manifest.tsv) | [MIT](licenses/minimax-skills-MIT.txt) |
+| [openai/skills](https://github.com/openai/skills) | [PDF](materials/openai-pdf/manifest.tsv) | [Apache-2.0](licenses/openai-pdf-Apache-2.0.txt) |
+| [docling-project/docling](https://github.com/docling-project/docling) | [Docling](materials/docling/manifest.tsv) | [MIT](licenses/docling-MIT.txt) |
+| [zai-org/GLM-skills](https://github.com/zai-org/GLM-skills) | [GLM-OCR](materials/glm-ocr/manifest.tsv) | [Apache-2.0](licenses/glm-ocr-Apache-2.0.txt) |
+
+### 办公文档技能
+
+[父清单](materials/manifest.tsv)记录上表九个来源目录的仓库和固定提交。各子清单列出文件、原始 Git blob 和运行路径。Anthropic 与 OpenAI 的许可取自各技能目录内的 LICENSE.txt，MiniMax、Docling 与 GLM-skills 的许可取自对应仓库根 LICENSE。许可原文集中放在项目根 licenses 目录。
+
+Skills Hub 将操作说明翻译并整合到五个 offices 入口和任务参考中，调整工具路径、命令行提示、跨技能调用及运行环境说明。Word 和演示文稿采用 Anthropic 的编辑与校验工具。PDF 整合 Anthropic 的基础操作、MiniMax 的排版方法和 OpenAI 的视觉检查及图标。表格结合 Anthropic 的公式重算和 MiniMax 的 OOXML 编辑。OCR 使用 Docling 结构化解析和 GLM 云识别，页码范围另参考[固定版 MaaS 客户端](https://github.com/zai-org/GLM-OCR/blob/0288f96bb9e78cb439883eaa725eeae90bd177c5/glmocr/maas_client.py)。
 
 ### 整合内容的修改范围
 

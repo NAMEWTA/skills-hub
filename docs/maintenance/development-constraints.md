@@ -40,7 +40,9 @@ ops 的方法职责和项目交付边界见[ops 方法归属](../operations/meth
 
 ## 可移植运行与分发
 
-仓库维护脚本、测试及自有 `skills/` 的执行工具和可运行示例使用 Node.js 22.14+ 的 `.mjs` 或 `.js`。Git 固定名称的 `pre-commit`、`pre-push` 是 JavaScript 薄入口。迁移算法时保留输入、输出、退出码、错误行为和完整例子，使用既有夹具与真实调用核对。
+仓库维护脚本、测试及本仓自编的执行工具和可运行示例使用 Node.js 22.14+ 的 `.mjs` 或 `.js`。Git 固定名称的 `pre-commit`、`pre-push` 是 JavaScript 薄入口。迁移算法时保留输入、输出、退出码、错误行为和完整例子，使用既有夹具与真实调用核对。
+
+`offices` 直接采用文档包的原生工具，保留其 Python、Bash、Node 接口和依赖声明。按[原生工具检查](skill-quality.md#javascript-运行约定)逐文件核对运行摘要。上游映射和许可集中在 [materials](../../materials/README.md#办公文档来源) 和 [第三方声明](../../THIRD_PARTY_NOTICES.md#办公文档技能)维护。新增自编工具仍使用 Node.js。
 
 独立 `upstream-skills/` 保留原运行工具，列明实际前提。Java/TLC、Lean/Lake、浏览器等依任务准备。materials 保留原扩展名和执行位，只供维护对照。常规维护不从材料安装依赖、触发 CI/hook 或执行任意来源脚本。状态图维护回放把固定捕获复制到临时目录，由本仓工具读取 TLC 输出和登记的 `view.mjs` 投影，或读取 Lean 的 `facts.json` 和预期结果。真实模型与定理另走安装包的公开入口，分别记录所用工具和结果。[固定捕获与实跑](validation.md)
 

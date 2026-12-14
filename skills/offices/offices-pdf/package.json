@@ -1,0 +1,14 @@
+{
+  "name": "@cde-skills/pdf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PDF 统一处理、设计生成与视觉检查所需的 Node 依赖",
+  "engines": {
+    "node": ">=20.19.0 || >=22.13.0 || >=24"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^5.6.205",
+    "playwright": ">=1.50.0 <2"
+  }
+}

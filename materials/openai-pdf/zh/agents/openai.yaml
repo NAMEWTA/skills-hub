@@ -1,0 +1,5 @@
+interface:
+  display_name: "PDF 处理"
+  short_description: "创建、编辑和审查 PDF"
+  icon_large: "./assets/pdf.png"
+  default_prompt: "请创建、编辑或审查这份 PDF，并概述主要结果或改动。"

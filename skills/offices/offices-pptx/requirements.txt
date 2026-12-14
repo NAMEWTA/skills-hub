@@ -1,0 +1,5 @@
+# PPT 读取、编辑、渲染与 OOXML 结构检查依赖。
+python-pptx>=1.0.2,<2
+Pillow>=11,<14
+defusedxml>=0.7.1,<1
+lxml>=5.3,<7

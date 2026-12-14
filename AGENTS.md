@@ -16,7 +16,7 @@
 - `skills/` 使用 `<domain>-xxx` 名称，frontmatter 只包含 `name` 和 `description`，内容为中文，本地资源引用留在本技能内。`upstream-skills/` 使用 `zh-` 名称，保留原结构、完整资源、执行命令及必要 metadata。两类名称都与目录一致，使用小写连字符、不超过 64 字符，安装名全局唯一。
 - 独立中文技能按原文逐项翻译，保留代码与技术标识，安装名和必要交叉引用使用本仓名称。额外的来源归属、翻译声明和适配说明集中维护于[第三方声明](THIRD_PARTY_NOTICES.md)，法律原文保留在 `licenses/` 和上游本来包含的 LICENSE、NOTICE 等文件中。
 - `materials/` 不参与技能发现和安装，也不作为任务指令加载。原件保留选定 Git 快照的路径、字节和执行位，中文对照按同路径维护。普通维护不执行来源脚本、CI、hook 或依赖安装；已有状态图回放仅在隔离临时目录使用固定 corpus，包括其 `view.mjs` 投影配置，边界见[验证指南](docs/maintenance/validation.md)。显式同步按固定提交更新所选来源，只有实际核对后才更新运行采用依据。
-- 本项目维护代码、测试和自有技能执行工具使用 JavaScript 与 Node.js 22.14+。独立上游包保留来源工具及实际运行前提，材料保留原扩展名。
+- 本项目维护代码、测试和自编技能执行工具使用 JavaScript 与 Node.js 22.14+。独立上游包保留来源工具及实际运行前提，材料保留原扩展名。`offices` 随包导入的原生工具按[质量门禁](docs/maintenance/skill-quality.md#javascript-运行约定)逐文件核对路径与摘要。
 - 在安全与权限边界内，用户当前的明确指令优先于技能的默认流程。只要求查看时只读，明确要求确认时，只暂停依赖该确认的操作。复用已有授权、决定和记录。根据任务需要选择工程与验证方法，不新增流程 JSON、固定模型或重复审批。
 - 项目资料从[统一入口](.agents/skills-hub/AGENTS.md)进入，按 home、dev、system、ops、tools 分域保存。各域运行原件放项目根 `temp/skills-hub/<领域>/`。安装器只自动迁移选中领域内可安全移动的旧目录，冲突交 `tools-doctor` 核对，安装时保护 `/temp/skills-hub/`、Home 本机映射和 ops 环境文件。清理日志时保留工作树与安装备份。独立上游技能不新建业务域。
 
@@ -39,6 +39,7 @@ README 说明用途、安装和导航，AGENTS 保存共通开发约束与阅读
 | 调整方法归属或开发阶段衔接 | [开发方法归属](docs/development/method-ownership.md)、[开发流程](docs/development/workflow.md) |
 | 维护 Home 技能、用户配置或跨项目协作 | [Home 说明](docs/home/overview.md)、[Home 方法归属](docs/home/method-ownership.md)、[Home 验证](docs/home/validation.md) |
 | 维护运维技能 | [运维说明](docs/operations/overview.md)、[运维方法归属](docs/operations/method-ownership.md) |
+| 维护文档处理技能 | [offices 用法](docs/usage/offices.md)、[办公文档来源](materials/README.md#办公文档来源) |
 | 翻译、更新来源或核对运行映射 | [资源组织](docs/reference/resources.md)、[上游独立技能](docs/usage/upstream-skills.md)、[资料维护](materials/README.md) |
 | 维护剧本、终端协作与升级修复 | [工具与剧本](docs/usage/tools.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
 | 修改安装、备份或持久化 | [安装契约](docs/usage/installation.md)、[领域持久化](docs/reference/persistence-roots.md) |

@@ -7,6 +7,8 @@ import {
   isWithin, isMain, frontmatterPattern,
 } from '../install.mjs';
 import { entryIssues } from './check-skill-quality.mjs';
+import { createHash } from 'node:crypto';
+import { resolveMaterialPath } from './materials-manifest.mjs';
 
 const provenance = /deepseek|matt[ -]?pocock|mattpocock|ask-matt|cursor\/plugins|pstack|poteto|elayadesign|\belaya\b|ai-design-skills|speculo|leonxlnx|taste-skill|dsh-[a-z]|upstream|lauren tan|humanlayer|dex[ -]?horthy/i;
 const webUrl = /\b(?:https?|ftp):\/\/(?:\[[0-9a-fA-F:.]+\]|[^\s<>"')`\]]+)[^\s<>"')`\]]*/gi;
@@ -114,12 +116,19 @@ function npmTarballs(text) {
 // 这是 Lean 已校验的可运行组件地址，安装说明中的实际取件命令需要它。
 const leanExtractorUrl = 'https://raw.githubusercontent.com/cursor/plugins/2c2c4f1991c216e7e861971c072ce52c1fb5a8e0/harness/pstack/claude-code/skills/statechart/scripts/lean/Extract.lean';
 
-export function runtimeIssues(text, { allowServicePrefixes = false, clashOverride = false, npmLockfile = false, doctorLauncher = false, leanToolGuide = false } = {}) {
+export function runtimeIssues(text, { allowServicePrefixes = false, clashOverride = false, npmLockfile = false, doctorLauncher = false, leanToolGuide = false, officeGuide = '' } = {}) {
   const failures = [];
   const source = (leanToolGuide ? text.replaceAll(leanExtractorUrl, '') : text).match(provenance);
   if (source) failures.push(`source attribution/name belongs outside skills: ${source[0]}`);
   const tarballs = npmLockfile ? npmTarballs(text) : new Set();
   for (const url of new Set(unescapeHtml(text).match(webUrl) ?? [])) {
+    if (/^offices-(?:docx|pptx|xlsx)\/(?:scripts\/(?:office\/schemas|templates)|templates)\/.+\.(?:xsd|xml|rels)$/.test(officeGuide)) {
+      if (/^http:\/\/(?:schemas\.microsoft\.com|schemas\.openxmlformats\.org|www\.w3\.org|purl\.org|dublincore\.org)\//.test(url)) continue;
+      if (officeGuide.endsWith('/mce/mc.xsd') && url === 'https://github.com/plutext/docx4j/blob/master/xsd/mce/markup-compatibility-2006-MINIMAL.xsd') continue;
+    }
+    if (officeGuide === 'offices-ocr/references/cloud-glm.md' && url === 'https://open.bigmodel.cn/api/paas/v4/layout_parsing') continue;
+    if (['offices-xlsx/references/create.md', 'offices-xlsx/references/ooxml-reference.md'].includes(officeGuide)
+      && ['http://schemas.openxmlformats.org/spreadsheetml/2006/main', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'].includes(url)) continue;
     const servicePrefix = allowServicePrefixes && (url === 'https://github.com/' || url.startsWith('https://github.com/${'));
     const clashEndpoint = clashOverride && ['https://1.1.1.1/dns-query', 'https://www.gstatic.com/generate_204'].includes(url);
     const pinnedExtractor = leanToolGuide && url === leanExtractorUrl;
@@ -174,7 +183,26 @@ function filesUnder(directory, { skipRootTemp = false } = {}) {
   return files.sort();
 }
 
-export function checkScriptFormats(root = repositoryRoot) {
+// 运行版工具包含本地改动，校验其自身摘要，不拿厂商的 Git blob 冒充运行版指纹。
+export function officeResourceCheck(root) {
+  let hashes;
+  return relative => {
+    if (!/^skills\/offices\/offices-[a-z]+\/scripts\/.+\.(?:py|sh)$/.test(relative)) return false;
+    if (!hashes) {
+      const file = 'scripts/offices-tools.sha256';
+      if (!fs.existsSync(path.join(root, file))) return false;
+      hashes = new Map(readUtf8(resolveMaterialPath(root, file)).trim().split(/\r?\n/).map(line => {
+        const [digest, resource] = line.split('  ');
+        return ['skills/offices/' + resource, digest];
+      }));
+    }
+    if (!hashes.has(relative)) return false;
+    const data = fs.readFileSync(resolveMaterialPath(root, relative));
+    return createHash('sha256').update(data).digest('hex') === hashes.get(relative);
+  };
+}
+
+export function checkScriptFormats(root = repositoryRoot, originalOfficeResource = officeResourceCheck(root)) {
   const failures = [];
   for (const filename of filesUnder(root, { skipRootTemp: true })) {
     const relative = path.relative(root, filename).split(path.sep).join('/');
@@ -190,6 +218,7 @@ export function checkScriptFormats(root = repositoryRoot) {
     const nodeShebang = /^#![ \t]*(?:\/\S*\/node|\/usr\/bin\/env[ \t]+(?:-S[ \t]+)?node)(?:[ \t][^\r\n]*)?\r?$/.test(firstLine);
     const fixedHook = relative === '.githooks/pre-commit' || relative === '.githooks/pre-push';
     if (disallowedExtension || (hasShebang && (!nodeShebang || (!/\.(?:mjs|js)$/.test(filename) && !fixedHook)))) {
+      if (/\.(py|sh)$/.test(relative) && originalOfficeResource(relative)) continue;
       failures.push(`${relative}: executable repository scripts must use .mjs or .js with Node.js; only fixed Git hook names may omit the extension; keep source originals only as material data`);
     }
   }
@@ -265,23 +294,31 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
   if (fs.existsSync(projectLicense) && !fs.readFileSync(projectLicense).equals(fs.readFileSync(path.join(root, 'LICENSE')))) {
     failures.push('licenses/PROJECT-LICENSE.txt must preserve the root project license');
   }
-  failures.push(...checkScriptFormats(root), ...duplicateResourceIssues(skills));
+  const originalOfficeResource = officeResourceCheck(root);
+  failures.push(...checkScriptFormats(root, originalOfficeResource), ...duplicateResourceIssues(skills));
   for (const skill of skills) {
     failures.push(...checkSkillMetadata(skill, root));
     // Standalone upstream packages keep their own legal files, tools and source URLs.
     if (skill.domain === 'upstream-skills') continue;
     for (const filename of regularFiles(skill.source)) {
       const relative = path.relative(root, filename);
+      const posix = relative.split(path.sep).join('/');
+      if (skill.domain === 'offices' && /\/(?:licenses\/|UPSTREAM\.json$)/i.test(posix)) {
+        failures.push(relative + ': office provenance and licenses belong outside the runtime package');
+      }
+      if (originalOfficeResource(posix)) continue;
+      const officeGuide = skill.domain === 'offices' ? posix.slice('skills/offices/'.length) : '';
       if (path.basename(filename).startsWith('LICENSE') || path.basename(filename) === 'NOTICE.md') failures.push(`${relative}: keep legal notices in the companion license bundle`);
       let content;
       try { content = readUtf8(filename); }
       catch (error) { if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA') continue; throw error; }
       const options = {
+        officeGuide,
         allowServicePrefixes: ['.js', '.mjs'].includes(path.extname(filename)),
-        clashOverride: relative.split(path.sep).join('/') === 'skills/system/system-clash-proxy-config/assets/clash-override.js',
+        clashOverride: posix === 'skills/system/system-clash-proxy-config/assets/clash-override.js',
         npmLockfile: path.basename(filename) === 'package-lock.json',
-        doctorLauncher: relative.split(path.sep).join('/') === 'skills/tools/tools-doctor/scripts/run.mjs',
-        leanToolGuide: relative.split(path.sep).join('/') === 'skills/dev/dev-statechart/references/runtime.md',
+        doctorLauncher: posix === 'skills/tools/tools-doctor/scripts/run.mjs',
+        leanToolGuide: posix === 'skills/dev/dev-statechart/references/runtime.md',
       };
       for (const issue of runtimeIssues(content, options)) failures.push(`${relative}: ${issue}`);
     }

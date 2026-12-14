@@ -3,6 +3,7 @@
 | 主题 | 何时读取 | 入口 |
 | --- | --- | --- |
 | 工具与剧本 | 安装冲突、doctor 修复、接续与 Herdr 改名时 | [子系统](subsystems/AGENTS.md) |
+| 办公文档 | 更新 offices、核对文件摘要和原生脚本时 | [子系统](subsystems/AGENTS.md) |
 | 归档移动、重入与错链 | 收尾、修复路径或核对证据时 | [子系统](subsystems/AGENTS.md) |
 | Home 网站与多仓日志 | 修改数据归属、对外页面、增量刷新或部署层时 | [现行接口](subsystems/AGENTS.md) · [历史背景](context/AGENTS.md) |
 | 验收词汇 | 在归档、发布和交接中解释完成、验收或上线时 | [术语表](glossary.md) |

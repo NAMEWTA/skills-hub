@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { runNpm } from './npm-cli.mjs';
 import { catalog } from '../install.mjs';
+import { officeResourceCheck } from './validate.mjs';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -29,6 +30,7 @@ export function validatePack(info, root = ROOT) {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   if (info.name !== pkg.name || info.version !== pkg.version) throw new Error('npm 包身份与 package.json 不一致');
   const paths = new Set(info.files.map(file => file.path));
+  const originalOfficeResource = officeResourceCheck(root);
   const allowedRoot = new Set(['install.mjs', 'package.json', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md']);
   if (pkg.dependencies?.['@clack/prompts']) {
     for (const file of ['cli.mjs', 'scripts/npm-cli.mjs', 'scripts/update-cli.mjs']) allowedRoot.add(file);
@@ -37,11 +39,15 @@ export function validatePack(info, root = ROOT) {
   const installerResources = persistenceResources(root);
   for (const resource of installerResources) allowedRoot.add(resource);
   for (const file of info.files) {
+    if (/^skills\/offices\/.*\/(?:licenses\/|UPSTREAM\.json$)/i.test(file.path)) {
+      throw new Error('文档运行包含来源或许可材料：' + file.path);
+    }
     if (file.path.startsWith('skills/tools/tools-herdr/')) throw new Error('npm 包仍含已退役的 TUI 文件 ' + file.path);
     if (!allowedRoot.has(file.path) && !/^(skills|upstream-skills|licenses)\//.test(file.path)) {
       throw new Error(`npm 包包含范围外文件：${file.path}`);
     }
     if (!file.path.startsWith('upstream-skills/') && /\.(py|pyc|sh|bash|ts|tsx|ps1|cmd|bat)$/.test(file.path)) {
+      if (originalOfficeResource(file.path)) continue;
       throw new Error(`npm 包仍含非 JavaScript 运行脚本：${file.path}`);
     }
   }

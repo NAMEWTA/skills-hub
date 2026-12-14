@@ -1,6 +1,8 @@
 # 更新记录
 
-## 未发布
+## 0.1.66 — 2026-12-14
+
+- 新增 [offices 文档处理领域](docs/usage/offices.md)。可整组安装，也可按需选择 `offices-docx`、`offices-ocr`、`offices-pdf`、`offices-pptx` 和 `offices-xlsx`。随包提供脚本和模板，来源与许可由项目集中维护，运行依赖需另行准备。
 
 ## 0.1.65 — 2026-12-14
 

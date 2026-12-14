@@ -1,0 +1,17 @@
+{
+  "name": "@cde-skills/pptx",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PPT 演示文稿技能的 Node 运行依赖",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "pptxgenjs": "^4.0.1",
+    "jszip": "^3.10.1",
+    "react-icons": "^5.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": "^0.35.6"
+  }
+}

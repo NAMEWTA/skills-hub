@@ -1,0 +1,12 @@
+{
+  "name": "@cde-skills/docx",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Word 文档技能的 Node 运行依赖",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "docx": "^9.6.1"
+  }
+}

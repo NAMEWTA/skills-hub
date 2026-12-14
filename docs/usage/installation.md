@@ -63,6 +63,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `install --domain tools` | 安装剧本、资料诊断与两个终端入口，保留已有剧本和通用规则，按需[使用工具](tools.md) |
 | `install --domain home` | 安装完整 Home 技能域，建立同仓入口与 Home 最小导航 |
 | `install --domain upstream-skills` | 安装全部独立上游中文技能 |
+| `install --domain offices` | 安装[五个文档处理技能](offices.md)，也可用 `--skill offices-pdf` 单装。只复制文件，不安装运行依赖或创建文档资料目录 |
 | `install --skill dev-spec system-clash-proxy-config zh-archify` | 按完整安装名选择，允许跨组混选 |
 | `install --domain system --skill dev-learn` | 领域与技能选择取并集并去重 |
 | `install --all` | 安装两个运行根中的全部技能 |

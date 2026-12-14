@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- workbook.xml 定义工作表列表。
+
+  添加新表时
+    1. 在下方添加 <sheet> 元素，使用唯一的 sheetId 和 r:id
+    2. 在 xl/_rels/workbook.xml.rels 添加匹配的 <Relationship>
+    3. 在 [Content_Types].xml 添加 <Override>
+    4. 创建 xl/worksheets/sheetN.xml 文件
+
+  工作表名称规则
+    - 最多 31 个字符
+    - 禁止包含 / \ ? * [ ] :
+    - 在 XML 中把 & 转义为 &amp; -->
+<workbook
+  xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <fileVersion appName="xl" lastEdited="7" lowestEdited="7"/>
+  <workbookPr defaultThemeVersion="166925"/>
+  <bookViews>
+    <workbookView xWindow="0" yWindow="0" windowWidth="20140" windowHeight="10960"/>
+  </bookViews>
+  <sheets>
+    <!-- 多工作表的工作簿在这里添加更多 <sheet> 元素 -->
+    <sheet name="Sheet1" sheetId="1" r:id="rId1"/>
+  </sheets>
+  <!-- calcId 确保 Excel 打开时重新计算公式 -->
+  <calcPr calcId="191029"/>
+</workbook>

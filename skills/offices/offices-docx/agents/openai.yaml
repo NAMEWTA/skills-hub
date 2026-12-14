@@ -1,0 +1,4 @@
+interface:
+  display_name: "Word 文档处理"
+  short_description: "创建和编辑 Word 文档，处理批注与修订并核对内容、结构和版式"
+  default_prompt: "请使用 $offices-docx 处理这份 Word 文档，按任务读取中文参考，保留原件并核对内容、结构和版式。"

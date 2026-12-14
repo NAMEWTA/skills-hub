@@ -1,0 +1,4 @@
+# Word 读取、编辑与 OOXML 结构检查依赖。
+python-docx>=1.2,<2
+defusedxml>=0.7.1,<1
+lxml>=5.3,<7

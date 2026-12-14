@@ -61,7 +61,7 @@ export async function interactive({ argv = [], project = process.cwd(), ui = pro
       return 1;
     }
     const domains = [...new Set(selected.map(skill => skill.domain).filter(domain => ['dev', 'system', 'ops', 'home', 'tools'].includes(domain)))].sort();
-    ui.note(domains.length ? domains.join('、') : '无；独立上游技能不初始化业务领域。', '本次最终涉及的领域');
+    ui.note(domains.length ? domains.join('、') : '无。文档处理和独立上游技能不创建业务资料目录。', '本次初始化资料目录的领域');
     if (domains.length) {
       ui.note('将补齐所选领域的持久化目录和简短 AGENTS.md。Home 入口缺失时创建，已有文件原样保留。预览不写入。', '领域初始化');
     }

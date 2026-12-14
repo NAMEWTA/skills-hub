@@ -178,7 +178,7 @@ function ensureIgnoreRules(previous, rules, domains) {
 // Home 已有入口由用户维护。计划只检查路径，缺少文件时才读取模板。
 export function planPersistence(skills, project, fsOps = fs, version, { owners, needsBackup, doctor } = {}) {
   const domains = new Set(skills.map(skill => skill.domain));
-  if (!targets.some(([domain]) => domains.has(domain)) && !domains.has('upstream-skills')) return [];
+  if (!targets.some(([domain]) => domains.has(domain)) && !domains.has('upstream-skills') && !domains.has('offices')) return [];
   // doctor 逐文件合并普通资料，工作树和备份仍由安装事务移动。
   for (const domain of doctor?.domains ?? []) domains.add(domain);
   const { moves, existing, pending } = doctor

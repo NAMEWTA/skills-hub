@@ -1,0 +1,4 @@
+interface:
+  display_name: "PPT 演示文稿处理"
+  short_description: "创建和编辑演示文稿，提取内容并检查结构、页面顺序与排版"
+  default_prompt: "请使用 $offices-pptx 处理这份演示文稿，按任务读取中文参考，保留原件并核对内容、结构与实际渲染页面。"

@@ -1,6 +1,6 @@
 # Change 归档索引
 
-本索引覆盖截至 2026-12-14 已归档的 55 个 Change，保留原创建日期。每行链接到该 Change 的结果证据。现行做法和仍有价值的取舍从[项目知识](../notes/index.md)进入。
+本索引覆盖截至 2026-12-14 已归档的 56 个 Change，保留原创建日期。每行链接到该 Change 的结果证据。现行做法和仍有价值的取舍从[项目知识](../notes/index.md)进入。
 
 | 原标识 | 主类型 | 归档结果 |
 | --- | --- | --- |
@@ -59,3 +59,4 @@
 | 2026-12-13-dev-knowledge-closure | refactor | 统一四域目录、项目版本和分层知识导航，完善收尾与回归。[交付证据](changes/implemented/refactor_2026-12-13-dev-knowledge-closure/evidence.md) |
 | 2026-12-14-tools-playbooks | feature | 新增场景剧本、资料诊断与 Herdr 工具迁移。[交付证据](changes/implemented/feature_2026-12-14-tools-playbooks/evidence.md) |
 | 2026-12-14-windows-install-and-herdr-tui | bug-fix | 修复 Windows 安装、迁移工作树和备份、退役 Herdr TUI。[交付证据](changes/implemented/bug-fix_2026-12-14-windows-install-and-herdr-tui/evidence.md) |
+| 2026-12-14-offices | feature | 导入五个文档处理技能、维护来源关系并验证安装和分发。[交付证据](changes/implemented/feature_2026-12-14-offices/evidence.md) |

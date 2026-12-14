@@ -25,7 +25,7 @@
 
 脚本报告实际行数、字符数及用量最高的入口；`--report` 列出全部入口。任一超限返回非零，指出文件、实际值、上限以及拆分建议。预算之内仍需审查入口是否聚焦，不能把接近上限当成写作目标。
 
-自有技能的每个包只有根目录使用 `SKILL.md`。宿主可能递归识别同名文件，示例和模板使用 `SKILL.example.md` 等其他名字。整包结构测试覆盖 dev、Home、ops、system 和 tools。
+自有技能的每个包只有根目录使用 `SKILL.md`。宿主可能递归识别同名文件，示例和模板使用 `SKILL.example.md` 等其他名字。整包结构测试覆盖 dev、Home、ops、system、tools 和 offices。
 
 ## 独立上游包的检查范围
 
@@ -86,7 +86,9 @@ Linux 另运行 `npm run check:upstream`：通过实际安装器将独立包复�
 
 ## JavaScript 运行约定
 
-维护脚本、测试及自有 `skills/` 内的脚本和可执行示例使用 `.mjs` 或 `.js`。门禁拒绝这些运行目录中的 Python、Shell 与 TypeScript 脚本；Git 规定的两个 hook 文件名除外，它们仍执行 JavaScript。独立 `upstream-skills/` 允许保留原包必要脚本及原扩展名，依赖和验证范围在包内说明，不因收录而改写工具。
+维护脚本、测试及本仓自编的执行工具和示例使用 `.mjs` 或 `.js`。门禁拒绝自编 Python、Shell 与 TypeScript 脚本。独立 `upstream-skills/` 保留原包必要脚本及原扩展名。
+
+[offices](../../materials/README.md#办公文档来源) 保留导入包的原生工具。结构与打包检查只放行与[已核对清单](../../scripts/offices-tools.sha256)路径和 SHA-256 均相符的 Python 与 Bash 文件。修改工具时先核对实现和调用方，再更新运行文件摘要。上游 Git blob 单独记录在材料清单中。运行包禁止包含 `licenses/` 和 `UPSTREAM.json`。入口和参考文档仍受元数据、预算、链接和可达性检查，GLM 固定服务端点和两条 OOXML 命名空间只允许出现在对应参考中。
 
 `materials/<project>/upstream/` 和 `zh/` 保留原扩展名与执行位，不成为已安装技能的隐含依赖。材料内嵌 `.agents/skills`、AGENTS.md、SKILL.md、CI 和 hook 不参与本项目技能发现或当前指令加载，不初始化其依赖或触发来源工作流；npm 白名单排除整个 materials。
 

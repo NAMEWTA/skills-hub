@@ -7,6 +7,7 @@
 | 需要做什么 | 阅读 |
 | --- | --- |
 | 安装、升级、预览或恢复技能 | [安装契约](usage/installation.md) |
+| 处理 Word、PDF、PPT、Excel 或识别扫描件 | [offices 文档处理](usage/offices.md) |
 | 选择独立的上游中文技能并了解运行依赖 | [上游独立中文技能](usage/upstream-skills.md) |
 | 用 Herdr Core 启动 agent、派发任务、收取结果 | [Herdr 协作](usage/herdr-coordination.md) |
 

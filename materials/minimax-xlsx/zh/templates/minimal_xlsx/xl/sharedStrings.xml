@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- sharedStrings.xml 为共享字符串表。
+
+  所有文本单元格都使用这张表。每个字符串在这里保存一次，单元格通过从 0 开始的索引引用，不直接保存文本。
+
+      <c r="A1" t="s"><v>0</v></c>  →  表中第一个字符串
+
+  添加字符串时
+  1. 追加 <si><t>Your Text</t></si> 元素
+  2. 同时递增 `count` 和 `uniqueCount` 属性
+  3. 将新字符串从 0 开始的索引填入单元格 <v>
+
+  文本特殊字符
+  - & → &amp;
+  - < → &lt;
+  - > → &gt;
+  - 首尾空格要用 xml:space="preserve"，如 <t xml:space="preserve"> text </t>
+
+  count         = 全工作簿的字符串引用总数
+  uniqueCount   = 表中不同字符串的数量
+  如果多个单元格使用同一字符串，这两个数可能不同。 -->
+<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+     count="0" uniqueCount="0">
+  <!-- 在此添加字符串，例如
+  <si><t>Revenue</t></si>
+  <si><t>Cost of Goods Sold</t></si>
+  <si><t>Gross Profit</t></si>
+  -->
+</sst>

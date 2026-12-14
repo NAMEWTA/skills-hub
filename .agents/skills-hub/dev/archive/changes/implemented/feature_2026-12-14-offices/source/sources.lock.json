@@ -1,0 +1,171 @@
+{
+  "schema_version": 2,
+  "recorded_at": "2026-12-11",
+  "language": "zh-CN",
+  "document_category_count": 5,
+  "original_import_file_count": 241,
+  "skills": [
+    {
+      "skill": "pdf",
+      "manifest": "pdf/UPSTREAM.json",
+      "sources": [
+        {
+          "id": "anthropic-pdf",
+          "repository": "https://github.com/anthropics/skills",
+          "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+          "path": "skills/pdf",
+          "url": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pdf",
+          "license": {
+            "spdx_id": "Apache-2.0",
+            "file": "licenses/anthropic.txt"
+          },
+          "original_file_count": 12
+        },
+        {
+          "id": "minimax-pdf",
+          "repository": "https://github.com/MiniMax-AI/skills",
+          "commit": "02853d885acb1abc157477ce00c4d98a8ed14a71",
+          "path": "skills/minimax-pdf",
+          "url": "https://github.com/MiniMax-AI/skills/tree/02853d885acb1abc157477ce00c4d98a8ed14a71/skills/minimax-pdf",
+          "license": {
+            "spdx_id": "MIT",
+            "file": "licenses/minimax.txt"
+          },
+          "original_file_count": 13
+        },
+        {
+          "id": "openai-pdf",
+          "repository": "https://github.com/openai/skills",
+          "commit": "49f948faa9258a0c61caceaf225e179651397431",
+          "path": "skills/.curated/pdf",
+          "url": "https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/pdf",
+          "license": {
+            "spdx_id": "Apache-2.0",
+            "file": "licenses/openai.txt"
+          },
+          "original_file_count": 4
+        }
+      ],
+      "current_file_count": 38,
+      "previous_skills": [
+        "pdf",
+        "minimax-pdf",
+        "pdf-visual-review"
+      ]
+    },
+    {
+      "skill": "docx",
+      "manifest": "docx/UPSTREAM.json",
+      "sources": [
+        {
+          "id": "anthropic-docx",
+          "repository": "https://github.com/anthropics/skills",
+          "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+          "path": "skills/docx",
+          "url": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/docx",
+          "license": {
+            "spdx_id": "Apache-2.0",
+            "file": "licenses/anthropic.txt"
+          },
+          "original_file_count": 61
+        }
+      ],
+      "current_file_count": 72,
+      "previous_skills": [
+        "docx"
+      ]
+    },
+    {
+      "skill": "xlsx",
+      "manifest": "xlsx/UPSTREAM.json",
+      "sources": [
+        {
+          "id": "anthropic-xlsx",
+          "repository": "https://github.com/anthropics/skills",
+          "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+          "path": "skills/xlsx",
+          "url": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/xlsx",
+          "license": {
+            "spdx_id": "Apache-2.0",
+            "file": "licenses/anthropic-Apache-2.0.txt"
+          },
+          "original_file_count": 53
+        },
+        {
+          "id": "minimax-xlsx",
+          "repository": "https://github.com/MiniMax-AI/skills",
+          "commit": "02853d885acb1abc157477ce00c4d98a8ed14a71",
+          "path": "skills/minimax-xlsx",
+          "url": "https://github.com/MiniMax-AI/skills/tree/02853d885acb1abc157477ce00c4d98a8ed14a71/skills/minimax-xlsx",
+          "license": {
+            "spdx_id": "MIT",
+            "file": "licenses/minimax-MIT.txt"
+          },
+          "original_file_count": 26
+        }
+      ],
+      "current_file_count": 35,
+      "previous_skills": [
+        "xlsx",
+        "minimax-xlsx"
+      ]
+    },
+    {
+      "skill": "pptx",
+      "manifest": "pptx/UPSTREAM.json",
+      "sources": [
+        {
+          "id": "anthropic-pptx",
+          "repository": "https://github.com/anthropics/skills",
+          "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+          "path": "skills/pptx",
+          "url": "https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/pptx",
+          "license": {
+            "spdx_id": "Apache-2.0",
+            "file": "licenses/anthropic.txt"
+          },
+          "original_file_count": 58
+        }
+      ],
+      "current_file_count": 68,
+      "previous_skills": [
+        "pptx"
+      ]
+    },
+    {
+      "skill": "ocr",
+      "manifest": "ocr/UPSTREAM.json",
+      "sources": [
+        {
+          "id": "docling",
+          "repository": "https://github.com/docling-project/docling",
+          "commit": "b7d528cc60cfd43866ffe592d7de0eb7e258e50d",
+          "path": "docling/.agents/skills/docling",
+          "url": "https://github.com/docling-project/docling/tree/b7d528cc60cfd43866ffe592d7de0eb7e258e50d/docling/.agents/skills/docling",
+          "license": {
+            "spdx_id": "MIT",
+            "file": "licenses/docling-MIT.txt"
+          },
+          "original_file_count": 8
+        },
+        {
+          "id": "glm-ocr",
+          "repository": "https://github.com/zai-org/GLM-skills",
+          "commit": "2ecd31c37e75671a4767342ba3a68a84c8f1b848",
+          "path": "skills/glmocr",
+          "url": "https://github.com/zai-org/GLM-skills/tree/2ecd31c37e75671a4767342ba3a68a84c8f1b848/skills/glmocr",
+          "license": {
+            "spdx_id": "Apache-2.0",
+            "file": "licenses/glm-Apache-2.0.txt"
+          },
+          "original_file_count": 6
+        }
+      ],
+      "current_file_count": 18,
+      "previous_skills": [
+        "docling",
+        "glmocr"
+      ]
+    }
+  ]
+}

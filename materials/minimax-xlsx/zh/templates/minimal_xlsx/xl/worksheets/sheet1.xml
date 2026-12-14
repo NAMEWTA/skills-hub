@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- sheet1.xml 存放工作表数据。
+
+  单元格结构
+    <c r="A1" t="s" s="4"><v>0</v></c>
+          ↑      ↑   ↑    ↑
+        地址   类型 样式  值（t="s" 时为 sharedStrings 索引）
+
+  类型值（t 属性）
+    s          = 共享字符串（文本），<v> 保存 sharedStrings.xml 中的索引
+    inlineStr  = 内联字符串，使用 <is><t>text</t></is> 代替 <v>
+    n（或省略）= 数字，<v> 保存原始数值
+    b          = 布尔值，<v> 为 1 (TRUE) 或 0 (FALSE)
+    e          = 错误，<v> 包含 #REF! 等错误字符串
+    （无 t）   = 公式单元格，<f> 保存公式（不带开头的 =），<v> 为缓存
+
+  公式单元格
+    <c r="B5" s="2"><f>SUM(B2:B4)</f><v></v></c>
+    跨表引用 <c r="C1" s="3"><f>Assumptions!B2</f><v></v></c>
+    名称含空格 <c r="C1" s="3"><f>'Q1 Data'!B2</f><v></v></c>
+
+  样式索引（s 属性）在 styles.xml 中预设
+    0 = 默认
+    1 = 输入或假设（蓝字）
+    2 = 公式或计算结果（黑字）
+    3 = 跨表引用（绿字）
+    4 = 粗体表头
+    5 = 货币输入（蓝字，$#,##0 格式）
+    完整列表和新增方法见 styles.xml。
+
+  行 r 属性必须为从 1 开始的整数。
+  列字母 A=1, Z=26, AA=27, AZ=52, BA=53, BZ=78 等。 -->
+<worksheet
+  xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheetViews>
+    <sheetView tabSelected="1" workbookViewId="0">
+      <!-- 冻结首行作为表头 -->
+      <!-- <pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/> -->
+    </sheetView>
+  </sheetViews>
+  <sheetFormatPr defaultRowHeight="15" x14ac:dyDescent="0.25"
+    xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac"/>
+  <!-- 列宽，按需取消注释并调整
+  <cols>
+    <col min="1" max="1" width="24" customWidth="1"/>
+    <col min="2" max="10" width="14" customWidth="1"/>
+  </cols>
+  -->
+  <sheetData>
+    <!-- 用实际数据行替换这里的占位内容。
+         示例
+    <row r="1">
+      <c r="A1" t="s" s="4"><v>0</v></c>
+      <c r="B1" t="s" s="4"><v>1</v></c>
+    </row>
+    <row r="2">
+      <c r="A2" t="s" s="1"><v>2</v></c>
+      <c r="B2" s="1"><v>1000</v></c>
+    </row>
+    <row r="3">
+      <c r="A3" t="s" s="2"><v>3</v></c>
+      <c r="B3" s="2"><f>B2*1.1</f><v></v></c>
+    </row>
+    -->
+  </sheetData>
+  <pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
+</worksheet>

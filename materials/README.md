@@ -23,8 +23,33 @@
 | [modern-web-guidance](modern-web-guidance/manifest.tsv) | `skills` | 独立 `zh-modern-web-guidance`、`zh-chrome-extensions` 技能 |
 | [dashboard-design-skill](dashboard-design-skill/manifest.tsv) | `skills/dashboard-design` | 独立 `zh-dashboard-design` 仪表盘设计技能 |
 | [nanobot-memory](nanobot-memory/manifest.tsv) | `nanobot/skills/memory` | Home 知识维护与历史检索 |
+| [anthropic-pdf](anthropic-pdf/manifest.tsv) | `anthropics/skills/skills/pdf` | PDF 页面、提取和表单 |
+| [minimax-pdf](minimax-pdf/manifest.tsv) | `MiniMax-AI/skills/skills/minimax-pdf` | 报告排版与重排 |
+| [openai-pdf](openai-pdf/manifest.tsv) | `openai/skills/skills/.curated/pdf` | 逐页视觉检查与图标 |
+| [anthropic-docx](anthropic-docx/manifest.tsv) | `anthropics/skills/skills/docx` | Word 编辑、批注与修订 |
+| [anthropic-xlsx](anthropic-xlsx/manifest.tsv) | `anthropics/skills/skills/xlsx` | 表格读写与公式重算 |
+| [minimax-xlsx](minimax-xlsx/manifest.tsv) | `MiniMax-AI/skills/skills/minimax-xlsx` | OOXML 编辑、模板与样式审计 |
+| [anthropic-pptx](anthropic-pptx/manifest.tsv) | `anthropics/skills/skills/pptx` | 演示文稿编辑、主题与校验 |
+| [docling](docling/manifest.tsv) | `docling-project/docling/docling/.agents/skills/docling` | 文档解析、字段提取与切块 |
+| [glm-ocr](glm-ocr/manifest.tsv) | `zai-org/GLM-skills/skills/glmocr` | 云端识别和输出结构 |
 
-显式同步先解析所选 `ref`，再固定同一个提交读取原件、生成对照与差异。`ref=HEAD` 表示每次解析远端默认分支；Speculo 使用这一约定。其他单元按父清单中的命名分支跟踪。普通校验与 CI 不自动刷新来源。
+显式同步先解析所选 `ref`，再固定同一个提交读取原件、生成对照与差异。`ref=HEAD` 表示每次解析远端默认分支，Speculo 和办公文档来源使用这一约定。其他单元按父清单中的命名分支跟踪。普通校验与 CI 不自动刷新来源。
+
+## 办公文档来源
+
+五个运行包直接关联上表末尾的九个上游目录。查找运行文件的来源时，在子清单的 `runtime_paths` 中搜索仓库相对路径。例如 [MiniMax PDF 清单](minimax-pdf/manifest.tsv) 把 `scripts/render_body.py` 映射到 `skills/offices/offices-pdf/scripts/design/render_body.py`。上游未采用的文件仍保留原件，运行路径留空。本地编写的分页和识别工具没有对应的上游文件。
+
+[第三方声明](../THIRD_PARTY_NOTICES.md#办公文档技能)列出各组件和项目根目录的许可文本。同步时还要核对 MiniMax、Docling 和 GLM-skills 对应提交的仓库根 `LICENSE`，这些文件在所选目录之外。初次整合依据见[导入记录](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-14-offices/evidence.md)。本批中文对照含机器翻译初稿，未逐句复核。核对命令、示例和限制时以 `upstream/` 的原文为准。
+
+Windows 上若 `git ls-files --eol` 显示 `i/lf w/crlf`，使用 Git 对象核对摘要。若 `core.filemode=false`，用 `git ls-files --stage` 核对暂存模式与 `source_git_mode`。新导入的可执行文件可用 `git add --chmod=+x -- <路径>` 保留执行位。同步时也要核对取消执行位的变化。
+
+从仓库根预览整组变化，也可只选择发生变化的单元。
+
+```sh
+node scripts/sync-materials.mjs --project anthropic-pdf --project minimax-pdf --project openai-pdf --project anthropic-docx --project anthropic-xlsx --project minimax-xlsx --project anthropic-pptx --project docling --project glm-ocr --dry-run
+```
+
+按[同步步骤](#显式同步预览准备应用)准备并应用。先检查来源、许可、原始工具和依赖变化，再对照当前运行包，保留其安装名、中文入口和终端用法。检查跨技能交接，按实际核对结果更新 `runtime_reviewed_blob`。运行 `node --test tests/offices.test.mjs` 核对来源链，随后运行完整和打包检查。原生工具核对规则见[质量门禁](../docs/maintenance/skill-quality.md#javascript-运行约定)。
 
 ## 物理布局与内容规则
 
@@ -144,4 +169,4 @@ node scripts/check.mjs --full
 npm run check:package
 ```
 
-本地校验核实两级唯一性、路径/symlink、文件集合、摘要、Git blob、可用平台上的执行位、稀疏对照、法律/机器字节及运行文件归属；显式提供本地 Git 对象库时可核对固定提交树。摘要和“出现中文”不能证明分类准确、翻译忠实或运行版已适配。状态图命令只是 **captured-output replay**，不是新的 TLC 求解。实际执行结果与未覆盖范围保存在对应 `.agents/dev/changes/` 中；[验证指南](../docs/maintenance/validation.md)说明如何选择检查和解释结果。完整方法与适配契约见[资源组织](../docs/reference/resources.md)和[关键开发约束](../docs/maintenance/development-constraints.md)。
+本地校验核实两级唯一性、路径/symlink、文件集合、摘要、Git blob、可用平台上的执行位、稀疏对照、法律/机器字节及运行文件归属。显式提供本地 Git 对象库时可核对固定提交树。摘要和“出现中文”不能证明分类准确、翻译忠实或运行版已适配。状态图命令只是 **captured-output replay**，不是新的 TLC 求解。实际执行结果与未覆盖范围保存在 `.agents/skills-hub/dev/changes/` 对应记录中，已归档任务查[归档索引](../.agents/skills-hub/dev/archive/index.md)。[验证指南](../docs/maintenance/validation.md)说明如何选择检查和解释结果。完整方法与适配契约见[资源组织](../docs/reference/resources.md)和[关键开发约束](../docs/maintenance/development-constraints.md)。

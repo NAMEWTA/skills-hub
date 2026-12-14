@@ -1,0 +1,4 @@
+interface:
+  display_name: "Excel 表格处理"
+  short_description: "统一读取、新建、精细编辑和拆分表格，检查公式、重算结果与原文件保真"
+  default_prompt: "请使用 $offices-xlsx 处理这份表格，保留原文件，按需读取对应任务参考，并核对公式、计算结果和工作表结构。"

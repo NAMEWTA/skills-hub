@@ -1,0 +1,12 @@
+# 由安装器统一安装到本技能 .venv；用户任务期间禁止安装依赖。
+pypdf[crypto]>=6.1,<7
+pdfplumber>=0.11,<0.12
+pdf2image>=1.17,<2
+Pillow>=11,<14
+reportlab>=4.4,<5
+pypdfium2>=5,<6
+pytesseract>=0.3.13,<1
+pandas>=2.2,<3
+openpyxl>=3.1.5,<4
+numpy>=1.26,<3
+matplotlib>=3.9,<4

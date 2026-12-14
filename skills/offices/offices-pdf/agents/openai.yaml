@@ -1,0 +1,6 @@
+interface:
+  display_name: "PDF 文档处理"
+  short_description: "统一完成页面切割合并、表单填写、报告设计与逐页视觉检查"
+  icon_small: "./assets/pdf.png"
+  icon_large: "./assets/pdf.png"
+  default_prompt: "使用 $offices-pdf 技能处理这份 PDF，根据任务读取中文参考资料，保留原件，并在交付前检查内容完整性和页面渲染。"

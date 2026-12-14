@@ -1,0 +1,89 @@
+<?xml version='1.0'?>
+<xs:schema targetNamespace="http://www.w3.org/XML/1998/namespace" xmlns:xs="http://www.w3.org/2001/XMLSchema" xml:lang="en">
+
+ <xs:annotation>
+  <xs:documentation>
+   有关本命名空间的信息，见 http://www.w3.org/XML/1998/namespace.html 和
+   http://www.w3.org/TR/REC-xml 。
+
+   本模式文档描述 XML 命名空间，采用便于其他模式文档导入的形式。
+
+   本命名空间中的本地名应仅由万维网联盟（W3C）或其下属小组定义。
+   目前已定义的名称如下。任何工作组、规范或文档实例都不应以相冲突的语义使用它们。
+
+   base（属性名）表示提供基准 URI 的属性。该 URI 用于解释属性所在元素作用域内的
+        所有相对 URI。属性值可以继承。XML Base 规范定义并保留了此名称。
+
+   lang（属性名）表示指定元素内容自然语言代码的属性。属性值可以继承。
+        XML 规范定义并保留了此名称。
+
+   space（属性名）表示以关键字指定元素内容所需空白处理方式的属性。
+        属性值可以继承。XML 规范定义并保留了此名称。
+
+   Father（任何上下文）指最初的 XML 工作组主席 Jon Bosak。
+        W3C XML 全体会议与 XML 协调组作出以下决定，保留该名称。
+
+            为感谢 Jon Bosak 的远见、领导与奉献，W3C XML 全体会议
+            于 2000 年 2 月 10 日为他永久保留 XML 名称
+            xml:Father
+  </xs:documentation>
+ </xs:annotation>
+
+ <xs:annotation>
+  <xs:documentation>本模式定义了属性和属性组。其他模式若希望在自己定义的元素上允许使用
+        xml:base、xml:lang 或 xml:space 属性，就可以使用这些定义。
+
+        为此，该模式必须为 XML 命名空间导入本模式，例如
+        &lt;schema . . .>
+         . . .
+         &lt;import namespace="http://www.w3.org/XML/1998/namespace"
+                    schemaLocation="http://www.w3.org/2001/03/xml.xsd"/>
+
+        随后以限定名引用任一属性或下方定义的属性组即可达到预期效果。例如
+
+        &lt;type . . .>
+         . . .
+         &lt;attributeGroup ref="xml:specialAttrs"/>
+
+        这样定义的类型可对具有上述任意属性的实例元素进行模式验证。</xs:documentation>
+ </xs:annotation>
+
+ <xs:annotation>
+  <xs:documentation>按照 XML Schema 工作组的标准版本管理政策，本模式文档将永久保留在
+   http://www.w3.org/2001/03/xml.xsd 。
+   发布时，也可在 http://www.w3.org/2001/xml.xsd 找到该文档。
+   后一个 URI 下的模式文档未来可能变动，以保持与最新版 XML Schema 兼容。
+   也就是说，如果 XML Schema 命名空间发生变化，
+   http://www.w3.org/2001/xml.xsd 的版本会相应变化，
+   http://www.w3.org/2001/03/xml.xsd 的版本保持不变。
+  </xs:documentation>
+ </xs:annotation>
+
+ <xs:attribute name="lang" type="xs:language">
+  <xs:annotation>
+   <xs:documentation>应在适当的时候将相关的两字母和三字母 ISO 代码列为可选值的枚举……</xs:documentation>
+  </xs:annotation>
+ </xs:attribute>
+
+ <xs:attribute name="space" default="preserve">
+  <xs:simpleType>
+   <xs:restriction base="xs:NCName">
+    <xs:enumeration value="default"/>
+    <xs:enumeration value="preserve"/>
+   </xs:restriction>
+  </xs:simpleType>
+ </xs:attribute>
+
+ <xs:attribute name="base" type="xs:anyURI">
+  <xs:annotation>
+   <xs:documentation>有关此属性的信息，见 http://www.w3.org/TR/xmlbase/ 。</xs:documentation>
+  </xs:annotation>
+ </xs:attribute>
+
+ <xs:attributeGroup name="specialAttrs">
+  <xs:attribute ref="xml:base"/>
+  <xs:attribute ref="xml:lang"/>
+  <xs:attribute ref="xml:space"/>
+ </xs:attributeGroup>
+
+</xs:schema>

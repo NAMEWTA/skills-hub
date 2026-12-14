@@ -75,7 +75,7 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 | 任意 system 技能 | `.agents/skills-hub/system/AGENTS.md`；根 `.gitignore` 的 `/temp/skills-hub/` |
 | 任意 ops 技能 | `.agents/skills-hub/ops/AGENTS.md` 与根 `/.agents/skills-hub/ops/**/env.md` 忽略项 |
 | 任意 home 技能 | `.agents/skills-hub/home/AGENTS.md`；根 `.gitignore` 的 `/.agents/skills-hub/home/local.json` |
-| 仅独立上游技能 | 无领域导航 |
+| 仅 `offices` 或独立上游技能 | 保留项目入口和版本记录，无领域导航。文档交付到任务指定位置 |
 
 安装器导航模板归 `scripts/persistence/`。dev、system、ops、tools 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 由项目维护。已有业务记录随旧目录整体移动，不改正文。
 
