@@ -12,4 +12,4 @@ npm run check、npm run check:full、npm run check:package 退出 0。658 项中
 
 ## 修复后的发布候选
 
-[6ce9160 三平台验证](https://github.com/NAMEWTA/skills-hub/actions/runs/49208427138)全部通过。Windows 复验同仓、外仓、孤立链接恢复与真实 tarball 的 74 个相对链接。保留[未发布的 0.1.63 标签](../../../../deploy/npm/releases/0.1.63.md)，修复后使用 0.1.64。新版本本机复跑 22 → 28 升级、旧 Core 联接回滚及三项门禁，631 通过、27 跳过、0 失败，包内 74 个技能、1727 个文件。
+[6ce9160 三平台验证](https://github.com/NAMEWTA/skills-hub/actions/runs/49208427138)全部通过。Windows 复验同仓、外仓、孤立链接恢复与真实 tarball 的 74 个相对链接。保留[未发布的 0.1.63 标签](../../../../../deploy/npm/releases/0.1.63.md)，修复后使用 0.1.64。新版本本机复跑 22 → 28 升级、旧 Core 联接回滚及三项门禁，631 通过、27 跳过、0 失败，包内 74 个技能、1727 个文件。
