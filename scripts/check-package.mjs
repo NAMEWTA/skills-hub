@@ -114,6 +114,32 @@ function verifySkillLink(project, name, skipped) {
   return true;
 }
 
+function checkTools(cli, temporary, root) {
+  const packages = catalog(root);
+  const tools = packages.filter(item => item.domain === 'tools').map(item => item.name).sort();
+  if (!tools.length && root !== ROOT) return; // 支持最小分发夹具
+  const expected = ['tools-doctor', 'tools-herdr', 'tools-herdr-core', 'tools-playbook'];
+  if (tools.join() !== expected.join()) throw new Error('tools 清单不完整：' + tools.join());
+  for (const choice of [...tools.map(name => [name]), ['tools-playbook', 'dev-spec'], tools]) {
+    const project = mkdtempSync(join(temporary, 'tools-'));
+    const args = choice === tools ? ['--domain', 'tools'] : ['--skill', ...choice];
+    const skipped = skippedSkillLinks(runNode(cli, ['install', ...args], project));
+    const directory = join(project, '.agents/skills');
+    if (readdirSync(directory).sort().join() !== [...choice].sort().join()) throw new Error('tools 实装范围与选择不符');
+    if (readdirSync(join(project, '.agents/skills-hub/tools')).join() !== 'AGENTS.md') throw new Error('tools 初始化越界');
+    for (const name of choice) {
+      verifySkillLink(project, name, skipped);
+      const source = packages.find(item => item.name === name).source;
+      for (const file of regularFiles(source)) {
+        if (!readFileSync(join(source, file)).equals(readFileSync(join(directory, name, file)))) {
+          throw new Error('单装资源不同：' + name + '/' + file);
+        }
+      }
+    }
+    if (choice.includes('tools-doctor')) runNode(join(directory, 'tools-doctor/scripts/inspect.mjs'), [project, 'tools'], project);
+  }
+}
+
 export function checkPackage(root = ROOT) {
   const temporary = mkdtempSync(join(tmpdir(), 'skills-hub npm package '));
   try {
@@ -138,6 +164,7 @@ export function checkPackage(root = ROOT) {
       runNode(join(installed, 'cli.mjs'), [], temporary);
     }
     runNode(cli, ['list'], temporary);
+    checkTools(cli, temporary, root);
     runNode(cli, ['install', '--all', '--dry-run'], prefix);
     if (existsSync(join(prefix, '.agents'))) throw new Error('安装预览不应创建项目目录');
     if (existsSync(join(prefix, '.claude'))) throw new Error('安装预览不应创建技能链接目录');
@@ -164,6 +191,14 @@ export function checkPackage(root = ROOT) {
       names.push(name);
       skills += 1;
     }
+    if (names.includes('tools-playbook')) {
+      const pack = join(prefix, '.agents/skills/tools-playbook');
+      for (const example of ['issue-to-delivery', 'debug']) {
+        const check = runNode(join(pack, 'scripts/check-playbook.mjs'),
+          ['--project', prefix, '--file', join(pack, 'assets/examples', example + '.md')], prefix);
+        if (JSON.parse(check.stdout).conditional.length) throw new Error('全装后示例仍有未解析引用：' + example);
+      }
+    }
     for (const relative of regularFiles(join(root, 'licenses'))) {
       if (!readFileSync(join(root, 'licenses', relative)).equals(readFileSync(join(installed, 'licenses', relative)))) {
         throw new Error(`npm 包内许可不一致：${relative}`);
@@ -174,7 +209,7 @@ export function checkPackage(root = ROOT) {
       throw new Error('项目入口或实际安装版本不正确');
     }
     for (const domain of domains) {
-      if (['dev', 'system', 'ops', 'home'].includes(domain) && !existsSync(join(prefix, '.agents', 'skills-hub', domain, 'AGENTS.md'))) {
+      if (['dev', 'system', 'ops', 'home', 'tools'].includes(domain) && !existsSync(join(prefix, '.agents', 'skills-hub', domain, 'AGENTS.md'))) {
         throw new Error(`安装所选领域后缺少持久化导航：${domain}`);
       }
     }
@@ -183,7 +218,7 @@ export function checkPackage(root = ROOT) {
     }
     const skippedAgain = skippedSkillLinks(runNode(cli, ['install', '--all'], prefix));
     const links = names.filter(name => verifySkillLink(prefix, name, skippedAgain)).length;
-    const ignores = [domains.has('dev') && '/.agents/skills-hub/dev/worktree/', ['dev', 'system', 'home', 'ops'].some(domain => domains.has(domain)) && '/temp/', domains.has('home') && '/.agents/skills-hub/home/local.json'].filter(Boolean);
+    const ignores = [domains.has('dev') && '/.agents/skills-hub/dev/worktree/', ['dev', 'system', 'home', 'ops', 'tools'].some(domain => domains.has(domain)) && '/temp/', domains.has('home') && '/.agents/skills-hub/home/local.json', domains.has('ops') && '/.agents/skills-hub/ops/**/env.md'].filter(Boolean);
     if (ignores.length && readFileSync(join(prefix, '.gitignore'), 'utf8') !== ignores.join('\n') + '\n') {
       throw new Error('安装和重复安装应只写入所选领域需要的忽略规则');
     }

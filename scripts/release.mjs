@@ -64,7 +64,7 @@ export function releaseNotes(version, root = ROOT) {
   const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
   const section = changelog.split(`## ${version} —`)[1]?.split('\n## ')[0];
   if (!section || section.indexOf('\n') < 0) throw new Error('CHANGELOG.md 缺少当前版本说明');
-  return section.slice(section.indexOf('\n')).trim() + `\n\n## 安装\n\nHome 管理：\`npx ${PACKAGE_NAME}@${version} install --domain home\`\n\n项目开发：\`npx ${PACKAGE_NAME}@${version} install --domain dev\`\n\nNode.js >=22.14.0；仅安装明确选择的领域。技能本体位于当前仓库的 \`.agents/skills/\`，Claude 入口由 \`.claude/skills/\` 中的同仓目录符号链接提供。业务资料按领域保存在 \`.agents/skills-hub/home/\`、\`.agents/skills-hub/dev/\`、\`.agents/skills-hub/system/\`、\`.agents/skills-hub/ops/\`。\n\n升级会将已有四域资料和运行原件分别移入 \`.agents/skills-hub/\` 和 \`temp/skills-hub/\`。可先运行安装预览。\n\nnpm 包与本发布附件来自同一压缩包；校验和见 SHA256SUMS。`;
+  return section.slice(section.indexOf('\n')).trim() + `\n\n## 安装\n\nHome 管理：\`npx ${PACKAGE_NAME}@${version} install --domain home\`\n\n项目开发：\`npx ${PACKAGE_NAME}@${version} install --domain dev\`\n\nNode.js >=22.14.0；仅安装明确选择的领域。技能本体位于当前仓库的 \`.agents/skills/\`，Claude 入口由 \`.claude/skills/\` 中的同仓目录符号链接提供。业务资料按领域保存在 \`.agents/skills-hub/home/\`、\`.agents/skills-hub/dev/\`、\`.agents/skills-hub/system/\`、\`.agents/skills-hub/ops/\`、\`.agents/skills-hub/tools/\`。\n\n升级会将已选领域中可安全移动的旧资料和运行原件分别移入 \`.agents/skills-hub/\` 和 \`temp/skills-hub/\`。可先运行安装预览。新旧资料并存时可单装 tools-doctor 诊断。\n\nnpm 包与本发布附件来自同一压缩包；校验和见 SHA256SUMS。`;
 }
 
 function git(args, { optional = false } = {}) {

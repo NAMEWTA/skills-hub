@@ -75,7 +75,7 @@ test('release notes install the scoped package at the exact release version', (t
   const notes = releaseNotes('0.0.2', root);
   assert.match(notes, /npx @namewta\/skills-hub@0\.0\.2 install --domain dev/);
   assert.ok(notes.includes('迁移包名。'));
-  for (const domain of ['dev', 'home', 'ops', 'system']) assert.ok(notes.includes('.agents/skills-hub/' + domain + '/'));
+  for (const domain of ['dev', 'home', 'ops', 'system', 'tools']) assert.ok(notes.includes('.agents/skills-hub/' + domain + '/'));
   assert.ok(notes.includes('temp/skills-hub/'));
   assert.ok(!notes.includes('历史说明。'));
 });

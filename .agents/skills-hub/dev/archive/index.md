@@ -57,3 +57,4 @@
 | 2026-12-12-home-portal | feature | HomeRepo 新增项目卡、提交明细、贡献排行和个人热力图。[交付证据](changes/implemented/feature_2026-12-12-home-portal/evidence.md) |
 | 2026-12-12-skills-optimization | bug-fix | 修正四领域的权限判断、任务分流与上下文复用，交付第一、二批。[交付证据](changes/implemented/bug-fix_2026-12-12-skills-optimization/evidence.md) |
 | 2026-12-13-dev-knowledge-closure | refactor | 统一四域目录、项目版本和分层知识导航，完善收尾与回归。[交付证据](changes/implemented/refactor_2026-12-13-dev-knowledge-closure/evidence.md) |
+| 2026-12-14-tools-playbooks | feature | 新增场景剧本、资料诊断与 Herdr 工具迁移。[交付证据](changes/implemented/feature_2026-12-14-tools-playbooks/evidence.md) |

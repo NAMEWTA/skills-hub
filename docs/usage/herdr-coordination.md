@@ -4,42 +4,58 @@
 
 | 已选择的工具 | 技能 |
 | --- | --- |
-| Herdr TUI 的 `herdr`，在窗格中启动并协调 agent | [system-herdr](../../skills/system/system-herdr/SKILL.md) |
-| Herdr Core 的 `hc`，直接启动终端及 agent、运行后台命令 | [system-herdr-core](../../skills/system/system-herdr-core/SKILL.md) |
+| Herdr TUI 的 `herdr`，在窗格中启动并协调 agent | [tools-herdr](../../skills/tools/tools-herdr/SKILL.md) |
+| Herdr Core 的 `hc`，直接启动终端及 agent、运行后台命令 | [tools-herdr-core](../../skills/tools/tools-herdr-core/SKILL.md) |
 
 两个技能都提供默认启动命令及文件协作模板。短任务可直接用终端消息派发。需要留档、验收或交接时，从首条消息起使用各自协议的 task/report 文件。
 
 ## 验收记录与附件
 
-`reportNN.md` 是派发回执，不是业务验收报告。Lead 核对实际结果后写 `evidences/` 下与业务票据同名的 `.md`，不预建占位。返工用新派发编号，复验仍写原报告。整个 Change 完成后才写根 `evidence.md`。
+`reportNN.md` 记录派发回执。Lead 核对实际结果后写 `evidences/` 下与业务票据同名的 `.md`，不预建占位。返工用新派发编号，复验仍写原报告。整个 Change 完成后才写根 `evidence.md`。
 
-有附件时，Lead 在派发单指定 worker 可写及 Lead 可读的位置。协调项目的默认布局如下。代码在不同 worktree 时，不把附件放到 worker 随手选的目录：
+有附件时，Lead 在派发单指定 worker 可写及 Lead 可读的位置。各 worktree 共用协调项目中的记录根。以下示例中 Core 终端地址是 `build/t7`，TUI 主题采用编码后的 pane 目录名。
 
 ```text
-.agents/skills-hub/system/herdr-core/<topic>/build%2Ft7/report01.md
-temp/skills-hub/system/herdr-core/<topic>/build%2Ft7/task01/run-01/install.log
+.agents/skills-hub/tools/herdr-core/2026-12-14-review/build%2Ft7/report01.md
+temp/skills-hub/tools/herdr-core/2026-12-14-review/build%2Ft7/task01/run-01/install log.txt
+.agents/skills-hub/tools/herdr/2026-12-14-review/pane%3A7/report01.md
+temp/skills-hub/tools/herdr/2026-12-14-review/pane%3A7/task01/run-01/install log.txt
 ```
 
-TUI 使用 `herdr/` 和该主题的实际 pane 目录名。开发测试原件用目标项目 `temp/skills-hub/dev/`，Herdr 自身日志和诊断用 `temp/skills-hub/system/`。同根布局下，从回执到示例附件的相对 URI 为 `../../../../../temp/skills-hub/system/herdr-core/<topic>/build%252Ft7/task01/run-01/install.log`；链接中的空格使用 `%20`。跨挂载用核对过的实际可读位置。安装器补 `/temp/`，原件不随 Git 提交。不能读取必需附件就报告未验证，不提前通过。
+从实际回执父目录计算相对路径，按段编码成 URI。上例需退六层到项目根，字面 `%` 编为 `%25`，空格编为 `%20`。
+
+- Core 的回执链接为 `../../../../../../temp/skills-hub/tools/herdr-core/2026-12-14-review/build%252Ft7/task01/run-01/install%20log.txt`。
+- TUI 的回执链接为 `../../../../../../temp/skills-hub/tools/herdr/2026-12-14-review/pane%253A7/task01/run-01/install%20log.txt`。
+
+跨挂载时核对双方实际可达的位置，不同根之间不能直接套用示例路径。开发测试原件用目标项目 `temp/skills-hub/dev/`，Herdr 自身日志和诊断用协调项目 `temp/skills-hub/tools/`。安装器补 `/temp/`，原件不随 Git 提交。不能读取必需附件就报告未验证，不提前通过。
+
+## 从旧入口交接
+
+旧的 `system-herdr` 与 `system-herdr-core` 分别对应 `tools-herdr` 与 `tools-herdr-core`。先核对要切换的本体、实际 Claude 链接和旧主题。仅安装 `tools-doctor` 或 `tools-playbook` 不会启动迁移。发现定制或冲突时先保留原件和差异，按[安装契约](installation.md)处理。
+
+1. 由原 Lead 读取 topic、manifest、当前派发单和回执，在真实连接中确认 worker 已停止或完成交接。仍有旧绝对路径依赖时保持原位置，避免中断写入。
+2. 获授权后用 `tools-doctor` 整理对应的正式记录和临时附件。只迁移 Herdr 的主题与附件，主机维护资料仍归 system。未授权迁移时记录原位置，不自动回退搜索。
+3. 保留旧派发单和 worker 回执。Lead 在 topic 关联原共享根、原 pane ID 或完整终端地址、原编号以及迁后可读位置。核对当前导航、同号回执及附件后才清理已迁旧副本。新派发以新根和新编号确定身份。
 
 ## Herdr Core
 
-当前源码包含 `system-herdr-core`。在目标项目根目录从源码安装，并替换下方安装器路径。使用 npm 版时，先运行 `npx @namewta/skills-hub@latest list --domain system`，确认清单包含该技能后再安装。
+当前源码包含 `tools-herdr-core`。在目标项目根目录从源码安装，并替换下方安装器路径。使用 npm 版时，先运行 `npx @namewta/skills-hub@latest list --domain tools`，确认清单包含该技能后再安装。
 
 ```sh
-node /path/to/skills-hub/install.mjs install --skill system-herdr-core
+node /path/to/skills-hub/install.mjs install --skill tools-herdr-core
 ```
 
-目标环境需要已有 `hc`。仅在用户明确选用 Core 时启用，先读 `hc --skill`。Core 可以直接创建终端并启动程序，以返回的完整 terminal address 定位任务，例如 `t7` 或 `build/t7`。文件协作使用 `.agents/skills-hub/system/herdr-core/YYYY-MM-DD-topic_name/`，清单键为 `terminal_address`。Herdr App 的窗口、标签页和布局任务读取本机 `herdr-app --skill`。Core 的[启动命令](../../skills/system/system-herdr-core/SKILL.md#启动-agent)和[文件协作](../../skills/system/system-herdr-core/SKILL.md#文件协作)均在技能入口中。
+目标环境需要已有 `hc`。仅在用户明确选用 Core 时启用，先读 `hc --skill`。Core 可以直接创建终端并启动程序，以返回的完整 terminal address 定位任务，例如 `t7` 或 `build/t7`。文件协作使用 `.agents/skills-hub/tools/herdr-core/YYYY-MM-DD-topic_name/`，清单键为 `terminal_address`。Herdr App 的窗口、标签页和布局任务读取本机 `herdr-app --skill`。Core 的[启动命令](../../skills/tools/tools-herdr-core/SKILL.md#启动-agent)和[文件协作](../../skills/tools/tools-herdr-core/SKILL.md#文件协作)均在技能入口中。
 
 ## Herdr TUI
 
 ### 安装与运行前提
 
-在目标项目根目录安装技能：
+在目标项目根目录确认发布清单已有 `tools-herdr`，再安装技能。
 
 ```sh
-npx @namewta/skills-hub@latest install --skill system-herdr
+npx @namewta/skills-hub@latest list --domain tools
+npx @namewta/skills-hub@latest install --skill tools-herdr
 ```
 
 这条命令安装技能文件，Herdr 程序和会话仍需由当前环境提供。只有用户明确要求使用 Herdr 时才启用该技能。执行控制命令前确认当前 agent 位于 Herdr 管理的窗格：
@@ -69,7 +85,7 @@ herdr pane list --workspace "$HERDR_WORKSPACE_ID"
 herdr agent list
 ```
 
-默认沿用当前标签页、工作目录和用户焦点。按实际布局选择拆分方向，后台工作使用 `--no-focus`。`agent start` 只在已有可用 shell 窗格中启动程序，不创建布局。Claude Code、Codex 和 Pi 的默认启动命令及模型、推理参数见[技能入口](../../skills/system/system-herdr/SKILL.md)，使用实际返回的 pane ID，保留用户指定参数。
+默认沿用当前标签页、工作目录和用户焦点。按实际布局选择拆分方向，后台工作使用 `--no-focus`。`agent start` 只在已有可用 shell 窗格中启动程序，不创建布局。Claude Code、Codex 和 Pi 的默认启动命令及模型、推理参数见[技能入口](../../skills/tools/tools-herdr/SKILL.md)，使用实际返回的 pane ID，保留用户指定参数。
 
 跨机器时，先在目标机器查询 ID，后续查看和控制使用同一个 `--machine <label-or-id>` 前缀。机器标签来自已保存配置，不能用本地 ID 或当前聚焦状态代替远程目标。连接失败不说明操作未生效，重试前先核实状态。
 
@@ -81,14 +97,14 @@ herdr agent list
 
 ### 共享目录与任务身份
 
-默认共享根为 `.agents/skills-hub/system/herdr/YYYY-MM-DD-topic_name/`。一个主题只对应一个 Herdr 服务端和一个共享根，各 worktree 的参与者使用同一绝对路径。远程派发前核实 worker 能读取任务，Lead 能读取报告；两台机器上的同名路径不证明文件共享。
+默认共享根为 `.agents/skills-hub/tools/herdr/YYYY-MM-DD-topic_name/`。一个主题只对应一个 Herdr 服务端和一个共享根，各 worktree 的参与者使用同一绝对路径。远程派发前核实 worker 能读取任务，Lead 能读取报告；两台机器上的同名路径不证明文件共享。
 
 | 文件 | 内容与写入者 |
 | --- | --- |
-| [topic.md](../../skills/system/system-herdr/assets/topic.md) | Lead 维护连接上下文、Lead pane、共享根、目标、验收、约束和必要结论 |
-| [manifest.tsv](../../skills/system/system-herdr/assets/manifest.tsv) | Lead 维护每个已派发 pane 的当前任务和状态 |
-| [task01.md](../../skills/system/system-herdr/assets/task.md) | Lead 写清目标、输入、工作目录、读写边界、产物和验证要求，发布后保持不变 |
-| [report01.md](../../skills/system/system-herdr/assets/report.md) | worker 发布同号回执，Lead 追加清单决定和验收报告指针 |
+| [topic.md](../../skills/tools/tools-herdr/assets/topic.md) | Lead 维护连接上下文、Lead pane、共享根、目标、验收、约束和必要结论 |
+| [manifest.tsv](../../skills/tools/tools-herdr/assets/manifest.tsv) | Lead 维护每个已派发 pane 的当前任务和状态 |
+| [task01.md](../../skills/tools/tools-herdr/assets/task.md) | Lead 写清目标、输入、工作目录、读写边界、产物和验证要求，发布后保持不变 |
+| [report01.md](../../skills/tools/tools-herdr/assets/report.md) | worker 发布同号回执，Lead 追加清单决定和验收报告指针 |
 
 每个已派发 pane 使用独立目录，任务和报告采用相同编号，至少两位并逐次递增，不复用。完整任务身份包括共享根、真实 pane ID 和 task 文件名，报告必须写全。
 

@@ -1,6 +1,6 @@
 # 领域持久化目录与迁移
 
-技能包保存可复用的方法，领域目录保存目标项目的事实与过程。安装后的技能统一在 `.agents/skills/`，实际记录按 home、dev、system、ops 分开维护。安装器管理导航模板、项目根 `temp/` 和开发工作树的忽略规则。
+技能包保存可复用的方法，领域目录保存目标项目的事实与过程。安装后的技能统一在 `.agents/skills/`，实际记录按 home、dev、system、ops、tools 分开维护。安装器管理导航模板、项目根 `temp/` 和开发工作树的忽略规则。
 
 ## 约定
 
@@ -26,8 +26,11 @@
 | `.agents/skills-hub/dev/context/team/<team_name>.md` | 按需保存的团队配置，由用户在任务中显式引用 |
 | `.agents/skills-hub/dev/worktree/<任务名>/` | 主检出下按需创建的 Git 工作树，根 `.gitignore` 排除 |
 | `.agents/skills-hub/system/<host>/` | 主机配置、操作知识及 `changes/<change-id>/` 下的系统 Change |
-| `.agents/skills-hub/system/herdr/`、`.agents/skills-hub/system/herdr-core/` | Herdr 的主题、派发单和回执，不重复写业务验收 |
-| `temp/skills-hub/<领域>/` | 四域运行原件，位于目标项目根，由 `/temp/` 忽略 |
+| `.agents/skills-hub/tools/playbooks/` | 每个场景一份 Markdown，文件名给出 ID，同目录 `AGENTS.md` 按需建索引，升级保留 |
+| `.agents/skills-hub/tools/playbooks/common/` | 可复用的项目规则，首条规则才建目录和 `AGENTS.md`，步骤用相对链接引用，重装保留 |
+| `.agents/skills-hub/tools/runs/` | 确需恢复且无领域负责人时的单次摘要，正式结果归原业务位置 |
+| `.agents/skills-hub/tools/herdr/`、`.agents/skills-hub/tools/herdr-core/` | Herdr 的主题、派发单和回执，不重复写业务验收 |
+| `temp/skills-hub/<领域>/` | 各域运行原件，位于目标项目根，由 `/temp/` 忽略 |
 | `.agents/skills-hub/ops/registry/` | `INDEX.md` 提供索引，各主机档案记录身份、连接、单机运行事实及证据 |
 | `.agents/skills-hub/ops/projects/` | 项目运维知识、`<项目>/<环境>/runbook.md` 和既有权威资料引用 |
 | `.agents/skills-hub/ops/runs/` | 运维和部署的原始事实、步骤、摘要与可重建 `INDEX.md` |
@@ -67,14 +70,15 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 | 选择包含 | 创建或更新的导航 |
 | --- | --- |
 | 任意 dev 技能 | dev 领域的九份 `AGENTS.md`；根 `.gitignore` 的 `/.agents/skills-hub/dev/worktree/` 和 `/temp/` |
+| 任意 tools 技能 | `.agents/skills-hub/tools/AGENTS.md` 与根 `/temp/` 忽略项，不初始化剧本或运行记录 |
 | 任意 system 技能 | `.agents/skills-hub/system/AGENTS.md`；根 `.gitignore` 的 `/temp/` |
-| 任意 ops 技能 | `.agents/skills-hub/ops/AGENTS.md` |
+| 任意 ops 技能 | `.agents/skills-hub/ops/AGENTS.md` 与根 `/.agents/skills-hub/ops/**/env.md` 忽略项 |
 | 任意 home 技能 | `.agents/skills-hub/home/AGENTS.md`；根 `.gitignore` 的 `/.agents/skills-hub/home/local.json` |
 | 仅独立上游技能 | 无领域导航 |
 
-安装器导航模板归 `scripts/persistence/`。dev、system、ops 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 由项目维护。已有业务记录随旧目录整体移动，不改正文。
+安装器导航模板归 `scripts/persistence/`。dev、system、ops、tools 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 由项目维护。已有业务记录随旧目录整体移动，不改正文。
 
-初始化集合严格等于本次最终选择的业务 domain；正文引用、建议调用和历史目录都不会扩大集合。交互确认显示最终范围，未选领域的内容与 mtime 保持。已有四域从 `.agents/<领域>/`、`temp/<领域>/` 分别移入两处 `skills-hub/`，遇冲突不合并。见[版本与迁移](../usage/installation.md#项目版本与目录迁移)。list、help、version、取消、非法选择和 dry-run 不初始化。其余子目录在真实内容出现时建立；选择 ops 不先造 registry、projects 或 runs，选择 system 不先造主机，选择 home 不先造 registry、profile、SOUL、默认团队、知识、历史或任务目录。失败回滚及路径检查见[安装契约](../usage/installation.md#更新与冲突)。
+初始化集合严格等于本次最终选择的业务 domain；正文引用、建议调用和历史目录都不会扩大集合。交互确认显示最终范围，未选领域的内容与 mtime 保持。已选 dev、ops、home、system 的安全旧目录从 `.agents/<领域>/`、`temp/<领域>/` 分别移入两处 `skills-hub/`，遇冲突不合并。见[版本与迁移](../usage/installation.md#项目版本与目录迁移)。list、help、version、取消、非法选择和 dry-run 不初始化。其余子目录在真实内容出现时建立；选择 ops 不先造 registry、projects 或 runs，选择 system 不先造主机，选择 home 不先造 registry、profile、SOUL、默认团队、知识、历史或任务目录。失败回滚及路径检查见[安装契约](../usage/installation.md#更新与冲突)。
 
 目录说明提供职责与导航，不保证宿主递归加载。使用相关技能时显式读取所需导航，已有 docs、ADR 和部署手册继续引用真实位置。普通 Markdown 只保存凭据用途和安全引用。项目明确指定的本地凭据文件（例如项目选用的 `env.md`）可由原部署流程保存实际值，不随技能、操作记录或发布制品分发。
 

@@ -52,7 +52,7 @@ for (const [label, args, expected] of [
   ['home domain', ['--domain', 'home'], [home, '.gitignore'].sort()],
   ['independent skill only', ['--skill', 'zh-archify'], []],
   ['mixed domains', ['--skill', 'dev-intake', 'system-inspect'], [...dev, system, '.gitignore'].sort()],
-  ['all domains', ['--all'], [...dev, system, home, '.agents/skills-hub/ops/AGENTS.md', '.gitignore'].sort()],
+  ['all domains', ['--all'], [...dev, system, home, '.agents/skills-hub/tools/AGENTS.md', '.agents/skills-hub/ops/AGENTS.md', '.gitignore'].sort()],
 ]) test(`installing ${label} bootstraps exactly the selected domain records`, t => {
   const root = project(t);
   const preview = success(run(root, 'install', ...args, '--dry-run'));
@@ -65,7 +65,7 @@ for (const [label, args, expected] of [
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, hub[1]))), {
     version: JSON.parse(fs.readFileSync(path.join(repositoryRoot, 'package.json'))).version,
   });
-  for (const domain of ['dev', 'ops', 'system', 'home']) {
+  for (const domain of ['dev', 'ops', 'system', 'home', 'tools']) {
     assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub', domain)),
       expected.includes('.agents/skills-hub/' + domain + '/AGENTS.md'));
   }
@@ -75,7 +75,7 @@ for (const [label, args, expected] of [
     const content = fs.readFileSync(path.join(root, file), 'utf8');
     if (file === '.gitignore') {
       const rules = [expected.includes(dev[0]) && worktreeRule, tempRule,
-        expected.includes(home) && homeRule].filter(Boolean);
+        expected.includes(home) && homeRule, expected.includes('.agents/skills-hub/ops/AGENTS.md') && '/.agents/skills-hub/ops/**/env.md'].filter(Boolean);
       assert.equal(content, rules.join('\n') + '\n');
       continue;
     }
@@ -333,7 +333,7 @@ test('an existing temp rule and project business records are left untouched', t 
   const record = path.join(root, '.agents/skills-hub', 'system', 'host', 'configuration.md');
   fs.mkdirSync(path.dirname(record), { recursive: true });
   fs.writeFileSync(record, '# 手写配置记录\r\n');
-  assert.match(success(run(root, 'install', '--skill', 'system-herdr')).stdout, /preserve\s+\.gitignore/);
+  assert.match(success(run(root, 'install', '--skill', 'tools-herdr')).stdout, /preserve\s+\.gitignore/);
   assert.equal(fs.readFileSync(ignore, 'utf8'), original);
   assert.equal(fs.readFileSync(record, 'utf8'), '# 手写配置记录\r\n');
   assert.equal(fs.existsSync(path.join(root, 'temp')), false);
@@ -351,7 +351,7 @@ test('existing project exceptions, legacy rules and tracked files survive a syst
   fs.mkdirSync(path.join(root, 'temp'));
   fs.writeFileSync(path.join(root, tracked), 'owner retained this file\n');
   success(git('add', '--', tracked));
-  success(run(root, 'install', '--skill', 'system-herdr', 'dev-intake'));
+  success(run(root, 'install', '--skill', 'tools-herdr', 'dev-intake'));
   assert.equal(fs.readFileSync(ignore, 'utf8'), tempRule + '\n' + original + worktreeRule + '\n');
   assert.equal(git('check-ignore', '-q', '--', 'temp/not-ignored.log').status, 1);
   assert.equal(git('check-ignore', '-q', '--', '.agents/system/ignore/old.log').status, 0);
@@ -368,16 +368,16 @@ test('working checkouts and raw evidence are ignored while coordination and chan
   fs.mkdirSync(path.join(root, 'temp'));
   fs.writeFileSync(path.join(root, tracked), 'already tracked\n');
   success(git('add', '--', tracked));
-  success(run(root, 'install', '--skill', 'system-herdr', 'system-herdr-core', 'dev-worktree'));
+  success(run(root, 'install', '--skill', 'tools-herdr', 'tools-herdr-core', 'dev-worktree'));
   assert.equal(git('check-ignore', '-q', '--', tracked).status, 1);
   assert.equal(git('check-ignore', '-q', '--no-index', '--', tracked).status, 0);
   const ignored = ['herdr', 'herdr-core'].flatMap(host =>
     ['task01/run-01/install.log', 'task01/run-01/diagnostics.json', 'task02/run-02/screenshot.png'].map(file =>
-      `temp/skills-hub/system/${host}/2026-11-20-test/build%2Ft7/${file}`));
+      `temp/skills-hub/tools/${host}/2026-11-20-test/build%2Ft7/${file}`));
   ignored.push('temp/skills-hub/dev/test/tasks/01-run/attempt-01/report.md', 'temp/skills-hub/dev/test/integration/attempt-01/trace.json',
     'temp/skills-hub/system/hosts/host/inspect/attempt-01/diagnostics.log', '.agents/skills-hub/dev/worktree/test/src/index.mjs');
   const eligible = ['herdr', 'herdr-core'].flatMap(host =>
-    ['manifest.tsv', 'build%2Ft7/task01.md', 'build%2Ft7/report01.md'].map(file => `.agents/skills-hub/system/${host}/2026-11-20-test/${file}`));
+    ['manifest.tsv', 'build%2Ft7/task01.md', 'build%2Ft7/report01.md'].map(file => `.agents/skills-hub/tools/${host}/2026-11-20-test/${file}`));
   eligible.push('.agents/skills-hub/dev/changes/test/tasks/01-run.md', '.agents/skills-hub/dev/changes/test/evidences/01-run.md',
     '.agents/skills-hub/dev/changes/test/evidence.md', '.agents/skills-hub/system/host/audit.md',
     '.agents/skills-hub/dev/changes/test/prototype/index.html', 'tests/input.mjs', 'src/temp/input.json');

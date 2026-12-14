@@ -1,6 +1,6 @@
 # 安装契约
 
-在需要使用技能的项目根目录运行安装命令。安装器把完整本体安装到 `.agents/skills/`，并尝试为每个所选技能在同仓 `.claude/skills/` 建立目录符号链接。Windows 创建链接遇到 `EPERM` 时，安装器继续部署本体和项目初始化文件，并报告缺失的链接。安装范围仅限当前项目，Agent 的全局配置保持原样。
+在需要使用技能的项目根目录运行安装命令。安装器把完整本体安装到 `.agents/skills/`，并尝试为每个所选技能在同仓 `.claude/skills/` 建立目录符号链接。除切换已有 Herdr 链接外，Windows 创建链接遇到 `EPERM` 时，安装器继续部署本体和项目初始化文件，并报告缺失的链接。安装范围仅限当前项目，Agent 的全局配置保持原样。
 
 ## npm 与源码入口
 
@@ -60,6 +60,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `list --domain dev` | 列出指定领域 |
 | `list --domain upstream-skills` | 列出独立上游中文技能 |
 | `install --domain dev system` | 安装所列领域的全部技能 |
+| `install --domain tools` | 安装剧本、资料诊断与两个终端入口，保留已有剧本和通用规则，按需[使用工具](tools.md) |
 | `install --domain home` | 安装完整 Home 技能域，建立同仓入口与 Home 最小导航 |
 | `install --domain upstream-skills` | 安装全部独立上游中文技能 |
 | `install --skill dev-spec system-clash-proxy-config zh-archify` | 按完整安装名选择，允许跨组混选 |
@@ -82,15 +83,30 @@ node /path/to/skills-hub/install.mjs install --domain dev
 
 安装器为每个本次选中的技能规划 Claude 入口 `.claude/skills/<name>`。新链接使用相对路径 `../../.agents/skills/<name>`，指向同仓的完整技能目录，移动整个项目后仍然有效。两个入口共享同一份本体。`.claude/skills/` 本身是普通目录。未选中的技能和用户自有入口保持原样。Home 与各项目分别安装、分别更新。
 
+## 安装工具与修复旧项目
+
+在目标项目根使用包含 tools 的安装器，按实际需要选择一条命令。
+
+```sh
+node /path/to/skills-hub/install.mjs install --domain tools --dry-run
+node /path/to/skills-hub/install.mjs install --domain tools
+node /path/to/skills-hub/install.mjs install --skill tools-doctor
+node /path/to/skills-hub/install.mjs install --skill tools-playbook
+```
+
+其他域新旧目录并存时可先单装 doctor，要求只检查，再按需要明确修复范围。安装不会运行 doctor，单装管理工具不切换原终端。当前项目的公共路径、版本或所选包本身异常时仍须保全原件并先排除阻断项。见[使用方法](tools.md)。
+
+选中对应 Herdr 新包时核对已知原分发的文件清单和内容、旧链接及派发状态。可识别的原包与旧链接退出发现并备份。切换只涉及所选入口，保留历史主题位置。旧主题目录非空时，安装器无法证明现有 worker 已停止，即使清单显示 done 也会停下并列出位置。未获资料迁移授权时保留原入口和回执地点，仍可单装 doctor。遇到定制、活动记录、未知来源或错链时请先按[交接方法](herdr-coordination.md)核对。若原 Claude 入口可用而新链接创建失败，安装器尝试恢复原入口。恢复备份时，旧链接须放回原路径才能解析相对目标。
+
 ## 项目版本与目录迁移
 
 安装预览会对照项目状态和本次包版本。只有本项目中有可识别的已安装技能，才把 `.agents/skills-hub/version.json` 中的 `{"version":"0.1.59"}` 视为安装记录。没有技能显示未安装，旧项目缺记录显示版本未知。无法确认归属的损坏文件保留并报出位置。版本字段格式无效时显示未知。版本只表示上次成功安装所用的包，部分更新不会让所有技能变成同一版本。`--version` 仍指安装器自身。
 
-首次升级时，先查看 `install --domain dev --dry-run`。对 dev、home、ops、system，安装器将现有 `.agents/<领域>/` 和 `temp/<领域>/` 整目录移到 `.agents/skills-hub/<领域>/` 和 `temp/skills-hub/<领域>/`。无论本次选了哪些技能，旧目录都一起处理。已迁移的域直接复用。发现同域新旧并存、目录被文件或链接占用、已登记工作树等冲突时保留原件，按提示处理后再运行。中断后先核实路径与安装锁。
+首次升级时，先查看 `install --domain dev --dry-run`。对 dev、home、ops、system，安装器将现有 `.agents/<领域>/` 和 `temp/<领域>/` 整目录移到 `.agents/skills-hub/<领域>/` 和 `temp/skills-hub/<领域>/`。仅处理本次已选领域，未选旧目录与相应忽略规则保留。旧 system 含 Herdr 时须先核对交接。已迁移的域直接复用。发现同域新旧并存、目录被文件或链接占用、已登记工作树等冲突时保留原件，按提示处理后再运行。中断后先核实路径与安装锁。
 
-安装器维护 `.agents/skills-hub/AGENTS.md` 作为四域导航，在成功核对后才更新项目版本。其余初始化由本轮选择决定。选择任意 dev 技能会生成或更新开发根及 changes、notes、deploy、archive、project、context、两类 change 归档目录的托管 `AGENTS.md`。ops 和 Home 技能分别触发本领域根导航。Home 入口只在缺失时创建，已有文件原样保留。目录职责与自定义规则位置见[持久化规范](../reference/persistence-roots.md)。
+安装器维护 `.agents/skills-hub/AGENTS.md` 作为五域导航，在成功核对后才更新项目版本。其余初始化由本轮选择决定。选择任意 dev 技能会生成或更新开发根及 changes、notes、deploy、archive、project、context、两类 change 归档目录的托管 `AGENTS.md`。tools、ops 和 Home 技能分别触发本领域根导航。Home 入口只在缺失时创建，已有文件原样保留。目录职责与自定义规则位置见[持久化规范](../reference/persistence-roots.md)。
 
-只选 Home 不创建 dev、ops 或 system。仅装上游独立技能不创建四个业务域；混选建立对应集合，`--all` 才明确选择所有业务域。技能文档提到其他 domain 不构成安装依赖。未选域随目录移动，原有导航和资料按原字节保留。用相同版本更新仍引用旧根的已装技能，并按移动清单核对项目自有指针、生成物与跨目录引用。全局 npm 安装或升级只更新工具，项目领域仍需实际安装选择。
+只选 Home 不创建 dev、ops、tools 或 system。仅装上游独立技能不创建业务域；混选建立对应集合，`--all` 才明确选择所有业务域。技能文档提到其他 domain 不构成安装依赖。未选域保持原位，原有导航和资料按原字节保留。用相同版本更新仍引用旧根的已装技能，并按移动清单核对项目自有指针、生成物与跨目录引用。全局 npm 安装或升级只更新工具，项目领域仍需实际安装选择。
 
 选择任一业务域或迁移已有领域时，在项目根 `.gitignore` 补齐 `/temp/`。dev 另补 `/.agents/skills-hub/dev/worktree/`，system 同时补系统根导航。home 补 `/.agents/skills-hub/home/local.json`。旧安装默认规则和 Home 托管规则随之更新。混装只加一条 `/temp/`，空项目仅选独立上游不加忽略项。缺少 `.gitignore` 时创建，已有等效条目不重复写；新增 `/temp/` 和 Home 本机映射默认规则放在既有项目规则之前，保留 `!/temp/`、`!/.agents/skills-hub/home/local.json` 等明确例外。实际忽略结果以 Git 判定为准。任务按需建立工作树和附件目录。交互和显式命令使用同一规则；`--dry-run` 只预览。list、help、取消和 dry-run 均不写入，也不创建链接探测或安装锁。
 
@@ -118,7 +134,7 @@ CLI 的 `--skill` 使用完整 `zh-` 安装名；交互搜索可输入原名。�
 
 安装器先检查技能本体、逐技能 Claude 入口、领域导航及适用的 `.gitignore` 路径，再取得 `.agents/.skills-wta-install.lock/` 与 `.agents/.skills-hub-install.lock/` 两把锁。旧锁名用于与早期安装器互斥。取得锁后重新检查计划，把需要更新的本体复制到同一文件系统的临时目录，切换技能，在写入导航前完成旧目录移动，写入导航和忽略规则，再尝试补齐链接。安装器核对本体、初始化文件和已创建或保留的链接，并报告缺失且跳过的链接。
 
-除 Windows 创建 Claude 目录符号链接返回 `EPERM` 外，复制、切换、初始化或创建链接出错时，安装器尝试恢复本次替换前的技能、导航和 `.gitignore` 原字节，撤销本轮创建的链接，恢复本轮移动的目录和原版本，并清理本轮创建且仍为空的目录。已有正确链接和业务资料保持原样。回滚会拒绝被替换成链接的父目录。恢复失败会报告需要人工处理的路径与可用备份。安装已核对成功后，若仅清理临时目录或锁失败，保留结果与版本，按告警核实残留路径。断电、强制结束及外部程序并发修改超出事务保证范围。
+除 Windows 新装且无需接替原有 Herdr 链接时创建 Claude 目录符号链接返回 `EPERM` 外，复制、切换、初始化或创建链接出错时，安装器尝试恢复本次替换前的技能、导航和 `.gitignore` 原字节，撤销本轮创建的链接，恢复本轮移动的目录和原版本，并清理本轮创建且仍为空的目录。已有正确链接和业务资料保持原样。回滚会拒绝被替换成链接的父目录。恢复失败会报告需要人工处理的路径与可用备份。安装已核对成功后，若仅清理临时目录或锁失败，保留结果与版本，按告警核实残留路径。断电、强制结束及外部程序并发修改超出事务保证范围。
 
 异常终止留下锁时，先确认没有新旧安装进程，再移除遗留锁并检查备份。运行中的锁必须保留。即使技能全部 `unchanged`，补齐缺失链接、补齐或更新导航也会取得相同锁。输出分别列出本体的 `install`、`replace` 或 `unchanged`，以及链接的 `link`、`preserved` 或 `skipped`。重复安装会保留正确的入口。
 
@@ -181,7 +197,7 @@ npx @namewta/skills-hub@latest install --domain ops
 
 ## 领域持久化根目录迁移
 
-安装器升级不自动移动或删除项目资料。旧 `.agents/wtadev/` 中的开发资料对应到 `.agents/skills-hub/dev/` 同职责子目录，`system/<host>/` 对应到 `.agents/skills-hub/system/<host>/`。先清点和备份，再逐文件核对冲突、合并内容并修复链接，详见[迁移顺序](../reference/persistence-roots.md#从早期-agentswtadev-迁移)。
+安装器不会自动处理更早的 wtadev 目录。旧 `.agents/wtadev/` 中的开发资料对应到 `.agents/skills-hub/dev/` 同职责子目录，`system/<host>/` 对应到 `.agents/skills-hub/system/<host>/`。先清点和备份，再逐文件核对冲突、合并内容并修复链接，详见[迁移顺序](../reference/persistence-roots.md#从早期-agentswtadev-迁移)。
 
 ## 从需求整理迁出意图复述
 
@@ -265,7 +281,7 @@ node /path/to/skills-hub/install.mjs install --skill system-clash-proxy-config
 
 Windows、macOS、Linux 使用同一组 Node 命令。路径含空格时按所用 shell 加引号。显式参数安装使用 Node 标准库，交互模块使用 npm 声明的终端 UI 依赖。Claude 入口使用真实目录符号链接。
 
-Windows 创建 Claude 链接遇到 `EPERM` 时，结果将失败的链接标为 `skipped`。技能本体与项目初始化仍完成，命令返回 `0`。要补齐链接，以管理员身份打开终端，或在 Windows 设置启用「开发人员模式」，再到同一项目重跑原安装命令。其他链接创建错误仍会触发回滚。
+接替可用的旧 Herdr 链接失败时会回滚。其他情况下 Windows 创建 Claude 链接遇到 `EPERM` 时，结果将失败的链接标为 `skipped`。技能本体与项目初始化仍完成，命令返回 `0`。要补齐链接，以管理员身份打开终端，或在 Windows 设置启用「开发人员模式」，再到同一项目重跑原安装命令。其他链接创建错误仍会触发回滚。
 
 源码、canonical 本体和受保护持久化路径中的符号链接、设备与管道继续被拒绝；允许的新增链接仅是经过核对的逐技能 Claude 入口。源码和 npm tarball 仍分发完整普通文件，不把目标项目的链接打进包。文件相等判断比较路径和内容，POSIX 还比较执行位；不把空目录、修改时间或其余权限当作包内容。在仓库的 `skills/`、`upstream-skills/`、`licenses/` 及其子目录中安装会被拒绝，避免递归写入自身。
 

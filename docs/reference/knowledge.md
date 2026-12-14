@@ -32,7 +32,7 @@
 
 开发领域的导航由安装器管理，业务目录和记录在真实内容出现时建立。目录 `AGENTS.md` 说明职责，不代替主题笔记，也不保证宿主自动加载。已有 `docs/adr`、`docs/architecture` 或运维手册时，在 `.agents/skills-hub/dev/notes/` 的有关主题或入口记录其真实路径，引用有效内容；不复制一套重复正文。用户明确指定其他资料位置时遵循该要求，并在导航中记录。
 
-旧目录和重复资料按[迁移规范](persistence-roots.md#从早期-agentswtadev-迁移)逐项处理冲突、保留有效内容并修复导航；安装器会[整体迁移四域旧目录](../usage/installation.md#项目版本与目录迁移)，不改写业务正文。
+旧目录和重复资料按[迁移规范](persistence-roots.md#从早期-agentswtadev-迁移)逐项处理冲突、保留有效内容并修复导航；安装器会[按所选领域安全移动旧目录](../usage/installation.md#项目版本与目录迁移)，不改写业务正文。
 
 ## 从问题找到正文
 

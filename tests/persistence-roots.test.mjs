@@ -5,11 +5,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { persistenceIssues, check } from '../scripts/check-persistence-roots.mjs';
 
-test('dev and system records use separate domain roots', () => {
+test('dev, system and tools records use separate domain roots', () => {
   assert.deepEqual(persistenceIssues('skills/dev/dev-spec/SKILL.md', '.agents/skills-hub/dev/changes/demo/'), []);
   assert.deepEqual(persistenceIssues('skills/system/system-clash-proxy-config/SKILL.md', '.agents/skills-hub/system/workstation/config.md'), []);
   assert.deepEqual(persistenceIssues('skills/dev/dev-spec/SKILL.md', '.agents/skills/dev-spec/SKILL.md'), []);
-  assert.deepEqual(persistenceIssues('skills/system/system-herdr/SKILL.md', 'temp/skills-hub/system/herdr/topic/t7/task01/'), []);
+  assert.deepEqual(persistenceIssues('skills/tools/tools-herdr/SKILL.md', 'temp/skills-hub/tools/herdr/topic/t7/task01/'), []);
+});
+
+test('Herdr records and attachments use tools with both path separators', () => {
+  for (const line of ['.agents/skills-hub/system/herdr/topic/', 'temp\\skills-hub\\system\\herdr-core\\topic', '.agents/tools/example/', 'temp/tools/log']) {
+    assert.equal(persistenceIssues('file.md', line).length, 1, line);
+  }
+  assert.deepEqual(persistenceIssues('file.md', '.agents/skills-hub/tools/herdr-core/topic/'), []);
 });
 
 test('legacy root and nested system folder fail with line and filename', () => {
@@ -20,7 +27,7 @@ test('legacy root and nested system folder fail with line and filename', () => {
 });
 
 test('runtime templates cannot direct raw evidence to the retired system attachment directory', () => {
-  const errors = persistenceIssues('skills/system/system-herdr/assets/task.md', '# Task\n.agents/skills-hub/system/ignore/herdr/\n');
+  const errors = persistenceIssues('skills/tools/tools-herdr/assets/task.md', '# Task\n.agents/skills-hub/system/ignore/herdr/\n');
   assert.equal(errors.length, 1);
   assert.match(errors[0], /task\.md:2:.*temp\/skills-hub\/system\//);
 });

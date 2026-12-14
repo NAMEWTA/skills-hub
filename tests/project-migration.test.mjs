@@ -44,7 +44,7 @@ test('安装前只认项目本地版本，部分更新和同版重装不误报',
   }
 });
 
-test('旧资料和临时目录整体移动，迁移未选领域也保护本机映射和工作树', t => {
+test('旧资料和临时目录整体移动，迁移所选领域并保护本机映射和工作树', t => {
   const root = temporary(t, '迁移 测试 ');
   const domains = ['dev', 'home', 'ops', 'system'];
   for (const domain of domains) {
@@ -58,10 +58,10 @@ test('旧资料和临时目录整体移动，迁移未选领域也保护本机�
   write(path.join(root, 'AGENTS.md'), '用户项目');
   write(path.join(root, '.gitignore'), '/.agents/dev/worktree/\n/.agents/home/local.json\n!/temp/\n');
   const before = snapshot(root);
-  const preview = install(root, 'dev-intake', '--dry-run');
+  const preview = install(root, 'dev-intake', 'home-setup', 'ops-inspect', 'system-inspect', '--dry-run');
   assert.equal(preview.status, 0, preview.stderr);
   assert.deepEqual(snapshot(root), before);
-  const result = install(root, 'dev-intake');
+  const result = install(root, 'dev-intake', 'home-setup', 'ops-inspect', 'system-inspect');
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /私有数据/);
   for (const domain of domains) {
@@ -75,14 +75,14 @@ test('旧资料和临时目录整体移动，迁移未选领域也保护本机�
   assert.equal(fs.readFileSync(path.join(root, hub, 'home/AGENTS.md'), 'utf8'), '已有入口');
   assert.equal(fs.readFileSync(path.join(root, hub, 'dev/notes/subsystems/AGENTS.md'), 'utf8'), '用户索引');
   assert.equal(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), '用户项目');
-  assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills')), ['dev-intake']);
+  assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills')), ['dev-intake', 'home-setup', 'ops-inspect', 'system-inspect']);
   assert.equal(fs.readFileSync(path.join(root, 'temp/other/artifact'), 'utf8'), '无关内容');
   const rules = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
   for (const rule of ['/temp/', '!/temp/', '/.agents/skills-hub/dev/worktree/', '/.agents/skills-hub/home/local.json']) {
     assert.ok(rules.split('\n').includes(rule), rules);
   }
   const after = snapshot(root);
-  assert.equal(install(root, 'dev-intake').status, 0);
+  assert.equal(install(root, 'dev-intake', 'home-setup', 'ops-inspect', 'system-inspect').status, 0);
   assert.deepEqual(snapshot(root), after);
 });
 
@@ -99,7 +99,7 @@ test('新旧根分域可接续，同域冲突或临时根联接均在写入前�
     else fs.writeFileSync(file, '占用');
     const prior = snapshot(root);
     for (const extra of [[], ['--dry-run']]) {
-      const result = install(root, 'home-setup', ...extra);
+      const result = install(root, 'home-setup', 'dev-intake', 'ops-inspect', 'system-inspect', ...extra);
       assert.notEqual(result.status, 0);
       assert.ok(result.stderr.replaceAll('\\', '/').includes(conflict), result.stderr);
       assert.deepEqual(snapshot(root), prior);
@@ -107,7 +107,7 @@ test('新旧根分域可接续，同域冲突或临时根联接均在写入前�
     if (conflict.includes('skills-hub')) fs.rmdirSync(file);
     else fs.unlinkSync(file);
   }
-  const result = install(root, 'home-setup');
+  const result = install(root, 'home-setup', 'dev-intake');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(fs.readFileSync(path.join(root, hub, 'home/AGENTS.md'), 'utf8'), '旧入口');
   assert.equal(fs.readFileSync(path.join(root, hub, 'dev/notes/index.md'), 'utf8'), '知识');
@@ -159,7 +159,7 @@ test('仍登记的工作树阻止旧域移动', t => {
   assert.deepEqual(snapshot(root), before);
 });
 
-test('只安装 dev 也迁移 Home 托管规则，避免本机路径、网站缓存和运维配置失去保护', t => {
+test('按选中域分次迁移 Home 托管规则，避免本机路径、网站缓存和运维配置失去保护', t => {
   const root = temporary(t);
   const env = isolatedGitEnvironment(temporary(t));
   const git = (...args) => command('git', args, { cwd: root, env });
@@ -174,6 +174,11 @@ test('只安装 dev 也迁移 Home 托管规则，避免本机路径、网站缓
   }
   const result = install(root, 'dev-intake');
   assert.equal(result.status, 0, result.stderr);
+  for (const relative of ['home/local.json', 'home/website/dist/index.html', 'ops/project/env.md']) {
+    assert.equal(git('check-ignore', '-q', '.agents/' + relative).status, 0, relative);
+    assert.ok(fs.existsSync(path.join(root, '.agents', relative)));
+  }
+  assert.equal(install(root, 'home-setup','ops-inspect').status, 0);
   for (const relative of ['home/local.json', 'home/website/dist/index.html', 'ops/project/env.md', 'dev/worktree/a']) {
     assert.equal(git('check-ignore', '-q', hub + '/' + relative).status, 0, relative);
   }
@@ -197,7 +202,7 @@ test('旧目录缺席时也拒绝新根异常，不接触重定向目标', t => 
       else fs.symlinkSync(outside, target, 'junction');
       const before = snapshot(root);
       for (const extra of [[], ['--dry-run']]) {
-        const result = install(root, 'dev-intake', ...extra);
+        const result = install(root, 'home-setup', ...extra);
         assert.notEqual(result.status, 0);
         assert.ok(result.stderr.includes(target), result.stderr);
         assert.deepEqual(snapshot(root), before);
@@ -311,4 +316,61 @@ test('拒绝经硬链接更新导航、忽略规则或版本记录，内容无�
     assert.equal(install(project, 'dev-intake').status, 0);
     assert.deepEqual(snapshot(project), after);
   }
+});
+
+test('单装工具避开冲突旧域并保留在途派发及用户剧本', t => {
+  const root = temporary(t);
+  const installer = createInstaller();
+  const files = ['.agents/dev/note', hub+'/dev/note', '.agents/system/herdr/task/manifest.tsv',
+    'temp/system/herdr/task/log', hub+'/tools/playbooks/AGENTS.md', hub+'/tools/playbooks/user.md',
+    hub+'/tools/playbooks/common/AGENTS.md', hub+'/tools/playbooks/common/delivery.md',
+    hub+'/tools/runs/active.md', '.agents/skills/system-herdr/SKILL.md', '.agents/home/local.json'];
+  const stamps = files.map(f => fs.statSync(write(path.join(root, f), f)).mtimeMs);
+  for (const name of ['tools-doctor', 'tools-playbook']) {
+    const choice = [{ domain: 'tools', name }];
+    const plan = installer.persistencePlan(choice, root);
+    assert.ok(plan.some(x => x.path === hub+'/tools/AGENTS.md'));
+    assert.ok(!plan.some(x => x.action === 'move'));
+    const result = install(root, name);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(fs.existsSync(path.join(root, '.agents/skills', name, 'SKILL.md')));
+    assert.deepEqual(files.map(f => fs.statSync(path.join(root, f)).mtimeMs), stamps);
+    for (const f of files) assert.equal(fs.readFileSync(path.join(root,f),'utf8'), f);
+  }
+  assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills')).sort(), ['system-herdr','tools-doctor','tools-playbook']);
+  assert.match(fs.readFileSync(path.join(root,'.gitignore'),'utf8'), /[.]agents\/home\/local.json/);
+  assert.throws(() => installer.persistencePlan([{domain:'system'}], root), /Herdr/);
+});
+
+test('分批安装保留 ops 环境文件的 Git 保护，未选目录异常不阻断 doctor', t => {
+  const root = temporary(t);
+  const env = isolatedGitEnvironment(temporary(t));
+  const git = (...args) => command('git', args, { cwd: root, env });
+  assert.equal(git('init', '--quiet').status, 0);
+  write(path.join(root, '.agents/ops/host/env.md'), 'fixture');
+  write(path.join(root, '.agents/dev'), 'conflict');
+  assert.equal(install(root, 'tools-doctor').status, 0);
+  assert.equal(git('check-ignore', '-q', '.agents/ops/host/env.md').status, 0);
+  const installer = createInstaller({fsOps: {...fs, renameSync(from, to) {
+    if (from === path.join(fs.realpathSync(root), '.agents/ops')) {
+      for (const prefix of ['.agents', hub]) {
+        assert.equal(git('check-ignore', '-q', prefix + '/ops/host/env.md').status, 0);
+      }
+    }
+    fs.renameSync(from, to);
+  }}});
+  installer.apply(installer.catalog().filter(s => s.name === 'ops-inspect'), root);
+  assert.equal(git('check-ignore', '-q', hub + '/ops/host/env.md').status, 0);
+  assert.equal(fs.readFileSync(path.join(root,'.agents/dev'), 'utf8'), 'conflict');
+});
+
+test('截断失败时不覆盖并发写入的导航', t => {
+  const root = fs.realpathSync(temporary(t));
+  const file = write(path.join(root,hub,'AGENTS.md'), 'original');
+  const installer = createInstaller({fsOps: {...fs, ftruncateSync() {
+    fs.writeFileSync(file, 'concurrent');
+    throw new Error('truncate fault');
+  }}});
+  assert.throws(() => installer.apply(installer.catalog().filter(s => s.name === 'tools-doctor'), root), /manual recovery/);
+  assert.equal(fs.readFileSync(file,'utf8'), 'concurrent');
 });

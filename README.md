@@ -32,7 +32,7 @@ npx @namewta/skills-hub install --skill dev-prototype zh-archify
 npx @namewta/skills-hub@0.1.16 install --skill zh-dashboard-design
 
 # 从源码安装 Herdr Core 技能，替换安装器路径
-node /path/to/skills-hub/install.mjs install --skill system-herdr-core
+node /path/to/skills-hub/install.mjs install --skill tools-herdr-core
 
 # 安装前预览
 npx @namewta/skills-hub install --domain upstream-skills --dry-run
@@ -42,7 +42,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 技能的完整本体安装到当前项目的 `.agents/skills/<技能名>/`，并尝试建立 `.claude/skills/<技能名>` 到该本体的目录符号链接。两个入口读取同一份资源。Windows 创建链接遇到 `EPERM` 时，安装器继续安装技能，并提示如何补建链接。重复安装会保留相同的本体并尝试补齐缺失链接，有差异的同名本体先备份再替换。入口位置有用户文件、目录或错向链接时会报告冲突。技能由实际宿主发现，也可显式读取 `SKILL.md`。安装过程中技能工具不会运行。
 
-安装确认会显示项目已记录的版本和本次包版本。升级时，安装器把已有四域资料和运行原件分别整体移入 `.agents/skills-hub/` 和 `temp/skills-hub/`，不合并同名新旧目录。可先用 `install --domain dev --dry-run` 查看移动清单。
+安装确认会显示项目已记录的版本和本次包版本。升级时，安装器只把所选领域可安全移动的旧资料和运行原件分别移入 `.agents/skills-hub/` 和 `temp/skills-hub/`，不合并同名新旧目录。可先用 `install --domain dev --dry-run` 查看移动清单。
 
 全局命令、源码离线安装、备份恢复和旧版本迁移见[安装说明](docs/usage/installation.md)。
 
@@ -52,9 +52,12 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | --- | --- | --- |
 | `home` | Home 初始化、项目登记、团队派遣、任务跟踪、知识、历史、项目 Git 变更、产品卡片、贡献榜与个人热力图 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md)、[home-project-changelog](skills/home/home-project-changelog/SKILL.md)、[home-website](skills/home/home-website/SKILL.md) |
 | `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-help](skills/dev/dev-help/SKILL.md)、[dev-workflow](skills/dev/dev-workflow/SKILL.md) |
-| `system` | 主机检查、磁盘清理、Clash 订阅与整机出口、地区设置和终端协作 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
+| `tools` | 跨领域工具、剧本与资料修复 | [tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
+| `system` | 主机检查、磁盘清理、Clash 订阅与整机出口、地区设置 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
 | `upstream-skills` | 保持独立结构的一对一中文技能 | 下表中的 `zh-*` 技能 |
+
+要反复使用一套工作方式，可[安装 tools](docs/usage/installation.md#安装工具与修复旧项目)，让 `tools-playbook` 根据项目已有的技能、文档和代码[编写场景剧本](docs/usage/tools.md)，在步骤中引用共用规则。比如先说“把先确认规格再开发保存成剧本”，下次再说“按这个剧本处理需求”。已有新旧目录冲突时，单装 `tools-doctor` 可先只读检查。
 
 开发任务可以从 `dev-workflow` 开始，也可以直接选择当前需要的方法。多个已有 Change 要统一推进时，用 [dev-program](skills/dev/dev-program/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
 
@@ -134,7 +137,7 @@ Home 了解各项目基本背景和管理关系。涉及项目内部知识、代
 
 安装器直接扫描两个运行根，完整复制所选技能的 `SKILL.md`、`references/`、`assets/`、`scripts/` 和其他配套资源。安装后所有技能位于 `.agents/skills/` 同一层级。`materials/` 供维护时对照，不参与技能发现或安装。
 
-项目资料按领域保存：Home 在 `.agents/skills-hub/home/`，开发在 `.agents/skills-hub/dev/`，系统维护在 `.agents/skills-hub/system/`，运维在 `.agents/skills-hub/ops/`。远端 Issue 的完整正文、讨论和必要方案附件归所属 Change 的 `source/`，设计、计划、确认原型及正式结论随 Change 跟踪。安装任一业务域时补齐根 `.gitignore` 的 `/temp/`，日志、截图和测量按需写入 `temp/skills-hub/<领域>/`。执行有结果时才写 `evidences/` 下的同名报告，完整交付 Change 后才写根 `evidence.md`。独立上游分组不创建 `.agents/upstream-skills/`。详见[领域持久化与迁移](docs/reference/persistence-roots.md)。
+项目资料按领域保存：Home 在 `.agents/skills-hub/home/`，开发在 `.agents/skills-hub/dev/`，系统维护在 `.agents/skills-hub/system/`，运维在 `.agents/skills-hub/ops/`，剧本和终端协作在 `.agents/skills-hub/tools/`。远端 Issue 的完整正文、讨论和必要方案附件归所属 Change 的 `source/`，设计、计划、确认原型及正式结论随 Change 跟踪。安装任一业务域时补齐根 `.gitignore` 的 `/temp/`，日志、截图和测量按需写入 `temp/skills-hub/<领域>/`。执行有结果时才写 `evidences/` 下的同名报告，完整交付 Change 后才写根 `evidence.md`。独立上游分组不创建 `.agents/upstream-skills/`。详见[领域持久化与迁移](docs/reference/persistence-roots.md)。
 
 ## 文档导航
 

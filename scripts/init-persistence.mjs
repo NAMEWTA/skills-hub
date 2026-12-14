@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 const templates = fileURLToPath(new URL('./persistence/', import.meta.url));
 const hub = '.agents/skills-hub';
-const targets = [
+export const targets = [
+  ['tools', 'tools', 'tools'],
   ['dev', 'dev', 'dev'],
   ['dev', 'changes', 'dev/changes'],
   ['dev', 'notes', 'dev/notes'],
@@ -96,16 +97,34 @@ function checkWorktrees(project, moves, fsOps) {
   }
 }
 
-function planMoves(project, fsOps) {
+function planMoves(project, fsOps, domains) {
+  const pending = new Set();
   const moves = [];
   const existing = new Set();
   for (const root of ['.agents', 'temp']) {
     for (const domain of ['dev', 'home', 'ops', 'system']) {
       const from = root + '/' + domain;
       const to = root + '/skills-hub/' + domain;
+      // 未选领域只检查是否已有需要保护的资料，不进入联接或校验其内部结构。
+      if (!domains.has(domain)) {
+        for (const relative of [from, to]) {
+          let present;
+          try { present = inspect(project, relative, fsOps, true); }
+          catch { continue; } // 无权读写这个未选择的目录，保持原状
+          if (!present) continue;
+          if (root === 'temp') existing.add('temp');
+          else if (relative === from) pending.add(domain);
+          else existing.add(domain);
+        }
+        continue;
+      }
       const stat = inspect(project, from, fsOps, true);
       const target = inspect(project, to, fsOps, true);
       if (stat || target) existing.add(root === 'temp' ? 'temp' : domain);
+      if (stat && domain === 'system' && ['herdr', 'herdr-core'].some(name =>
+          fsOps.lstatSync(path.join(project, from, name), { throwIfNoEntry: false }))) {
+        throw new Error('旧 system 含 Herdr 记录，请先用 tools-doctor 核对派发和交接：' + from);
+      }
       if (!stat) continue;
       if (target) throw new Error('新旧目录同时存在，未合并或覆盖：' + from + ' 和 ' + to);
       moves.push({ action: 'move', path: to, from, source: path.join(project, from),
@@ -113,7 +132,7 @@ function planMoves(project, fsOps) {
     }
   }
   checkWorktrees(project, moves, fsOps);
-  return { moves, existing };
+  return { moves, existing, pending };
 }
 
 function validVersion(value) {
@@ -147,14 +166,15 @@ function versionEntry(project, version, fsOps) {
     content: Buffer.from(JSON.stringify({ version }) + '\n') };
 }
 
-function ensureIgnoreRules(previous, rules) {
+function ensureIgnoreRules(previous, rules, domains) {
   // 仅迁移旧的安装默认规则和 Home 托管块。按字节保留用户注释、例外和换行。
   const bytes = previous.toString('latin1');
   const migrated = bytes
-    .replace(/^(\xEF\xBB\xBF)?(!?\/?)\.agents\/(dev\/worktree\/|home\/local\.json)(?= *\r?$)/gm,
-      '$1$2.agents/skills-hub/$3')
+    .replace(/^(\xEF\xBB\xBF)?(!?\/?)\.agents\/(dev\/worktree\/|home\/local\.json|ops\/\*\*\/env\.md)(?= *\r?$)/gm,
+      (line, bom, prefix, suffix) => domains.has(suffix.split('/')[0]) ? line.replace('.agents/', '.agents/skills-hub/') : line)
     .replace(/^(?:\xEF\xBB\xBF)?# BEGIN home-setup Git scope\r?\n[\s\S]*?^# END home-setup Git scope\r?$/gm,
-      block => block.replace(/^(!?\/)\.agents\/(?=(?:home|dev|ops|system)\/)/gm, '$1.agents/skills-hub/'));
+      block => block.replace(/^(!?\/)\.agents\/(?=(home|dev|ops|system)\/)/gm,
+        (line, prefix, domain) => domains.has(domain) ? prefix + '.agents/skills-hub/' : line));
   if (bytes !== migrated) previous = Buffer.from(migrated, 'latin1');
   const text = previous.toString('utf8');
   const original = text.replace(/^\uFEFF/, '');
@@ -181,7 +201,7 @@ function ensureIgnoreRules(previous, rules) {
 export function planPersistence(skills, project, fsOps = fs, version) {
   const domains = new Set(skills.map(skill => skill.domain));
   if (!targets.some(([domain]) => domains.has(domain)) && !domains.has('upstream-skills')) return [];
-  const { moves, existing } = planMoves(project, fsOps);
+  const { moves, existing, pending } = planMoves(project, fsOps, domains);
   const selected = targets.filter(([domain]) => domains.has(domain));
   const entries = [['', 'skills-hub', ''], ...selected]
     .map(([domain, template, directory]) => [
@@ -194,8 +214,13 @@ export function planPersistence(skills, project, fsOps = fs, version) {
   if (domains.has('dev') || existing.has('dev')) ignoreRules.push('/.agents/skills-hub/dev/worktree/');
   if (selected.length || existing.size) ignoreRules.push('/temp/');
   if (domains.has('home') || existing.has('home')) ignoreRules.push('/.agents/skills-hub/home/local.json');
+  if (domains.has('ops') || existing.has('ops')) ignoreRules.push('/.agents/skills-hub/ops/**/env.md');
+  if (pending.has('dev')) ignoreRules.push('/.agents/dev/worktree/');
+  if (pending.has('home')) ignoreRules.push('/.agents/home/local.json');
+  if (pending.has('ops')) ignoreRules.push('/.agents/ops/**/env.md');
+  if (pending.size && !ignoreRules.includes('/temp/')) ignoreRules.push('/temp/');
   if (ignoreRules.length) {
-    entries.push(['.gitignore', previous => ensureIgnoreRules(previous ?? Buffer.alloc(0), ignoreRules)]);
+    entries.push(['.gitignore', previous => ensureIgnoreRules(previous ?? Buffer.alloc(0), ignoreRules, domains)]);
   }
   const files = entries.map(([relative, contentFor, createOnly]) => {
     // 尚未移动时，依据源目录的真实内容预览将来的写入。
@@ -241,6 +266,24 @@ export function verifyPersistence(plan, project, fsOps = fs) {
 
 // journal 保存本次创建项及被更新文件的原字节，失败时恢复。
 export function applyPersistence(plan, project, fsOps = fs, journal = []) {
+  // 分批搬迁时先保护两端。中断后保留的旧规则可由后续安装按域收敛。
+  const ignore = plan.find(item => item.ignoreRules);
+  if (ignore && plan.some(item => item.action === 'move')) {
+    const rules = [...ignore.ignoreRules];
+    for (const move of plan) {
+      const target = '/' + move.path + '/';
+      for (const rule of ignore.ignoreRules) {
+        if (rule.startsWith(target)) rules.push('/' + move.from + '/' + rule.slice(target.length));
+      }
+    }
+    const before = ignore.previous ?? Buffer.alloc(0);
+    const guard = ensureIgnoreRules(before, rules, new Set());
+    if (!guard.equals(before)) {
+      applyPersistence([{ ...ignore, content: guard, action: ignore.previous ? 'update' : 'create' }], project, fsOps, journal);
+      plan = plan.map(item => item === ignore ? { ...item, previous: guard,
+        action: guard.equals(item.content) ? 'preserve' : 'update' } : item);
+    }
+  }
   for (const item of plan) {
     if (item.action === 'preserve') continue;
     const exists = inspect(project, item.path, fsOps, item.action === 'move');
@@ -265,12 +308,24 @@ export function applyPersistence(plan, project, fsOps = fs, journal = []) {
     const descriptor = fsOps.openSync(item.destination, item.action === 'update' ? 'r+' : 'wx');
     try {
       if (item.action === 'update') requireSingleLink(fsOps.fstatSync(descriptor), item.destination);
-      journal.push({ project, path: item.destination, directory: false, previous: item.previous });
+      const entry = { project, path: item.destination, directory: false, previous: item.previous,
+        expected: item.content, identity: fsOps.fstatSync(descriptor) };
+      journal.push(entry);
       fsOps.writeFileSync(descriptor, item.content);
       fsOps.ftruncateSync(descriptor, item.content.length);
+      entry.written = item.content;
     }
     finally { fsOps.closeSync(descriptor); }
   }
+}
+
+// 写入或截断中断时，仅撤销可由本次顺序写入产生的前缀和原尾部。
+function matchesPartialWrite(item, bytes) {
+  if (bytes.equals(item.expected)) return true;
+  const previous = item.previous ?? Buffer.alloc(0);
+  let i = 0;
+  while (i < bytes.length && i < item.expected.length && bytes[i] === item.expected[i]) i++;
+  return bytes.length === Math.max(i, previous.length) && bytes.subarray(i).equals(previous.subarray(i));
 }
 
 export function rollbackPersistence(journal, fsOps = fs) {
@@ -294,6 +349,14 @@ export function rollbackPersistence(journal, fsOps = fs) {
           throw new Error('回滚路径类型已变化：' + current);
         }
         if (!directory && item.previous) requireSingleLink(stat, current);
+      }
+      if (item.expected) {
+        const current = inspect(item.project, relative.split(path.sep).join('/'), fsOps);
+        if (!sameDirectory(item.identity, current) || current.nlink > 1) throw new Error('文件身份已变化：' + item.path);
+        const bytes = fsOps.readFileSync(item.path);
+        if (item.written ? !bytes.equals(item.written) : !matchesPartialWrite(item, bytes)) {
+          throw new Error('文件已被并发修改，保留当前内容：' + item.path);
+        }
       }
       if (item.move) {
         const move = item.move;

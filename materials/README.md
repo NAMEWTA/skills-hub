@@ -102,7 +102,7 @@ const model = readMaterials(process.cwd());
 queryMaterials(model, { project: 'pstack' });
 queryMaterials(model, { project: 'herdr', path: 'SKILL.md' });
 queryMaterials(model, { source_path: 'skills/herdr/SKILL.md' });
-queryMaterials(model, { runtime_path: 'skills/system/system-herdr/SKILL.md' });
+queryMaterials(model, { runtime_path: 'skills/tools/tools-herdr/SKILL.md' });
 ```
 
 返回 `{ projects, rows }`：projects 为附带子 rows 的父对象数组，rows 为附加 project/repository/revision/source_root 的展平子行。解析器还导出 `parseTsv(text)`、`stringifyTsv(rows, columns)`；结构错误、重复身份或不安全路径抛错。`queryMaterials` 采用精确匹配；按前缀查 corpus 时先按项目查询再过滤 `row.path`。

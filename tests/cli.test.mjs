@@ -157,7 +157,7 @@ test('tree skill install, repeat and preview preserve core behavior', async t =>
     assert.equal(await interactive({ project, ...ctx }), 0);
     assert.equal(ctx.ui.notes[0], currentVersion);
     assert.ok(ctx.ui.notes.join('\n').includes(i ? 'replace' : 'install'));
-    assert.match(ctx.ui.notes.join('\n'), /Windows 创建链接遇到 EPERM 时仍会安装技能/);
+    assert.match(ctx.ui.notes.join('\n'), /Windows 新建链接遇到 EPERM 时仍安装本体，接替已有 Herdr 链接失败会回滚/);
     assertInstalledEntry(project, ctx, 'dev-spec', i ? 'preserved' : 'link');
   }
   assert.ok(fs.existsSync(path.join(project, '.agents/skills/dev-spec/SKILL.md')));
@@ -239,12 +239,12 @@ test('确认前展示项目版本、包版本和实际迁移范围，拒绝时�
   fs.mkdirSync(path.join(project, '.agents/home'));
   fs.mkdirSync(path.join(project, 'temp/ops'), { recursive: true });
   const before = snapshot(project);
-  const ctx = context(['dev-intake']);
+  const ctx = context(['dev-intake', 'home-setup']);
   ctx.ui.confirm = async () => {
     const output = ctx.ui.notes.join('\n');
     assert.ok(output.includes('项目已安装 0.0.1 → 本次安装 ' + currentVersion));
     assert.ok(output.includes('.agents/home → .agents/skills-hub/home'));
-    assert.ok(output.includes('temp/ops → temp/skills-hub/ops'));
+    assert.ok(!output.includes('temp/ops → temp/skills-hub/ops'));
     return false;
   };
   assert.equal(await interactive({ project, ...ctx }), 0);
@@ -327,4 +327,21 @@ test('non-TTY requires explicit selection; Chinese/emoji summary wraps', () => {
   assert.equal(result.status, 2);
   assert.match(result.stderr, /list or install/);
   assert.ok(formatSummary(['中文技能😀'.repeat(12)], 30).includes('\n'));
+});
+
+test('tools 搜索、选择树、最终预览与安装一致', async t => {
+  const project = temporary(t);
+  const ctx = context([]);
+  const names = ['tools-doctor', 'tools-herdr', 'tools-herdr-core', 'tools-playbook'];
+  ctx.choose = async ({skills}) => {
+    const tree = createSkillTree(skills);
+    tree.toggle('@domain:tools');
+    assert.deepEqual(tree.names().sort(), names);
+    for (const name of names) assert.ok(matchesSkillSearch('tools', {value:name, label:name, hint:'tools'}));
+    return tree.names();
+  };
+  assert.equal(await interactive({ project, ...ctx }), 0);
+  assert.ok(ctx.ui.notes.includes('tools'));
+  assert.deepEqual(fs.readdirSync(path.join(project, '.agents/skills')).sort(), names);
+  assert.deepEqual(fs.readdirSync(path.join(project,'.agents/skills-hub/tools')), ['AGENTS.md']);
 });

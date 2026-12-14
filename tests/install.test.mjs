@@ -13,7 +13,21 @@ function linkFixture(target, link) {
   }
 }
 
-// 仅在注入回滚故障的夹具中使用。Windows 的目录联接按绝对路径回读，
+// 真实探测当前临时卷的目录链接权限。只有 Windows EPERM 才使用联接夹具。
+function relativeLinkAvailable(f) {
+  if (process.platform !== 'win32') return true;
+  const probe = path.join(f.root, 'relative-link-probe');
+  try { fs.symlinkSync('probe-target', probe, 'dir'); }
+  catch (error) {
+    if (error.code !== 'EPERM') throw error;
+    f.t.diagnostic('Windows EPERM，无法实测相对链接。');
+    return false;
+  }
+  fs.unlinkSync(probe);
+  return true;
+}
+
+// 仅在链接行为的受控夹具中使用。Windows 的目录联接按绝对路径回读，
 // 将真实联接目标换算为安装器请求的相对路径，仍能检出目标被换走。
 function readRollbackLink(link) {
   const target = fs.readlinkSync(link);
@@ -515,12 +529,15 @@ contract('help and package version do not install anything', (f) => {
 for (const linkedParent of [false, true]) contract('unchanged canonical skills acquire both locks to supplement only missing links' +
   (linkedParent ? ' through a symlinked parent' : ''), (f) => {
   if (linkedParent) f.useSymlinkedParent();
+  const relative = relativeLinkAvailable(f);
+  const createLink = relative ? fs.symlinkSync : linkFixture;
+  const readlinkSync = relative ? fs.readlinkSync : readRollbackLink;
   const selected = f.selected('dev-alpha', 'dev-beta');
-  const partial = f.installer({ symlinkSync(target, destination, type) {
+  const partial = f.installer({ readlinkSync, symlinkSync(target, destination, type) {
     if (path.basename(destination) === 'dev-alpha') {
       throw Object.assign(new Error('fixture symlink permission denied'), { code: 'EPERM' });
     }
-    fs.symlinkSync(target, destination, type);
+    createLink(target, destination, type);
   } }, 'win32').apply(selected, f.project);
   assert.deepEqual(partial.actions.map(action => action.link.kind), ['skipped', 'link']);
   const sample = path.join(f.target, 'dev-alpha/SKILL.md');
@@ -528,6 +545,7 @@ for (const linkedParent of [false, true]) contract('unchanged canonical skills a
   const preserved = fs.lstatSync(f.alias('dev-beta'), { bigint: true });
   const created = [];
   const installer = f.installer({
+    readlinkSync,
     cpSync() { assert.fail('Unchanged skill bodies must not be copied'); },
     symlinkSync(target, destination, type) {
       assert.equal(type, 'dir');
@@ -536,7 +554,7 @@ for (const linkedParent of [false, true]) contract('unchanged canonical skills a
         assert.ok(fs.lstatSync(path.join(f.project, '.agents', name)).isDirectory());
       }
       created.push(destination);
-      fs.symlinkSync(target, destination, type);
+      createLink(target, destination, type);
     },
   });
   const result = installer.apply(selected, f.project);
@@ -546,7 +564,7 @@ for (const linkedParent of [false, true]) contract('unchanged canonical skills a
   assert.equal(fs.statSync(sample, { bigint: true }).mtimeNs, mtime);
   assert.equal(fs.lstatSync(f.alias('dev-beta'), { bigint: true }).mtimeNs, preserved.mtimeNs);
   assert.equal(fs.lstatSync(f.alias('dev-beta'), { bigint: true }).ino, preserved.ino);
-  for (const name of ['dev-alpha', 'dev-beta']) f.assertAlias(name);
+  for (const name of ['dev-alpha', 'dev-beta']) f.assertAlias(name, relative);
   f.noTemporaryArtifacts();
 });
 
@@ -573,13 +591,15 @@ contract('a dangling link to the expected canonical is preserved and becomes rea
   const alias = f.alias('dev-alpha');
   fs.mkdirSync(path.dirname(alias), { recursive: true });
   const target = path.join('..', '..', '.agents', 'skills', 'dev-alpha');
-  fs.symlinkSync(target, alias, 'dir');
+  const relative = relativeLinkAvailable(f);
+  if (relative) fs.symlinkSync(target, alias, 'dir');
+  else linkFixture(target, alias);
   assert.equal(fs.existsSync(alias), false);
   const inode = fs.lstatSync(alias, { bigint: true }).ino;
   const result = f.success(f.cli('install', '--skill', 'dev-alpha'));
   assert.match(result.stdout, /install\s+dev-alpha \| preserved/);
   assert.equal(fs.lstatSync(alias, { bigint: true }).ino, inode);
-  f.assertAlias('dev-alpha');
+  f.assertAlias('dev-alpha', relative);
 });
 
 for (const kind of ['file', 'directory', 'foreign link', 'wrong dangling link']) {
@@ -777,6 +797,7 @@ contract('rollback never follows a Claude parent that changed into an outside sy
 });
 
 contract('relative links survive moving a project with spaces and Chinese characters', (f) => {
+  if (!relativeLinkAvailable(f)) return f.t.skip('需要可创建相对目录符号链接的文件系统和权限');
   const original = path.join(f.root, '中文 空格 project');
   fs.renameSync(f.project, original);
   f.project = original;

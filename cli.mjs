@@ -42,7 +42,7 @@ export async function interactive({ argv = [], project = process.cwd(), ui = pro
       }
     }
     ui.note(project, '目标项目（技能写入 .agents/skills/）');
-    ui.note('安装器尝试在 .claude/skills/ 建立指向 .agents/skills/ 的目录符号链接。Windows 创建链接遇到 EPERM 时仍会安装技能。同名文件、目录或错向链接会阻止安装。', '技能入口');
+    ui.note('安装器尝试在 .claude/skills/ 建立指向 .agents/skills/ 的目录符号链接。Windows 新建链接遇到 EPERM 时仍安装本体，接替已有 Herdr 链接失败会回滚。同名文件、目录或错向链接会阻止安装。', '技能入口');
     const installer = createInstaller();
     const skills = installer.catalog();
     const initialNames = installer.installedNames(skills, project);
@@ -57,7 +57,7 @@ export async function interactive({ argv = [], project = process.cwd(), ui = pro
       ui.outro(pc.red('安装失败，未修改项目文件。'));
       return 1;
     }
-    const domains = [...new Set(selected.map(skill => skill.domain).filter(domain => ['dev', 'system', 'ops', 'home'].includes(domain)))].sort();
+    const domains = [...new Set(selected.map(skill => skill.domain).filter(domain => ['dev', 'system', 'ops', 'home', 'tools'].includes(domain)))].sort();
     ui.note(domains.length ? domains.join('、') : '无；独立上游技能不初始化业务领域。', '本次最终涉及的领域');
     if (domains.length) {
       ui.note('将补齐所选领域的持久化目录和简短 AGENTS.md。Home 入口缺失时创建，已有文件原样保留。预览不写入。', '领域初始化');
