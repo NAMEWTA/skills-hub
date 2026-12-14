@@ -1,9 +1,6 @@
 // Clash Party / Mihomo Party、Clash Verge Rev 的订阅扩展。复制到目标订阅后编辑此段。
 const POLICY = {
-  direct: [
-    "baidu.com", "www.baidu.com", "bilibili.com", "www.bilibili.com",
-    "taobao.com", "www.taobao.com", "jd.com", "www.jd.com", "qq.com", "www.qq.com"
-  ],
+  direct: [], // 仅填用户确认的例外。需要精确名单时同时关闭 inheritDirect。
   forceProxy: [],
   inheritDirect: true,
   approvedDirectRules: [], // 逐字点名订阅中的宽规则，生效范围见订阅指南。

@@ -34,7 +34,8 @@ test('actual Party entry recreates the selected DNS path and rejects unbounded s
   assert.deepEqual(out.dns.fallback, []);
   assert.equal(out.dns['nameserver-policy'], undefined);
   assert.deepEqual(out.dns['proxy-server-nameserver'], ['rcode://refused']);
-  assert.ok(out.rules.includes('DOMAIN,www.baidu.com,DIRECT'));
+  assert.deepEqual(render(base()).rules.filter(rule => rule.includes(',DIRECT')), []);
+  assert.ok(render(base(), { direct: ['approved.test'] }).rules.includes('DOMAIN,approved.test,DIRECT'));
   assert.ok(out.rules.indexOf('DOMAIN,api.allowed.test,main') < out.rules.indexOf('DOMAIN-SUFFIX,allowed.test,DIRECT'));
   assert.ok(out.rules.includes('DOMAIN-WILDCARD,img?.fixed.test,DIRECT'));
   assert.ok(out.rules.includes('IP-CIDR,192.0.2.40/32,DIRECT,no-resolve'));

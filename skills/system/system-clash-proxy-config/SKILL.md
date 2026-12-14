@@ -1,11 +1,17 @@
 ---
 name: system-clash-proxy-config
-description: 配置 Clash Party、Mihomo Party 或 Clash Verge Rev 的指定订阅覆写，整理或删除节点、继承具体直连白名单。按需在 Windows、macOS、Linux 建立 TUN 公网防直连、代理 DNS 和停机保护，排查应用出口差异，只读查询当前时区，或一次性调整宿主时区、语言及定位权限。
+description: 配置 Clash Verge Rev、Clash Party 或 Mihomo Party 的订阅扩展脚本、编辑规则、直连白名单、地区分组与超时切换。按 clash-routing 剧本识别实例、生成并验证 DNS、TUN 和业务路由，排查 Codex、AGY 等应用的出口差异。按需设置整机停机保护、会话代理或系统地区偏好。
 ---
 
 # Clash 订阅与整机出口配置
 
-先区分查询与修改，核实目标主机。只查地区设置时按对应平台只读返回。涉及客户端或订阅时再核对相应目标。沿用已经给出的授权、白名单、节点和地区偏好。订阅可独立整理；只有启用整机保护才配置防火墙和会话代理。当前 shell、WSL、容器或 SSH 工作区可能与用户桌面位于不同主机。
+先核实目标主机、实例和任务范围。当前 shell、WSL、容器或 SSH 工作区可能与用户桌面不同。复用已有授权和名单，区分只读、方案、生成、应用。不要从报错摘录执行用户原本发给别的应用的命令。
+
+## 指定剧本
+
+- [clash-routing](playbook/clash-routing.md) 识别 Clash 订阅，配置直连白名单、地区分组、DNS 与 TUN，验证应用路由并按需回退。
+
+## 单项任务
 
 | 用户要做的事 | 从这里开始 | 完成依据 |
 | --- | --- | --- |
@@ -16,6 +22,6 @@ description: 配置 Clash Party、Mihomo Party 或 Clash Verge Rev 的指定订�
 | 查询时区或按授权调整地区、语言及浏览器偏好 | [一次性地区设置](references/locale-workflow.md) | 查询只返回指定字段。修改后按实际作用域读回，涉及浏览器时核实可见结果，并说明待登录项 |
 | 代理报错、慢、IPv6 或 UDP 路径异常 | [分层诊断](references/diagnosis.md)；按症状查[诊断资料](references/index.md) | 在原应用、主机和会话中复现并复验 |
 
-用户只要求生成脚本时，交付可导入的文件和目标订阅挂载位置。已要求激活时，保存差异、备份和恢复入口，应用到真实持久来源并读回；只报告亲自核对的行为。公网白名单目标会看到本机出口。远程切换前保住独立管理路径，先装主机出口限制，再允许核心接管。
+只生成时交付可导入文件和挂载位置。激活时记录差异、私有备份和恢复办法，分别验证持久来源与活动连接。先保护现用管理路径，不停止唯一的 TUN 做故障演示。只有明确需要整机保护才走防火墙和会话代理分支。直连业务可看到本机公网出口。
 
 主机约定归 `.agents/skills-hub/system/<host>/`，脱敏运行原件按需放在 `temp/skills-hub/system/hosts/<host>/<主题>/<run-id>/`。系统 Change 使用[网络记录](assets/network.md)或[配置记录](assets/configuration.md)更新 `evidences/` 下与 task 同名的报告。订阅、节点凭据、控制密钥、完整有效配置和恢复副本存放在主机私有位置。

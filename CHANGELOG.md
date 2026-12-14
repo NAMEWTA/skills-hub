@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.1.67 — 2026-12-14
+
+- [Clash 白名单剧本](skills/system/system-clash-proxy-config/playbook/clash-routing.md)支持从识别订阅到验证分流和恢复。Verge 内联订阅可离线生成扩展脚本与编辑规则，分别选择手动固定或同地区自动切换。通用覆写移除预设网站，仍可继承原订阅具体直连项。
+
 ## 0.1.66 — 2026-12-14
 
 - 新增 [offices 文档处理领域](docs/usage/offices.md)。可整组安装，也可按需选择 `offices-docx`、`offices-ocr`、`offices-pdf`、`offices-pptx` 和 `offices-xlsx`。随包提供脚本和模板，来源与许可由项目集中维护，运行依赖需另行准备。
