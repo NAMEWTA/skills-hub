@@ -1,6 +1,6 @@
 # Windows 安装修复与 Herdr TUI 退役
 
-2026-12-14 按 bug-fix 归档。原目录 `.agents/skills-hub/dev/changes/2026-12-14-windows-install-and-herdr-tui`，归档目录 `.agents/skills-hub/dev/archive/changes/implemented/bug-fix_2026-12-14-windows-install-and-herdr-tui`。按用户要求先验收开发并归档，0.1.63 的公开发布结果单独记入项目发布记录。
+2026-12-14 按 bug-fix 归档。原目录 `.agents/skills-hub/dev/changes/2026-12-14-windows-install-and-herdr-tui`，归档目录 `.agents/skills-hub/dev/archive/changes/implemented/bug-fix_2026-12-14-windows-install-and-herdr-tui`。按用户要求先验收开发并归档，0.1.63 在 Windows CI 发现路径别名问题，未发布。修复后以 0.1.64 接续，见[复验结果](evidences/04-validation.md)。
 
 | 规格 | 实际交付与验证 |
 | --- | --- |

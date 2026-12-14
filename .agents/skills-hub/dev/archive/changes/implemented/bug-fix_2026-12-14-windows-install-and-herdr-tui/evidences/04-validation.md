@@ -9,3 +9,7 @@ Windows，Node 24.21.0，基线 06f1d40。按 [原始选择](../source/report.md
 npm run check、npm run check:full、npm run check:package 退出 0。658 项中 631 通过，27 跳过，无失败。实际 tarball 安装和重装通过，74 个技能、1727 个文件，Windows EPERM 跳过全部 74 个 Claude 相对链接。跳过项含平台、链接权限和外部工具条件。未验证本机 Claude 实际发现。
 
 首次回归暴露导航预算、Herdr 历史协议、Home 旧工作树保护和独立上游替换时新建忽略文件的预期差异，修正后全量复跑。首次打包期间修改了初始化模块，包与源码比对失败，固定源码后重打通过。
+
+## 修复后的发布候选
+
+[6ce9160 三平台验证](https://github.com/NAMEWTA/skills-hub/actions/runs/49208427138)全部通过。Windows 复验同仓、外仓、孤立链接恢复与真实 tarball 的 74 个相对链接。保留[未发布的 0.1.63 标签](../../../../deploy/npm/releases/0.1.63.md)，修复后使用 0.1.64。新版本本机复跑 22 → 28 升级、旧 Core 联接回滚及三项门禁，631 通过、27 跳过、0 失败，包内 74 个技能、1727 个文件。
