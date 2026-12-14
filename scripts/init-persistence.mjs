@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { backupRoot, git, oldTrees, oldBackups, planSpecialMoves, transfer, verifyMove } from './install-moves.mjs';
+import { backupRoot, git, oldTrees, oldBackups, sameGitPath, planSpecialMoves, transfer, verifyMove } from './install-moves.mjs';
 import { fileURLToPath } from 'node:url';
 
 const templates = fileURLToPath(new URL('./persistence/', import.meta.url));
@@ -52,7 +52,7 @@ function checkWorktrees(project, moves, fsOps) {
   const paths = git(project, 'worktree', 'list', '--porcelain', '-z').split('\0')
     .filter(f => f.startsWith('worktree ')).map(f => path.resolve(f.slice(9)));
   for (const registered of paths) {
-    if (planned.some(m => !path.relative(m.source, registered))) continue;
+    if (planned.some(m => sameGitPath(fsOps, m.source, registered))) continue;
     // Git 和 Node 在 Windows 上可能分别返回短路径和长路径。保留已失效登记的原始路径。
     const worktree = fsOps.existsSync(registered) ? fsOps.realpathSync(registered) : registered;
     for (const move of moves) {

@@ -62,7 +62,8 @@ for (const external of [false, true]) test('Git 登记、索引和工作区迁�
   assert.ok(!fs.existsSync(from));
   assert.doesNotMatch(run(project, ...args, '--dry-run').text, /would move/);
   const back = path.join(git(to, 'rev-parse', '--absolute-git-dir').trim(), 'gitdir');
-  assert.equal(path.resolve(path.dirname(back), fs.readFileSync(back, 'utf8').trim()), path.join(to, '.git'));
+  const reverse = path.resolve(path.dirname(back), fs.readFileSync(back, 'utf8').trim());
+  assert.equal(fs.realpathSync.native(reverse), fs.realpathSync.native(path.join(to, '.git')));
 });
 
 test('旧批次有冲突则零写入，失败时恢复，重跑只保存一次新备份', t => {

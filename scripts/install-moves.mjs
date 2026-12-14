@@ -64,12 +64,22 @@ function registrations(owner) {
     });
 }
 
-const same = (a, b) => path.relative(a, b) === '';
+// Git for Windows 展开 8.3 短名，Node 的普通 realpath 可能保留短名。
+// 仅在核对 Git 已登记的路径时解析真实位置，不放宽安装目标的逐层链接检查。
+export function sameGitPath(fsOps, a, b) {
+  if (!path.relative(a, b)) return true;
+  if (process.platform !== 'win32') return false;
+  const left = fsOps.lstatSync(a, { throwIfNoEntry: false });
+  const right = fsOps.lstatSync(b, { throwIfNoEntry: false });
+  return Boolean(left?.ino && right && !left.isSymbolicLink() && !right.isSymbolicLink() &&
+    left.dev === right.dev && left.ino === right.ino && !path.relative(fsOps.realpathSync.native(a), fsOps.realpathSync.native(b)));
+}
+
 export function mainRoot(project, fsOps) {
   const root = fsOps.realpathSync(project);
   if (!fsOps.lstatSync(path.join(root, '.git'), { throwIfNoEntry: false })?.isFile()) return root;
   const trees = registrations(root);
-  if (!trees.slice(1).some(t => same(t.root, root))) return root;
+  if (!trees.slice(1).some(t => sameGitPath(fsOps, t.root, root))) return root;
   return fsOps.realpathSync(trees[0].root);
 }
 
@@ -103,15 +113,15 @@ function inspectTree(fsOps, directory, owners) {
   const pointed = path.resolve(directory, pointer[1]);
   if (!fsOps.lstatSync(pointed, { throwIfNoEntry: false })?.isDirectory()) fail('失效指针 ' + pointed);
   const admin = fsOps.realpathSync(pointed);
-  const owner = owners.find(root => same(path.dirname(admin), path.join(root, '.git/worktrees')));
+  const owner = owners.find(root => sameGitPath(fsOps, path.dirname(admin), path.join(root, '.git/worktrees')));
   if (!owner) fail('未授权 ' + admin + '，外仓需 --worktree-owner <主检出>');
   const reverse = path.join(admin, 'gitdir');
   if (!fsOps.lstatSync(reverse).isFile() ||
-      !same(path.resolve(admin, fsOps.readFileSync(reverse, 'utf8').trimEnd()), marker) ||
-      !same(git(directory, 'rev-parse', '--path-format=absolute', '--git-common-dir').trimEnd(), path.join(owner, '.git'))) fail('登记不一致 ' + owner);
+      !sameGitPath(fsOps, path.resolve(admin, fsOps.readFileSync(reverse, 'utf8').trimEnd()), marker) ||
+      !sameGitPath(fsOps, git(directory, 'rev-parse', '--path-format=absolute', '--git-common-dir').trimEnd(), path.join(owner, '.git'))) fail('登记不一致 ' + owner);
   const trees = registrations(owner);
-  if (!same(trees[0].root, owner)) fail('主检出不匹配 ' + owner);
-  const tree = trees.find(t => same(t.root, directory));
+  if (!sameGitPath(fsOps, trees[0].root, owner)) fail('主检出不匹配 ' + owner);
+  const tree = trees.find(t => sameGitPath(fsOps, t.root, directory));
   if (!tree || tree.fields.some(f => /^(locked|prunable|bare)/.test(f))) fail('锁定或登记异常 ' + owner);
   const index = git(directory, 'ls-files', '--stage', '-z');
   if (/(^|\0)160000 /.test(index)) fail('含子模块 ' + owner);
@@ -129,13 +139,13 @@ export function planSpecialMoves(project, fsOps, dev, inspect, allowed = []) {
       const from = parent + '/' + name, to = target + '/' + name;
       const stat = inspect(project, from, fsOps, true);
       const source = path.join(project, from), destination = path.join(project, to);
-      if (inspect(project, to, fsOps, true) || moves.some(m => same(m.destination, destination))) {
+      if (inspect(project, to, fsOps, true) || moves.some(m => !path.relative(m.destination, destination))) {
         throw new Error('迁移目标重名，保留原件 ' + source + ' → ' + destination);
       }
       const data = target === treeRoot
         ? inspectTree(fsOps, source, [project, ...allowed.map(dir => fsOps.realpathSync(dir))])
         : { state: fingerprint(fsOps, source, false) };
-      if (data.owner && registrations(data.owner).some(t => same(t.root, destination))) {
+      if (data.owner && registrations(data.owner).some(t => sameGitPath(fsOps, t.root, destination))) {
         throw new Error('工作树目标已登记，请核对 ' + data.owner + ' ' + destination);
       }
       moves.push({ action: 'move', path: to, from, source, destination, stat, ...data });
@@ -160,7 +170,8 @@ export function transfer(fsOps, project, item, reverse, options) {
   }
   if (item.owner) {
     if (fsOps.lstatSync(to, { throwIfNoEntry: false })) throw new Error('工作树目标被占用 ' + to);
-    git(item.owner, 'worktree', 'move', from, to);
+    const native = process.platform === 'win32' ? fsOps.realpathSync.native : fsOps.realpathSync;
+    git(item.owner, 'worktree', 'move', native(from), path.join(native(path.dirname(to)), path.basename(to)));
   }
   else moveEntry(fsOps, project, from, to, reverse ? '恢复资料' : '迁移资料', options);
 }
