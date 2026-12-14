@@ -11,7 +11,7 @@ const script = 'scripts/check-playbook.mjs';
 const library = '.agents/skills-hub/tools/playbooks';
 
 function project(t) {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'playbook-'));
+  const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'playbook-'));
   t.after(() => fs.rmSync(base, { recursive: true, force: true }));
   const root = path.join(base, '项目');
   const pkg = path.join(root, '.agents/skills/tools-playbook');

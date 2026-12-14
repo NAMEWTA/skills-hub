@@ -141,7 +141,7 @@ function checkTools(cli, temporary, root) {
 }
 
 export function checkPackage(root = ROOT) {
-  const temporary = mkdtempSync(join(tmpdir(), 'skills-hub npm package '));
+  const temporary = mkdtempSync(join(realpathSync(tmpdir()), 'skills-hub npm package '));
   try {
     const packed = packPackage(root, temporary);
     const prefix = join(temporary, 'consumer');
