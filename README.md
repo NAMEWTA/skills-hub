@@ -1,163 +1,116 @@
 # skills-hub
 
-按领域和独立技能分组组织的中文 Agent Skills，覆盖个人 Home、软件开发、系统维护、服务器运维和专门工具。每个技能包含使用入口、完整方法及所需模板、示例和脚本，可以单独安装，也可以按任务组合使用。
+为 Codex、Claude Code 等支持 Agent Skills 的工具提供中文技能。你可以给项目安装一项技能，也可以按领域组合使用，在项目里保留规格、剧本、交接和验收记录，供后续会话接续。
+
+适合用来开发和交付软件、管理个人 Home Repo、维护主机或服务，以及把重复工作写成可复用的 Markdown 剧本。
 
 ## 安装
 
-需要 Node.js 22.14+。在要使用技能的项目根目录运行：
+需要 Node.js 22.14 或以上版本。在要使用技能的项目根目录运行：
 
 ```sh
-# 打开交互选择界面
-npx @namewta/skills-hub
-
-# 查看当前技能
-npx @namewta/skills-hub list
-
-# 安装整个开发分组
-npx @namewta/skills-hub install --domain dev
-
-# 构建、运营和管理个人 Home Repo
-npx @namewta/skills-hub install --domain home
-
-# 从项目 Git 日志生成可离线浏览的静态站，自动安装日志和路由技能
-npx @namewta/skills-hub install --skill home-website
-
-# 单独安装 Issue 撰写与维护技能
-npx @namewta/skills-hub install --skill dev-issue
-
-# 混选开发技能和独立中文技能
-npx @namewta/skills-hub install --skill dev-prototype zh-archify
-
-# 从 npm 发布版本安装仪表盘设计中文技能
-npx @namewta/skills-hub@0.1.16 install --skill zh-dashboard-design
-
-# 从源码安装 Herdr Core 技能，替换安装器路径
-node /path/to/skills-hub/install.mjs install --skill tools-herdr-core
-
-# 安装前预览
-npx @namewta/skills-hub install --domain upstream-skills --dry-run
+npx @namewta/skills-hub@latest
 ```
 
-交互界面默认勾选当前项目已安装的技能。在列表中直接输入英文字母，或按 `/` 搜索名称、分组或中文用途。按 ↓ 进入第一条匹配结果，再按空格勾选。在第一条结果按 ↑ 可回到搜索框继续编辑。Tab 展开或收拢领域，←/→ 翻页，Enter 查看安装确认。非交互环境使用带 `--domain`、`--skill` 或 `--all` 的安装命令。
+在交互界面按 `/` 搜索名称或用途，按方向键定位、空格勾选、Enter 查看确认。已安装且仍在清单中的技能会预选。不使用交互界面时，可以直接列出、预览或安装所需技能：
 
-技能的完整本体安装到当前项目的 `.agents/skills/<技能名>/`，并尝试建立 `.claude/skills/<技能名>` 到该本体的目录符号链接。两个入口读取同一份资源。Windows 创建链接遇到 `EPERM` 时，安装器继续安装技能，并提示如何补建链接。重复安装会保留相同的本体并尝试补齐缺失链接，有差异的同名本体先备份再替换。入口位置有用户文件、目录或错向链接时会报告冲突。技能由实际宿主发现，也可显式读取 `SKILL.md`。安装过程中技能工具不会运行。
+```sh
+# 查看公开包包含哪些技能
+npx @namewta/skills-hub@latest list
 
-安装确认会显示项目已记录的版本和本次包版本。升级时，安装器只把所选领域可安全移动的旧资料和运行原件分别移入 `.agents/skills-hub/` 和 `temp/skills-hub/`，不合并同名新旧目录。可先用 `install --domain dev --dry-run` 查看移动清单。
+# 先预览 dev 的安装和迁移计划，再执行安装
+npx @namewta/skills-hub@latest install --domain dev --dry-run
+npx @namewta/skills-hub@latest install --domain dev
 
-全局命令、源码离线安装、备份恢复和旧版本迁移见[安装说明](docs/usage/installation.md)。
+# 单装一个技能，或跨组选多个技能
+npx @namewta/skills-hub@latest install --skill tools-playbook
+npx @namewta/skills-hub@latest install --skill dev-prototype zh-archify
+```
+
+安装器把技能本体放在当前项目的 `.agents/skills/<技能名>/`，并尝试在 `.claude/skills/` 建立指向同一份本体的相对目录链接。安装不会执行技能，也不会修改 Agent 的全局配置。安装后，用宿主的技能入口调用，或让 Agent 读取对应的 `SKILL.md`。Windows 若报告 Claude 链接未建成，请按安装提示处理，不要把本体复制成第二份。
+
+### 升级已有项目
+
+先对本次要更新的领域运行 `--dry-run`。安装器只处理选中的领域，不会合并同名的新旧资料目录。发现冲突时保留原件，先用 `tools-doctor` 只读诊断。更新 dev 时，留意计划中的 Git 工作树和安装备份迁移，尤其是在 Windows 或有关联检出的项目里。
+
+复现指定版本时把 `@latest` 换成对应的版本号。查阅 [GitHub Releases](https://github.com/NAMEWTA/skills-hub/releases) 确认公开版本。源码安装、工作树迁移条件与备份恢复见[安装说明](docs/usage/installation.md)。
 
 ## 选择技能
 
-| 分组 | 用途 | 常用入口 |
+下表前五项可用 `install --domain <领域>` 按组安装；只需要一个入口时用 `install --skill <技能名>`。`upstream-skills` 是独立技能的安装分组。
+
+| 分组 | 适合做什么 | 从这里开始 |
 | --- | --- | --- |
-| `home` | Home 初始化、项目登记、团队派遣、任务跟踪、知识、历史、项目 Git 变更、产品卡片、贡献榜与个人热力图 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md)、[home-project-changelog](skills/home/home-project-changelog/SKILL.md)、[home-website](skills/home/home-website/SKILL.md) |
-| `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-help](skills/dev/dev-help/SKILL.md)、[dev-workflow](skills/dev/dev-workflow/SKILL.md) |
-| `tools` | 跨领域工具、剧本与资料修复 | [tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
-| `system` | 主机检查、磁盘清理、Clash 订阅与整机出口、地区设置 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
-| `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
-| `upstream-skills` | 保持独立结构的一对一中文技能 | 下表中的 `zh-*` 技能 |
+| `dev` | 从需求澄清、原型到实现、验证和交接 | [dev-help](skills/dev/dev-help/SKILL.md)、[dev-workflow](skills/dev/dev-workflow/SKILL.md) |
+| `home` | 登记已有项目、安排负责人、跟踪任务与生成项目网站 | [home-setup](skills/home/home-setup/SKILL.md)、[home-workflow](skills/home/home-workflow/SKILL.md) |
+| `tools` | 编写 Markdown 剧本、诊断旧资料、通过 Herdr Core 协作 | [tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[tools-herdr-core](skills/tools/tools-herdr-core/SKILL.md) |
+| `system` | 检查主机、清理磁盘、配置 Clash 与查询地区设置 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
+| `ops` | 巡检、维护和恢复服务器及多个项目的共享服务 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
+| `upstream-skills` | 按用途选择独立的上游中文技能 | [上游独立中文技能](docs/usage/upstream-skills.md) |
 
-要反复使用一套工作方式，可[安装 tools](docs/usage/installation.md#安装工具与修复旧项目)，让 `tools-playbook` 根据项目已有的技能、文档和代码[编写场景剧本](docs/usage/tools.md)，在步骤中引用共用规则。比如先说“把先确认规格再开发保存成剧本”，下次再说“按这个剧本处理需求”。已有新旧目录冲突时，单装 `tools-doctor` 可先只读检查。
-
-开发任务可以从 `dev-workflow` 开始，也可以直接选择当前需要的方法。多个已有 Change 要统一推进时，用 [dev-program](skills/dev/dev-program/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
-
-容易混淆的开发入口按希望获得的结果选择：
-
-| 需要的结果 | 技能 |
-| --- | --- |
-| 把想法、Bug 或优化写成可认领 Issue，更新正文或追加评论 | `dev-issue`：Issue 撰写与维护 |
-| 听 AI 用自己的话复述我想要什么，方便我纠正 | [dev-restate](skills/dev/dev-restate/SKILL.md) 意图复述 |
-| 把多处反馈合并成有来源、现状、范围和缺口的需求简报 | [dev-intake](skills/dev/dev-intake/SKILL.md) 需求整理 |
-| 把请求写成可直接发送的提示词，补上方法和验证依据 | [dev-sharpen](skills/dev/dev-sharpen/SKILL.md) 请求改写 |
-| 逐层解决尚未确定的产品取舍 | `dev-grill`：决策访谈 |
-| 补齐可独立实施、审查与验收的行为约定 | `dev-spec`：行为规格 |
-| 固定资源与质量要求，重新思考整个系统的能力上限，先研究并交付方案 | [dev-breakthrough](skills/dev/dev-breakthrough/SKILL.md) 可单独安装，匹配目标时主动激活 |
-| 对报告分类、查重和分流 | `dev-issue-triage` |
-| 创建、跟进或合并 PR，推进独立或堆叠队列 | `dev-pr` |
-| 发布指定版本到某个环境，核对服务或回滚 | `ops-deploy` |
-| 编写或修改项目技能 | `dev-skill-authoring` |
-| 从授权记录提炼稳定工作偏好 | `dev-personalize` |
-| 书面汇报进展 / 明确要求制作进展视频 | `dev-status` / `dev-status-video` |
-
-这些入口按需调用。当前负责人沿用同一份权威行为契约、决定记录和有效证据，已有充分结果直接继续；可视化原型仍独立作为体验依据。完整边界见[开发流程](docs/development/workflow.md)。
+开发任务可以直接点名所需的结果。想先核对理解，用 `dev-restate`；想合并多处反馈，用 `dev-intake`；想把问题写成可认领的 Issue，用 `dev-issue`；想体验完整用户旅程，用 `dev-prototype`。多个已有 Change 要协调推进时，用 [dev-program](skills/dev/dev-program/SKILL.md) 梳理依赖和批次。其他入口见[开发流程](docs/development/workflow.md)和[开发方法归属](docs/development/method-ownership.md)。
 
 ```text
-$dev-restate 我说完了。把刚才几段合起来，讲讲你理解的目标和边界。
-有两种理解的地方，举个例子让我判断。等我确认再改。
-
-使用 dev-issue：研究目标仓库，把这个想法写成可直接认领的完整 Issue 并发布。
-给出现状证据、需求、实施任务、验收标准和完整参考地址。
-
-使用 dev-prototype：读取这个需求的规格和设计，沿用项目风格，
-把完整用户旅程做成可操作的 HTML，让我体验并确认。
-
-使用 ops-workflow：检查两个项目共用服务的健康和容量，
-先只读核对实际部署关系，再给出需要处理的事项。
+使用 dev-restate，复述刚才的目标、限制和交付结果。有两种理解的地方举例说明，等我确认再改。
 ```
 
-独立中文技能可逐项安装，也可用 `install --domain upstream-skills` 安装整组：
+## 保存和复用剧本
 
-| 技能 | 用途 |
-| --- | --- |
-| [zh-archify](upstream-skills/zh-archify/SKILL.md) | 架构、流程、时序、状态、ERD 等交互图和单页解释 |
-| [zh-modern-web-guidance](upstream-skills/zh-modern-web-guidance/SKILL.md) | HTML、CSS、客户端 JavaScript 的现代 Web 实践与指南检索 |
-| [zh-chrome-extensions](upstream-skills/zh-chrome-extensions/SKILL.md) | Chrome 扩展、Manifest V3、权限、存储、消息和发布检查 |
-| [zh-dashboard-design](upstream-skills/zh-dashboard-design/SKILL.md) | 数据仪表盘的 KPI、图表、热力图、响应式布局、SwiftUI 与截图 QA |
+用 `tools-playbook` 把确认过的工作方式保存为一个 Markdown 文件。例如：
 
-`upstream-skills` 只是安装分组，各技能按自身用途工作。中文说明与原版保持对应，代码、API、文件名和可执行命令保留。Archify 的完整交付检查需要 Chrome/Chromium；Modern Web Guidance 仍通过原 CLI 检索最新资料，返回内容可能是英文。运行前提与中文范围见[上游独立技能说明](docs/usage/upstream-skills.md)。
+```text
+把先确认规格再开发的流程保存成剧本，交付只做到本地验证，不提交、不发布。
+```
+
+剧本及其导航在 `.agents/skills-hub/tools/playbooks/`。下次给 Agent 任务和剧本名称、ID 或路径。若上次停在确认点，新会话需要原任务位置和确认答复才能接续。编写剧本不会执行步骤或创建定时任务。包内附有[从 Issue 到交付](skills/tools/tools-playbook/assets/examples/issue-to-delivery.md)和[定位并验证缺陷](skills/tools/tools-playbook/assets/examples/debug.md)两个示例，运行前核对所需的 dev 和 ops 技能。见[工具与剧本指南](docs/usage/tools.md)。
+
+`tools-doctor` 可以先只读核对资料和导航，明确修复范围后再迁移或修复引用。需要启动终端或派发任务时，使用 [Herdr Core](docs/usage/herdr-coordination.md)，目标环境须有 `hc`。当前版本不再分发独立的 Herdr TUI 技能，已有安装与历史派发记录保留。
 
 ## 个人 Home Repo
 
-在自己的 Home 仓库安装 `home` 后，可以直接要求“把这里作为我的 Home，管理这些项目，沿用当前派遣方式”，也可用 `$home-setup 初始化 Home`。完整初始化建立 Git 白名单、合并根短入口、登记已有 clone，并沿用或补齐已选派遣方式与 Home team。只发 `$home-setup` 会先检查状态，由用户选择操作。`home-workflow` 用所选方式派发任务，`home-tasks` 保存直接任务、回执和项目状态。
-
-Home 技能从 `.agents/skills-hub/home/AGENTS.md` 按需读取资料，执行方法随已安装的技能更新。安装器仅在入口缺失时创建文件，已有入口原样保留。`home-knowledge` 按授权维护入口和可选 `SOUL.md`，profile/preferences 保持各自职责。初始化按本次选中的 domain 进行。
-
-Home 了解各项目基本背景和管理关系。涉及项目内部知识、代码、技能或验证时，由当地 Agent 进入实际项目读取和完成；项目可继续依当地规则派遣子 Agent。每层派遣记录归当地所选技能，Home 保留管理摘要与证据指针。Home 的现行知识、历史事件和当前执行状态各有明确位置，可由新会话读取普通 Markdown 接续。
+在 Home 仓库运行 `npx @namewta/skills-hub@latest install --domain home`，再让 Agent 执行 `home-setup` 并登记已有项目。Home 记录项目关系、任务状态与回执；涉及代码或项目内部规则时，由负责该项目的 Agent 在当地处理。
 
 ```text
-初始化我的 Home，登记这些已有项目。默认用当前宿主原生派遣，每个项目安排一位负责人。
-向项目 A 查询接口约定，让项目 B 验证兼容性，回报各自版本和证据。
-查看项目 A 当前有哪些 Home 任务、哪些还在等派发。
-按上次成功节点更新项目 A 和 B 的 Git 变更日志。
-查明当时为什么选择这个方案，再指出当前知识是否已经更正。
-记住这个已经确认的管理约定，下次按它处理。这次的临时简短回复不用改默认。
+把这里初始化成我的 Home，登记这些已有项目，沿用当前派遣方式。
 ```
 
-完整用法、方法归属和验证边界见 [Home 说明](docs/home/overview.md)。
+只想从 Git 日志生成可离线浏览的项目网站，可以选择 `--skill home-website`，安装器会同时选中 `home-project-changelog` 和 `home-route`。见 [Home 说明](docs/home/overview.md)。
+
+## 上游独立中文技能
+
+| 技能 | 用途 |
+| --- | --- |
+| [zh-archify](upstream-skills/zh-archify/SKILL.md) | 交互架构图、流程图、时序图和单页解释 |
+| [zh-modern-web-guidance](upstream-skills/zh-modern-web-guidance/SKILL.md) | HTML、CSS 和客户端 JavaScript 指南与检索 |
+| [zh-chrome-extensions](upstream-skills/zh-chrome-extensions/SKILL.md) | Chrome 扩展、Manifest V3 和发布检查 |
+| [zh-dashboard-design](upstream-skills/zh-dashboard-design/SKILL.md) | 仪表盘布局、图表、SwiftUI 和截图检查 |
+
+用 `install --domain upstream-skills` 可安装整组，也可以与领域技能混选。中文包保留原命令和必要依赖，安装技能不配置浏览器或其他运行环境。见[运行前提和中文覆盖范围](docs/usage/upstream-skills.md)。
 
 ## 项目结构
 
 | 位置 | 内容 |
 | --- | --- |
-| `skills/<domain>/<domain>-xxx/` | 按职责整合的 Home、开发、系统和运维技能 |
-| `upstream-skills/zh-<原名>/` | 与原技能一一对应的独立中文运行包 |
-| `materials/` | 固定版本的来源原件、中文对照和逐文件运行映射 |
-| `docs/` | 使用说明、架构解释和维护规范 |
-| `scripts/`、`tests/` | 安装支持、维护工具和验证代码 |
+| `skills/<领域>/` | `home`、`dev`、`tools`、`system`、`ops` 五个领域的运行包 |
+| `upstream-skills/` | 与原技能一一对应的独立中文运行包 |
+| `materials/` | 固定版本的来源原件和中文对照，不参与安装 |
+| `docs/` | 使用指南、架构和维护约定 |
 
-安装器直接扫描两个运行根，完整复制所选技能的 `SKILL.md`、`references/`、`assets/`、`scripts/` 和其他配套资源。安装后所有技能位于 `.agents/skills/` 同一层级。`materials/` 供维护时对照，不参与技能发现或安装。
-
-项目资料按领域保存：Home 在 `.agents/skills-hub/home/`，开发在 `.agents/skills-hub/dev/`，系统维护在 `.agents/skills-hub/system/`，运维在 `.agents/skills-hub/ops/`，剧本和终端协作在 `.agents/skills-hub/tools/`。远端 Issue 的完整正文、讨论和必要方案附件归所属 Change 的 `source/`，设计、计划、确认原型及正式结论随 Change 跟踪。安装任一业务域时补齐根 `.gitignore` 的 `/temp/skills-hub/`，日志、截图和测量按需写入 `temp/skills-hub/<领域>/`。执行有结果时才写 `evidences/` 下的同名报告，完整交付 Change 后才写根 `evidence.md`。独立上游分组不创建 `.agents/upstream-skills/`。详见[领域持久化与迁移](docs/reference/persistence-roots.md)。
+在使用技能的项目里，正式资料从 `.agents/skills-hub/AGENTS.md` 导航，按领域存放。运行日志、截图等原始文件按需留在 `temp/skills-hub/<领域>/`；迁移后的工作树和安装备份也归 `temp/skills-hub/`。记录与迁移规则见[领域持久化](docs/reference/persistence-roots.md)。
 
 ## 文档导航
 
 | 要完成的事 | 阅读入口 |
 | --- | --- |
-| 浏览完整文档、理解项目结构 | [文档导航](docs/README.md)、[架构设计](docs/reference/architecture.md) |
-| 安装、升级、恢复备份或迁移旧包 | [安装说明](docs/usage/installation.md) |
-| 找回近期工作、复盘对话或查当前项目会话文件 | `dev-recall`、`dev-reflect` 和三宿主路径指引 `dev-session-history`，见[开发方法归属](docs/development/method-ownership.md) |
-| 组合开发技能，处理原型与交接 | [开发流程](docs/development/workflow.md)、[可交互原型](docs/development/prototype.md)、[开发交接](docs/development/handoff.md) |
-| 新建完整 Issue、更新正文或追加评论 | [Issue 撰写与维护](docs/development/issues.md) |
-| 构建、运营和管理个人 Home | [Home 说明](docs/home/overview.md)、[方法归属](docs/home/method-ownership.md) |
-| 维护服务器和项目运行关系 | [运维说明](docs/operations/overview.md) |
-| 用 Herdr Core 启动 agent、派发任务和收取结果 | [Herdr 协作](docs/usage/herdr-coordination.md) |
-| 使用和更新独立中文技能 | [上游独立技能](docs/usage/upstream-skills.md) |
-| 理解技能归属和资源组织 | [开发方法归属](docs/development/method-ownership.md)、[资源组织](docs/reference/resources.md) |
-| 维护项目知识和记录位置 | [领域持久化](docs/reference/persistence-roots.md)、[知识与记忆](docs/reference/knowledge.md) |
-| 修改仓库、编写技能或文档 | [开发约定](AGENTS.md)、[技能编写指南](docs/maintenance/skill-authoring.md) |
-| 检查质量和发布版本 | [质量门禁](docs/maintenance/skill-quality.md)、[版本发布](docs/maintenance/release.md) |
+| 查找完整指南，了解仓库设计 | [文档导航](docs/README.md)、[架构设计](docs/reference/architecture.md) |
+| 安装、升级或恢复备份 | [安装说明](docs/usage/installation.md) |
+| 编写 Issue、体验原型、交接开发 | [Issue 维护](docs/development/issues.md)、[可交互原型](docs/development/prototype.md)、[开发交接](docs/development/handoff.md) |
+| 查找开发会话、维护项目知识 | [开发方法归属](docs/development/method-ownership.md)、[知识与记忆](docs/reference/knowledge.md) |
+| 管理 Home、运行运维 | [Home 说明](docs/home/overview.md)、[运维说明](docs/operations/overview.md) |
+| 维护剧本、迁移资料或用 Herdr 派发任务 | [工具与剧本](docs/usage/tools.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
+| 修改仓库、编写技能或发布版本 | [开发约定](AGENTS.md)、[技能编写指南](docs/maintenance/skill-authoring.md)、[版本发布](docs/maintenance/release.md) |
 | 查看版本变化 | [更新记录](CHANGELOG.md) |
 
 ## 致谢与许可
 
-项目许可、第三方来源、贡献者归属与适用法律文本统一见[第三方声明](THIRD_PARTY_NOTICES.md)。
+项目采用 [MIT 许可](LICENSE)。第三方来源、贡献者归属与适用许可见[第三方声明](THIRD_PARTY_NOTICES.md)。
