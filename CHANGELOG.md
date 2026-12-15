@@ -1,6 +1,6 @@
 # 更新记录
 
-## 未发布
+## 0.1.69 — 2026-12-15
 
 - 新增 [tools-gitea](docs/usage/tools.md#操作-gitea)，可单装到项目，按 Git 远端或链接管理 Issue、PR、Release 和附件，并按当前实例接口操作 Actions、组织及其他资源。
 
