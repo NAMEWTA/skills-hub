@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.68 — 2026-12-15
+
+- 新增[应用 IP 分流剧本](skills/system/system-clash-proxy-config/playbook/app-ip-routing.md)，用于排查微信等应用的图片、文件发送超时。Verge 生成器可通过 `cnTcpApps` 显式限定 Windows 程序路径、国内 IP 和 TCP 端口。默认不增加例外，重新生成前需将已确认的本机例外写入策略。
+- 生成摘要计入复合直连规则，并提示未原样保留的输入进程规则数量。
+
 ## 0.1.67 — 2026-12-14
 
 - [Clash 白名单剧本](skills/system/system-clash-proxy-config/playbook/clash-routing.md)支持从识别订阅到验证分流和恢复。Verge 内联订阅可离线生成扩展脚本与编辑规则，分别选择手动固定或同地区自动切换。通用覆写移除预设网站，仍可继承原订阅具体直连项。

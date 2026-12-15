@@ -7,7 +7,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 const asset = name => readFileSync(new URL('../assets/' + name, import.meta.url), 'utf8');
 const defaults = {
-  hosts: [], suffixes: [], wildcards: [], networks: [], cn: false,
+  hosts: [], suffixes: [], wildcards: [], networks: [], cn: false, cnTcpApps: [],
   forceHosts: [], forceSuffixes: [], forceGeo: [], forceIPs: [],
   resolvers: [], bootstrap: [], listenPort: 1053, tun: false, probeHost: 'www.gstatic.com'
 };
@@ -23,21 +23,28 @@ export function build(policy, subscription) {
     !subscription.proxies.some(n => n?.['dialer-proxy']), '含 provider 或拨号链，请改用通用模板');
   const p = { ...defaults, ...policy };
   ensure(Object.keys(policy).every(k => Object.hasOwn(defaults, k)), '存在未知策略字段');
+  ensure(Array.isArray(p.cnTcpApps), 'cnTcpApps 需要数组');
+  ensure(!p.cnTcpApps.length || subscription['find-process-mode'] !== 'off',
+    '输入配置关闭了进程识别，无法验证程序例外。请先核对客户端实际模式');
   const script = asset('verge-routing.js').replace('const POLICY = null;', () =>
     'const POLICY = ' + JSON.stringify(p, null, 2) + ';');
   const render = input => JSON.parse(JSON.stringify(runInNewContext(script + '\nmain(input)', { input }, { timeout: 3000 })));
   const candidate = render(subscription);
   ensure(candidate.rules.at(-1) === 'MATCH,main' && candidate.proxies.length,
-    '策略被拒绝。核对域名、网段、节点重名或协议、节点引导及 DNS/TUN 组合');
+    '策略被拒绝。核对域名、网段、程序路径及端口、节点重名或协议、节点引导及 DNS/TUN 组合');
   ensure(isDeepStrictEqual(render(candidate), candidate), '二次应用结果变化');
   const groups = candidate['proxy-groups'];
   const members = groups.filter(g => g.type === 'url-test').flatMap(g => g.proxies);
   ensure(isDeepStrictEqual(members.sort(), candidate.proxies.map(n => n.name).sort()), '分组有遗漏或重复');
-  const direct = candidate.rules.filter(r => r.split(',')[2] === 'DIRECT').length;
+  const direct = candidate.rules.filter(r => /,DIRECT(?:,no-resolve)?$/.test(r)).length;
+  // 只提示需要复核的旧进程规则数量，绝不从订阅自动导入程序白名单。
+  const unmatchedProcessRules = (subscription.rules || []).filter(r =>
+    typeof r === 'string' && /(?:^|\()\s*PROCESS-(?:NAME|PATH)/i.test(r) && !candidate.rules.includes(r)).length;
   const summary = {
     nodes: members.length, excluded: subscription.proxies.length - members.length,
     regions: groups.filter(g => g.type === 'url-test').map(g => [g.name, g.proxies.length]),
-    rules: candidate.rules.length, direct, dns: p.resolvers.length ? 'replace' : 'keep',
+    rules: candidate.rules.length, direct, cnTcpApps: p.cnTcpApps.length, unmatchedProcessRules,
+    dns: p.resolvers.length ? 'replace' : 'keep',
     bootstrapDirect: p.bootstrap.length, tun: p.tun ? 'replace' : 'keep'
   };
   return { script, rules: asset('verge-rules.yaml'), summary };

@@ -1,6 +1,6 @@
 ---
 name: system-clash-proxy-config
-description: 配置 Clash Verge Rev、Clash Party 或 Mihomo Party 的订阅扩展脚本、编辑规则、直连白名单、地区分组与超时切换。按 clash-routing 剧本识别实例、生成并验证 DNS、TUN 和业务路由，排查 Codex、AGY 等应用的出口差异。按需设置整机停机保护、会话代理或系统地区偏好。
+description: 配置 Clash Verge Rev、Clash Party 或 Mihomo Party 的订阅扩展脚本、编辑规则、直连白名单、地区分组与超时切换。按剧本验证 DNS、TUN 和业务路由，排查 Codex、AGY 出口差异及微信图片发送超时等应用直连 IP 问题。按需设置整机停机保护、会话代理或系统地区偏好。
 ---
 
 # Clash 订阅与整机出口配置
@@ -10,6 +10,7 @@ description: 配置 Clash Verge Rev、Clash Party 或 Mihomo Party 的订阅扩�
 ## 指定剧本
 
 - [clash-routing](playbook/clash-routing.md) 识别 Clash 订阅，配置直连白名单、地区分组、DNS 与 TUN，验证应用路由并按需回退。
+- [app-ip-routing](playbook/app-ip-routing.md) 排查应用直连 IP 时的超时，按程序路径、国内 IP 和 TCP 端口配置并验证例外。
 
 ## 单项任务
 

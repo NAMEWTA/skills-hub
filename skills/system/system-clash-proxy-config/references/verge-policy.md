@@ -32,6 +32,7 @@
 | wildcards | 只填以 `*.` 开头的模式。`*.project.*` 含前缀，可覆盖多个后缀和多层子域，裸域需独立决定。遇公共后缀或短标签先核对范围 |
 | networks | 精确 IPv4 自动补 /32，CIDR 使用规范网络地址。no-resolve 不为匹配主动解析。共享 IP 会放行同址的其他业务 |
 | cn | 明确要求国内域名直连时启用 GEOSITE,cn。核对本机数据版本、分类交集及保护域。不要叠加多份高重合名单。要求逐项批准时关闭 |
+| cnTcpApps | 可选的 Windows 程序例外，默认为空数组。每项只含 path 和 ports，独立于 cn。仅指定路径的 TCP 请求在端口匹配且已知目标 IP 属于 CN 时直连。详见[应用 IP 分流](../playbook/app-ip-routing.md) |
 | forceHosts、forceSuffixes、forceGeo、forceIPs | 强制代理的精确域名、域名后缀、GeoSite 标签、IPv4。优先于白名单。结合真实 API、认证和静态资源补全，不能单凭首页推断 |
 | resolvers | 经证书和连通性验证的数字 IPv4 DoH，使用 HTTPS 443 和 /dns-query。普通、默认和直连业务解析都经 #main。设置后替换原 DNS、hosts 与 fallback，DNS 关闭 IPv6，不改变宿主 IPv6。企业分域、静态映射和内网例外需单独迁移 |
 | bootstrap | 只有允许节点引导直连时才填数字 DoH，专用于 proxy-server-nameserver。对域名节点启用新 DNS 时必须有可用引导。纯 IPv4 节点可留空并拒绝额外引导。两类地址都自动加入业务保护 |
@@ -46,7 +47,9 @@
 node scripts/build-verge.mjs policy.json subscription.json candidate
 ```
 
-成功退出 0，打印节点数、公告剔除数、地区数目分布、规则和直连数量、DNS 与 TUN 变更范围。退出 1 时不得导入，即使目录里已有部分文件。遇重复名称、保留名、不支持的协议或空订阅先核对来源。生成器验证重复渲染和分组完整性，仍需现场内核检查与真实连接复测。
+成功退出 0，打印节点数、公告剔除数、地区分布、规则和直连数量、DNS 与 TUN 变更范围。direct 包含复合直连规则，cnTcpApps 单列程序例外数量。unmatchedProcessRules 统计输入中未原样保留的进程规则，包含拒绝与代理规则。只比较输入规则文本，数量为零也要核对活动扩展和编辑规则。摘要不输出程序路径，生成的扩展脚本会包含所填路径。
+
+退出 1 时不得导入，即使目录里已有部分文件。遇重复名称、保留名、不支持的协议或空订阅先核对来源。生成器验证重复渲染和分组完整性，仍需现场内核检查与真实连接复测。
 
 - `candidate/extension.js` 整份复制到目标订阅的扩展脚本。文件不含节点和凭据，但可能包含私有业务名单。
 - `candidate/rules.yaml` 对应同一订阅的编辑规则。只有确认所有需保留的规则已进入脚本时才用[三个空数组](../assets/verge-rules.yaml)整份覆盖。共享编辑规则需先拆分。

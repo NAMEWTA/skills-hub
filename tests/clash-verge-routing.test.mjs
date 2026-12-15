@@ -49,6 +49,50 @@ test('Verge: one source for direct rules, protected UDP, explicit bootstrap, no 
   assert.deepEqual(render(script,c),c);
 });
 
+const app = { path: 'D:\\Example Apps\\客户端\\Client.exe', ports: [80, 443, 8080] };
+const appRule = 'AND,((NETWORK,TCP),(DST-PORT,80/443/8080),(PROCESS-PATH,' + app.path + '),(GEOIP,CN,no-resolve)),DIRECT';
+
+test('Verge: CN TCP app exception is opt-in and changes only the intended routing decision', () => {
+  const input = { ...sub, rules: [...sub.rules, appRule] };
+  const before = build(settings, input);
+  const baseline = render(before.script, input);
+  assert.equal(before.summary.unmatchedProcessRules, 1);
+  assert.equal(before.summary.cnTcpApps, 0);
+  assert.ok(!baseline.rules.includes(appRule));
+  const result = build({ ...settings, cnTcpApps: [app] }, input);
+  assert.equal(result.summary.unmatchedProcessRules, 0);
+  assert.equal(result.summary.direct, before.summary.direct + 1);
+  assert.equal(result.summary.cnTcpApps, 1);
+  assert.ok(!JSON.stringify(result.summary).includes('Client.exe'));
+  const after = render(result.script, input);
+  assert.deepEqual(render(result.script, after), after);
+  assert.equal(after.rules.at(-5), 'GEOSITE,cn,DIRECT');
+  assert.deepEqual(after.rules.splice(-4, 1), [appRule]);
+  assert.deepEqual(after, baseline);
+  const independent = build({ cnTcpApps: [app, {path: 'C:\\Alt.exe', ports:[8443]}] }, sub);
+  const rules = render(independent.script, sub).rules;
+  assert.equal(independent.summary.direct, 2);
+  assert.equal(rules[0], appRule);
+  assert.ok(rules[1].includes('(DST-PORT,8443),(PROCESS-PATH,C:\\Alt.exe)'));
+  assert.ok(!rules.some(r => /^(GEOIP|GEOSITE|PROCESS-NAME),/.test(r)));
+});
+
+test('Verge: reject ambiguous paths, malformed port lists and disabled process discovery', () => {
+  for (const path of ['Client.exe', 'C:Client.exe', 'C:\\..\\Client.exe', 'C:\\*\\Client.exe',
+    'C:\\One,Two.exe', 'C:\\x)(.exe', 'C:\\A\nB.exe', 'C:\\sub\\', 'C:\\dir\\file.dll']) {
+    assert.throws(() => build({cnTcpApps: [{...app, path}]}, sub));
+  }
+  for (const ports of [[], [0], [65536], [-1], [80.5], [80,80], ['80/443'], ['443'], '80']) {
+    assert.throws(() => build({cnTcpApps: [{...app, ports}]}, sub));
+  }
+  for (const cnTcpApps of [null, [null], [app, {...app, path:app.path.toLowerCase()}], [{...app, udp:true}]]) {
+    assert.throws(() => build({cnTcpApps}, sub));
+  }
+  assert.throws(() => build({cnTcpApps:[app]}, {...sub, 'find-process-mode':'off'}), /进程识别/);
+  const {script} = build({cnTcpApps:[app]},sub);
+  assert.deepEqual(render(script.replace('8080','0'),sub).rules, ['MATCH,REJECT']);
+});
+
 test('Verge: manual and automatic are distinct, reload adapts to a different subscription', () => {
   const { script } = build({}, sub);
   const c = render(script, sub);

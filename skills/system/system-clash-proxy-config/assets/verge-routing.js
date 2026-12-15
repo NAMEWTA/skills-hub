@@ -26,12 +26,30 @@ function ipv4(s) {
   return validNetwork(s) && s.indexOf("/") < 0;
 }
 
+// 路径直接进入 AND 规则，拒绝分隔符、相对路径和模糊匹配。
+function validApp(app) {
+  if (!app || typeof app.path !== "string" || !Array.isArray(app.ports) ||
+      Object.keys(app).some(function (k) { return k !== "path" && k !== "ports"; })) return false;
+  const parts = app.path.split("\\");
+  if (!/^[a-z]:$/i.test(parts.shift()) || !/^.+\.exe$/i.test(parts[parts.length - 1])) return false;
+  if (!parts.every(function (part) {
+    return part && part.trim() === part && !/[.]$/.test(part) &&
+      !/[\x00-\x1f\x7f<>:"/|?*,()]/.test(part);
+  })) return false;
+  return app.ports.length > 0 && app.ports.every(function (port, i) {
+    return Number.isInteger(port) && port > 0 && port <= 65535 && app.ports.indexOf(port) === i;
+  });
+}
+
 function validate(p) {
-  const names = ["hosts", "suffixes", "wildcards", "networks", "forceHosts", "forceSuffixes",
+  const names = ["hosts", "suffixes", "wildcards", "networks", "cnTcpApps", "forceHosts", "forceSuffixes",
     "forceGeo", "forceIPs", "resolvers", "bootstrap"];
   const allowed = names.concat(["cn", "tun", "listenPort", "probeHost"]);
   requireValid(p && Object.keys(p).every(function (k) { return allowed.indexOf(k) >= 0; }));
   names.forEach(function (key) { requireValid(Array.isArray(p[key])); });
+  requireValid(p.cnTcpApps.every(validApp));
+  const paths = p.cnTcpApps.map(function (app) { return app.path.toLowerCase(); });
+  requireValid(paths.every(function (path, i) { return paths.indexOf(path) === i; }));
   requireValid(typeof p.cn === "boolean" && typeof p.tun === "boolean" && validDomain(p.probeHost));
   requireValid(p.hosts.concat(p.suffixes, p.forceHosts, p.forceSuffixes).every(validDomain));
   requireValid(p.wildcards.every(function (s) {
@@ -66,6 +84,11 @@ function buildRules(p) {
     rules.push("IP-CIDR," + (ipv4(net) ? net + "/32" : net) + ",DIRECT,no-resolve");
   });
   if (p.cn) rules.push("GEOSITE,cn,DIRECT");
+  // 域名分类覆盖不到纯 IP 连接。仅处理原本会落入兜底的请求。
+  p.cnTcpApps.forEach(function (app) {
+    rules.push("AND,((NETWORK,TCP),(DST-PORT," + app.ports.join("/") +
+      "),(PROCESS-PATH," + app.path + "),(GEOIP,CN,no-resolve)),DIRECT");
+  });
   return rules.concat(["NETWORK,UDP,main", "NETWORK,UDP,REJECT", "MATCH,main"]);
 }
 
