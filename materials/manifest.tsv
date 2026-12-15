@@ -23,3 +23,5 @@ minimax-xlsx	https://github.com/MiniMax-AI/skills	HEAD	02853d885acb1abc157477ce0
 anthropic-pptx	https://github.com/anthropics/skills	HEAD	c82f95bc9d46711013adb11f692bcd915f559ce0	skills/pptx	anthropic-pptx/manifest.tsv
 docling	https://github.com/docling-project/docling	HEAD	b7d528cc60cfd43866ffe592d7de0eb7e258e50d	docling/.agents/skills/docling	docling/manifest.tsv
 glm-ocr	https://github.com/zai-org/GLM-skills	HEAD	2ecd31c37e75671a4767342ba3a68a84c8f1b848	skills/glmocr	glm-ocr/manifest.tsv
+designskills-poster-design	https://github.com/ArnavPuri/designskills	HEAD	a2196abf00ec9a2ef149b745fb74025ddd64fc6e	skills/poster-design	designskills-poster-design/manifest.tsv
+designskills-infographic	https://github.com/ArnavPuri/designskills	HEAD	a2196abf00ec9a2ef149b745fb74025ddd64fc6e	skills/infographic	designskills-infographic/manifest.tsv

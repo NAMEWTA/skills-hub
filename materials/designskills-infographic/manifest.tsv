@@ -1,0 +1,2 @@
+path	kind	language	source_git_mode	source_git_blob	upstream_sha256	zh_path	zh_sha256	runtime_paths	runtime_reviewed_blob	adaptation
+SKILL.md	document	en	100644	6eb5785409472b62098f2076c26071cb11d86840	fb53817068dd67baf9f82cf00ca19aee92152baf213d51e127f0fd14c9758f0e	zh/SKILL.md	6a9fce353e99c9b7338cb63779c0b01857db0592d22a5f15cbdbd9a0ab485d27	skills/offices/offices-poster/SKILL.md;skills/offices/offices-poster/references/infographic.md	6eb5785409472b62098f2076c26071cb11d86840	保留构图、参数、代码和检查方法。按用户要求优先本地单文件排版，改读项目系列规则，仅明确选用时生成无字素材。内联图形省略命名空间，以静态输出核对比例。

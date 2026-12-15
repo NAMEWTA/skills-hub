@@ -1,0 +1,4 @@
+interface:
+  display_name: "海报与汇报长图"
+  short_description: "从真实资料制作可编辑海报，按系列积累版式和纠错经验"
+  default_prompt: "使用 $offices-poster 按我的资料和受众制作海报，核对事实、沿用已确认风格并检查成品。"

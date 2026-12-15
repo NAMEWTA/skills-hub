@@ -92,7 +92,7 @@ export function run(args, api) {
       dirs.add(tree);
     }
     if (f.directory(earlyRoot)) dirs.add(earlyRoot);
-    for (const domain of ['dev','system','ops','tools','home']) {
+    for (const domain of new Set(api.targets.map(([owner]) => owner))) {
       if (f.directory(hub + domain) || f.directory('temp/skills-hub/' + domain)) domains.add(domain);
     }
     function scan(dir, to) {

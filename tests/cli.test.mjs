@@ -314,6 +314,17 @@ test('the confirmation reports final selected domains after an installed domain 
   assert.deepEqual(fs.readdirSync(path.join(project, '.agents/skills-hub/home')), ['AGENTS.md']);
 });
 
+test('offices 导航的交互预览与海报选择一致', async t => {
+  for (const name of ['offices-pdf', 'offices-poster']) {
+    const project = temporary(t);
+    const ctx = context([name]);
+    assert.equal(await interactive({ project, argv: ['--dry-run'], ...ctx }), 0);
+    assert.equal(ctx.ui.notes.includes('offices'), name === 'offices-poster');
+    assert.equal(ctx.ui.notes.join('\n').includes('.agents/skills-hub/offices/AGENTS.md'), name === 'offices-poster');
+    assert.deepEqual(snapshot(project), {});
+  }
+});
+
 test('search matches names, abbreviations, domains and Chinese descriptions', () => {
   const option = { value: 'dev-spec', label: 'dev-spec', hint: 'dev · 整理开发规格，定义验收标准' };
   for (const term of ['', '   ', 'SPEC', 'ｓｐｅｃ', 'dvsp', '规格', '验标', 'dev 规格', '规格 dev']) {

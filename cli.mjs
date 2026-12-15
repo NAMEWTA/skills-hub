@@ -1,6 +1,7 @@
 import * as prompts from '@clack/prompts';
 import fs from 'node:fs';
 import { mainRoot } from './scripts/install-moves.mjs';
+import { persistenceDomains } from './scripts/init-persistence.mjs';
 import pc from 'picocolors';
 import stringWidth from 'string-width';
 import wrapAnsi from 'wrap-ansi';
@@ -60,8 +61,8 @@ export async function interactive({ argv = [], project = process.cwd(), ui = pro
       ui.outro(pc.red('安装失败，未修改项目文件。'));
       return 1;
     }
-    const domains = [...new Set(selected.map(skill => skill.domain).filter(domain => ['dev', 'system', 'ops', 'home', 'tools'].includes(domain)))].sort();
-    ui.note(domains.length ? domains.join('、') : '无。文档处理和独立上游技能不创建业务资料目录。', '本次初始化资料目录的领域');
+    const domains = [...persistenceDomains(selected)].sort();
+    ui.note(domains.length ? domains.join('、') : '无。所选技能不创建业务资料目录。', '本次初始化资料目录的领域');
     if (domains.length) {
       ui.note('将补齐所选领域的持久化目录和简短 AGENTS.md。Home 入口缺失时创建，已有文件原样保留。预览不写入。', '领域初始化');
     }

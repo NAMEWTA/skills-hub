@@ -581,7 +581,8 @@ When replacing an existing Herdr link, failure to create its successor rolls bac
 Otherwise on Windows, EPERM while creating a Claude directory symlink skips that link and prints a warning. Reinstall with symlink permission to add it.
 Conflicting Claude entries are never replaced.
 --domain upstream-skills selects the independent Chinese upstream skills; it creates no domain navigation.
---domain offices selects Word, OCR, PDF, PowerPoint and Excel skills. Install their runtime dependencies separately.
+--domain offices selects Word, OCR, PDF, poster, PowerPoint and Excel skills. Install their runtime dependencies separately.
+Selecting offices-poster initializes offices navigation. Series records are created only when used.
 Only selected dev, system, ops and home domains move to .agents/skills-hub/ and temp/skills-hub/ when safe.
 --domain tools selects Gitea, Herdr Core, playbooks and tools-doctor. Install --skill tools-doctor separately to diagnose conflicts.
 It initializes navigation for selected domains and preserves existing Home AGENTS.md files and business records.

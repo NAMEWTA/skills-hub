@@ -63,7 +63,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `install --domain tools` | 安装 Gitea、Herdr Core、剧本和资料诊断，保留已有剧本和通用规则，按需[使用工具](tools.md) |
 | `install --domain home` | 安装完整 Home 技能域，建立同仓入口与 Home 最小导航 |
 | `install --domain upstream-skills` | 安装全部独立上游中文技能 |
-| `install --domain offices` | 安装[五个文档处理技能](offices.md)，也可用 `--skill offices-pdf` 单装。只复制文件，不安装运行依赖或创建文档资料目录 |
+| `install --domain offices` | 安装[六个文档处理技能](offices.md)，可用 `--skill offices-poster` 单装海报。选中海报时初始化 offices 导航。运行依赖另行准备 |
 | `install --skill dev-spec system-clash-proxy-config zh-archify` | 按完整安装名选择，允许跨组混选 |
 | `install --domain system --skill dev-learn` | 领域与技能选择取并集并去重 |
 | `install --all` | 安装两个运行根中的全部技能 |
@@ -120,9 +120,11 @@ node /path/to/skills-hub/install.mjs install --skill tools-playbook
 
 首次升级时，先查看 `install --domain dev --dry-run`。对 dev、home、ops、system，安装器将现有 `.agents/<领域>/` 和 `temp/<领域>/` 整目录移到 `.agents/skills-hub/<领域>/` 和 `temp/skills-hub/<领域>/`。仅处理本次已选领域，未选旧目录与相应忽略规则保留。旧 system 含 Herdr 时须先核对交接。已迁移的域直接复用。发现同域新旧并存、目录被文件或链接占用、未核实的工作树等冲突时保留原件，按提示处理后再运行。中断后先核实路径与安装锁。
 
-安装器维护 `.agents/skills-hub/AGENTS.md` 作为五域导航，在成功核对后才更新项目版本。其余初始化由本轮选择决定。选择任意 dev 技能会生成或更新开发根及 changes、notes、deploy、archive、project、context、两类 change 归档目录的托管 `AGENTS.md`。tools、ops 和 Home 技能分别触发本领域根导航。Home 入口只在缺失时创建，已有文件原样保留。目录职责与自定义规则位置见[持久化规范](../reference/persistence-roots.md)。
+安装器维护 `.agents/skills-hub/AGENTS.md` 作为统一导航，在成功核对后才更新项目版本。其余初始化由本轮选择决定。选择任意 dev 技能会生成或更新开发根及 changes、notes、deploy、archive、project、context、两类 change 归档目录的托管 `AGENTS.md`。tools、ops 和 Home 技能分别触发本领域根导航。Home 入口只在缺失时创建，已有文件原样保留。目录职责与自定义规则位置见[持久化规范](../reference/persistence-roots.md)。
 
-只选 Home 不创建 dev、ops、tools 或 system。仅装上游独立技能不创建业务域；混选建立对应集合，`--all` 才明确选择所有业务域。技能文档提到其他 domain 不构成安装依赖。未选域保持原位，原有导航和资料按原字节保留。用相同版本更新仍引用旧根的已装技能，并按移动清单核对项目自有指针、生成物与跨目录引用。全局 npm 安装或升级只更新工具，项目领域仍需实际安装选择。
+选择 `--skill offices-poster`、`--domain offices` 或 `--all` 时，安装器写入 `.agents/skills-hub/offices/AGENTS.md` 并保护 `/temp/skills-hub/`。首次保存海报系列时才建立 `posters/` 下的资料，重装保留全部系列和历史版本。仅选择其他文档技能时不初始化 offices 导航，也不迁移旧目录。
+
+只选 Home 不创建其他领域。仅装上游独立技能不创建业务域。混选建立对应集合，`--all` 明确选择所有业务域。技能文档提到其他 domain 不构成安装依赖。未选域保持原位，原有导航和资料按原字节保留。用相同版本更新仍引用旧根的已装技能，并按移动清单核对项目自有指针、生成物与跨目录引用。全局 npm 安装或升级只更新工具，项目领域仍需实际安装选择。
 
 选择任一业务域或迁移已有领域时，在项目根 `.gitignore` 补齐 `/temp/skills-hub/`。system 同时补系统根导航。home 补 `/.agents/skills-hub/home/local.json`。旧安装默认规则和 Home 托管规则随之更新。混装只加一条 `/temp/skills-hub/`，空项目仅选独立上游不加忽略项。缺少 `.gitignore` 时创建，已有等效条目不重复写；新增 `/temp/skills-hub/` 和 Home 本机映射默认规则放在既有项目规则之前，保留 `!/temp/`、`!/.agents/skills-hub/home/local.json` 等明确例外。实际忽略结果以 Git 判定为准。任务按需建立工作树和附件目录。交互和显式命令使用同一规则；`--dry-run` 只预览。list、help、取消和 dry-run 均不写入，也不创建链接探测或安装锁。
 

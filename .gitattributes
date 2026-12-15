@@ -1,4 +1,7 @@
 * text=auto eol=lf
+materials/designskills-*/upstream/** -text -whitespace
+materials/designskills-*/zh/** -text -whitespace
+licenses/designskills-MIT.txt -text -whitespace
 materials/**/*.txt -text -whitespace
 licenses/anthropic-skills-Apache-2.0.txt -text -whitespace
 licenses/docling-MIT.txt -text -whitespace

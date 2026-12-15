@@ -27,12 +27,15 @@
 | [openai/skills](https://github.com/openai/skills) | [PDF](materials/openai-pdf/manifest.tsv) | [Apache-2.0](licenses/openai-pdf-Apache-2.0.txt) |
 | [docling-project/docling](https://github.com/docling-project/docling) | [Docling](materials/docling/manifest.tsv) | [MIT](licenses/docling-MIT.txt) |
 | [zai-org/GLM-skills](https://github.com/zai-org/GLM-skills) | [GLM-OCR](materials/glm-ocr/manifest.tsv) | [Apache-2.0](licenses/glm-ocr-Apache-2.0.txt) |
+| [Arnav Puri / designskills](https://github.com/ArnavPuri/designskills) | [海报设计](materials/designskills-poster-design/manifest.tsv)、[信息图](materials/designskills-infographic/manifest.tsv) | [MIT](licenses/designskills-MIT.txt) |
 
 ### 办公文档技能
 
-[父清单](materials/manifest.tsv)记录上表九个来源目录的仓库和固定提交。各子清单列出文件、原始 Git blob 和运行路径。Anthropic 与 OpenAI 的许可取自各技能目录内的 LICENSE.txt，MiniMax、Docling 与 GLM-skills 的许可取自对应仓库根 LICENSE。许可原文集中放在项目根 licenses 目录。
+[父清单](materials/manifest.tsv)记录上表十一个来源目录的仓库和固定提交。各子清单列出文件、原始 Git blob 和运行路径。Anthropic 与 OpenAI 的许可取自各技能目录内的 LICENSE.txt，MiniMax、Docling、DesignSkills 与 GLM-skills 的许可取自对应仓库根 LICENSE。许可原文集中放在项目根 licenses 目录。
 
-Skills Hub 将操作说明翻译并整合到五个 offices 入口和任务参考中，调整工具路径、命令行提示、跨技能调用及运行环境说明。Word 和演示文稿采用 Anthropic 的编辑与校验工具。PDF 整合 Anthropic 的基础操作、MiniMax 的排版方法和 OpenAI 的视觉检查及图标。表格结合 Anthropic 的公式重算和 MiniMax 的 OOXML 编辑。OCR 使用 Docling 结构化解析和 GLM 云识别，页码范围另参考[固定版 MaaS 客户端](https://github.com/zai-org/GLM-OCR/blob/0288f96bb9e78cb439883eaa725eeae90bd177c5/glmocr/maas_client.py)。
+Skills Hub 将操作说明翻译并整合到六个 offices 入口和任务参考中，调整工具路径、命令行提示、跨技能调用及运行环境说明。Word 和演示文稿采用 Anthropic 的编辑与校验工具。PDF 整合 Anthropic 的基础操作、MiniMax 的排版方法和 OpenAI 的视觉检查及图标。表格结合 Anthropic 的公式重算和 MiniMax 的 OOXML 编辑。OCR 使用 Docling 结构化解析和 GLM 云识别，页码范围另参考[固定版 MaaS 客户端](https://github.com/zai-org/GLM-OCR/blob/0288f96bb9e78cb439883eaa725eeae90bd177c5/glmocr/maas_client.py)。
+
+海报将 DesignSkills 的两份方法译为中文，改用项目内系列知识和本地静态排版，根据用户要求调用可选插画能力。配套模板、PNG 导出与检查工具由本仓编写。
 
 ### 整合内容的修改范围
 

@@ -1,0 +1,2 @@
+path	kind	language	source_git_mode	source_git_blob	upstream_sha256	zh_path	zh_sha256	runtime_paths	runtime_reviewed_blob	adaptation
+SKILL.md	document	en	100644	c98532de48dc936cffaa691273f1440e88c3117d	6dc741d8f966334a2096c68bb4473872934e49140389cda9867ee1cf2eda9639	zh/SKILL.md	39fe8fde5ae0a0eb1f9fb2cd560205e4996e12ff101f8b5cc7e3c66796398126	skills/offices/offices-poster/SKILL.md;skills/offices/offices-poster/references/poster-design.md	c98532de48dc936cffaa691273f1440e88c3117d	保留构图、参数、代码和检查方法。按用户要求优先本地单文件排版，改读项目系列规则，仅明确选用时生成无字素材。外部照片纹理改为本地素材和渐变，印刷按实际像素复核。

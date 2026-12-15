@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { runNpm } from './npm-cli.mjs';
 import { catalog } from '../install.mjs';
+import { persistenceDomains } from './init-persistence.mjs';
 import { officeResourceCheck } from './validate.mjs';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -181,8 +182,9 @@ export function checkPackage(root = ROOT) {
     const skipped = skippedSkillLinks(runNode(cli, ['install', '--all'], prefix));
     let skills = 0;
     const names = [];
-    const domains = new Set();
-    for (const { domain, name, source } of catalog(root)) {
+    const packages = catalog(root);
+    const domains = persistenceDomains(packages);
+    for (const { name, source } of packages) {
       const target = join(prefix, '.agents', 'skills', name);
       verifySkillLink(prefix, name, skipped);
       for (const relative of regularFiles(source)) {
@@ -196,7 +198,6 @@ export function checkPackage(root = ROOT) {
           }
         }
       }
-      domains.add(domain);
       names.push(name);
       skills += 1;
     }
@@ -218,7 +219,7 @@ export function checkPackage(root = ROOT) {
       throw new Error('项目入口或实际安装版本不正确');
     }
     for (const domain of domains) {
-      if (['dev', 'system', 'ops', 'home', 'tools'].includes(domain) && !existsSync(join(prefix, '.agents', 'skills-hub', domain, 'AGENTS.md'))) {
+      if (!existsSync(join(hub, domain, 'AGENTS.md'))) {
         throw new Error(`安装所选领域后缺少持久化导航：${domain}`);
       }
     }
@@ -227,7 +228,7 @@ export function checkPackage(root = ROOT) {
     }
     const skippedAgain = skippedSkillLinks(runNode(cli, ['install', '--all'], prefix));
     const links = names.filter(name => verifySkillLink(prefix, name, skippedAgain)).length;
-    const ignores = [['dev', 'system', 'home', 'ops', 'tools'].some(domain => domains.has(domain)) && '/temp/skills-hub/', domains.has('home') && '/.agents/skills-hub/home/local.json', domains.has('ops') && '/.agents/skills-hub/ops/**/env.md'].filter(Boolean);
+    const ignores = [domains.size && '/temp/skills-hub/', domains.has('home') && '/.agents/skills-hub/home/local.json', domains.has('ops') && '/.agents/skills-hub/ops/**/env.md'].filter(Boolean);
     if (ignores.length && readFileSync(join(prefix, '.gitignore'), 'utf8') !== ignores.join('\n') + '\n') {
       throw new Error('安装和重复安装应只写入所选领域需要的忽略规则');
     }

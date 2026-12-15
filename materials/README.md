@@ -32,21 +32,23 @@
 | [anthropic-pptx](anthropic-pptx/manifest.tsv) | `anthropics/skills/skills/pptx` | 演示文稿编辑、主题与校验 |
 | [docling](docling/manifest.tsv) | `docling-project/docling/docling/.agents/skills/docling` | 文档解析、字段提取与切块 |
 | [glm-ocr](glm-ocr/manifest.tsv) | `zai-org/GLM-skills/skills/glmocr` | 云端识别和输出结构 |
+| [designskills-poster-design](designskills-poster-design/manifest.tsv) | `skills/poster-design` | 海报设计 |
+| [designskills-infographic](designskills-infographic/manifest.tsv) | `skills/infographic` | 信息图设计 |
 
 显式同步先解析所选 `ref`，再固定同一个提交读取原件、生成对照与差异。`ref=HEAD` 表示每次解析远端默认分支，Speculo 和办公文档来源使用这一约定。其他单元按父清单中的命名分支跟踪。普通校验与 CI 不自动刷新来源。
 
 ## 办公文档来源
 
-五个运行包直接关联上表末尾的九个上游目录。查找运行文件的来源时，在子清单的 `runtime_paths` 中搜索仓库相对路径。例如 [MiniMax PDF 清单](minimax-pdf/manifest.tsv) 把 `scripts/render_body.py` 映射到 `skills/offices/offices-pdf/scripts/design/render_body.py`。上游未采用的文件仍保留原件，运行路径留空。本地编写的分页和识别工具没有对应的上游文件。
+六个运行包直接关联上表末尾的十一个上游目录。查找运行文件的来源时，在子清单的 `runtime_paths` 中搜索仓库相对路径。例如 [MiniMax PDF 清单](minimax-pdf/manifest.tsv) 把 `scripts/render_body.py` 映射到 `skills/offices/offices-pdf/scripts/design/render_body.py`。上游未采用的文件仍保留原件，运行路径留空。本地编写的分页和识别工具没有对应的上游文件。
 
-[第三方声明](../THIRD_PARTY_NOTICES.md#办公文档技能)列出各组件和项目根目录的许可文本。同步时还要核对 MiniMax、Docling 和 GLM-skills 对应提交的仓库根 `LICENSE`，这些文件在所选目录之外。初次整合依据见[导入记录](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-14-offices/evidence.md)。本批中文对照含机器翻译初稿，未逐句复核。核对命令、示例和限制时以 `upstream/` 的原文为准。
+[第三方声明](../THIRD_PARTY_NOTICES.md#办公文档技能)列出各组件和项目根目录的许可文本。同步时还要核对 MiniMax、Docling、DesignSkills 和 GLM-skills 对应提交的仓库根 `LICENSE`，这些文件在所选目录之外。初次整合依据见[导入记录](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-14-offices/evidence.md)。本批中文对照含机器翻译初稿，未逐句复核。核对命令、示例和限制时以 `upstream/` 的原文为准。
 
 Windows 上若 `git ls-files --eol` 显示 `i/lf w/crlf`，使用 Git 对象核对摘要。若 `core.filemode=false`，用 `git ls-files --stage` 核对暂存模式与 `source_git_mode`。新导入的可执行文件可用 `git add --chmod=+x -- <路径>` 保留执行位。同步时也要核对取消执行位的变化。
 
 从仓库根预览整组变化，也可只选择发生变化的单元。
 
 ```sh
-node scripts/sync-materials.mjs --project anthropic-pdf --project minimax-pdf --project openai-pdf --project anthropic-docx --project anthropic-xlsx --project minimax-xlsx --project anthropic-pptx --project docling --project glm-ocr --dry-run
+node scripts/sync-materials.mjs --project anthropic-pdf --project minimax-pdf --project openai-pdf --project anthropic-docx --project anthropic-xlsx --project minimax-xlsx --project anthropic-pptx --project docling --project glm-ocr --project designskills-poster-design --project designskills-infographic --dry-run
 ```
 
 按[同步步骤](#显式同步预览准备应用)准备并应用。先检查来源、许可、原始工具和依赖变化，再对照当前运行包，保留其安装名、中文入口和终端用法。检查跨技能交接，按实际核对结果更新 `runtime_reviewed_blob`。运行 `node --test tests/offices.test.mjs` 核对来源链，随后运行完整和打包检查。原生工具核对规则见[质量门禁](../docs/maintenance/skill-quality.md#javascript-运行约定)。

@@ -19,7 +19,15 @@ export const targets = [
   ['system', 'system', 'system'],
   ['ops', 'ops', 'ops'],
   ['home', 'home', 'home'],
+  ['offices', 'offices', 'offices'],
 ];
+
+// 其他文档技能只交付文件。确认页和安装计划必须使用同一选择。
+export function persistenceDomains(skills) {
+  return new Set(skills.filter(({ domain, name }) =>
+    domain === 'offices' ? name === 'offices-poster' : targets.some(([owner]) => owner === domain)
+  ).map(skill => skill.domain));
+}
 
 function inspect(project, relative, fsOps, directory = false) {
   const parts = relative.split('/');
@@ -177,8 +185,8 @@ function ensureIgnoreRules(previous, rules, domains) {
 
 // Home 已有入口由用户维护。计划只检查路径，缺少文件时才读取模板。
 export function planPersistence(skills, project, fsOps = fs, version, { owners, needsBackup, doctor } = {}) {
-  const domains = new Set(skills.map(skill => skill.domain));
-  if (!targets.some(([domain]) => domains.has(domain)) && !domains.has('upstream-skills') && !domains.has('offices')) return [];
+  const domains = persistenceDomains(skills);
+  if (!domains.size && !skills.some(({ domain }) => domain === 'upstream-skills' || domain === 'offices')) return [];
   // doctor 逐文件合并普通资料，工作树和备份仍由安装事务移动。
   for (const domain of doctor?.domains ?? []) domains.add(domain);
   const { moves, existing, pending } = doctor

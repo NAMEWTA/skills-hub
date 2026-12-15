@@ -14,6 +14,7 @@ test('offices installs only runtime resources and traces each category to origin
     'offices-docx': ['anthropic-docx'],
     'offices-ocr': ['docling', 'glm-ocr'],
     'offices-pdf': ['anthropic-pdf', 'minimax-pdf', 'openai-pdf'],
+    'offices-poster': ['designskills-infographic', 'designskills-poster-design'],
     'offices-pptx': ['anthropic-pptx'],
     'offices-xlsx': ['anthropic-xlsx', 'minimax-xlsx'],
   };

@@ -23,7 +23,7 @@ skills-hub 是技能源码、来源对照和安装工具的仓库。安装器把
 
 领域表示长期协作的方法体系。例如 dev 的规格、计划、实施和验证之间有明确交接，ops 的资产、调查、恢复和历史共享运行记录。每份完整方法有一个负责技能，其他技能按名称调用它。
 
-[offices](../usage/offices.md) 按文件类别分工。跨格式操作传递文件和页码映射，文档输出位置由任务指定，安装时不另建领域资料目录。
+[offices](../usage/offices.md) 按任务分工。跨格式操作传递文件和页码映射，文档输出位置由任务指定。选中 `offices-poster` 时安装器初始化 offices 导航，海报系列知识和正式成品按期次保存在该系列下，试稿留在项目临时目录。
 
 独立上游技能可以只解决一个任务，也可以由一个来源仓库提供多个入口。它们使用 `zh-<原名>` 安装名，在 CLI/TUI 中归入 `upstream-skills`。这个分组没有自己的工作流或持久化根；技术主题和 GitHub 语言统计不决定 domain。
 
@@ -55,7 +55,7 @@ flowchart TD
 | `createInstaller().plan()` | 已选技能与真实项目根 | 检查本体、逐技能别名及冲突，分别计算本体和链接动作 |
 | `createInstaller().apply()` | 同一选择和项目根 | 加锁、重算、暂存、备份、切换、同仓补链、导航更新及普通异常恢复 |
 | `cli.mjs` 与 `tree-select.mjs` | 终端输入与目录数据 | 搜索、分页、跨组选择及确认，再调用同一安装核心 |
-| `scripts/init-persistence.mjs` | 最终选择的领域 | 按领域规划导航与忽略项，保留已有 Home 入口和业务记录 |
+| `scripts/init-persistence.mjs` | 最终选择的技能 | 与交互确认共用 `persistenceDomains()`，按领域规划导航与忽略项，保留已有 Home 入口和业务记录 |
 
 这些模块接口用于仓库实现和测试；面向使用者的命令契约见[安装说明](../usage/installation.md)。显式 CLI 使用 Node 标准库完成文件操作，交互模块按需加载 npm 的终端 UI 依赖。
 
@@ -63,7 +63,7 @@ flowchart TD
 
 ## 技能、项目资料与宿主能力
 
-技能保存可复用的方法。目标项目的 `.agents/skills-hub/home/`、`.agents/skills-hub/dev/`、`.agents/skills-hub/system/`、`.agents/skills-hub/ops/`、`.agents/skills-hub/tools/` 保存该项目的事实与过程；安装目录不承载这些记录。安装器维护领域导航、工作树和根 `/temp/skills-hub/` 忽略规则。任务按需建立运行目录，把持久验收写在 Change 的 Markdown 报告中。完整职责见[持久化目录](persistence-roots.md)。
+技能保存可复用的方法。目标项目的 `.agents/skills-hub/` 按 home、dev、system、ops、tools、offices 保存该项目的事实与过程。安装器维护领域导航、工作树和根 `/temp/skills-hub/` 忽略规则。任务按需建立运行目录，把持久验收写在 Change 的 Markdown 报告中。完整职责见[持久化目录](persistence-roots.md)。
 
 宿主负责发现技能、提供模型、文件访问、子代理和外部工具。技能中的调用名称不等于每个宿主都存在同名 API；自动发现、并行或后台执行都需要实际能力支持。独立包保留原有工具前提，外部工具的最新响应也不因本地翻译而自动变成中文。
 

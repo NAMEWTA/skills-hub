@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.70 — 2026-12-15
+
+- 新增 [offices-poster](docs/usage/offices.md#制作和复用海报)，可根据资料制作活动海报、数据长图和周期汇报，导出高清 PNG 与可编辑的离线 HTML。使用前需准备 Playwright、浏览器和本地字体。
+- 周报、月报和半年报可按系列复用已确认的风格、统计口径和纠错经验。成品与附录按期次和版本保存在系列目录，草稿与试渲染文件放在项目的 `temp/skills-hub/offices/` 下。重装技能会保留系列记录和成品。
+
 ## 0.1.69 — 2026-12-15
 
 - 新增 [tools-gitea](docs/usage/tools.md#操作-gitea)，可单装到项目，按 Git 远端或链接管理 Issue、PR、Release 和附件，并按当前实例接口操作 Actions、组织及其他资源。

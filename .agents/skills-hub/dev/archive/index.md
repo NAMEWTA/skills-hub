@@ -61,3 +61,5 @@
 | 2026-12-14-windows-install-and-herdr-tui | bug-fix | 修复 Windows 安装、迁移工作树和备份、退役 Herdr TUI。[交付证据](changes/implemented/bug-fix_2026-12-14-windows-install-and-herdr-tui/evidence.md) |
 | 2026-12-14-offices | feature | 导入五个文档处理技能、维护来源关系并验证安装和分发。[交付证据](changes/implemented/feature_2026-12-14-offices/evidence.md) |
 | 2026-12-15-tools-gitea | feature | 新增 Gitea 仓库与平台操作技能，核对单仓协作和发布。[交付证据](changes/implemented/feature_2026-12-15-tools-gitea/evidence.md) |
+| 2026-12-15-offices-poster | feature | 新增海报生成、系列知识与选择性初始化，验证真实项目和跨期复用。[交付证据](changes/implemented/feature_2026-12-15-offices-poster/evidence.md) |
+| 2026-12-15-offices-poster-files | bug-fix | 海报成品随系列和版本保存，中间稿归临时目录。[交付证据](changes/implemented/bug-fix_2026-12-15-offices-poster-files/evidence.md) |

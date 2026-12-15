@@ -28,6 +28,8 @@ npm ci --ignore-scripts --no-audit --no-fund
 
 修改文档或普通技能入口后，先运行快速检查并阅读受影响的全文和引用。修改安装、校验、脚本或运行行为时，运行完整检查及对应专项。发布使用最终版本文件执行所有发布检查，详见[发布指南](release.md)。验证范围由具体风险决定，不靠机械重复同一条命令增加可信度。
 
+海报专项可用 `node --test tests/offices-poster.test.mjs`。真实渲染用例需要将 `UI_BROWSER_PREFIX` 指向装有海报所需 Playwright 的可写隔离目录。按[海报环境](../../skills/offices/offices-poster/references/runtime.md)准备浏览器与字体，未设置该目录时跳过此用例。测试在隔离副本验证渲染、裁切、缺图、外部请求和输出保护。成品另做逐段视觉核对。
+
 ## 结构和来源检查
 
 [质量规则](skill-quality.md)定义自有技能的名称、元数据、入口预算、资源可达性，以及独立上游包适用的不同约束。普通检查只读取当前材料快照，不联网更新来源。
