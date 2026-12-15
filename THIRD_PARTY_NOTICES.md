@@ -150,6 +150,10 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 
 ### 跨领域工具、剧本与接续
 
+`tools-gitea` 采用 [Speculo 固定快照中的 gitea-repo](https://github.com/NAMEWTA/Speculo/tree/994a64427a6784053dd092a86713870062cfde2f/skills-hub/coding/gitea-repo)（Ting'an Wang，[MIT](licenses/Speculo-skills-hub-MIT.txt)）。仓库定位、权限、分页、Issue 和 PR 命令适配为 Gitea 专用 Node.js 工具，扩展按实例查接口、审查、发布、附件与平台操作，具体对应见[逐文件清单](materials/speculo/manifest.tsv)。保留原快照与中文对照。
+
+2026-12-15 参照 Gitea 项目的 [API 用法](https://docs.gitea.com/1.27/development/api-usage/)、[权限](https://docs.gitea.com/1.27/development/oauth2-provider/)、[包管理](https://docs.gitea.com/1.27/usage/packages/overview/)、[合并表单](https://github.com/go-gitea/gitea/blob/v1.27.3/services/forms/repo_form.go)、[合并与分支处理](https://github.com/go-gitea/gitea/blob/v1.27.3/services/pull/merge.go)、[发布](https://github.com/go-gitea/gitea/blob/v1.27.3/services/release/release.go)和[附件](https://github.com/go-gitea/gitea/blob/v1.27.3/routers/api/v1/repo/release_attachment.go)核对协议与版本差异。凭据匹配参照 [Git credential](https://git-scm.com/docs/git-credential)。未收录第三方服务程序。
+
 以下方法依据 [Issue #29](https://github.com/NAMEWTA/skills-hub/issues/29) 在 2026 年 12 月 13 日整理的来源和次日的需求更正。剧本的单目录、Markdown 字段、确认与恢复记录、只读检查和 `tools-doctor` 的资料修复规则由本项目设计。各宿主的发现方式和执行能力按实际环境核对。
 
 | 方法参考 | 在本项目中的采用范围 |

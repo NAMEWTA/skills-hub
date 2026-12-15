@@ -60,7 +60,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `list --domain dev` | 列出指定领域 |
 | `list --domain upstream-skills` | 列出独立上游中文技能 |
 | `install --domain dev system` | 安装所列领域的全部技能 |
-| `install --domain tools` | 安装剧本、资料诊断与两个终端入口，保留已有剧本和通用规则，按需[使用工具](tools.md) |
+| `install --domain tools` | 安装 Gitea、Herdr Core、剧本和资料诊断，保留已有剧本和通用规则，按需[使用工具](tools.md) |
 | `install --domain home` | 安装完整 Home 技能域，建立同仓入口与 Home 最小导航 |
 | `install --domain upstream-skills` | 安装全部独立上游中文技能 |
 | `install --domain offices` | 安装[五个文档处理技能](offices.md)，也可用 `--skill offices-pdf` 单装。只复制文件，不安装运行依赖或创建文档资料目录 |
@@ -106,6 +106,7 @@ node /path/to/skills-hub/install.mjs doctor
 node /path/to/skills-hub/install.mjs install --domain tools --dry-run
 node /path/to/skills-hub/install.mjs install --domain tools
 node /path/to/skills-hub/install.mjs install --skill tools-doctor
+node /path/to/skills-hub/install.mjs install --skill tools-gitea
 node /path/to/skills-hub/install.mjs install --skill tools-playbook
 ```
 

@@ -583,7 +583,7 @@ Conflicting Claude entries are never replaced.
 --domain upstream-skills selects the independent Chinese upstream skills; it creates no domain navigation.
 --domain offices selects Word, OCR, PDF, PowerPoint and Excel skills. Install their runtime dependencies separately.
 Only selected dev, system, ops and home domains move to .agents/skills-hub/ and temp/skills-hub/ when safe.
---domain tools selects Herdr Core, playbooks and tools-doctor. Install --skill tools-doctor separately to diagnose conflicts.
+--domain tools selects Gitea, Herdr Core, playbooks and tools-doctor. Install --skill tools-doctor separately to diagnose conflicts.
 It initializes navigation for selected domains and preserves existing Home AGENTS.md files and business records.
 .agents/skills-hub/version.json records the installer version after a successful project install.
 Any selected or existing domain adds /temp/skills-hub/ to .gitignore when missing.

@@ -332,7 +332,7 @@ test('non-TTY requires explicit selection; Chinese/emoji summary wraps', () => {
 test('tools 搜索、选择树、最终预览与安装一致', async t => {
   const project = temporary(t);
   const ctx = context([]);
-  const names = ['tools-doctor', 'tools-herdr-core', 'tools-playbook'];
+  const names = ['tools-doctor', 'tools-gitea', 'tools-herdr-core', 'tools-playbook'];
   ctx.choose = async ({skills}) => {
     const tree = createSkillTree(skills);
     tree.toggle('@domain:tools');

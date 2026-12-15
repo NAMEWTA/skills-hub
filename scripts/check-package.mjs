@@ -125,7 +125,7 @@ function checkTools(cli, temporary, root) {
   const packages = catalog(root);
   const tools = packages.filter(item => item.domain === 'tools').map(item => item.name).sort();
   if (!tools.length && root !== ROOT) return; // 支持最小分发夹具
-  const expected = ['tools-doctor', 'tools-herdr-core', 'tools-playbook'];
+  const expected = ['tools-doctor', 'tools-gitea', 'tools-herdr-core', 'tools-playbook'];
   if (tools.join() !== expected.join()) throw new Error('tools 清单不完整：' + tools.join());
   for (const choice of [...tools.map(name => [name]), ['tools-playbook', 'dev-spec'], tools]) {
     const project = mkdtempSync(join(temporary, 'tools-'));
@@ -143,6 +143,7 @@ function checkTools(cli, temporary, root) {
         }
       }
     }
+    if (choice.includes('tools-gitea')) runNode(join(directory, 'tools-gitea/scripts/gitea.mjs'), ['--help'], project);
     if (choice.includes('tools-doctor')) runNode(cli, ['doctor','--dry-run'], project);
     if (choice.includes('tools-doctor')) runNode(join(directory, 'tools-doctor/scripts/inspect.mjs'), [project, 'tools'], project);
   }

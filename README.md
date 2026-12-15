@@ -34,6 +34,9 @@ npx @namewta/skills-hub@0.1.16 install --skill zh-dashboard-design
 # 从源码安装 Herdr Core 技能，替换安装器路径
 node /path/to/skills-hub/install.mjs install --skill tools-herdr-core
 
+# 从源码安装 Gitea 仓库和平台操作技能
+node /path/to/skills-hub/install.mjs install --skill tools-gitea
+
 # 从源码安装文档处理技能，运行依赖另行准备
 node /path/to/skills-hub/install.mjs install --domain offices
 
@@ -55,7 +58,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | --- | --- | --- |
 | `home` | Home 初始化、项目登记、团队派遣、任务跟踪、知识、历史、项目 Git 变更、产品卡片、贡献榜与个人热力图 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md)、[home-project-changelog](skills/home/home-project-changelog/SKILL.md)、[home-website](skills/home/home-website/SKILL.md) |
 | `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-help](skills/dev/dev-help/SKILL.md)、[dev-workflow](skills/dev/dev-workflow/SKILL.md) |
-| `tools` | 跨领域工具、剧本与资料修复 | [tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
+| `tools` | Gitea、终端协作、剧本与资料修复 | [tools-gitea](docs/usage/tools.md#操作-gitea)、[tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
 | `offices` | Word、PDF、PPT、Excel 和扫描件识别 | [选择技能与准备环境](docs/usage/offices.md) |
 | `system` | 主机检查、磁盘清理、Clash 订阅与整机出口、地区设置 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |

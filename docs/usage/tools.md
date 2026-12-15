@@ -2,6 +2,19 @@
 
 在要工作的项目根[选择安装](installation.md#安装工具与修复旧项目)。`tools` 接入通用工具并组合已有方法。指定终端协作时，按[Herdr 使用说明](herdr-coordination.md)使用 Core，旧 TUI 任务按原地址交接。检查主机、清理和网络配置仍使用 system。
 
+## 操作 Gitea
+
+在当前项目单装 [tools-gitea](../../skills/tools/tools-gitea/SKILL.md)。随包提供 Node.js 22.14+ 工具，识别远端时还需要 Git，无需另装 Gitea CLI。
+
+```sh
+node /path/to/skills-hub/install.mjs install --skill tools-gitea
+node .agents/skills/tools-gitea/scripts/gitea.mjs --help
+```
+
+将 `GITEA_HOST` 设为包含协议、端口和子路径的实例根地址，由宿主安全注入 `GITEA_TOKEN`，或按[连接与权限](../../skills/tools/tools-gitea/references/authentication.md)指定凭据库中的专用账号。重启未继承环境的 Agent。安装器不创建令牌或配置。可先用 `node .agents/skills/tools-gitea/scripts/gitea.mjs repo view` 核实所选仓库。
+
+例如“只读检查当前 Gitea 仓库所有未关闭的 Issue”“查看 PR #32 的审查和工作流状态”“为已有标签创建 Release 草稿并上传指定文件”。多个远端时明确目标名称或贴出对象链接。其他操作按[实例接口](../../skills/tools/tools-gitea/references/api.md)查询，实际范围由服务端版本、权限和已启用的功能决定。
+
 ## 把工作方式保存下来
 
 1. 单装 `tools-playbook`，告诉 Agent “把先确认规格再开发的流程保存为剧本，交付只到本地验证”。它先查项目约定、已有技能、文档、代码和测试。没有专用技能也可以用项目已有的方法。保存时不实施、不发送，也不自动设定时任务。

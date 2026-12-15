@@ -1,5 +1,9 @@
 # 更新记录
 
+## 未发布
+
+- 新增 [tools-gitea](docs/usage/tools.md#操作-gitea)，可单装到项目，按 Git 远端或链接管理 Issue、PR、Release 和附件，并按当前实例接口操作 Actions、组织及其他资源。
+
 ## 0.1.68 — 2026-12-15
 
 - 新增[应用 IP 分流剧本](skills/system/system-clash-proxy-config/playbook/app-ip-routing.md)，用于排查微信等应用的图片、文件发送超时。Verge 生成器可通过 `cnTcpApps` 显式限定 Windows 程序路径、国内 IP 和 TCP 端口。默认不增加例外，重新生成前需将已确认的本机例外写入策略。
