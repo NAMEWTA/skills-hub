@@ -12,7 +12,8 @@ const path = fileURLToPath(new URL('../skills/system/system-clash-proxy-config/s
 const node = name => ({ name, type: 'socks5', server: '192.0.2.9', port: 1080, password: 'not-a-real-credential' });
 const sub = { proxies: ['US 1', 'TW 1', '台北 2', 'SG-B', '東京', 'FR A', '剩余流量'].map(node),
   rules: ['DOMAIN,old.test,DIRECT', 'MATCH,DIRECT'], listeners: [{}], tunnels: [{}], bypass: ['*'],
-  dns: { 'nameserver-policy': { '*': 'system' } }, tun: { stack: 'system', mtu: 1350 } };
+  dns: { 'nameserver-policy': { '*': 'system' } },
+  tun: { stack: 'system', mtu: 1350, 'strict-route': false, 'dns-hijack': ['any:53'] } };
 const settings = { cn: true, networks: ['192.0.2.4'], wildcards: ['*.project.*'], forceSuffixes: ['api.project.test'],
   forceGeo: ['google'], forceHosts: ['control.test'], resolvers: ['192.0.2.1'], bootstrap: ['192.0.2.2'], tun: true };
 const render = (script, input) => JSON.parse(JSON.stringify(runInNewContext(script + '\nmain(input)', { input }, { timeout: 2000 })));
@@ -45,6 +46,7 @@ test('Verge: one source for direct rules, protected UDP, explicit bootstrap, no 
   assert.ok(c.rules.includes('IP-CIDR,192.0.2.2/32,REJECT,no-resolve'));
   assert.equal(c.tun.stack, 'system');
   assert.equal(c.tun.mtu, 1350);
+  assert.equal(c.tun['strict-route'], true);
   assert.deepEqual(c.tun['dns-hijack'], ['any:53','tcp://any:53']);
   assert.deepEqual(render(script,c),c);
 });

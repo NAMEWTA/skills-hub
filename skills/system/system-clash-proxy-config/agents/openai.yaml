@@ -1,4 +1,4 @@
 interface:
   display_name: "Clash 订阅与整机出口"
-  short_description: "按剧本配置 Clash 白名单、地区分组、超时切换、DNS 与 TUN，验证应用出口"
+  short_description: "配置 Clash 白名单、地区分组与超时切换，排查 DNS 泄露并验证 TUN 持久化和应用出口"
   default_prompt: "使用 $system-clash-proxy-config 按 clash-routing 剧本识别当前订阅，沿用本机名单和手选偏好，生成并离线验证扩展脚本和编辑规则。"

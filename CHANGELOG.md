@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.71 — 2026-12-18
+
+- 新增 [Windows DNS 泄露排查剧本](skills/system/system-clash-proxy-config/playbook/windows-dns-leak.md)。切换节点后仍显示运营商 DNS 时，可分别验证系统解析、TUN、代理端和加密上游，定位 Fake-IP 返回后仍有查询外泄的情况。
+- 补充 Clash Verge Rev 的严格路由与 UDP/TCP 53 持久化检查。要求保持 VPN 在线时，先评估保存是否重建虚拟网卡，分别报告保存、重开后保留、实际加载及泄露复测结果。
+
 ## 0.1.70 — 2026-12-15
 
 - 新增 [offices-poster](docs/usage/offices.md#制作和复用海报)，可根据资料制作活动海报、数据长图和周期汇报，导出高清 PNG 与可编辑的离线 HTML。使用前需准备 Playwright、浏览器和本地字体。

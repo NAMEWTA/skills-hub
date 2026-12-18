@@ -8,6 +8,8 @@
 
 ## 修改方式与迁移
 
+若订阅脚本已开启严格路由，但刷新后仍显示关闭或仅劫持 UDP 53，按 [Windows DNS 泄露剧本](../playbook/windows-dns-leak.md)比较客户端保存值、生成文件和活动内核。先核实保存是否会重建虚拟网卡、退出是否会写回旧值。
+
 优先用版本支持的 GUI 扩展/导入、模式与 TUN 开关。不得为了模板方便关闭现有系统代理。确需离线文件修改时先让用户正常退出，确认相关写入进程已停止，备份逐项文件；不 kill 客户端，也不边运行边竞写 verge.yaml/config.yaml。没有已验证 schema 就交付 GUI 修改步骤，不猜造 UID 或 profile 引用。
 
 历史字段 `enable_tun_mode`、`enable_system_proxy`、`enable_dns_settings` 与 profile_dns_settings 只在实际版本存在并确认作用时使用。保留系统代理原状态；规则模式为 rule；TUN stack 保留已有兼容值，不按操作系统盲填 gvisor/mixed。助手路径存在不代表服务运行、权限足够或路由接管。
