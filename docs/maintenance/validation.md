@@ -23,6 +23,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 | `npm run check:upstream` | 已安装 Archify 的 doctor、中文 locale 图表和完整 finalize | 可启动的 Chrome/Chromium |
 | `node scripts/check-skill-quality.mjs --report` | 每个自有技能入口的行数和非空白 Unicode 字符 | 本地源码 |
 | `node tests/browser/visual-refinement.mjs` | 单独安装的 UI 微案例：实际操作、离线直开、视口、文字放大、字体与截图 | `UI_BROWSER_PREFIX` 指向装有 Playwright 1.57.0 的临时目录；Chrome/Chromium 和中文字体，默认 `/usr/bin/google-chrome`，可用 `CHROME_PATH` 指定 |
+| `node tests/browser/ui-motion.mjs` | 单装微动效库后验证离线画廊、回放、交互和源码迁移；索引单测用 `node --test tests/ui-motion.test.mjs` | 浏览器专项与上一行共用环境，证据存 `temp/skills-hub/dev/ui-motion/browser/` |
 
 快速与完整检查的 Node 入口分别是 `node scripts/check.mjs` 和 `node scripts/check.mjs --full`。状态图、打包和上游运行分别由 `scripts/check-statechart-replay.mjs`、`scripts/check-package.mjs` 和 `scripts/check-upstream-runtime.mjs` 执行。`npm test`、`npm run build`、`make check`、`make build` 都使用完整检查。
 

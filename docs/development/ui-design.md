@@ -1,5 +1,14 @@
 # 提取设计规范、审计和优化 UI
 
+## 复用具体组件
+
+在安装了 [dev-ui-motion](../../skills/dev/dev-ui-motion/SKILL.md) 的项目，先查[分类](../../skills/dev/dev-ui-motion/references/catalog.md)和[局部效果](../../skills/dev/dev-ui-motion/references/effects.md)。用浏览器打开 `.agents/skills/dev-ui-motion/assets/gallery/index.html`，可筛选、交互、重播及查看提取命令。独立目录可直接复制。整页设计仍按项目规范判断，已安装库保持只读。
+
+在本仓收录新素材或升级已有组件时用 [skills-hub-ui-motion](../../.agents/skills/skills-hub-ui-motion/SKILL.md)。用安装器按名称更新所选项目，安装时不需要生成索引。见[验证指南](../maintenance/validation.md)。
+
+## 设计与审查
+
+
 单独安装 `dev-ui-design` 后，从真实页面和任务开始。项目的主题文件或 CSS 决定实际值，设计文档说明角色、使用位置和例外。独立使用时无需设计工具账号。[安装说明](../usage/installation.md)
 
 | 可以怎样请求 | 应得到什么 |

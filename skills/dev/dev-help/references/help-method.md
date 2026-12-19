@@ -89,6 +89,7 @@
 | 给代理脚本化操作应用并证明行为的方法 | `dev-verify`（`$dev-verify`） |
 | 多次重跑后，找回并确认原失败的可比基线 | [`$dev-verify`](capabilities.md) 的证据规则 |
 | 查看非模态浮层和复合控件的可见键盘焦点 | [`$dev-ui-design`](capabilities.md) 的交互审查 |
+| 找开关、时间滑块或数字滚动的现成源码 | [`$dev-ui-motion`](capabilities.md) |
 | 从真实父项拆子票，或只问哪张可认领 | 拆票用 [`$dev-plan`](capabilities.md)，只读查询用 [`$dev-issue`](capabilities.md) |
 | 让验证技能及其功能图重新符合应用 | `dev-verify`（`$dev-verify`） |
 | 形式化验证竞态、不变量及测试难以触达的属性 | [`$dev-formal-verify`](capabilities.md) |

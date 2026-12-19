@@ -1,0 +1,12 @@
+/* @part feedback */
+.press-feedback { transition: transform var(--press-duration,150ms) ease-out }
+.press-feedback[aria-pressed=true] { background: #23232c; color: white }
+.press-feedback:active { transform: scale(.96) }
+@media (prefers-reduced-motion: reduce) {
+  .press-feedback:active { transform: none }
+  .press-feedback { transition: none }
+}
+/* @end */
+
+body { margin: 0 }
+.press-demo { display: grid; place-items: center; min-height: 100cqh; background: #f6f6f8 }

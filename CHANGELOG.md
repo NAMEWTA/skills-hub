@@ -1,5 +1,9 @@
 # 更新记录
 
+## 未发布
+
+- 新增 [dev-ui-motion](docs/development/ui-design.md#复用具体组件)，可离线试玩日食玻璃开关和日出时间选择器，按交互效果检索并提取 HTML、CSS 和 JS。
+
 ## 0.1.74 — 2026-12-19
 
 - 运行 `skills-hub` 选择并确认后，终端自动显示[安装进度](docs/usage/installation.md#交互选择)、当前技能和耗时。长时间等待、文件占用重试、取消和恢复都有提示，无需额外参数。

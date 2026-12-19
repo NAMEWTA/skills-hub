@@ -86,6 +86,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | 创建、跟进或合并 PR，推进独立或堆叠队列 | `dev-pr` |
 | 发布指定版本到某个环境，核对服务或回滚 | `ops-deploy` |
 | 编写或修改项目技能 | `dev-skill-authoring` |
+| 查找、试玩和移植 UI 组件或局部微动效 | [dev-ui-motion](docs/development/ui-design.md#复用具体组件) · [离线画廊](skills/dev/dev-ui-motion/assets/gallery/index.html) |
 | 从授权记录提炼稳定工作偏好 | `dev-personalize` |
 | 书面汇报进展 / 明确要求制作进展视频 | `dev-status` / `dev-status-video` |
 

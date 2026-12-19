@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>微动效组件库 · Motion Library</title>
+  <link rel="stylesheet" href="gallery.css">
+  <script src="catalog.js" defer></script>
+  <script src="gallery.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="wordmark">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 24 11 12m0 15L21 9m-1 18L30 9M29 24l4-7" stroke-linecap="round" stroke-width="4.5" stroke="currentColor" fill="none"/></svg>
+        Motion Library
+      </div>
+      <span class="local">本地组件库</span>
+    </div>
+  </header>
+  <main>
+    <section class="heading">
+      <div><h1>微动效组件库</h1><p>直接操作组件，或重播参考动效。打开详情可查看复用方法。</p></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="搜索组件与动效" placeholder="搜索组件、动效或关键词">
+      </label>
+    </section>
+    <div class="filters">
+      <nav aria-label="组件分类"></nav>
+      <select aria-label="筛选局部动效"><option value="">全部动效</option></select>
+      <output aria-live="polite"></output>
+    </div>
+    <div id="list"></div>
+    <div id="empty" hidden>没有匹配的组件。<button type="button">清除筛选</button></div>
+  </main>
+  <template id="card">
+    <article>
+      <div class="preview"></div>
+      <div class="info">
+        <div><small></small><h2></h2></div>
+        <button class="replay" title="原片节奏回放" aria-label="原片节奏回放">↻</button>
+        <button class="open">放大试玩 ↗</button>
+      </div>
+      <div class="tags"></div>
+    </article>
+  </template>
+  <dialog aria-labelledby="name">
+    <div class="dialog-bar"><h2 id="name"></h2><button class="close" aria-label="关闭">×</button></div>
+    <div class="detail">
+      <div>
+        <div class="preview"></div>
+        <div class="tools">
+          <button class="replay">↻ 原片回放</button>
+          <button class="tempo" aria-pressed="false">实用节奏</button>
+          <a target="_blank" rel="noopener">独立打开 ↗</a>
+        </div>
+      </div>
+      <aside>
+        <p id="about"></p><p id="adapt"></p>
+        <h3>源码目录</h3>
+        <code id="folder"></code>
+        <h3>局部复用</h3>
+        <p>展开查看接法和提取命令。在技能根目录运行。</p>
+        <div id="parts"></div>
+      </aside>
+    </div>
+  </dialog>
+</body>
+</html>

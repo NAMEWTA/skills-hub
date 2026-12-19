@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>日食玻璃开关</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="eclipse-demo">
+    <canvas aria-hidden="true"></canvas>
+    <!-- @part glass-track -->
+    <button class="em-track" type="button" role="switch" aria-checked="true" aria-label="深色模式">
+      <svg viewBox="0 0 40 40" class="em-day" aria-hidden="true">
+        <circle cx="20" cy="20" r="7.5"/><path d="M20 3v5m0 24v5M3 20h5m24 0h5M8 8l3.5 3.5m17 17L32 32M8 32l3.5-3.5m17-17L32 8"/>
+      </svg>
+      <svg viewBox="0 0 40 40" class="em-night" aria-hidden="true">
+        <path d="M35 21A16 16 0 1 1 19 5A11 11 0 0 0 35 21Z"/>
+      </svg>
+      <!-- @part glass-thumb -->
+      <span class="em-glass" aria-hidden="true">
+        <!-- @part eclipse-morph -->
+        <span class="em-orbit">
+          <span class="em-moon"></span>
+          <span class="em-ring"></span>
+          <!-- @part rim-highlight -->
+          <span class="em-flare"></span>
+          <!-- @end -->
+          <span class="em-sun"></span>
+        </span>
+        <!-- @end -->
+      </span>
+      <!-- @end -->
+    </button>
+    <!-- @end -->
+  </main>
+  <footer class="em-controls">
+    <button type="button" data-replay>↻ 原片回放</button>
+    <button type="button" data-speed aria-pressed="false">实用节奏</button>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,135 @@
+/* @part glass-track */
+.em-track {
+  --em-duration: 320;
+  --em-ink: #2b201b;
+  color: var(--em-ink);
+  --em-shine: #ffdea0;
+  display: block;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: var(--em-width, 12rem);
+  aspect-ratio: 2.32;
+  border: 0;
+  border-radius: 999px;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  background: linear-gradient(135deg,#fff1,#fff0 50%,#ffffff09);
+  box-shadow: 0 5px 14px #25150524, inset 0 0 16px #fff2;
+  backdrop-filter: blur(var(--em-blur, 9px)) saturate(.78);
+  -webkit-tap-highlight-color: transparent;
+  container-type: inline-size;
+}
+.em-track::before, .em-glass::before {
+  content: ""; position: absolute; inset: 0;
+  padding: max(1px,.33cqw);
+  border-radius: inherit;
+  background: linear-gradient(152deg,#fff 9%,#fff6 26%,#fff3 56%,#fffc 83%,#fff);
+  mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+}
+.em-track:focus-visible { outline: 3px solid #68afff; outline-offset: 5px }
+.em-track svg {
+  position: absolute; width: 10%; top: 50%; transform: translate(-50%,-50%);
+  stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none;
+}
+.em-day { left: 26%; color: white; opacity: var(--em-day,.74) }
+.em-night { left: 74%; color: var(--em-ink); opacity: var(--em-night,0) }
+/* @end */
+
+/* @part glass-thumb */
+.em-glass {
+  position: absolute; left: 2.4%; top: 5.8%; width: 47.6%; height: 88.4%;
+  border-radius: 999px;
+  transform: translateX(var(--em-shift,100%)) scaleX(var(--em-stretch,1));
+  background:
+    radial-gradient(ellipse at 32% 7%,#fff2, transparent 38%),
+    linear-gradient(155deg,#ffffff16,transparent 60%,#ffffff20);
+  box-shadow: 0 .6cqw 2.4cqw #12080350, inset 0 1cqw 2cqw #0f050845,
+    inset 0 -1cqw 2cqw #10050524, inset .4cqw .45cqw .9cqw #fffb,
+    inset -.25cqw -.35cqw .65cqw #fff7;
+  backdrop-filter: blur(1.35cqw);
+  pointer-events: none;
+}
+.em-glass::before { background: linear-gradient(150deg,#fff 12%,#fff4 30%,#fff2 62%,#fff 89%) }
+.em-glass::after {
+  content: ""; position: absolute; inset: 3%; border-radius: inherit;
+  background: linear-gradient(155deg,#fff9,transparent 16% 80%,#fff6);
+  filter: blur(.6cqw);
+}
+/* @end */
+
+/* @part eclipse-morph */
+.em-orbit {
+  position: absolute; width: 25.5%; aspect-ratio: 1;
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+}
+.em-orbit > span { position: absolute; inset: 0; border-radius: 50% }
+.em-moon {
+  background: #fffefd;
+  mask: radial-gradient(circle at var(--em-cut-x,79%) var(--em-cut-y,21%),
+    transparent var(--em-cut,40%),#000 calc(var(--em-cut,40%) + 2%));
+  opacity: var(--em-crescent,1);
+  box-shadow: inset 0 -.8cqw 1.4cqw rgb(255 207 113 / var(--em-warm,0));
+}
+.em-ring {
+  opacity: var(--em-totality,0);
+  background: radial-gradient(ellipse at 65% 45%,#30252177,#10070799);
+  box-shadow: inset 0 0 0 max(.6px,.4cqw) #fff5df, 0 0 1.2cqw #ffe6b888,0 0 4cqw #ffab4d44;
+}
+.em-sun {
+  opacity: var(--em-sun,0);
+  transform: scale(var(--em-disc,.56));
+  background: var(--em-ink,#2b201b);
+}
+.em-sun::after {
+  content: ""; position: absolute; inset: -54%;
+  background: repeating-conic-gradient(from -4deg,currentColor 0 8deg,transparent 8deg 45deg);
+  color: inherit;
+  mask: radial-gradient(closest-side,transparent 70%,#000 73% 95%,transparent 99%);
+  transform: scale(var(--em-rays,0));
+}
+/* @end */
+
+/* @part rim-highlight */
+.em-flare {
+  opacity: var(--em-totality,0);
+  transform: rotate(var(--em-angle,45deg));
+  background: conic-gradient(var(--em-shine,#ffdea0),transparent 16% 78%,var(--em-shine,#ffdea0));
+  mask: radial-gradient(closest-side,transparent 85%,#000 98%);
+}
+.em-orbit::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  opacity: var(--em-totality,0); transform: rotate(var(--em-angle,45deg));
+  background: radial-gradient(circle at 50% 0,white 2%,transparent 8%);
+  filter: drop-shadow(0 0 .9cqw white) drop-shadow(0 0 2cqw #ffcf88);
+}
+/* @end */
+
+/* 以下用于独立页和画廊展示。 */
+body { margin: 0; background: #0f0d0e }
+.eclipse-demo {
+  position: relative; display: grid; place-items: center; min-height: 100cqh;
+  overflow: hidden; background: radial-gradient(ellipse at 49% 55%, #fffdf8, #fff5ee 85%);
+}
+.eclipse-demo canvas { position: absolute; width: 100%; height: 100% }
+.eclipse-demo .em-track {
+  --em-width: min(61.5cqw, 119cqh, 760px);
+  --em-blur: min(.85cqw,10px);
+  color: var(--em-ink);
+  transform: translateY(12%);
+}
+.em-controls {
+  position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; border-radius: 30px; background: #201917b8; padding: 3px;
+  backdrop-filter: blur(12px); white-space: nowrap;
+}
+.em-controls button { font: 13px system-ui; cursor: pointer; color: #fff; border: 0; background: transparent; padding: 7px 14px; border-radius: 21px }
+.em-controls button:hover, .em-controls [aria-pressed=true] { background: #fff2 }
+.em-controls[hidden] { display: none }
+/* @part glass-track */
+@media (forced-colors: active) {
+  .em-track, .em-glass { border: 2px solid ButtonText }
+  .em-track:focus-visible { outline-color: Highlight }
+}
+/* @end */

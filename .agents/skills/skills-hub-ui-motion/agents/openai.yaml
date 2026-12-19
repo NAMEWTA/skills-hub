@@ -1,0 +1,4 @@
+interface:
+  display_name: "维护 UI 微动效组件库"
+  short_description: "在 skills-hub 中将参考素材复刻为独立交互，维护分类、片段和画廊"
+  default_prompt: "使用 $skills-hub-ui-motion 在本仓解析并收录这份 UI 参考，核对动作、离线预览和源码复用，更新索引。"

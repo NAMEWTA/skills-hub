@@ -6,7 +6,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createInstaller, repositoryRoot, regularFiles, isWithin, isMain } from '../../install.mjs';
 import { markdownDestinations, localTarget } from '../../scripts/validate.mjs';
 
@@ -51,7 +51,7 @@ export async function openEvidenceBrowser({ siteRoot, outputDir, summary, viewpo
     summary.network = { externalRequests: [], failedRequests: [], badResponses: [], consoleErrors: [], pageErrors: [] };
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
-      const localFile = url.protocol === 'file:' && isWithin(decodeURIComponent(url.pathname), root);
+      const localFile = url.protocol === 'file:' && isWithin(fileURLToPath(url), root);
       if (url.origin === origin || localFile || ['data:', 'blob:'].includes(url.protocol)) await route.continue();
       else { summary.network.externalRequests.push(url.href); await route.abort('blockedbyclient'); }
     });

@@ -270,6 +270,14 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 ### UI 设计、交互与动效
 
+#### UI 微动效组件库
+
+2026-12-19 查阅 [Uiverse Galaxy](https://github.com/uiverse-io/galaxy)、[Galaxy Design Skill](https://github.com/wujiezero/galaxy-design-skill/blob/6bda6e57111a4a128caa96ad8f8df64511c36941/SKILL.md)、[shadcn Registry](https://ui.shadcn.com/docs/registry) 和 [Storybook](https://storybook.js.org/docs/writing-stories)，用于分类、检索、源码交付与隔离演示。参考 [Video to UI](https://github.com/mmohajer9/video-to-ui/blob/795d851785670a5f7c41ac1565ed495f64e26eb0/skills/video-to-ui/SKILL.md) 和 [Motion2Code](https://github.com/lovisdotio/motion2code/blob/0f003288997604487df04c1b7a0586900d3e36bb/README.md) 的时间采样与对照思路，改为本地独立组件、真实操作和双节奏回放。
+
+交互设计对照 [Emil Kowalski](https://emilkowal.ski/ui/great-animations)、[Apple Motion](https://developer.apple.com/design/human-interface-guidelines/motion)、[WAI 开关](https://www.w3.org/WAI/ARIA/apg/patterns/switch/)与[滑块](https://www.w3.org/WAI/ARIA/apg/patterns/slider/)。首批根据用户提供的两段录屏独立编写。相似手法参见 [Matteo 的主题开关](https://kura.design/finds/2131776178218561556)、[Arc Time Slider](https://codepen.io/nicolasjesenberger/pen/KKGJgWr) 和 [NumberFlow](https://number-flow.barvian.me/vanilla)。未确认录屏的原作者。仅研究设计及方法，未引入第三方框架源码或录屏素材。
+
+#### 设计与审查依据
+
 布局方法适配自 DeepSeek 的 [alignment.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/skills/dsh-client-ui-ux/references/alignment.md) 与 [spacing.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/skills/dsh-client-ui-ux/references/spacing.md)。项目取证、语义别名和落地页转化方法继续适配 Elaya 的设计技能。两项来源及内嵌 taste-skill 的原许可见本页材料表。各文件的采用范围保存在对应材料子清单。
 
 2026-11-29 的[研究记录与固定来源](.agents/skills-hub/dev/archive/changes/implemented/feature_2026-11-29-dev-ui-design/source/github-issue-24.md)列出作者、版本、链接和具体取舍。分发包读者可查阅[公开研究与来源索引](https://github.com/NAMEWTA/skills-hub/issues/24)。OpenAI 与 Anthropic 的方法用于对照项目取证与独立评价，Google DESIGN.md、Stitch、Fluent 2 和 Material 用于对照角色与值源。Apple、xAI 与 VoltAgent 的案例用于区分产品任务与品牌风格。Impeccable 和 Vercel 提供页面目的、可达性与复验方面的参考。菜单参考 Floating UI、Radix 与 WAI-ARIA APG。尺寸与对比度按 WCAG 2.2，几何按 Reicon 实现。动效与测量参考 Apple、Fluent、Android、Motion、Chrome、MDN 和 Playwright。上述研究以链接与方法摘要保存；运行包使用本项目的中文方法。极简预设中的视觉比例、字级、间距和延时起点来自用户方案。
