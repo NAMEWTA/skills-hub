@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文写作与去 AI 味"
+  short_description: "起草或润色中文报告、文章与业务消息，保留原意、数据和作者语气"
+  default_prompt: "使用 $offices-human 把这份材料写成可以直接发给业务方的正文，保留事实和待确认事项。"

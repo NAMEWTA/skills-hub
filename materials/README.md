@@ -39,7 +39,7 @@
 
 ## 办公文档来源
 
-六个运行包直接关联上表末尾的十一个上游目录。查找运行文件的来源时，在子清单的 `runtime_paths` 中搜索仓库相对路径。例如 [MiniMax PDF 清单](minimax-pdf/manifest.tsv) 把 `scripts/render_body.py` 映射到 `skills/offices/offices-pdf/scripts/design/render_body.py`。上游未采用的文件仍保留原件，运行路径留空。本地编写的分页和识别工具没有对应的上游文件。
+六个含导入内容的运行包直接关联上表末尾的十一个上游目录。另有本仓自编的 `offices-human`，只做方法研究，不导入上游文件，依据见[中文写作参考](../THIRD_PARTY_NOTICES.md#中文写作与编辑)。查找运行文件的来源时，在子清单的 `runtime_paths` 中搜索仓库相对路径。例如 [MiniMax PDF 清单](minimax-pdf/manifest.tsv) 把 `scripts/render_body.py` 映射到 `skills/offices/offices-pdf/scripts/design/render_body.py`。上游未采用的文件仍保留原件，运行路径留空。本地编写的分页和识别工具没有对应的上游文件。
 
 [第三方声明](../THIRD_PARTY_NOTICES.md#办公文档技能)列出各组件和项目根目录的许可文本。同步时还要核对 MiniMax、Docling、DesignSkills 和 GLM-skills 对应提交的仓库根 `LICENSE`，这些文件在所选目录之外。初次整合依据见[导入记录](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-14-offices/evidence.md)。本批中文对照含机器翻译初稿，未逐句复核。核对命令、示例和限制时以 `upstream/` 的原文为准。
 

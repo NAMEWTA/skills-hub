@@ -1,11 +1,12 @@
 # offices 文档处理
 
-在目标项目根运行以下命令，将安装器路径换成本地检出的位置。只需一种格式时，使用最后一条命令单装。
+在目标项目根运行以下命令，将安装器路径换成本地检出的位置。也可以按技能名单装。
 
 ```sh
 node /path/to/skills-hub/install.mjs list --domain offices
 node /path/to/skills-hub/install.mjs install --domain offices --dry-run
 node /path/to/skills-hub/install.mjs install --domain offices
+node /path/to/skills-hub/install.mjs install --skill offices-human
 node /path/to/skills-hub/install.mjs install --skill offices-pdf
 ```
 
@@ -13,6 +14,7 @@ node /path/to/skills-hub/install.mjs install --skill offices-pdf
 
 | 任务 | 技能 | 运行前核对 |
 | --- | --- | --- |
+| 起草、润色或审阅中文报告、文章、纪要、业务消息，去掉 AI 味 | [offices-human](../../skills/offices/offices-human/SKILL.md) | 准备原稿或事实材料，有样稿可附上。纯文字编辑无需额外依赖 |
 | 做活动海报、产品全景、数据战报和周期长图 | [offices-poster](../../skills/offices/offices-poster/SKILL.md) | [海报环境](../../skills/offices/offices-poster/references/runtime.md)中的 Node、Playwright、浏览器和本地字体 |
 | 修改 Word 模板、批注或修订，核对分页 | [offices-docx](../../skills/offices/offices-docx/SKILL.md) | [Word 环境](../../skills/offices/offices-docx/references/runtime.md)中的 Node 依赖、字体、LibreOffice 和宏能力 |
 | 扫描件转文字、提取表格或按语义切块 | [offices-ocr](../../skills/offices/offices-ocr/SKILL.md) | [OCR 环境](../../skills/offices/offices-ocr/references/runtime.md)中的语言数据、Poppler 和可选 Docling 模型 |
@@ -21,6 +23,19 @@ node /path/to/skills-hub/install.mjs install --skill offices-pdf
 | 分析表格、修改工作簿、校验公式或重算 | [offices-xlsx](../../skills/offices/offices-xlsx/SKILL.md) | [表格环境](../../skills/offices/offices-xlsx/references/runtime.md)中的 Python 库和重算引擎 |
 
 例如，要把扫描合同按每 25 页拆卷并转成文字，先用 `offices-pdf` 的[页面操作](../../skills/offices/offices-pdf/references/page-operations.md)生成分卷和原页映射，再用 `offices-ocr` 的[本地识别](../../skills/offices/offices-ocr/references/local-ocr.md)逐页处理。交付时按原页号列出空白、失败和待复核页。缺少本地模型或语言数据时说明缺口。仅在用户或既有工作流明确选择并授权相应服务和文件时才使用云端。
+
+## 中文写作与编辑
+
+只需要文字时，在目标项目运行 `npx @namewta/skills-hub install --skill offices-human`。把材料贴在请求后，或指定文件和段落。有旧稿时，说明哪一份提供事实、哪一份只供参考语气。
+
+- `$offices-human 把记录写成一段给客户确认的话。说清周四能演示什么、哪些还没接通。只给可直接转发的正文。`
+- `$offices-human 用上期月报的口吻写本期摘要。数字只用本期表格，保留抽样范围，原因未定的地方别推断。`
+- `$offices-human 轻改这篇随笔，保留开头和人物原话。去掉空泛比喻、装饰性引号和逐句加粗。`
+- `$offices-human 只审稿。指出这份纪要里哪些建议被写成了决定，并列出需要核对的原句。`
+
+[文体选择](../../skills/offices/offices-human/references/genres.md)决定先说什么。[逐段编辑](../../skills/offices/offices-human/references/editing.md)列出常见错误和保留条件。[改稿实例](../../skills/offices/offices-human/references/examples.md)展示同一份材料写给不同读者的差别。对外使用前按[事实复核](../../skills/offices/offices-human/references/review.md)检查数字、引语与承诺。
+
+只改 Word 样式或拆 PDF 时直接选文件技能。既改文字又交文件时，先由文件技能读取内容和位置，文字改好后再写回并检查成品。涉及代码、命令和接口契约的技术文档由 `dev-writing` 核实。单装中文写作不会连带安装这些技能，也不会初始化海报资料。
 
 ## 制作和复用海报
 
@@ -32,10 +47,10 @@ node /path/to/skills-hub/install.mjs install --skill offices-pdf
 
 安装器将每个包复制到 `.agents/skills/offices-<类别>/`。宿主可按名称调用，也可直接读该目录的 `SKILL.md`。单装某项不会自动安装其他类别。成品和临时副本放在技能包外，保留输入原件。
 
-除海报外，部署时按所需能力准备 Python 3.10+ 和包内 `requirements.txt`。Word、PDF、PPT 另有各自的 `package.json`。系统程序、字体、语言数据、浏览器和模型按上表准备。安装器不会运行这些工具或下载依赖。升级替换技能目录时需重新核对包内虚拟环境、依赖和模型，原目录的备份规则见[安装契约](installation.md#更新与冲突)。
+中文写作无需额外运行环境。海报按上节准备。其他五个文件处理技能按所需能力准备 Python 3.10+ 和包内 `requirements.txt`。Word、PDF、PPT 另有各自的 `package.json`。系统程序、字体、语言数据、浏览器和模型按上表准备。安装器不会运行这些工具或下载依赖。升级替换技能目录时需重新核对包内虚拟环境、依赖和模型，原目录的备份规则见[安装契约](installation.md#更新与冲突)。
 
 各包环境说明给出 Bash 示例。没有 WeKnora 的宿主也可在终端中将 `WEKNORA_SKILL_DIR` 设为当前技能的绝对路径，将 `WEKNORA_SKILL_OUTPUT_DIR` 设为本次输出目录。切换类别时同步切换环境。PDF 设计脚本使用 Bash 和 `.venv/bin/python`，在 Windows 上应使用配置好这些路径的环境。
 
 ## 更新
 
-维护者从[十一个上游清单](../../materials/README.md#办公文档来源)追溯原始文件和运行映射，许可见[第三方声明](../../THIRD_PARTY_NOTICES.md#办公文档技能)。使用者更新后按任务检查输入、输出和渲染结果。
+中文写作的选材和取舍见[方法来源](../../THIRD_PARTY_NOTICES.md#中文写作与编辑)。其他六个技能从[十一个上游清单](../../materials/README.md#办公文档来源)追溯原始文件和运行映射，许可见[第三方声明](../../THIRD_PARTY_NOTICES.md#办公文档技能)。使用者更新后按任务检查输入、输出和渲染结果。

@@ -152,6 +152,25 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 
 以下资料用于概念、格式或工具语义对照，未整篇转载，也未作为新增材料树或运行依赖收录。实际采用的开源方法和许可已列在前文；查看文章或较新提交不代表本地材料已整体更新。
 
+### 中文写作与编辑
+
+[offices-human](skills/offices/offices-human/SKILL.md) 与练习稿由本仓独立编写。2026-12-19 查阅下列公开资料，对比不同文体的处理方法。GitHub 链接固定到查阅的提交。未导入第三方文件、模板、提示词或范文。使用技能时可离线读取全部方法。
+
+| 材料 | 采用的做法与限制 |
+| --- | --- |
+| OpenAI [职场写作](https://openai.com/academy/writing/)与[个人文风](https://developers.openai.com/training/walkthroughs/write-in-your-voice) | 先确定收件人和希望对方做的事。同一事实可以写给不同人。只从指定样稿中提取口吻，事实另核。 |
+| Anthropic [Claude 提示实践](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)与 [doc-coauthoring](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/doc-coauthoring/SKILL.md) | 说清交付形式，给出正面样例。长文完成后从陌生读者的角度找歧义。短消息直接试读，无需先让用户完成一轮访谈。 |
+| Google [Gemini 办公写作](https://workspace.google.com/resources/ai/writing-effective-prompts/)、[例示和格式](https://ai.google.dev/gemini-api/docs/prompting-strategies)与[开发者文风指南](https://developers.google.com/style/tone) | 例稿与目标载体一致，交付前复核。借鉴清晰、稳定的用词，中文句长不套用英语指标。 |
+| xAI [Grok 公开问答提示](https://github.com/xai-org/grok-prompts/blob/a7c186f5ccac95875c0041aed60398f6ecb6d6c7/ask_grok_system_prompt.j2) | 参考回查原始来源和承认不确定性的做法。用在报告的事实核对环节，社交平台的答复策略不移植到公文。 |
+| Cursor [规则与技能实践](https://cursor.com/blog/agent-best-practices)、[支持团队案例](https://cursor.com/blog/cursor-support) | 入口只列共用判断，文体、编辑、复核与示例按任务读取。案例用来检验规则是否解决实际问题。 |
+| [blader/humanizer](https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/SKILL.md)、[op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) | 对照读者、作者声音、改前改后复查。办公场景的新增细节必须能追溯到材料或核实过的来源，保留不确定性。 |
+| [ai-zixun/humanizer-zh](https://github.com/ai-zixun/humanizer-zh/blob/f75f1ac9735c4f10da1bba0148e0ea7228c5c3b3/SKILL.md)、[Weijinchen/humanizer-zh](https://github.com/Weijinchen/humanizer-zh/blob/a012cacd55c482f368c241e75ff0b24ec6f73e01/SKILL.md)、[hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop/blob/8da1f030185bdfe8471220585162991eaeb970e9/SKILL.md) | 比较中文翻译腔、术语稳定、段落节奏和空泛修辞。舍弃固定分数、强制句长变化和一律禁用某种标点的做法。 |
+| [《标点符号用法》GB/T 15834—2011 第 4.8 节](https://www.moe.gov.cn/ewebeditor/uploadfile/2015/01/13/20150113091548267.pdf)、[《党政机关公文处理工作条例》第十九、二十条](https://www.miit.gov.cn/xwdt/szyw/art/2020/art_6afb8ee6d07540dcacccbeb47dbc0fd4.html) | 区分直接引语、强调和特殊含义。正式材料检查文种、名称、数字、单位和引文。公文要求只按适用范围使用。 |
+| 英国国家统计局[报告要点](https://service-manual.ons.gov.uk/content/writing-for-users/writing-main-points-and-analysis)、[百分比与百分点](https://service-manual.ons.gov.uk/content/numbers/percentages)及英国政府分析部门[不确定性说明](https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/) | 摘要要能独立阅读。明确比较基准，说明数据质量和适用范围，让可能改变判断的限制紧随结论。 |
+| [维基百科编辑者的观察](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)、[Hacker News 讨论](https://news.ycombinator.com/item?id=44700558)、[OpenAI 开发者社区排版反馈](https://community.openai.com/t/excessive-bullet-point-formatting-issue-in-chatgpt-responses/1097391) | 过多列表和加粗可以提示编辑回看篇章与证据。论坛反馈只作问题线索，不能用单个标点或词语判定作者。 |
+| 少数派的[踏雪寻仙](https://sspai.com/post/106564)与[这不科学](https://sspai.com/post/107192)两篇写作实践 | 检查空洞比喻、过度总结和助手口吻，保留原稿中有个人辨识度的表达。第一人称只在有叙事依据时使用。 |
+| Rallapalli 等，[跨文体与模型的文风研究](https://aclanthology.org/2026.findings-emnlp.1375/)，EMNLP Findings 2026 | 在该研究的样本中，文体对风格特征的影响很大。这里据此分文体处理，研究结果不构成中文单篇稿件的鉴定标准。 |
+
 ### 跨领域工具、剧本与接续
 
 `tools-gitea` 采用 [Speculo 固定快照中的 gitea-repo](https://github.com/NAMEWTA/Speculo/tree/994a64427a6784053dd092a86713870062cfde2f/skills-hub/coding/gitea-repo)（Ting'an Wang，[MIT](licenses/Speculo-skills-hub-MIT.txt)）。仓库定位、权限、分页、Issue 和 PR 命令适配为 Gitea 专用 Node.js 工具，扩展按实例查接口、审查、发布、附件与平台操作，具体对应见[逐文件清单](materials/speculo/manifest.tsv)。保留原快照与中文对照。

@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.72 — 2026-12-19
+
+- 新增 [offices-human](docs/usage/offices.md#中文写作与编辑)，可根据材料起草中文报告、文章和业务消息，也可轻改原稿或只提审校意见。附常见错误、保留例外和完整改稿示例，帮助核对数字、引文、进度与承诺。
+- 使用 `npx @namewta/skills-hub@0.1.72 install --skill offices-human` 单装，或用 `--domain offices` 安装整个分组。纯文字编辑无需额外依赖。
+
 ## 0.1.71 — 2026-12-18
 
 - 新增 [Windows DNS 泄露排查剧本](skills/system/system-clash-proxy-config/playbook/windows-dns-leak.md)。切换节点后仍显示运营商 DNS 时，可分别验证系统解析、TUN、代理端和加密上游，定位 Fake-IP 返回后仍有查询外泄的情况。

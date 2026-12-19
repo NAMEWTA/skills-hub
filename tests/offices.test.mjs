@@ -7,11 +7,12 @@ import { readMaterials } from '../scripts/materials-manifest.mjs';
 import { officeResourceCheck, checkScriptFormats, runtimeIssues } from '../scripts/validate.mjs';
 import { temporary, write } from './helpers.mjs';
 
-test('offices installs only runtime resources and traces each category to original projects', () => {
+test('offices installs runtime resources and tracks imported and original skills separately', () => {
   const { projects } = readMaterials(repositoryRoot);
   const skills = select(catalog(repositoryRoot), ['offices']);
   const upstream = {
     'offices-docx': ['anthropic-docx'],
+    'offices-human': [], // Locally authored. Method references are in THIRD_PARTY_NOTICES.md.
     'offices-ocr': ['docling', 'glm-ocr'],
     'offices-pdf': ['anthropic-pdf', 'minimax-pdf', 'openai-pdf'],
     'offices-poster': ['designskills-infographic', 'designskills-poster-design'],

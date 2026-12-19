@@ -63,7 +63,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `install --domain tools` | 安装 Gitea、Herdr Core、剧本和资料诊断，保留已有剧本和通用规则，按需[使用工具](tools.md) |
 | `install --domain home` | 安装完整 Home 技能域，建立同仓入口与 Home 最小导航 |
 | `install --domain upstream-skills` | 安装全部独立上游中文技能 |
-| `install --domain offices` | 安装[六个文档处理技能](offices.md)，可用 `--skill offices-poster` 单装海报。选中海报时初始化 offices 导航。运行依赖另行准备 |
+| `install --domain offices` | 安装[七个文档处理技能](offices.md)。可用 `--skill offices-human` 单装中文写作，无需额外依赖。选中 `offices-poster` 时初始化 offices 导航。其他依赖按需准备 |
 | `install --skill dev-spec system-clash-proxy-config zh-archify` | 按完整安装名选择，允许跨组混选 |
 | `install --domain system --skill dev-learn` | 领域与技能选择取并集并去重 |
 | `install --all` | 安装两个运行根中的全部技能 |

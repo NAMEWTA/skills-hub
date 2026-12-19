@@ -1,6 +1,6 @@
 # Change 归档索引
 
-本索引覆盖截至 2026-12-15 已归档的 57 个 Change，保留原创建日期。每行链接到该 Change 的结果证据。现行做法和仍有价值的取舍从[项目知识](../notes/index.md)进入。
+本索引按原创建日期列出已归档的 Change。每行链接到该 Change 的结果证据。现行做法和仍有价值的取舍从[项目知识](../notes/index.md)进入。
 
 | 原标识 | 主类型 | 归档结果 |
 | --- | --- | --- |
@@ -63,3 +63,4 @@
 | 2026-12-15-tools-gitea | feature | 新增 Gitea 仓库与平台操作技能，核对单仓协作和发布。[交付证据](changes/implemented/feature_2026-12-15-tools-gitea/evidence.md) |
 | 2026-12-15-offices-poster | feature | 新增海报生成、系列知识与选择性初始化，验证真实项目和跨期复用。[交付证据](changes/implemented/feature_2026-12-15-offices-poster/evidence.md) |
 | 2026-12-15-offices-poster-files | bug-fix | 海报成品随系列和版本保存，中间稿归临时目录。[交付证据](changes/implemented/bug-fix_2026-12-15-offices-poster-files/evidence.md) |
+| 2026-12-19-offices-human | feature | 新增中文正文写作与编辑，验证文体、事实保留、选择与安装。[交付证据](changes/implemented/feature_2026-12-19-offices-human/evidence.md) |

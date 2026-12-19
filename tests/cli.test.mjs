@@ -315,7 +315,7 @@ test('the confirmation reports final selected domains after an installed domain 
 });
 
 test('offices 导航的交互预览与海报选择一致', async t => {
-  for (const name of ['offices-pdf', 'offices-poster']) {
+  for (const name of ['offices-human', 'offices-pdf', 'offices-poster']) {
     const project = temporary(t);
     const ctx = context([name]);
     assert.equal(await interactive({ project, argv: ['--dry-run'], ...ctx }), 0);
