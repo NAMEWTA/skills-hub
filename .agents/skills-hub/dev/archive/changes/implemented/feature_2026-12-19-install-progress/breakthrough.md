@@ -37,7 +37,7 @@ Windows，Node 24.21.0，Git 2.47.1.windows.2，源码入口。目录有 82 个�
 | `scripts/init-persistence.mjs:187–355`、`scripts/install-moves.mjs` | 规划可能调用 Git 核对跟踪项。迁移旧备份或工作树还会递归取指纹并核对登记，执行前后都要防现场变化。Git 包装用 spawnSync，未设超时。Windows 目录移动仅对符合条件的 EPERM、EBUSY 退避，单次移动额外等待上限 1250 ms，不含系统调用。锁冲突直接失败。 |
 | `install.mjs:506–570`、`skills/tools/tools-doctor/scripts/doctor.mjs:58,250` | 异常按记录恢复，清理失败与安装失败分开。doctor 可自行持锁调用同步 apply。需保留同步调用和依赖注入，避免重复加锁。 |
 
-以[安装契约](../../../../../docs/usage/installation.md)和[资料归属](../../../../../docs/reference/persistence-roots.md)为回归依据。安装文档中切换与导航的先后描述需在实施时与上述代码顺序核对，优化不要顺带改变回滚顺序。
+以[安装契约](../../../../../../../docs/usage/installation.md)和[资料归属](../../../../../../../docs/reference/persistence-roots.md)为回归依据。安装文档中切换与导航的先后描述需在实施时与上述代码顺序核对，优化不要顺带改变回滚顺序。
 
 ## 用户会看到什么
 

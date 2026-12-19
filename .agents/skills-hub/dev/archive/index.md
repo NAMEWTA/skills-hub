@@ -64,3 +64,4 @@
 | 2026-12-15-offices-poster | feature | 新增海报生成、系列知识与选择性初始化，验证真实项目和跨期复用。[交付证据](changes/implemented/feature_2026-12-15-offices-poster/evidence.md) |
 | 2026-12-15-offices-poster-files | bug-fix | 海报成品随系列和版本保存，中间稿归临时目录。[交付证据](changes/implemented/bug-fix_2026-12-15-offices-poster-files/evidence.md) |
 | 2026-12-19-offices-human | feature | 新增中文正文写作与编辑，验证文体、事实保留、选择与安装。[交付证据](changes/implemented/feature_2026-12-19-offices-human/evidence.md) |
+| 2026-12-19-install-progress | feature | 交互安装自动显示进度和等待状态，减少重复规划和脚本扫描。[交付证据](changes/implemented/feature_2026-12-19-install-progress/evidence.md) |
