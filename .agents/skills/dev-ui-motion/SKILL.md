@@ -1,6 +1,6 @@
 ---
 name: dev-ui-motion
-description: 为具体 UI 组件和微交互检索、提取并适配可离线运行的 HTML、CSS、JS 源码。遇到“让这个按钮更丝滑”“做个有质感的开关”“让价格逐位滚动”“照这段录屏做一个时间选择器”、按图复刻局部效果、查找或试玩动效时主动使用。整页设计审计由 dev-ui-design 负责，完整确认原型由 dev-prototype 负责。
+description: 为具体 UI 组件和微交互检索、提取并适配可离线运行的 HTML、CSS、JS 源码。遇到“让这个按钮更丝滑”“点赞时心形和计数一起变”“提交按钮收成圈再打勾”“做个有质感的开关”“让价格逐位滚动”“照这段录屏做一个时间选择器”、按图复刻局部效果、查找或试玩动效时主动使用。整页设计审计由 dev-ui-design 负责，完整确认原型由 dev-prototype 负责。
 ---
 
 # UI 微动效组件库
@@ -11,13 +11,17 @@ description: 为具体 UI 组件和微交互检索、提取并适配可离线运
 | --- | --- |
 | 有具体组件名或用途 | 查[组件分类](references/catalog.md)，从分类页进入对应指南 |
 | 只喜欢一段效果或特定材质 | 查[局部动效](references/effects.md)，按片段名读取所需代码和依赖 |
+| 从多格录屏里取一个动作 | 先定位对象与前后状态。点赞、复制、提交、分页或线条动画可按[日常微交互](assets/components/feedback/everyday-actions/guide.md)中的格号查找 |
 | 想直接体验 | 用浏览器打开[离线画廊](assets/gallery/index.html)，可直接操作、按原片节奏回放、放大试玩 |
 | 需要精确查询或提取代码 | 以本技能为工作目录，用 Node.js 22.14+ 运行[检索工具](scripts/motion.mjs) |
 
 ```sh
 node scripts/motion.mjs search "玻璃 开关"
 node scripts/motion.mjs search "数字滚动"
+node scripts/motion.mjs search "第11格"
 node scripts/motion.mjs extract sunrise-time-picker rolling-digits
+node scripts/motion.mjs extract scene-lighting-panel light-fader
+node scripts/motion.mjs extract everyday-actions submit-ring
 ```
 
 多个空格分隔的关键词须同时命中。搜索返回组件、指南路径与候选片段；提取输出接法及按文件分组的真实代码。命令只写标准输出，未知组件、片段或参数错误时返回非零。没有 Node 时按索引阅读对应指南和同目录源码，沿 `@part 名称` 至匹配的 `@end` 查找，可嵌套。

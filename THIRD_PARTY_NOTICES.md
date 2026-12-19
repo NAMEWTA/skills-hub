@@ -152,6 +152,10 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 
 以下资料用于概念、格式或工具语义对照，未整篇转载，也未作为新增材料树或运行依赖收录。实际采用的开源方法和许可已列在前文；查看文章或较新提交不代表本地材料已整体更新。
 
+### 每日认知拓展
+
+[personal-daily-insight](skills/personal/personal-daily-insight/SKILL.md) 由本仓根据个人阅读需求编写。2026-12-19 查阅维果茨基《思维与言语》[第六章](https://www.marxists.org/archive/vygotsky/works/words/ch06.htm)（1934，英文译文）。原文讨论儿童在独立解题与协助下解题之间的差异。本技能把这一观察视角用于个人阅读，依据反馈安排提示、反例与独立迁移练习。选题规则、篇幅建议和索引设计属于本仓适配，未转载原文。
+
 ### 中文写作与编辑
 
 [offices-human](skills/offices/offices-human/SKILL.md) 与练习稿由本仓独立编写。2026-12-19 查阅下列公开资料，对比不同文体的处理方法。GitHub 链接固定到查阅的提交。未导入第三方文件、模板、提示词或范文。使用技能时可离线读取全部方法。
@@ -275,6 +279,10 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 2026-12-19 查阅 [Uiverse Galaxy](https://github.com/uiverse-io/galaxy)、[Galaxy Design Skill](https://github.com/wujiezero/galaxy-design-skill/blob/6bda6e57111a4a128caa96ad8f8df64511c36941/SKILL.md)、[shadcn Registry](https://ui.shadcn.com/docs/registry) 和 [Storybook](https://storybook.js.org/docs/writing-stories)，用于分类、检索、源码交付与隔离演示。参考 [Video to UI](https://github.com/mmohajer9/video-to-ui/blob/795d851785670a5f7c41ac1565ed495f64e26eb0/skills/video-to-ui/SKILL.md) 和 [Motion2Code](https://github.com/lovisdotio/motion2code/blob/0f003288997604487df04c1b7a0586900d3e36bb/README.md) 的时间采样与对照思路，改为本地独立组件、真实操作和双节奏回放。
 
 交互设计对照 [Emil Kowalski](https://emilkowal.ski/ui/great-animations)、[Apple Motion](https://developer.apple.com/design/human-interface-guidelines/motion)、[WAI 开关](https://www.w3.org/WAI/ARIA/apg/patterns/switch/)与[滑块](https://www.w3.org/WAI/ARIA/apg/patterns/slider/)。首批根据用户提供的两段录屏独立编写。相似手法参见 [Matteo 的主题开关](https://kura.design/finds/2131776178218561556)、[Arc Time Slider](https://codepen.io/nicolasjesenberger/pen/KKGJgWr) 和 [NumberFlow](https://number-flow.barvian.me/vanilla)。未确认录屏的原作者。仅研究设计及方法，未引入第三方框架源码或录屏素材。
+
+2026-12-19 查阅用户指定的[观默（@guanmo_ai）发布的灯光面板视频](https://x.com/guanmo_ai/status/2134235291330200001/video/1)。依据画面独立实现五路调光、色温弧线、场景切换和保存反馈。补充键盘、触摸、按房间暂存和窄屏布局。发布者可核对，原设计和动画作者未确认。分发包不包含视频、截图或外部代码。
+
+2026-12-19 查阅 [Max（@maxinspo）的推荐帖和视频](https://x.com/maxinspo/status/2133856551832093171/video/1)。画面页脚指向观默维护的 [UI Moments](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/README.md)。按画面独立绘制和编写 36 个交互示例，补入可操作状态、失败恢复、键盘、窄屏和减少动效。设计技能据此补充多格取证与反馈取舍。原帖所列 14 个仓库仅用于核对工具分工，见[固定版本、时间点与适用范围](.agents/skills-hub/dev/changes/2026-12-19-ui-motion/source/everyday-actions.md)。没有引入外部实现、原片、图标文件或音乐。
 
 #### 设计与审查依据
 

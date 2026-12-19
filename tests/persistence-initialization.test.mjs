@@ -14,6 +14,7 @@ const dev = ['dev', 'dev/changes', 'dev/notes', 'dev/deploy', 'dev/archive',
 const system = '.agents/skills-hub/system/AGENTS.md';
 const home = '.agents/skills-hub/home/AGENTS.md';
 const offices = '.agents/skills-hub/offices/AGENTS.md';
+const personal = '.agents/skills-hub/personal/AGENTS.md';
 const hub = ['.agents/skills-hub/AGENTS.md', '.agents/skills-hub/version.json'];
 const legacyHome = fs.readFileSync(path.join(repositoryRoot, 'tests/fixtures/home-entry-v0.1.35.md'));
 const homeStart = '<!-- skills-hub:home-entry:start v1 -->';
@@ -55,8 +56,11 @@ for (const [label, args, expected] of [
   ['document skills without poster', ['--skill', 'offices-docx', 'offices-human', 'offices-ocr', 'offices-pdf', 'offices-pptx', 'offices-xlsx'], []],
   ['poster only', ['--skill', 'offices-poster'], [offices, '.gitignore']],
   ['offices domain', ['--domain', 'offices'], [offices, '.gitignore']],
+  ['one personal skill', ['--skill', 'personal-daily-insight'], [personal, '.gitignore']],
+  ['personal domain', ['--domain', 'personal'], [personal, '.gitignore']],
+  ['personal and poster', ['--skill', 'personal-daily-insight', 'offices-poster'], [offices, personal, '.gitignore']],
   ['mixed domains', ['--skill', 'dev-intake', 'system-inspect'], [...dev, system, '.gitignore'].sort()],
-  ['all domains', ['--all'], [...dev, system, home, offices, '.agents/skills-hub/tools/AGENTS.md', '.agents/skills-hub/ops/AGENTS.md', '.gitignore'].sort()],
+  ['all domains', ['--all'], [...dev, system, home, offices, personal, '.agents/skills-hub/tools/AGENTS.md', '.agents/skills-hub/ops/AGENTS.md', '.gitignore'].sort()],
 ]) test(`installing ${label} bootstraps exactly the selected domain records`, t => {
   const root = project(t);
   const preview = success(run(root, 'install', ...args, '--dry-run'));
@@ -69,12 +73,13 @@ for (const [label, args, expected] of [
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, hub[1]))), {
     version: JSON.parse(fs.readFileSync(path.join(repositoryRoot, 'package.json'))).version,
   });
-  for (const domain of ['dev', 'ops', 'system', 'home', 'tools', 'offices']) {
+  for (const domain of ['dev', 'ops', 'system', 'home', 'tools', 'offices', 'personal']) {
     assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub', domain)),
       expected.includes('.agents/skills-hub/' + domain + '/AGENTS.md'));
   }
   assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/dev/notes/subsystems')), false);
   assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/offices/posters')), false);
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/personal/personal-daily-insight')), false);
   assert.equal(fs.existsSync(path.join(root, 'temp')), false);
   for (const file of [...expected, hub[0]]) {
     const content = fs.readFileSync(path.join(root, file), 'utf8');
@@ -582,7 +587,7 @@ test('filling missing records for unchanged skills holds both installer locks', 
 
 test('generated navigation paths resolve relative to each AGENTS.md, including deep archives', t => {
   const root = project(t);
-  success(run(root, 'install', '--skill', 'dev-intake', 'system-inspect', 'home-setup', 'offices-poster'));
+  success(run(root, 'install', '--skill', 'dev-intake', 'system-inspect', 'home-setup', 'offices-poster', 'personal-daily-insight'));
   for (const [directory, relative, target] of [
     ['', './dev/AGENTS.md', 'dev/AGENTS.md'],
     ['', './home/AGENTS.md', 'home/AGENTS.md'],
@@ -590,6 +595,8 @@ test('generated navigation paths resolve relative to each AGENTS.md, including d
     ['', './ops/AGENTS.md', 'ops/AGENTS.md'],
     ['', './offices/AGENTS.md', 'offices/AGENTS.md'],
     ['offices', './posters/AGENTS.md', 'offices/posters/AGENTS.md'],
+    ['', './personal/AGENTS.md', 'personal/AGENTS.md'],
+    ['personal', './personal-daily-insight/AGENTS.md', 'personal/personal-daily-insight/AGENTS.md'],
     ['dev', './changes/AGENTS.md', 'dev/changes/AGENTS.md'],
     ['dev', '../system/AGENTS.md', 'system/AGENTS.md'],
     ['dev', './notes/AGENTS.md', 'dev/notes/AGENTS.md'],

@@ -4,10 +4,15 @@
 
 在安装了 [dev-ui-motion](../../skills/dev/dev-ui-motion/SKILL.md) 的项目，先查[分类](../../skills/dev/dev-ui-motion/references/catalog.md)和[局部效果](../../skills/dev/dev-ui-motion/references/effects.md)。用浏览器打开 `.agents/skills/dev-ui-motion/assets/gallery/index.html`，可筛选、交互、重播及查看提取命令。独立目录可直接复制。整页设计仍按项目规范判断，已安装库保持只读。
 
+要做灯光控制，先试玩[光感场景调灯面板](../../skills/dev/dev-ui-motion/assets/components/sliders/scene-lighting-panel/index.html)。在 `dev-ui-motion` 目录运行 `node scripts/motion.mjs search "色温"`，用 `node scripts/motion.mjs extract scene-lighting-panel kelvin-arc` 单独取出弧形色温条。五路联动和单路推子的接法见[调灯面板指南](../../skills/dev/dev-ui-motion/assets/components/sliders/scene-lighting-panel/guide.md)。
+
+用[日常微交互 36 例](../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/index.html)比较反馈。画廊搜索“图钉”会定位到第 34 格。在技能根目录运行 `node scripts/motion.mjs search "点赞"` 比较爱心计数和拇指加一，用 `node scripts/motion.mjs extract everyday-actions submit-ring` 提取第 11 格的提交按钮。[接入说明](../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/guide.md)包括真实请求、失败重试和取消。试玩使用本地模拟。
+
 在本仓收录新素材或升级已有组件时用 [skills-hub-ui-motion](../../.agents/skills/skills-hub-ui-motion/SKILL.md)。用安装器按名称更新所选项目，安装时不需要生成索引。见[验证指南](../maintenance/validation.md)。
 
 ## 设计与审查
 
+参考短片里有多个控件时，按[录屏取证与反馈取舍](../../skills/dev/dev-ui-design/references/recording-review.md)追踪目标格各自的变化。只看到提交后打勾，不能据此判断请求耗时。结合实际业务补充慢请求、失败和取消后的显示，并在原入口复验。
 
 单独安装 `dev-ui-design` 后，从真实页面和任务开始。项目的主题文件或 CSS 决定实际值，设计文档说明角色、使用位置和例外。独立使用时无需设计工具账号。[安装说明](../usage/installation.md)
 

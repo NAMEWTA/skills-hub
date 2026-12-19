@@ -20,6 +20,7 @@ export const targets = [
   ['ops', 'ops', 'ops'],
   ['home', 'home', 'home'],
   ['offices', 'offices', 'offices'],
+  ['personal', 'personal', 'personal'],
 ];
 
 // 其他文档技能只交付文件。确认页和安装计划必须使用同一选择。

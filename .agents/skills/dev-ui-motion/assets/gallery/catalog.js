@@ -62,6 +62,430 @@ const motionCatalog = [
     ]
   },
   {
+    "id": "everyday-actions",
+    "category": "feedback",
+    "title": "日常微交互 36 例",
+    "group": "提示与反馈",
+    "summary": "逐格试玩点击、选择、输入和异步结果，或回放 6×6 动作对照。用编号找到需要的反馈。",
+    "tags": "日常微交互 按钮 反馈 状态切换 单色 线条 图标 微动效 micro interactions 6×6",
+    "ratio": "4/5",
+    "adapt": "提取一格即可。对该格的 .mx 调用 mountMoment(el, options)，返回对象在卸载时调用 destroy()。异步操作必须传 run(signal) 并按业务结果兑现或拒绝，演示时钟不随片段导出。",
+    "parts": [
+      {
+        "id": "orbit-pair",
+        "label": "双星轨道 双点环绕 轨迹 Orbit Pair",
+        "needs": [
+          "moment-loop"
+        ],
+        "usage": "第 01 格。按下按钮播放一次。"
+      },
+      {
+        "id": "stretch-switch",
+        "label": "拉伸开关 弹性滑块 变宽 Switch",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 02 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "like-burst",
+        "label": "点赞 爱心 喜欢 计数联动 粒子 Like",
+        "needs": [
+          "moment-toggle",
+          "number-roll"
+        ],
+        "usage": "第 03 格。value 为是否已赞，base 为不含本人点赞的计数，默认 128。"
+      },
+      {
+        "id": "play-pause",
+        "label": "播放暂停 图标变形 播放器 Play Pause",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 04 格。true 呈现暂停图标，接入播放器时跟随实际播放状态。"
+      },
+      {
+        "id": "check-mark",
+        "label": "记住选择 复选框 勾选 Checkbox",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 05 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "dash-ring",
+        "label": "虚线圆环 加载 旋转 Dash Ring",
+        "needs": [
+          "moment-loop"
+        ],
+        "usage": "第 06 格。按下按钮播放一次。"
+      },
+      {
+        "id": "send-arrow",
+        "label": "发送 箭头飞出 Send Sent",
+        "needs": [
+          "moment-task",
+          "label-roll"
+        ],
+        "usage": "第 07 格。run 等待发送结果。"
+      },
+      {
+        "id": "segment-glide",
+        "label": "分段选择 分段切换 列表 网格 Segmented",
+        "needs": [
+          "moment-choice"
+        ],
+        "usage": "第 08 格。value 为列表 0 或网格 1。"
+      },
+      {
+        "id": "bookmark-fill",
+        "label": "书签 收藏 填充 Bookmark",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 09 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "search-expand",
+        "label": "展开搜索 搜索框 输入框 Search",
+        "needs": [
+          "moment-core"
+        ],
+        "usage": "第 10 格。onChange 接收文字，Esc 收起并还原焦点。"
+      },
+      {
+        "id": "submit-ring",
+        "label": "提交 按钮收缩 转圈 等待 成功 失败 Submit Done",
+        "needs": [
+          "moment-task"
+        ],
+        "usage": "第 11 格。run 返回提交操作的 Promise，拒绝后原位重试。"
+      },
+      {
+        "id": "menu-cross",
+        "label": "菜单 汉堡菜单 关闭 Menu",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 12 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "copy-roll",
+        "label": "复制 复制成功 双纸片 上滚 Copy Copied",
+        "needs": [
+          "moment-task",
+          "label-roll"
+        ],
+        "usage": "第 13 格。run 等待实际剪贴板写入。"
+      },
+      {
+        "id": "track-slider",
+        "label": "水平滑块 拖动 滑杆 Slider",
+        "needs": [
+          "moment-core"
+        ],
+        "usage": "第 14 格。value 为 0 到 100 的整数。"
+      },
+      {
+        "id": "sun-moon",
+        "label": "深色模式 日月切换 Dark Mode",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 15 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "wire-cube",
+        "label": "线框立方体 旋转立方体 Wire Cube",
+        "needs": [
+          "moment-loop"
+        ],
+        "usage": "第 16 格。按下按钮播放一次。"
+      },
+      {
+        "id": "cart-drop",
+        "label": "加入购物车 加购 落袋 角标 Add to Cart",
+        "needs": [
+          "moment-task"
+        ],
+        "usage": "第 17 格。角标 1 仅演示单件加入。"
+      },
+      {
+        "id": "follow-tick",
+        "label": "关注 关注状态 Follow Following",
+        "needs": [
+          "moment-toggle",
+          "label-roll"
+        ],
+        "usage": "第 18 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "pendulum",
+        "label": "摆锤 单摆 Pendulum",
+        "needs": [
+          "moment-loop"
+        ],
+        "usage": "第 19 格。按下按钮播放一次。"
+      },
+      {
+        "id": "download-ring",
+        "label": "下载 完成环 下载进度 Download",
+        "needs": [
+          "moment-task"
+        ],
+        "usage": "第 20 格。等待期间环不表示百分比。"
+      },
+      {
+        "id": "twist-lines",
+        "label": "扭转线束 交叉 扭转 Twist Lines",
+        "needs": [
+          "moment-loop"
+        ],
+        "usage": "第 21 格。按下按钮播放一次。"
+      },
+      {
+        "id": "favorite-star",
+        "label": "收藏 星标 星形 收藏夹 Favorite",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 22 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "dot-ring",
+        "label": "点状环 加载 追光 Dot Ring",
+        "needs": [
+          "moment-loop"
+        ],
+        "usage": "第 23 格。按下按钮播放一次。"
+      },
+      {
+        "id": "mute-wave",
+        "label": "静音 音量 声波 Mute",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 24 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "count-stepper",
+        "label": "数量步进 步进器 加减 计数滚动 Stepper",
+        "needs": [
+          "moment-core",
+          "number-roll"
+        ],
+        "usage": "第 25 格。value 为 0 到 99 的整数，默认 3。"
+      },
+      {
+        "id": "page-dots",
+        "label": "分页指示 轮播页码 指示点 Page Dots",
+        "needs": [
+          "moment-choice"
+        ],
+        "usage": "第 26 格。value 为 0 至 3 的页下标。"
+      },
+      {
+        "id": "star-trace",
+        "label": "星形描边 路径追踪 Star Trace",
+        "needs": [
+          "moment-loop"
+        ],
+        "usage": "第 27 格。按下按钮播放一次。"
+      },
+      {
+        "id": "bell-notify",
+        "label": "消息提醒 通知 铃铛 红点 角标 Notify",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 28 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "refresh-turn",
+        "label": "刷新 重新加载 旋转箭头 Refresh",
+        "needs": [
+          "moment-task"
+        ],
+        "usage": "第 29 格。run 等待新数据提交。"
+      },
+      {
+        "id": "hinge-lock",
+        "label": "解锁 锁定 锁梁 Lock",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 30 格。true 呈现开锁，权限结果由宿主决定。"
+      },
+      {
+        "id": "dot-grid",
+        "label": "九点波纹 点阵 对角线 Dot Grid",
+        "needs": [
+          "moment-loop"
+        ],
+        "usage": "第 31 格。按下按钮播放一次。"
+      },
+      {
+        "id": "add-check",
+        "label": "添加 加号 对勾 Add",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 32 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "constellation",
+        "label": "星座 节点连线 Constellation",
+        "needs": [
+          "moment-loop"
+        ],
+        "usage": "第 33 格。按下按钮播放一次。"
+      },
+      {
+        "id": "pin-lift",
+        "label": "置顶 图钉 固定 Pin",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 34 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "thumb-plus",
+        "label": "赞同 大拇指 点赞 加一 Thumbs Up",
+        "needs": [
+          "moment-toggle"
+        ],
+        "usage": "第 35 格。按下切换，外部变更调用 set(boolean)。"
+      },
+      {
+        "id": "square-trace",
+        "label": "方框描边 圆角方形 沿边流动 Square Trace",
+        "needs": [
+          "moment-loop"
+        ],
+        "usage": "第 36 格。按下按钮播放一次。"
+      },
+      {
+        "id": "moment-core",
+        "label": "共享绘图和挂载",
+        "needs": [],
+        "usage": "随具体片段提取。对外层 .mx 调用 mountMoment(el, options)，卸载调用返回对象的 destroy()。"
+      },
+      {
+        "id": "moment-toggle",
+        "label": "二态切换",
+        "needs": [
+          "moment-core"
+        ],
+        "usage": "为开关和按压按钮接收 value、onChange，set(boolean) 只同步结果。"
+      },
+      {
+        "id": "moment-loop",
+        "label": "单次图形演示",
+        "needs": [
+          "moment-core"
+        ],
+        "usage": "按下运行一轮，也可调用 play()。"
+      },
+      {
+        "id": "moment-task",
+        "label": "异步操作反馈",
+        "needs": [
+          "moment-core"
+        ],
+        "usage": "传 run(signal)，成功时兑现，失败时拒绝。可调用 cancel()。"
+      },
+      {
+        "id": "moment-choice",
+        "label": "选项联动",
+        "needs": [
+          "moment-core"
+        ],
+        "usage": "传 value 和 onChange，set(index) 同步选中下标。"
+      },
+      {
+        "id": "number-roll",
+        "label": "双行计数过渡",
+        "needs": [
+          "moment-core"
+        ],
+        "usage": "在片段内部用 mxNumber(scene, 横坐标, 字号) 创建按当前显示值更新的函数。"
+      },
+      {
+        "id": "label-roll",
+        "label": "胶囊文案滚动",
+        "needs": [
+          "moment-core"
+        ],
+        "usage": "在片段内部用 mxLabel(scene, 原文, 结果, 宽度)，调用 render(进度)。"
+      }
+    ]
+  },
+  {
+    "id": "scene-lighting-panel",
+    "category": "sliders",
+    "title": "光感场景调灯面板",
+    "group": "滑块与调节",
+    "summary": "上下拖动五路灯光，看光束落在起伏的液面上。左右拖动色温光点，或点选场景，让五路亮度依次变化。",
+    "tags": "灯光面板 智能家居 调光器 亮度滑块 光感 玻璃 液态 滑杆 推子 混音器 控制台 场景预设 色温 灯光控制 触摸 拖拽 反向 错峰 lighting panel dimmer fader brightness vertical slider smart home",
+    "ratio": "1800/1200",
+    "adapt": "保留光束、液面、读数与滑块的同一取值。单路可改作音量推子。场景保存只在当前实例有效，黑底与演示工具栏可以去掉。",
+    "parts": [
+      {
+        "id": "glass-rim",
+        "label": "玻璃边缘 冷暖反光 glass",
+        "needs": [],
+        "usage": "给有尺寸和圆角的元素加 lc-glass，可用 --lc-tint 叠加渐变。"
+      },
+      {
+        "id": "light-drag",
+        "label": "拖动捕获 指针取消 键盘调节",
+        "needs": [],
+        "usage": "mountLightRange(node, config, onInput) 连接子元素 canvas、span 和 range。config 提供 width、height、unit、project(x,y) 和 paint(ctx,value,glow,wave,phase)。卸载调用 destroy()。"
+      },
+      {
+        "id": "light-beam",
+        "label": "锥形光束 聚光灯 光锥 spotlight beam",
+        "needs": [],
+        "usage": "在 224×592 坐标系调用 drawLightBeam(ctx,'#91c5ff',196,1)。后两项为落点高度和光强。每帧先清屏。"
+      },
+      {
+        "id": "liquid-level",
+        "label": "液面波纹 水波 反射高光 liquid fill",
+        "needs": [],
+        "usage": "在 224×592 坐标系调用 drawLiquidLevel(ctx,'#91c5ff',196,1,.7,2)。后三项是光强、振幅和弧度相位。"
+      },
+      {
+        "id": "light-fader",
+        "label": "垂直亮度滑块 单路调光 音量推子",
+        "needs": [
+          "glass-rim",
+          "light-drag",
+          "light-beam",
+          "liquid-level"
+        ],
+        "usage": "用有宽度的容器包住 .lc-fader。调用 const lamp = mountLightFader(node, onInput)，用 lamp.draw(65) 设亮度，卸载调用 lamp.destroy()。"
+      },
+      {
+        "id": "kelvin-arc",
+        "label": "弧形色温条 冷暖渐变 发光滑块 color temperature kelvin",
+        "needs": [
+          "glass-rim",
+          "light-drag"
+        ],
+        "usage": "给 .lc-kelvin 的父级设宽度。调用 const arc = mountKelvinArc(node, onInput)，用 arc.draw(4500) 设色温，卸载调用 arc.destroy()。"
+      },
+      {
+        "id": "scene-switch",
+        "label": "场景切换 多路联动 错峰回弹 总开关 保存反馈 lighting scenes",
+        "needs": [
+          "light-fader",
+          "kelvin-arc"
+        ],
+        "usage": "调用 const panel = mountLighting(section) 挂载 .lc-panel。用 panel.replay() 回放，卸载调用 panel.destroy()。"
+      }
+    ]
+  },
+  {
     "id": "eclipse-theme-switch",
     "category": "switches",
     "title": "日食玻璃主题开关",

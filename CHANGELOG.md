@@ -1,8 +1,10 @@
 # 更新记录
 
-## 未发布
+## 0.1.75 — 2026-12-19
 
-- 新增 [dev-ui-motion](docs/development/ui-design.md#复用具体组件)，可离线试玩日食玻璃开关和日出时间选择器，按交互效果检索并提取 HTML、CSS 和 JS。
+- 新增 [dev-ui-motion](https://github.com/NAMEWTA/skills-hub/blob/v0.1.75/docs/development/ui-design.md#复用具体组件)，可离线试玩日食玻璃开关、日出时间选择器、光感场景调灯面板和 36 个日常微交互。按动作或格号定位示例，单独提取 HTML、CSS 和 JS。
+- `dev-ui-design` 新增[录屏审查方法](https://github.com/NAMEWTA/skills-hub/blob/v0.1.75/docs/development/ui-design.md#设计与审查)，区分演示节奏、用户输入和业务结果，检查失败、取消和减少动效时的反馈。
+- 新增 [personal 个人技能](https://github.com/NAMEWTA/skills-hub/blob/v0.1.75/docs/usage/personal.md)。`personal-daily-insight` 按需自动选题，结合往期反馈调整文章难度，按日期和主题保存全文、学习索引及读后反馈。
 
 ## 0.1.74 — 2026-12-19
 

@@ -17,7 +17,7 @@ try {
   const installed = path.join(temp,'.agents/skills/dev-ui-motion');
   const url = file => pathToFileURL(path.join(temp,file)).href;
   const gallery = url('.agents/skills/dev-ui-motion/assets/gallery/index.html');
-  for (const [dir,name] of [['date-time/sunrise-time-picker','clock'],['switches/eclipse-theme-switch','toggle']]) {
+  for (const [dir,name] of [['date-time/sunrise-time-picker','clock'],['switches/eclipse-theme-switch','toggle'],['sliders/scene-lighting-panel','lighting'],['feedback/everyday-actions','actions']]) {
     fs.cpSync(path.join(installed,'assets/components',dir),path.join(temp,name),{recursive:true});
   }
   evidence = await openEvidenceBrowser({siteRoot:temp,outputDir,summary});
@@ -44,13 +44,15 @@ try {
   await load(url('gallery/index.html')+'?restricted',656,888);
   await page.evaluate(()=>scrollBy(0,document.querySelector('.preview').getBoundingClientRect().top-120));
   const clockCard = page.locator('article').filter({hasText:'日出弧形时间选择器'});
+  const lightingCard = page.locator('article').filter({hasText:'光感场景调灯面板'});
   const toggleCard = page.locator('article').filter({hasText:'日食玻璃主题开关'});
+  const actionsCard = page.locator('article').filter({hasText:'日常微交互 36 例'});
   await clockCard.getByRole('slider').waitFor({timeout:3000});
-  await toggleCard.getByRole('switch').waitFor({timeout:3000});
+  await actionsCard.locator('.mx-board').waitFor({timeout:3000});
   assert.equal(page.frames().length,1);
-  for (const control of [clockCard.locator('.wake'),toggleCard.locator('.em-track')]) {
+  for (const control of [clockCard.locator('.wake'),actionsCard.locator('.mx-board')]) {
     const bounds = await control.boundingBox();
-    assert(bounds.width>300 && bounds.width<600 && bounds.height>100);
+    assert(bounds.width>300 && bounds.width<620 && bounds.height>100);
   }
   await screenshot('gallery-restricted');
   const arc = await clockCard.locator('.wake-arc').boundingBox();
@@ -61,8 +63,6 @@ try {
   assert.equal(await clockCard.getByRole('slider').inputValue(),'420');
   await clockCard.getByRole('slider').press('ArrowRight');
   assert.equal(await clockCard.getByRole('slider').inputValue(),'425');
-  await toggleCard.getByRole('switch').click();
-  assert.equal(await toggleCard.getByRole('switch').getAttribute('aria-checked'),'false');
   await clockCard.locator('.open').click();
   assert.equal(await page.getByRole('dialog').getByRole('slider').inputValue(),'435');
   await page.locator('dialog .replay').click();
@@ -70,6 +70,50 @@ try {
   await page.keyboard.press('Escape');
   await page.locator('dialog .preview > *').waitFor({state:'detached'});
   assert.equal(await clockCard.getByRole('slider').inputValue(),'425');
+  await actionsCard.scrollIntoViewIfNeeded();
+  const like = scope => scope.locator('.mx-board').getByRole('button',{name:'点赞',exact:true});
+  await like(actionsCard).click();
+  await actionsCard.locator('.open').click();
+  const overlay = page.getByRole('dialog');
+  assert.equal(await like(overlay).getAttribute('aria-pressed'),'false');
+  await overlay.locator('.replay').click();
+  await overlay.locator('.mx-board[data-playing]').waitFor();
+  await like(overlay).press('Space');
+  assert.equal(await like(overlay).getAttribute('aria-pressed'),'true');
+  assert.equal(await overlay.locator('[data-playing]').count(),0);
+  await page.keyboard.press('Escape');
+  assert.equal(await like(actionsCard).getAttribute('aria-pressed'),'true');
+  await actionsCard.locator('.replay').click();
+  await actionsCard.locator('.mx-board[data-playing]').waitFor();
+  await lightingCard.scrollIntoViewIfNeeded();
+  await lightingCard.getByRole('switch').waitFor({timeout:3000});
+  const lampBounds = await lightingCard.locator('.lc-panel').boundingBox();
+  assert(lampBounds.width>300 && lampBounds.width<600 && lampBounds.height>100);
+  const bulb = container => container.getByRole('slider',{name:'Bulb'});
+  await bulb(lightingCard).press('ArrowUp');
+  assert.equal(await bulb(lightingCard).inputValue(),'26');
+  await lightingCard.locator('.open').click();
+  const detail = page.getByRole('dialog');
+  assert.equal(await bulb(detail).inputValue(),'25');
+  await detail.locator('.replay').click();
+  await detail.locator('.lc-panel[data-playing]').waitFor();
+  await bulb(detail).press('End');
+  assert.equal(await bulb(detail).inputValue(),'100');
+  await page.keyboard.press('Escape');
+  await page.locator('dialog .preview > *').waitFor({state:'detached'});
+  assert.equal(await bulb(lightingCard).inputValue(),'26');
+  await lightingCard.locator('.replay').click();
+  await lightingCard.locator('.lc-panel[data-playing]').waitFor();
+  await toggleCard.scrollIntoViewIfNeeded();
+  const trackBounds = await toggleCard.locator('.em-track').boundingBox();
+  assert(trackBounds.width>300 && trackBounds.width<600 && trackBounds.height>100);
+  await toggleCard.getByRole('switch').click();
+  assert.equal(await toggleCard.getByRole('switch').getAttribute('aria-checked'),'false');
+  await toggleCard.locator('.open').click();
+  await detail.locator('.replay').click();
+  await page.keyboard.press('Escape');
+  await page.locator('dialog .preview > *').waitFor({state:'detached'});
+  assert.equal(await toggleCard.getByRole('switch').getAttribute('aria-checked'),'false');
   checked('narrow offline gallery with no child frames, no observer callbacks and no sibling files');
 
   // 用缺少入口的预览文件检查失败回退。独立页和另一张卡片仍应可用。
@@ -92,6 +136,16 @@ try {
   await waitCard(toggleCard);
   await waitCard(clockCard);
   await screenshot('gallery');
+  await page.getByRole('searchbox').fill('第11格');
+  await actionsCard.locator('[data-match] [data-mx="submit-ring"]').waitFor();
+  await page.getByRole('searchbox').fill('图钉');
+  await actionsCard.locator('[data-match] [data-mx="pin-lift"]').waitFor();
+  await actionsCard.locator('.open').click();
+  await detail.locator('[data-match] [data-mx="pin-lift"]').waitFor();
+  assert.match(await detail.locator('details[open] code').innerText(),/extract everyday-actions pin-lift/);
+  assert(await detail.locator('.mx-demo').evaluate(el=>el.scrollTop>0));
+  await screenshot('actions-filter');
+  await page.keyboard.press('Escape');
   await page.getByRole('searchbox').fill('数字滚动');
   await waitCard(clockCard);
   await page.locator('select').selectOption('rolling-digits');
@@ -192,7 +246,107 @@ try {
   await page.waitForTimeout(800);
   assert.equal(await slider.inputValue(),'300');
   checked('clock playback, resume and keyboard takeover');
+  const lighting = url('lighting/index.html');
+  const levels = () => slider.evaluateAll(nodes=>nodes.map(el=>el.valueAsNumber));
+  const dawn = [25,70,40,85,15,3200];
+  const read = [75,46,24,32,94,5400];
+  const waitLevels = expected => page.waitForFunction(values =>
+    [...document.querySelectorAll('input')].every((input,i)=>input.valueAsNumber===values[i]),expected);
+  const temperature = page.getByRole('slider',{name:'Color temperature'});
+  await load(lighting+'?embed',1800,1200);
+  assert.deepEqual(await levels(),dawn);
+  await screenshot('lighting-dawn');
+  const lamp = await bulb(page).boundingBox();
+  await page.mouse.move(lamp.x+lamp.width/2,lamp.y+lamp.height*.5);
+  await page.mouse.down();
+  await page.mouse.move(lamp.x,lamp.y-10,{steps:5});
+  await page.mouse.up();
+  assert.equal(await bulb(page).inputValue(),'100');
+  await bulb(page).press('ArrowDown');
+  assert.equal(await bulb(page).getAttribute('aria-valuetext'),'99%');
+  const arcBounds = await temperature.boundingBox();
+  await page.mouse.click(arcBounds.x+arcBounds.width/2,arcBounds.y+40);
+  assert.equal(await temperature.inputValue(),'4250');
+  await temperature.press('ArrowRight');
+  assert.equal(await temperature.getAttribute('aria-valuetext'),'4300 K');
+  await page.locator('.lc-save').click();
+  assert.equal(await page.locator('.lc-save').innerText(),'Saved');
+  await page.getByText('Read',{exact:true}).click();
+  await waitLevels(read);
+  await page.getByText('Dawn',{exact:true}).click();
+  const custom = [99,70,40,85,15,4300];
+  await waitLevels(custom);
+  await buttons.click();
+  assert(await bulb(page).isDisabled());
+  await buttons.click();
+  await waitLevels(custom);
+  await buttons.click();
+  await waitLevels([0,0,0,0,0,4300]);
+  await temperature.press('Home');
+  await buttons.click();
+  await waitLevels([99,70,40,85,15,2000]);
+  await page.locator('.lc-plus').click();
+  await waitLevels([100,75,45,90,20,2000]);
+  await page.locator('.lc-more').click();
+  await page.getByText('Dim all by 5%').click();
+  await waitLevels([95,70,40,85,15,2000]);
+  for (const room of ['Office','Loft','Studio']) {
+    await page.locator('.lc-room').click();
+    await page.getByText(room,{exact:true}).waitFor();
+    await waitLevels(room==='Studio'?custom:dawn);
+  }
+  await page.locator('.lc-more').click();
+  await page.getByText('Reset scene').click();
+  await waitLevels(dawn);
+  checked('lamp drag, kelvin arc, per-room scene save and reset, power reversal and dimming');
+  await page.setViewportSize({width:390,height:780});
+  await page.goto(lighting);
+  const mobileLamp = await bulb(page).boundingBox();
+  const dragLamp = (type,y) => session.send('Input.dispatchTouchEvent',{type,touchPoints:y===undefined?[]:
+    [{x:mobileLamp.x+mobileLamp.width/2,y:mobileLamp.y+mobileLamp.height*y}]});
+  await dragLamp('touchStart',.2);
+  await dragLamp('touchMove',.85);
+  await dragLamp('touchCancel');
+  assert.equal(await bulb(page).inputValue(),'0');
+  await dragLamp('touchStart',.1);
+  await dragLamp('touchEnd');
+  assert.equal(await bulb(page).inputValue(),'100');
+  await page.locator('[data-speed]').click();
+  await page.locator('.lc-panel[data-tempo="show"]').waitFor();
+  await page.locator('[data-replay]').click();
+  await page.locator('.lc-scenes button:nth-child(2)[aria-pressed=true]').waitFor();
+  await bulb(page).press('Home');
+  await page.waitForTimeout(600);
+  assert.equal(await bulb(page).inputValue(),'0');
+  await screenshot('lighting-mobile');
+  checked('mobile lighting controls, cancelled touch, recapture and playback takeover');
+  await page.setViewportSize({width:1800,height:1200});
+  const traced = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
+  await session.send('Tracing.start',{categories:'devtools.timeline,disabled-by-default-devtools.timeline.frame,benchmark',transferMode:'ReportEvents'});
+  await page.goto(lighting+'?embed&replay');
+  await page.waitForFunction(()=>document.querySelector('.lc-fader input').valueAsNumber>=75);
+  await screenshot('lighting-read');
+  await page.waitForFunction(()=>[...document.querySelectorAll('.lc-fader input')].every(input=>input.disabled && input.value==='0'));
+  await screenshot('lighting-off');
+  await page.locator('.lc-room').getByText('Loft').waitFor();
+  await page.locator('.lc-save[data-saved]').waitFor();
+  await page.waitForFunction(()=>document.querySelector('.lc-kelvin input').valueAsNumber>=6100);
+  await screenshot('lighting-saved');
+  await page.locator('.lc-panel[data-playing]').waitFor({state:'detached'});
+  assert.deepEqual(await levels(),dawn);
+  await session.send('Tracing.end');
+  await traced;
+  summary.lightingTrace = Object.fromEntries(Object.keys(summary.trace).map(name=>[name,events.filter(e=>e.name===name).length]));
+  fs.writeFileSync(path.join(outputDir,'lighting-trace.json'),JSON.stringify({traceEvents:events}));
+  events.length = 0;
+  checked('lighting replay reaches Read, blackout, Saved, temperature peak and Dawn');
   await page.emulateMedia({reducedMotion:'reduce'});
+  await page.getByText('Read',{exact:true}).click();
+  assert.deepEqual(await levels(),read);
+  await page.goto(lighting+'?embed&replay');
+  assert.deepEqual(await levels(),dawn);
+  assert.equal(await page.locator('.lc-panel').evaluate(node=>node.getAnimations({subtree:true}).length),0);
+  await page.goto(url('clock/index.html')+'?embed');
   await buttons.click();
   assert.equal(await page.locator('.wake').evaluate(el=>el.getAnimations({subtree:true}).length),0);
   await page.goto(url('toggle/index.html')+'?embed');
@@ -204,6 +358,111 @@ try {
     const output = execFileSync(process.execPath,['scripts/motion.mjs','extract',id,part],{cwd:installed,encoding:'utf8'});
     return [...output.matchAll(/```(?:html|css|js)\n([\s\S]*?)\n```/g)].map(m=>m[1]);
   }
+  const actions = url('actions/index.html');
+  const tile = id => page.locator('[data-mx="'+id+'"]');
+  const playing = page.locator('.mx-board[data-playing]');
+  await load(actions+'?embed',1080,1350);
+  const ids = await page.locator('.mx-board [data-mx]').evaluateAll(nodes=>nodes.map(node=>node.dataset.mx));
+  assert.equal(new Set(ids).size,36);
+  assert.equal(await page.locator('.mx-board svg').count(),36);
+  const endActions = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
+  await session.send('Tracing.start',{categories:'devtools.timeline,disabled-by-default-devtools.timeline.frame,benchmark',transferMode:'ReportEvents'});
+  await page.goto(actions+'?embed&replay');
+  await playing.waitFor();
+  await screenshot('actions-start');
+  await page.waitForTimeout(900);
+  await screenshot('actions-turn');
+  await playing.waitFor({state:'detached',timeout:16000});
+  await session.send('Tracing.end');
+  await endActions;
+  summary.actionsTrace = Object.fromEntries(Object.keys(summary.trace).map(name=>[name,events.filter(e=>e.name===name).length]));
+  fs.writeFileSync(path.join(outputDir,'actions-trace.json'),JSON.stringify({traceEvents:events}));
+  events.length = 0;
+  assert.equal(await like(page).getAttribute('aria-pressed'),'false');
+  assert.equal(await page.locator('.mx[data-state=idle]').count(),6);
+  await like(page).click();
+  await like(page).press('Space');
+  assert.equal(await tile('like-burst').getByRole('status').textContent(),'128 人赞过');
+  await tile('count-stepper').getByRole('button',{name:'增加数量'}).dblclick();
+  assert.equal(await tile('count-stepper').getByRole('status').textContent(),'数量 5');
+  await page.getByRole('checkbox').press('Space');
+  assert(await page.getByRole('checkbox').isChecked());
+  await tile('segment-glide').getByRole('button',{name:'网格'}).click();
+  assert.equal(await tile('segment-glide').locator('[aria-pressed=true]').getAttribute('aria-label'),'网格');
+  await tile('page-dots').getByRole('button',{name:'第 4 页'}).press('Enter');
+  assert.equal(await tile('page-dots').locator('[aria-pressed=true]').getAttribute('aria-label'),'第 4 页');
+  await slider.press('End');
+  assert.equal(await slider.inputValue(),'100');
+  checked('36 live controls, full replay without submissions, toggle, count, choice and range');
+  await load(actions+'?replay',360,780);
+  await playing.waitFor();
+  const heart = await like(page).boundingBox();
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:heart.x+heart.width/2,y:heart.y+heart.height/2}]});
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await tile('like-burst').locator('[aria-pressed=true]').waitFor();
+  assert.equal(await playing.count(),0);
+  assert(await page.locator('.mx-demo').evaluate(el=>el.scrollWidth===el.clientWidth));
+  await screenshot('actions-mobile');
+  const searchButton = tile('search-expand').getByRole('button');
+  await searchButton.press('Enter');
+  const query = tile('search-expand').getByRole('searchbox');
+  assert(await query.evaluate(node=>node===document.activeElement));
+  await query.fill('草稿');
+  await query.press('Escape');
+  assert(await searchButton.evaluate(node=>node===document.activeElement));
+  await searchButton.click();
+  assert.equal(await query.inputValue(),'草稿');
+  await page.locator('[data-speed]').click();
+  await page.locator('[data-replay]').click();
+  await playing.waitFor();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await playing.waitFor({state:'detached'});
+  assert.equal(await query.inputValue(),'草稿');
+  assert.equal(await like(page).getAttribute('aria-pressed'),'true');
+  await like(page).press('Space');
+  assert.equal(await tile('like-burst').locator('svg text').first().textContent(),'128');
+  checked('touch takeover, narrow layout, search draft, Escape focus and reduced motion during playback');
+
+  // 从隔离安装逐个提取。独立页面没有画廊脚本或其他片段可供回退。
+  for (const id of ids) {
+    const [markup,style,source] = extract('everyday-actions',id);
+    assert.equal(markup.match(/data-mx=/g).length,1);
+    fs.writeFileSync(path.join(temp,id+'.html'),`<!doctype html><meta charset="utf-8"><style>${style}</style>${markup}
+      <script>${source}
+        const host = document.querySelector('.mx');
+        const calls = [];
+        const options = {run:signal=>new Promise((ok,fail)=>calls.push({signal,ok,fail}))};
+        let ui = mountMoment(host,options);
+      </script>`);
+    await page.goto(url(id+'.html'));
+    assert.equal(await tile(id).locator('svg').count(),1,id);
+    await tile(id).locator('button,input').first().press(id==='track-slider'?'ArrowRight':'Space');
+    await page.evaluate(()=>{ ui.destroy(); ui = mountMoment(host,options); });
+    assert.equal(await tile(id).locator('svg').count(),1,id);
+  }
+  checked('all 36 extracted fragments mount independently and support destroy and remount');
+  await page.goto(url('submit-ring.html'));
+  const submit = tile('submit-ring'), save = submit.getByRole('button');
+  await save.dblclick();
+  assert.equal(await page.evaluate(()=>calls.length),1);
+  assert.equal(await submit.getAttribute('data-state'),'pending');
+  await page.evaluate(()=>calls[0].fail());
+  assert.equal(await submit.getAttribute('data-state'),'error');
+  assert(await save.evaluate(el=>el===document.activeElement));
+  await save.press('Enter');
+  await page.evaluate(()=>ui.cancel());
+  assert(await page.evaluate(()=>calls[1].signal.aborted));
+  await save.click();
+  await page.evaluate(()=>calls[1].ok());
+  assert.equal(await submit.getAttribute('data-state'),'pending');
+  await page.evaluate(()=>calls[2].ok());
+  assert.equal(await submit.getAttribute('data-state'),'done');
+  await save.click();
+  await page.evaluate(()=>{ ui.destroy(); ui = mountMoment(host,options); calls[3].ok(); });
+  assert.equal(await submit.getAttribute('data-state'),'idle');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  checked('submission double-click, rejection, retry, cancellation and late completion after remount');
+
   const [html,css,js] = extract('sunrise-time-picker','rolling-digits');
   fs.writeFileSync(path.join(temp,'price.html'),`<!doctype html><style>body{font-size:48px}${css}</style>¥ ${html}<script>${js}
     const price=document.querySelector('.roll-digits');
@@ -215,6 +474,30 @@ try {
   assert.equal(await page.locator('.roll-digits').textContent(),'115.50');
   await screenshot('price');
   checked('extract and reuse digits in a separate price page');
+  for (const [id,selector,mount,value] of [['light-fader','.lc-fader','mountLightFader',44],['kelvin-arc','.lc-kelvin','mountKelvinArc',4100]]) {
+    const [markup,style,source] = extract('scene-lighting-panel',id);
+    fs.writeFileSync(path.join(temp,id+'.html'),`<!doctype html><style>body{width:240px}${style}</style>${markup}
+      <script>${source}
+        const demo = ${mount}(document.querySelector('${selector}'),v=>window.received=v);
+        demo.draw(${value});
+      </script>`);
+    await page.goto(url(id+'.html'));
+    assert.equal(await slider.inputValue(),String(value));
+    await slider.press('End');
+    assert.equal(await page.evaluate(()=>window.received),Number(await slider.getAttribute('max')));
+    assert(await page.locator('canvas').evaluate(el=>el.width===240));
+  }
+  const [panel,panelCSS,panelJS] = extract('scene-lighting-panel','scene-switch');
+  fs.writeFileSync(path.join(temp,'lighting-pair.html'),`<!doctype html><style>${panelCSS}</style>${panel}${panel}
+    <script>${panelJS}
+      const panels = [...document.querySelectorAll('.lc-panel')].map(node=>mountLighting(node));
+    </script>`);
+  await load(url('lighting-pair.html'),700,990);
+  await page.evaluate(()=>{ panels[0].replay(); panels[0].destroy(); mountLighting(document.querySelector('.lc-panel')); });
+  await buttons.first().click();
+  assert(await bulb(page).first().isDisabled());
+  assert(await bulb(page).last().isEnabled());
+  checked('isolated fader, color temperature and two remounted lighting panels');
   const [clock,clockCSS,clockJS] = extract('sunrise-time-picker','resting-transition');
   const [track,trackCSS,trackJS] = extract('eclipse-theme-switch','theme-transition');
   fs.writeFileSync(path.join(temp,'multiple.html'),`<!doctype html>

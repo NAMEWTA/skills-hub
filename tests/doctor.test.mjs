@@ -54,6 +54,18 @@ test('doctor 同版本混装、合并、引用、隐藏文件、只读与重跑'
   assert.deepEqual(again.备份,[]);
   assert.equal(again.待迁移,0);
 });
+test('doctor 补齐个人领域入口，迁移其他领域时保留个人文章里的路径示例', t => {
+  const { run, put, get } = fixture(t);
+  const dir = '.agents/skills-hub/personal/personal-daily-insight/';
+  const example = '文中的旧路径示例 .agents/dev/notes/a.md';
+  const records = ['AGENTS.md', '2026-12-19-路径/article.md', '2026-12-19-路径/feedback.md'];
+  for (const file of records) put(dir + file, example);
+  assert.deepEqual(run().待处理.filter(item => !item.includes('Claude')), []);
+  assert.match(get('README.md'), /skills-hub\/dev/);
+  assert.match(get('.agents/skills-hub/personal/AGENTS.md'), /personal-daily-insight/);
+  for (const file of records) assert.equal(get(dir + file), example);
+});
+
 test('doctor 保留冲突，交接后移动 Herdr，不改写回执',t=>{
   const {run,put,get}=fixture(t);
   put('.agents/system/herdr-core/topic/report.md','ref .agents/dev/notes/a.md');

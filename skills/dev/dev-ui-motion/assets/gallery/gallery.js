@@ -4,6 +4,16 @@ let group = '', selected, show = false;
 const previews = new Map(), scripts = new Map(), mounted = new WeakMap();
 const folder = e => 'assets/components/'+e.category+'/'+e.id+'/';
 const source = e => '../components/'+e.category+'/'+e.id+'/index.html';
+function searchWords() {
+  return search.value.trim().toLowerCase()
+    .replace(/第\s*(\d+)\s*格/g,(_,n)=>'第 '+n.padStart(2,'0')+' 格').split(/\s+/);
+}
+function preferredPart(entry) {
+  if (filter.value) return filter.value;
+  const words = searchWords();
+  if (!words[0]) return '';
+  return entry.parts.find(p=>words.every(w=>(p.id+' '+p.label+' '+p.usage).toLowerCase().includes(w)))?.id || '';
+}
 const element = (tag,text) => {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -53,6 +63,8 @@ async function preview(box, entry, replay = false, slow = false) {
     root.adoptedStyleSheets = [sheet];
     root.innerHTML = html;
     const params = new URLSearchParams('embed');
+    const part = preferredPart(entry);
+    if (part) params.set('part',part);
     if (slow) params.set('show','');
     if (replay) params.set('replay','');
     mounted.set(box,mountDemo(root,params));
@@ -88,13 +100,15 @@ function openDetail(entry) {
   by('#about').textContent = entry.summary;
   by('#adapt').textContent = entry.adapt;
   by('#folder').textContent = folder(entry);
-  by('.tools a').href = source(entry);
-  by('#parts').replaceChildren(...entry.parts.map(p => {
+  const part = preferredPart(entry);
+  by('.tools a').href = source(entry)+(part?'?part='+encodeURIComponent(part):'');
+  const parts = [...entry.parts].sort((a,b)=>Number(b.id===part)-Number(a.id===part));
+  by('#parts').replaceChildren(...parts.map(p => {
     const item = document.createElement('details');
     item.append(element('summary',p.label),element('p',p.usage));
     if (p.needs.length) item.append(element('p','包含依赖 · '+p.needs.join('、')));
     item.append(element('code','node scripts/motion.mjs extract '+entry.id+' '+p.id));
-    item.open = p.id === filter.value;
+    item.open = p.id === part;
     return item;
   }));
   by('dialog .preview').style.aspectRatio = entry.ratio;
@@ -126,7 +140,7 @@ function render() {
   previews.clear();
   list.replaceChildren();
   for (const button of by('nav').children) button.setAttribute('aria-pressed',String(button.dataset.group===group));
-  const words = search.value.trim().toLowerCase().split(/\s+/);
+  const words = searchWords();
   for (const entry of motionCatalog) {
     if (group && group !== entry.group) continue;
     if (filter.value && !entry.parts.some(p=>p.id===filter.value)) continue;
@@ -138,10 +152,19 @@ function render() {
     card.querySelector('h2').textContent = entry.title;
     card.querySelector('.replay').onclick = () => preview(view,entry,true);
     card.querySelector('.open').onclick = () => openDetail(entry);
-    for (const part of entry.parts.filter(p=>p.id!=='shell')) {
+    const tags = entry.parts.filter(p=>p.id!=='shell');
+    const match = preferredPart(entry);
+    tags.sort((a,b)=>Number(b.id===match)-Number(a.id===match));
+    for (const part of tags.slice(0,8)) {
       const tag = element('button',effects.get(part.id));
+      tag.setAttribute('aria-label','筛选'+effects.get(part.id));
       tag.onclick = () => { filter.value = part.id; render(); };
       card.querySelector('.tags').append(tag);
+    }
+    if (tags.length > 8) {
+      const more = element('button','全部 '+tags.length+' 个片段 ↗');
+      more.onclick = () => openDetail(entry);
+      card.querySelector('.tags').append(more);
     }
     list.append(card);
     previews.set(view,entry);

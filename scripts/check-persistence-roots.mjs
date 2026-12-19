@@ -11,7 +11,7 @@ export function persistenceIssues(filename, content) {
   const lines = content.split(/\r?\n/);
   for (let index = 0; index < lines.length; index += 1) {
     const text = lines[index];
-    const oldRoot = /(?:\.agents|\btemp)(?:[\\/]+|['"],\s*['"])(?:dev|home|ops|system|tools|offices)(?![\w-])/.exec(text);
+    const oldRoot = /(?:\.agents|\btemp)(?:[\\/]+|['"],\s*['"])(?:dev|home|ops|system|tools|offices|personal)(?![\w-])/.exec(text);
     if (oldRoot) errors.push(filename + ':' + (index + 1) + ': 旧领域路径 ' + oldRoot[0] + '，请使用 .agents/skills-hub/<domain>/ 或 temp/skills-hub/<domain>/');
     if (/(?:\.agents|temp)[\\/]skills-hub[\\/]system[\\/]herdr(?:-core)?(?:[\\/]|$)/.test(text)) {
       errors.push(filename + ':' + (index + 1) + ': Herdr 派发与运行资料归 tools。');
@@ -55,7 +55,7 @@ export function main(args = process.argv.slice(2)) {
   else if (args.length) { console.error('Usage: node scripts/check-persistence-roots.mjs [--root DIRECTORY]'); return 2; }
   const problems = check(root);
   if (problems.length) { for (const problem of problems) console.error(problem); return 1; }
-  console.log('Domain persistence paths passed: records use .agents/skills-hub/<domain>/ (home/dev/system/ops/tools/offices); runtime artifacts use temp/skills-hub/<domain>/.');
+  console.log('Domain persistence paths passed: records use .agents/skills-hub/<domain>/ (home/dev/system/ops/tools/offices/personal); runtime artifacts use temp/skills-hub/<domain>/.');
   return 0;
 }
 

@@ -345,6 +345,17 @@ test('offices 导航的交互预览与海报选择一致', async t => {
   }
 });
 
+test('个人技能在交互预览中只列出固定导航', async t => {
+  const project = temporary(t);
+  const ctx = context(['personal-daily-insight']);
+  assert.equal(await interactive({ project, argv: ['--dry-run'], ...ctx }), 0);
+  assert.ok(ctx.ui.notes.includes('personal'));
+  const preview = ctx.ui.notes.join('\n');
+  assert.match(preview, /\.agents\/skills-hub\/personal\/AGENTS\.md/);
+  assert.doesNotMatch(preview, /personal\/personal-daily-insight\/AGENTS\.md/);
+  assert.deepEqual(snapshot(project), {});
+});
+
 test('search matches names, abbreviations, domains and Chinese descriptions', () => {
   const option = { value: 'dev-spec', label: 'dev-spec', hint: 'dev · 整理开发规格，定义验收标准' };
   for (const term of ['', '   ', 'SPEC', 'ｓｐｅｃ', 'dvsp', '规格', '验标', 'dev 规格', '规格 dev']) {

@@ -49,11 +49,13 @@ function readCatalog() {
 function main([command,...args]) {
   const entries = readCatalog();
   if (command === 'search' && args.join('').trim()) {
-    const words = args.join(' ').toLowerCase().trim().split(/\s+/);
+    const words = args.join(' ').toLowerCase().trim()
+      .replace(/第\s*(\d+)\s*格/g,(_,n)=>'第 '+n.padStart(2,'0')+' 格').split(/\s+/);
     const matches = entries.filter(e => words.every(w => JSON.stringify(e).toLowerCase().includes(w)));
     for (const e of matches) {
       console.log(e.title + ' · ' + e.id + '\nassets/components/' + e.category + '/' + e.id + '/guide.md');
-      const parts = e.parts.filter(p => words.some(w => (p.id+' '+p.label).toLowerCase().includes(w)));
+      const exact = e.parts.filter(p => words.every(w => (p.id+' '+p.label+' '+p.usage).toLowerCase().includes(w)));
+      const parts = exact.length ? exact : e.parts.filter(p => words.some(w => (p.id+' '+p.label).toLowerCase().includes(w)));
       for (const p of parts.length ? parts : e.parts) console.log('  '+p.id+'  '+p.label);
     }
     if (!matches.length) console.log('无匹配。请缩短关键词或查阅 references/effects.md。');
