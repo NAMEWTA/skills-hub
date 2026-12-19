@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { backupRoot, identity, mainRoot, moveEntry } from './scripts/install-moves.mjs';
+import { backupRoot, git, identity, mainRoot, moveEntry } from './scripts/install-moves.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -88,8 +88,35 @@ export function withInstallDependencies(skills, selected) {
   return select(skills, [], [...names]);
 }
 
-export function createInstaller({ repository = repositoryRoot, fsOps = fs, platform = process.platform, wait, owners = [], doctor } = {}) {
-  const options = { platform, wait };
+export function createInstaller({ repository = repositoryRoot, fsOps = fs, platform = process.platform, wait,
+  owners = [], doctor, onProgress, cancelled } = {}) {
+  let current = { phase: '正在检查安装环境' };
+  function report(event) {
+    // 观察端断开不能打断事务，尤其不能打断回滚或释放锁。
+    try { onProgress?.(event); } catch { /* 离线继续完成事务 */ }
+  }
+  function checkpoint(event) {
+    current = event;
+    report(event);
+    if (cancelled?.()) throw new InstallError('已取消安装。');
+  }
+  function* items(phase, list, recovering = false) {
+    const update = recovering ? event => { current = event; report(event); } : checkpoint;
+    for (const [done, item] of list.entries()) {
+      update({ phase, item: item.name, done, total: list.length });
+      yield item;
+    }
+    if (list.length) update({ phase, done: list.length, total: list.length });
+  }
+  function runGit(cwd, ...args) {
+    const operation = args[0] === 'worktree' ? args[1] === 'move' ? '移动工作树' : '核对工作树登记'
+      : ({ 'rev-parse': '核对仓库', 'ls-files': '核对索引', status: '检查工作树状态', 'check-ignore': '核对忽略规则' })[args[0]];
+    report({ phase: '正在通过 Git ' + operation });
+    try { return git(cwd, ...args); }
+    finally { report(current); }
+  }
+  const rootOf = project => mainRoot(project, fsOps, runGit);
+  const options = { platform, wait, runGit, checkpoint, onRetry: retry => report({ ...current, ...retry }) };
   const skillRoot = path.join(repository, 'skills');
   const upstreamRoot = path.join(repository, 'upstream-skills');
   const licenseRoot = path.join(repository, 'licenses');
@@ -109,6 +136,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
   }
 
   function catalog() {
+    checkpoint({ phase: '正在扫描技能目录' });
     const skills = [];
     const seen = new Set();
     function directories(root) {
@@ -130,6 +158,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       if (name.length > 64 || !name.startsWith(`${prefix}-`)) {
         throw new InstallError(`Skill must be named ${prefix}-xxx (max 64 characters): ${name}`);
       }
+      checkpoint({ phase: '正在扫描技能目录', item: name });
       regularFiles(source, fsOps);
       const header = readUtf8(manifest, fsOps).match(frontmatterPattern);
       if (!header) throw new InstallError(`Missing frontmatter: ${manifest}`);
@@ -278,7 +307,8 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
   }
 
   function prepare(skills, project, replace = true) {
-    const actualProject = mainRoot(project, fsOps);
+    checkpoint({ phase: '正在检查安装环境' });
+    const actualProject = rootOf(project);
     for (const source of [skillRoot, upstreamRoot, licenseRoot]) {
       if (exists(source) && isWithin(actualProject, fsOps.realpathSync(source))) {
         throw new InstallError("Run from the target project, outside this repository's source skills and licenses directories (including upstream-skills).");
@@ -297,7 +327,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       try { checkHerdrTopics(project, 'herdr-core'); }
       catch (error) { conflicts.push(error.message); }
     }
-    for (const item of packages) {
+    for (const item of items('正在核对技能差异', packages)) {
       try {
         checkDirectory(item.destination);
         let kind;
@@ -312,6 +342,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       } catch (error) { conflicts.push(error.message); }
     }
     let persistence;
+    checkpoint({ phase: '正在检查项目资料' });
     try { persistence = persistencePlan(skills, project, actions.some(a => a.legacy || a.kind === 'replace')); }
     catch (error) { conflicts.push(error.message); }
     if (conflicts.length) {
@@ -332,13 +363,13 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       version = JSON.parse(readUtf8(metadata, fsOps)).version;
       if (typeof version !== 'string') throw new InstallError('The package version is missing.');
     }
-    return planPersistence(skills, mainRoot(project, fsOps), fsOps, version, { owners, needsBackup, doctor });
+    return planPersistence(skills, rootOf(project), fsOps, version, { owners, needsBackup, doctor, runGit });
   }
 
-  function installationInfo(skills, selected, project) {
-    project = mainRoot(project, fsOps);
+  function installationInfo(skills, selected, project, replace = true) {
+    project = rootOf(project);
     const names = installedNames(skills, project);
-    const { persistence: entries, actions } = prepare(selected, project);
+    const { persistence: entries, actions } = prepare(selected, project, replace);
     const record = entries.find(item => item.version);
     const moves = entries.filter(item => item.action === 'move');
     const ignore = entries.find(item => item.ignoreRules);
@@ -373,10 +404,22 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
   }
 
   function apply(skills, project, replace = true) {
-    project = mainRoot(project, fsOps);
-    let { actions, persistence } = prepare(skills, project, replace);
+    project = rootOf(project);
+    return commit(skills, project, replace, prepare(skills, project, replace));
+  }
+
+  // 只复用本次执行刚生成的锁前计划。交互确认前的预览不能传入 commit。
+  function execute(skills, selected, project, { replace, dryRun }, stdout) {
+    project = rootOf(project);
+    const preview = installationInfo(skills, selected, project, replace);
+    stdout(preview.summary);
+    const result = dryRun ? { ...preview, backup: null } : commit(selected, project, replace, preview);
+    return { ...result, project };
+  }
+
+  function commit(skills, project, replace, { actions, persistence }) {
     if (actions.every((action) => !action.legacy && action.kind === 'unchanged' && action.link.kind === 'preserved') && persistence.every(item => item.action === 'preserve')) {
-      for (const action of actions) verifyLink(action, project);
+      for (const action of items('正在核对兼容入口', actions)) verifyLink(action, project);
       return { actions, backup: null, persistence };
     }
     const agents = path.join(project, '.agents');
@@ -394,6 +437,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       }
     }
     try {
+      checkpoint({ phase: '正在获取安装锁' });
       ensureDirectory(agents);
       // 先取得旧版共用锁；链接补建也与现有安装事务互斥。
       if (!doctor?.locked) for (const name of ['.skills-wta-install.lock', '.skills-hub-install.lock']) {
@@ -406,23 +450,32 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         locks.push(lock);
       }
       const original = actions;
+      const originalMoves = persistence.filter(item => item.action === 'move');
       ({ actions, persistence } = prepare(skills, project, replace));
       if (actions.some((a, i) => JSON.stringify(a.legacy) !== JSON.stringify(original[i].legacy))) {
         throw new InstallError('Herdr 旧入口已变化，请重新检查。');
       }
-      if (actions.some(action => action.kind !== 'unchanged')) staging = fsOps.mkdtempSync(path.join(agents, '.skills-hub-stage-'));
-      for (const action of actions) {
-        if (action.kind !== 'unchanged') {
-          const staged = path.join(staging, action.name);
-          fsOps.cpSync(action.source, staged, { recursive: true, errorOnExist: true, force: false });
-          for (const [from, to] of sourceNames(action)) {
-            fsOps.renameSync(path.join(staged, path.relative(action.source, from)), path.join(staged, path.relative(action.source, to)));
-          }
+      const moves = persistence.filter(item => item.action === 'move');
+      if (actions.some((a, i) => a.kind !== original[i].kind || a.destination !== original[i].destination ||
+          a.link.kind !== original[i].link.kind || a.link.target !== original[i].link.target) ||
+          moves.length !== originalMoves.length || moves.some((m, i) => m.source !== originalMoves[i].source ||
+            m.destination !== originalMoves[i].destination || m.owner !== originalMoves[i].owner)) {
+        throw new InstallError('获取安装锁后计划发生变化，请重新核对安装目标。');
+      }
+      const changes = actions.filter(action => action.kind !== 'unchanged');
+      if (changes.length) staging = fsOps.mkdtempSync(path.join(agents, '.skills-hub-stage-'));
+      for (const action of items('正在暂存变更', changes)) {
+        const staged = path.join(staging, action.name);
+        fsOps.cpSync(action.source, staged, { recursive: true, errorOnExist: true, force: false });
+        for (const [from, to] of sourceNames(action)) {
+          fsOps.renameSync(path.join(staged, path.relative(action.source, from)), path.join(staged, path.relative(action.source, to)));
         }
       }
+      checkpoint({ phase: '正在准备项目资料' });
       applyPersistence(persistence.filter(item => !item.version), project, fsOps, journal.persistence, options);
       ensureDirectory(path.join(agents, 'skills'));
       if (actions.some(action => action.legacy || action.kind === 'replace')) {
+        checkpoint({ phase: '正在准备备份目录' });
         const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
         const backups = path.join(project, backupRoot);
         ensureDirectory(path.join(project, 'temp'));
@@ -431,7 +484,8 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         backup = path.join(backups, `${stamp}-${randomUUID().replaceAll('-', '').slice(0, 8)}`);
         ensureDirectory(backup);
       }
-      for (const action of actions) {
+      const switching = actions.filter(action => action.kind !== 'unchanged' || herdrIdentity.has(action.name));
+      for (const action of items('正在安装技能', switching)) {
         if (herdrIdentity.has(action.name)) {
           checkLinkParents(project);
           checkHerdrTopics(project, 'herdr-core');
@@ -460,17 +514,19 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         const digest = treeDigest(path.join(staging, action.name), fsOps);
         let previous = null;
         if (action.kind === 'replace') {
+          report({ phase: '正在备份技能', item: action.name });
           previous = path.join(backup, action.name);
           moveEntry(fsOps, project, action.destination, previous, '备份技能', options);
         }
         const entry = { destination: action.destination, previous };
         journal.skills.push(entry);
+        checkpoint({ ...current, phase: '正在切换技能' });
         moveEntry(fsOps, project, path.join(staging, action.name), action.destination, '切换技能', options);
         entry.digest = digest;
       }
       ensureDirectory(path.join(project, '.claude'));
       ensureDirectory(path.join(project, '.claude', 'skills'));
-      for (const action of actions) {
+      for (const action of items('正在处理兼容入口', actions)) {
         checkLinkParents(project);
         checkDirectory(action.destination);
         const current = planLink(action.name, project, action.destination);
@@ -490,15 +546,17 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         }
         verifyLink(action, project);
       }
-      for (const action of actions) {
+      for (const action of items('正在核对安装结果', actions)) {
         verifyLink(action, project);
         if (treeDigest(action.source, fsOps, sourceNames(action)) !== treeDigest(action.destination, fsOps)) {
           throw new InstallError(`Installed skill verification failed: ${action.destination}`);
         }
       }
-      verifyPersistence(persistence, project, fsOps);
+      checkpoint({ phase: '正在核对项目资料' });
+      verifyPersistence(persistence, project, fsOps, runGit);
       // 迁移、内容和兼容入口均核对后，最后才推进项目版本。
       const record = persistence.find(item => item.version);
+      checkpoint({ phase: record ? '正在核对项目版本' : '正在完成安装' });
       if (record) {
         applyPersistence([record], project, fsOps, journal.persistence);
         const saved = JSON.parse(readUtf8(record.destination, fsOps));
@@ -506,7 +564,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       }
     } catch (error) {
       failure = error;
-      for (const link of [...journal.links].reverse()) {
+      for (const link of items('正在处理兼容入口回滚', [...journal.links].reverse(), true)) {
         try {
           checkLinkParents(project);
           const stat = exists(link.destination);
@@ -517,7 +575,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
           fsOps.unlinkSync(link.destination);
         } catch (recoveryError) { recoveryErrors.push(`${link.destination}: ${recoveryError.message}`); }
       }
-      for (const item of [...journal.skills].reverse()) {
+      for (const item of items('正在处理技能恢复', [...journal.skills].reverse(), true)) {
         try {
           checkDirectoryPath(project, path.dirname(item.destination));
           if (item.metadata) {
@@ -540,8 +598,10 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
           }
         } catch (recoveryError) { recoveryErrors.push(`${item.destination}: ${recoveryError.message}`); }
       }
+      report(current = { phase: '正在恢复项目资料' });
       recoveryErrors.push(...rollbackPersistence(journal.persistence, fsOps, recoveryErrors.length > 0));
     } finally {
+      report({ phase: '正在清理临时目录和安装锁' });
       if (staging !== null) {
         try { checkDirectoryPath(project, path.dirname(staging)); fsOps.rmSync(staging, { recursive: true, force: true }); }
         catch (error) { recoveryErrors.push(`${staging}: ${error.message}`); }
@@ -561,13 +621,15 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     }
     if (failure) {
       if (recoveryErrors.length) {
-        throw new InstallError(`Installation failed: ${failure.message}. Some files need manual recovery.${backup ? ` Keep ${backup}.` : ''} ${recoveryErrors.join('; ')}`);
+        if (!onProgress) throw new InstallError(`Installation failed: ${failure.message}. Some files need manual recovery.${backup ? ` Keep ${backup}.` : ''} ${recoveryErrors.join('; ')}`);
+        throw new InstallError(`安装失败，部分项目需要人工恢复：${failure.message}${backup ? ` 请保留备份 ${backup}。` : ''} ${recoveryErrors.join('; ')}`);
       }
-      throw new InstallError(`Installation failed; changes to skill directories, Claude links and project initialization files were rolled back: ${failure.message}`);
+      if (!onProgress) throw new InstallError(`Installation failed; changes to skill directories, Claude links and project initialization files were rolled back: ${failure.message}`);
+      throw new InstallError(`本轮变更已恢复：${failure.message}`);
     }
     return { actions, backup, persistence, cleanupWarnings: recoveryErrors };
   }
-  return { catalog, installedNames, installationInfo, plan, prepare, apply, persistencePlan };
+  return { catalog, installedNames, installationInfo, plan, prepare, apply, persistencePlan, execute };
 }
 
 export function catalog(repository = repositoryRoot) { return createInstaller({ repository }).catalog(); }
@@ -624,6 +686,7 @@ function parseArguments(argv) {
 
 export function main(argv = process.argv.slice(2), {
   repository = repositoryRoot, project = process.cwd(), stdout = console.log, stderr = console.error, warn = console.warn,
+  onProgress, cancelled, onResult,
 } = {}) {
   let args;
   try { args = parseArguments(argv); }
@@ -636,7 +699,7 @@ export function main(argv = process.argv.slice(2), {
       stdout(version);
       return 0;
     }
-    const installer = createInstaller({ repository, owners: args.owners });
+    const installer = createInstaller({ repository, owners: args.owners, onProgress, cancelled });
     const skills = installer.catalog();
     const everything = args.all || (args.command === 'list' && !args.domains.length && !args.names.length);
     const requested = select(skills, args.domains, args.names, everything);
@@ -647,12 +710,8 @@ export function main(argv = process.argv.slice(2), {
       return 0;
     }
     const selected = withInstallDependencies(skills, requested);
-    const actualProject = mainRoot(project, fs);
-    const preview = installer.installationInfo(skills, selected, actualProject);
-    stdout(preview.summary);
-    const { actions, backup, persistence, cleanupWarnings = [] } = args.dryRun
-      ? { ...preview, backup: null }
-      : installer.apply(selected, actualProject, args.replace);
+    const { actions, backup, persistence, cleanupWarnings = [], project: actualProject } =
+      installer.execute(skills, selected, project, args, stdout);
     stdout(`Destination: ${path.join(actualProject, '.agents', 'skills')}`);
     stdout(`Claude entries: ${path.join(actualProject, '.claude', 'skills')}`);
     for (const action of actions) {
@@ -666,6 +725,12 @@ export function main(argv = process.argv.slice(2), {
     if (actions.some(action => action.link.kind === 'skipped')) {
       warn('警告：标记为 skipped 的 .claude/skills/ 软链接未创建（EPERM）。技能已安装到 .agents/skills/。以管理员身份打开终端，或启用 Windows 开发人员模式，再重跑原安装命令补齐链接。');
     }
+    const counts = { install: 0, replace: 0, unchanged: 0, skipped: 0 };
+    for (const action of actions) {
+      counts[action.kind]++;
+      if (action.link.kind === 'skipped') counts.skipped++;
+    }
+    onResult?.(counts);
     return 0;
   } catch (error) { stderr(`Error: ${error.message}`); return 1; }
 }

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { repositoryRoot, isMain } from '../install.mjs';
-import { readMaterials, resolveMaterialPath, isRuntimeFilePath } from './materials-manifest.mjs';
+import { materialTree, materialBlobs, readMaterials, resolveMaterialPath, isRuntimeFilePath } from './materials-manifest.mjs';
 export { parseTsv } from './materials-manifest.mjs';
 const hash = (algorithm, bytes) => createHash(algorithm).update(bytes).digest('hex');
 const oid = value => /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(value);
@@ -36,8 +36,11 @@ function compare(actual, expected, label, failures) {
 // No fetch, checkout, hooks, filters or source programs are executed.
 export function checkSourceTree(root, project, gitDirectory) {
   const failures = [];
-  const git = args => {
-    const result = spawnSync('git', ['--no-replace-objects', '-C', gitDirectory, ...args], { encoding: 'buffer', maxBuffer: 128 * 1024 * 1024, env: { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_'))), GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0' } });
+  const git = (args, input) => {
+    const result = spawnSync('git', ['--no-replace-objects', '-C', gitDirectory, ...args], {
+      input, windowsHide: true, maxBuffer: 128 * 1024 * 1024 + (input ? 128 : 0),
+      env: { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key))), GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0' }
+    });
     if (result.error || result.status !== 0) throw new Error(`Local Git objects unavailable: ${result.error?.message ?? result.stderr.toString().trim()}`);
     return result.stdout;
   };
@@ -46,21 +49,15 @@ export function checkSourceTree(root, project, gitDirectory) {
     if (git(['cat-file', '-t', project.revision]).toString().trim() !== 'commit') throw new Error('revision must identify a commit');
     const tree = project.source_root === '.' ? `${project.revision}^{tree}` : `${project.revision}:${project.source_root}`;
     if (git(['cat-file', '-t', tree]).toString().trim() !== 'tree') throw new Error('source_root must identify a tree');
-    const entries = new Map();
-    for (const record of new TextDecoder('utf-8', { fatal: true }).decode(git(['ls-tree', '-rz', tree])).split('\0').filter(Boolean)) {
-      const match = /^(\d+) (\w+) ([a-f0-9]+)\t([\s\S]+)$/.exec(record);
-      if (!match) throw new Error('unreadable Git tree entry');
-      const [, mode, type, blob, name] = match;
-      if (type !== 'blob' || !['100644', '100755'].includes(mode)) throw new Error(`unsupported source Git mode: ${mode} ${name}`);
-      entries.set(name, { mode, blob });
-    }
+    const entries = materialTree(git(['ls-tree', '-rlz', tree]));
     const rows = new Map(project.rows.map(row => [row.path, row]));
-    compare(new Set(entries.keys()), new Set(rows.keys()), `${project.project}: Git tree versus manifest`, failures);
-    for (const [name, entry] of entries) {
-      const row = rows.get(name); if (!row) continue;
+    compare(new Set(entries.map(entry => entry.path)), new Set(rows.keys()), `${project.project}: Git tree versus manifest`, failures);
+    // Authenticate every registered object without fetching incomplete/promisor stores.
+    const registered = entries.filter(entry => rows.has(entry.path));
+    for (const entry of materialBlobs(registered, input => git(['cat-file', '--batch'], input))) {
+      const { path: name, bytes } = entry;
+      const row = rows.get(name);
       if (row.source_git_blob !== entry.blob || row.source_git_mode !== entry.mode) failures.push(`${project.project}/${name}: manifest blob/mode differs from source commit tree`);
-      // Reading each object catches incomplete/promisor stores without fetching.
-      const bytes = git(['cat-file', 'blob', entry.blob]);
       const local = fs.readFileSync(resolveMaterialPath(root, `materials/${project.project}/upstream/${name}`));
       if (!bytes.equals(local)) failures.push(`${project.project}/${name}: bytes differ from source commit blob`);
     }
@@ -68,7 +65,7 @@ export function checkSourceTree(root, project, gitDirectory) {
   return failures;
 }
 
-export function check(root = repositoryRoot, { output = console.log, gitRepositories = {} } = {}) {
+export function check(root = repositoryRoot, { output = console.log, gitRepositories = {}, progress } = {}) {
   const failures = []; let model;
   try { root = fs.realpathSync(root); model = readMaterials(root); }
   catch (error) { return [error.message]; }
@@ -78,6 +75,7 @@ export function check(root = repositoryRoot, { output = console.log, gitReposito
     if (!expectedProjects.has(entry.name) && !['README.md', 'manifest.tsv'].includes(entry.name)) failures.push(`materials: unregistered entry ${entry.name}`);
     if (entry.isSymbolicLink()) failures.push(`materials/${entry.name}: symlink forbidden`);
   }
+  let checked = 0, last = performance.now();
   for (const project of model.projects) {
     const base = `materials/${project.project}`;
     const upstream = inventory(root, `${base}/upstream`, failures);
@@ -87,6 +85,11 @@ export function check(root = repositoryRoot, { output = console.log, gitReposito
     compare(upstream, expectedUpstream, `${base}/upstream`, failures); compare(zh, expectedZh, `${base}/zh`, failures);
     for (const entry of fs.readdirSync(path.join(root, base))) if (!['manifest.tsv', 'upstream', 'zh'].includes(entry)) failures.push(`${base}: unregistered entry ${entry}`);
     for (const row of project.rows) {
+      if (progress && performance.now() - last >= 3000) {
+        progress(`材料检查 · ${project.project} · 已处理 ${checked}/${model.rows.length} 个文件`);
+        last = performance.now();
+      }
+      checked++;
       const label = `${project.project}/${row.path}`;
       const fail = message => failures.push(`${label}: ${message}`);
       if (!['document', 'code', 'fixture', 'asset', 'legal'].includes(row.kind)) fail('invalid kind');
@@ -146,7 +149,7 @@ export function main(argv = process.argv.slice(2)) {
   if (argv.length === 2 && argv[0] === '--root') root = path.resolve(argv[1]);
   else if (argv.length) { console.error('Usage: node scripts/validate-materials.mjs [--root DIRECTORY]'); return 2; }
   try {
-    const failures = check(root);
+    const failures = check(root, { progress: console.log });
     for (const failure of failures) console.error(`ERROR: ${failure}`);
     if (!failures.length) console.log('Local material snapshot validation passed.');
     return Number(failures.length > 0);

@@ -1,5 +1,47 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+
+// 两个调用方分别控制 Git 环境。只接受固定树中列出的普通文件。
+export function materialTree(bytes) {
+  const list = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  if (list && !list.endsWith('\0')) throw Error('Incomplete Git tree');
+  return list.split('\0').slice(0, -1).map(record => {
+    const match = /^(100644|100755) blob ([a-f0-9]{40}|[a-f0-9]{64}) +([0-9]+)\t([\s\S]+)$/.exec(record);
+    if (!match || !Number.isSafeInteger(Number(match[3]))) throw Error(`Unsupported Git entry: ${record}`);
+    return { mode: match[1], blob: match[2], size: Number(match[3]), path: match[4] };
+  });
+}
+
+// 按树中记录的字节数分批。大文件独占一批，仍受各入口原有的单文件上限约束。
+export function* materialBlobs(entries, readBatch) {
+  let start = 0;
+  while (start < entries.length) {
+    let end = start, size = 0;
+    do {
+      size += entries[end++].size;
+    } while (end < entries.length && end - start < 1024 && size + entries[end].size <= 8 * 1024 * 1024);
+    const input = entries.slice(start, end).map(entry => entry.blob + '\n').join('');
+    const data = readBatch(input);
+    let offset = 0;
+    for (let i = start; i < end; i++) {
+      const entry = entries[i];
+      const header = Buffer.from(`${entry.blob} blob ${entry.size}\n`);
+      const begin = offset + header.length, stop = begin + entry.size;
+      if (!data.subarray(offset, begin).equals(header) || data[stop] !== 10) {
+        throw Error(`Invalid or missing Git blob: ${entry.path} (${entry.blob})`);
+      }
+      const bytes = data.subarray(begin, stop);
+      const digest = createHash(entry.blob.length === 40 ? 'sha1' : 'sha256')
+        .update(`blob ${entry.size}\0`).update(bytes).digest('hex');
+      if (digest !== entry.blob) throw Error(`Git blob digest mismatch: ${entry.path}`);
+      offset = stop + 1;
+      yield { ...entry, bytes };
+    }
+    if (offset !== data.length) throw Error('Unexpected trailing Git blob data');
+    start = end;
+  }
+}
 
 export const PARENT_COLUMNS = ['project', 'repository', 'ref', 'revision', 'source_root', 'manifest_path'];
 export const CHILD_COLUMNS = ['path', 'kind', 'language', 'source_git_mode', 'source_git_blob', 'upstream_sha256', 'zh_path', 'zh_sha256', 'runtime_paths', 'runtime_reviewed_blob', 'adaptation'];

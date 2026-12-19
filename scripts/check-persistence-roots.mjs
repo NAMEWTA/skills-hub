@@ -32,14 +32,16 @@ export function persistenceIssues(filename, content) {
 export function check(root = repositoryRoot) {
   const errors = [];
   const source = path.join(root, 'skills');
-  if (!fs.existsSync(source)) return ['skills/: 未找到技能目录'];
+  const stat = fs.lstatSync(source, { throwIfNoEntry: false });
+  if (!stat) return ['skills/: 未找到技能目录'];
+  if (!stat.isDirectory()) return ['skills/: 技能运行目录必须是常规目录，不得包含符号链接'];
   function visit(parent) {
     for (const child of fs.readdirSync(parent, { withFileTypes: true })) {
       const absolute = path.join(parent, child.name);
+      if (child.isDirectory()) { visit(absolute); continue; }
+      if (!child.isSymbolicLink() && (!child.isFile() || !readable.test(child.name))) continue;
       const relative = path.relative(root, absolute).split(path.sep).join('/');
       if (child.isSymbolicLink()) { errors.push(relative + ': 技能运行目录不得包含符号链接'); continue; }
-      if (child.isDirectory()) { visit(absolute); continue; }
-      if (!child.isFile() || !readable.test(child.name)) continue;
       errors.push(...persistenceIssues(relative, fs.readFileSync(absolute, 'utf8')));
     }
   }

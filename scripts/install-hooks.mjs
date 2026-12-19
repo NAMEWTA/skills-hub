@@ -8,7 +8,9 @@ const hookFiles = ['pre-commit', 'pre-push', 'run-check.mjs'];
 
 export function install(root) {
   function git(args, optional = false) {
-    const result = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+    const writing = args[0] === 'config' && args[1] === '--local';
+    const result = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', windowsHide: true, timeout: writing ? 0 : 30_000 });
+    if (result.error?.code === 'ETIMEDOUT') throw new Error(`读取 Git 配置超时（git ${args[0]}，30 秒），未修改 hooks`);
     if (result.error) throw result.error;
     if (optional && result.status === 1) return '';
     if (result.status !== 0) throw new Error(result.stderr.trim() || '无法读取 Git 配置');
@@ -28,7 +30,8 @@ export function install(root) {
     if (process.platform === 'win32') return;
     for (const name of hookFiles) {
       const filename = path.join(hookRoot, name);
-      fs.chmodSync(filename, fs.statSync(filename).mode | 0o111);
+      const { mode } = fs.statSync(filename);
+      if ((mode & 0o111) !== 0o111) fs.chmodSync(filename, mode | 0o111);
     }
   }
   const configured = git(['config', '--get-all', 'core.hooksPath'], true);

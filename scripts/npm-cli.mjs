@@ -1,6 +1,7 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
+import { promisify } from 'node:util';
 
 export function findNpmCli(environment = process.env) {
   const candidates = [
@@ -18,6 +19,18 @@ export function findNpmCli(environment = process.env) {
     if (resolved.endsWith('npm-cli.js')) return resolved;
   }
   throw new Error('未找到随 Node.js 安装的 npm CLI；请使用完整的 Node.js 发行版。');
+}
+
+// 交互更新期间让主线程继续刷新。发布和打包沿用同步调用约定。
+export async function updateNpm(args, cwd) {
+  try {
+    return await promisify(execFile)(process.execPath, [findNpmCli(), ...args], {
+      cwd, timeout: 120_000, windowsHide: true, maxBuffer: 32 * 1024 * 1024,
+    });
+  } catch (error) {
+    if (error.killed) throw new Error(`npm ${args[0]} 等待超过 120 秒，请核对更新结果。`);
+    throw error;
+  }
 }
 
 export function runNpm(arguments_, options = {}) {

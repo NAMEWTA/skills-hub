@@ -1,5 +1,7 @@
 # 子系统索引
 
+- [交互安装进度与取消](../../../../../docs/usage/installation.md#交互选择)由主线程显示，单个 Worker 串行执行，等待确认时不持锁。同步 API 仍供非交互入口和 doctor 使用。核对[终端回归](../../../../../tests/interactive-progress.test.mjs)和[事务回归](../../../../../tests/install-progress.test.mjs)。
+
 - 归档、项目反思、同名错链、中断后重试或回归失效，读[Change 收尾](change-closure.md)。
 - Home 网站、项目登记、分仓日志、公开投影、增量刷新与回退，读[网站与日志](home-website.md)。
 - Gitea 接入、工具安装、剧本、共享规则与接续、doctor 迁移和 Herdr 交接，读[工具与迁移](tools.md)。

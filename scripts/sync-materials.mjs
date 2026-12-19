@@ -5,14 +5,14 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readMaterials, parseTsvTable, stringifyTsv, resolveMaterialPath, isRuntimeFilePath, PARENT_COLUMNS, CHILD_COLUMNS } from './materials-manifest.mjs';
+import { materialTree, materialBlobs, readMaterials, parseTsvTable, stringifyTsv, resolveMaterialPath, isRuntimeFilePath, PARENT_COLUMNS, CHILD_COLUMNS } from './materials-manifest.mjs';
 
 // Compatibility aliases; the shared reader owns the schema.
 export const PARENT = PARENT_COLUMNS;
 export const CHILD = CHILD_COLUMNS;
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
-const git = (args, cwd) => execFileSync('git', ['--no-replace-objects', '-c', `core.hooksPath=${path.join(cwd,'disabled-hooks')}`, ...args], {
-  cwd, maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
+const git = (args, cwd, input) => execFileSync('git', ['--no-replace-objects', '-c', `core.hooksPath=${path.join(cwd,'disabled-hooks')}`, ...args], {
+  cwd, input, windowsHide: true, maxBuffer: 256 * 1024 * 1024 + (input ? 128 : 0), stdio: [input ? 'pipe' : 'ignore', 'pipe', 'pipe'],
   env: { ...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.toUpperCase().startsWith('GIT_'))), GIT_NO_LAZY_FETCH:'1', GIT_TERMINAL_PROMPT:'0', GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:path.join(cwd,'empty-config'), GIT_TEMPLATE_DIR:path.join(cwd,'disabled-hooks') }
 });
 // Check each existing component, including the root itself; never canonicalize away a link.
@@ -57,7 +57,7 @@ async function fingerprint(root) {
   }
   return h.digest('hex');
 }
-async function snapshot(project, revision) {
+async function withSnapshot(project, revision, consume) {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'materials-git-'));
   try {
     await fs.mkdir(path.join(tmp,'disabled-hooks')); await fs.writeFile(path.join(tmp,'empty-config'),'');
@@ -67,22 +67,21 @@ async function snapshot(project, revision) {
     if (!resolved) throw Error('Remote branch missing');
     const rev = revision || resolved;
     if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(rev)) throw Error('Invalid revision');
+    if (process.stderr.isTTY) console.error(`正在读取材料 ${project.project} · ${rev.slice(0, 12)}`);
     git(['fetch', '--no-tags', '--depth=1', '--', project.repository, rev], tmp);
     const root = project.source_root;
     if (root !== '.') requireSafe(root);
     const tree = root === '.' ? `${rev}^{tree}` : `${rev}:${root}`;
     if (git(['cat-file', '-t', tree], tmp).toString().trim() !== 'tree') throw Error('Source root is not a tree');
-    const list = new TextDecoder('utf-8',{fatal:true}).decode(git(['ls-tree', '-r', '-z', tree], tmp)).split('\0').filter(Boolean);
-    const result = []; const folded = new Set();
-    for (const item of list) {
-      const m = item.match(/^(\d+) (\w+) ([a-f0-9]+)\t([\s\S]+)$/);
-      if (!m || m[2] !== 'blob' || !['100644','100755'].includes(m[1])) throw Error(`Unsupported Git entry: ${item}`);
-      requireSafe(m[4]); const key = m[4].normalize('NFC').toLowerCase();
-      if (folded.has(key) || m[4].split('/').some(x => /[<>:"|?*\x00-\x1f]/.test(x) || /[. ]$/.test(x) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(x))) throw Error(`Cross-platform path conflict: ${m[4]}`);
+    const entries = materialTree(git(['ls-tree', '-rlz', tree], tmp));
+    const folded = new Set();
+    for (const { path: name } of entries) {
+      requireSafe(name); const key = name.normalize('NFC').toLowerCase();
+      if (folded.has(key) || name.split('/').some(x => /[<>:"|?*\x00-\x1f]/.test(x) || /[. ]$/.test(x) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(x))) throw Error(`Cross-platform path conflict: ${name}`);
       folded.add(key);
-      result.push({ path: m[4], mode: m[1], blob: m[3], bytes: git(['cat-file','blob',m[3]],tmp) });
     }
-    return { revision: rev, latest: resolved, entries: result, defaultBranch: remote.match(/^ref: refs\/heads\/(.+)\tHEAD/m)?.[1] };
+    const read = () => materialBlobs(entries, input => git(['cat-file','--batch'], tmp, input));
+    return await consume({ revision: rev, latest: resolved, entries, read, defaultBranch: remote.match(/^ref: refs\/heads\/(.+)\tHEAD/m)?.[1] });
   } finally { await fs.rm(tmp, { recursive:true, force:true }); }
 }
 function identity(p) { return PARENT.map(k => p[k] || '').join('\0'); }
@@ -104,7 +103,9 @@ async function prepare(current, selected, destination) {
   const projects = []; const runtimeImpact = new Map();
   for (const p of selected) {
     requireSafe(p.project); if (p.manifest_path !== `${p.project}/manifest.tsv`) throw Error('Unexpected manifest path');
-    const snap = await snapshot(p);
+    await withSnapshot(p, undefined, snap => prepareProject(p, snap));
+  }
+  async function prepareProject(p, snap) {
     // Required local container, including a valid empty Git tree (not a promise
     // to mirror untracked empty source directories).
     await fs.mkdir(path.join(destination,p.project,'upstream'),{recursive:true});
@@ -112,10 +113,12 @@ async function prepare(current, selected, destination) {
     const target = { ...p, revision:snap.revision };
     report.push(`<!-- target ${encode(p.project)} ${encode(identity(target))} -->`);
     const old = new Map(p.rows.map(r => [r.path,r])); const rows=[]; const seen = new Set();
-    for (const e of snap.entries) {
+    const retained = new Set(snap.entries.map(e => e.path));
+    const removed = p.rows.filter(r => !retained.has(r.path));
+    for (const e of snap.read()) {
       let previous = old.get(e.path); let moved = false;
       if (!previous) {
-        const matches = p.rows.filter(r => r.source_git_blob === e.blob && !snap.entries.some(n => n.path === r.path));
+        const matches = removed.filter(r => r.source_git_blob === e.blob);
         if (matches.length === 1) { previous=matches[0]; moved=true; seen.add(previous.path); }
       }
       seen.add(e.path);
@@ -136,7 +139,7 @@ async function prepare(current, selected, destination) {
       if (moved) pending.push(`- ${p.project}/${e.path}: verify translated relative navigation after move.`);
       if (!previous || !unchanged || moved || previous.source_git_mode !== e.mode) report.push(`- ${moved?'MOVE':!previous?'ADD':!unchanged?'CHANGE':'MODE'} ${JSON.stringify(previous?.path || '')} → ${JSON.stringify(e.path)}; runtime: ${row.runtime_paths || '(none)'}`);
       if (!previous) {
-        const candidates = p.rows.filter(r => !snap.entries.some(n => n.path === r.path) && path.posix.basename(r.path) === path.posix.basename(e.path));
+        const candidates = removed.filter(r => path.posix.basename(r.path) === path.posix.basename(e.path));
         if (candidates.length) report.push(`  - Unconfirmed move/split/merge candidates: ${candidates.map(r=>JSON.stringify(r.path)).join(', ')}; do not inherit mappings without review`);
       }
       rows.push(row);
@@ -163,7 +166,7 @@ async function prepare(current, selected, destination) {
 async function validatePrepared(root, p, snap, repoRoot) {
   const expected = new Set(['manifest.tsv']); const byPath = new Map(p.rows.map(r=>[r.path,r]));
   if (byPath.size !== p.rows.length || p.rows.length !== snap.entries.length) throw Error('Incomplete source inventory');
-  for (const e of snap.entries) {
+  for (const e of snap.read()) {
     const r = byPath.get(e.path); if (!r) throw Error(`Missing source: ${e.path}`);
     const b = await fs.readFile(path.join(root,p.project,'upstream',e.path));
     const stat = await fs.stat(path.join(root,p.project,'upstream',e.path));
@@ -248,11 +251,12 @@ export async function syncMaterials({ materialsRoot = path.resolve('materials'),
         const previous=p.rows.find(r=>r.path===row.path);
         if (previous && previous.source_git_blob!==row.source_git_blob && row.kind==='document' && ['en','mixed'].includes(row.language) && previous.zh_sha256 && row.zh_sha256===previous.zh_sha256) throw Error(`Unchanged old translation for changed source: ${row.path}`);
       }
-      const snap=await snapshot(target,target.revision);
-      await validatePrepared(source,target,snap,repoRoot);
-      await fs.cp(path.join(source,p.project),path.join(work,`new-${p.project}`),{recursive:true});
-      await validatePrepared(work,{...target,project:`new-${p.project}`},snap,repoRoot);
-      if (snap.latest!==target.revision) process.stderr.write(`${p.project}: prepared SHA is pinned; remote now ${snap.latest}\n`);
+      await withSnapshot(target, target.revision, async snap => {
+        await validatePrepared(source,target,snap,repoRoot);
+        await fs.cp(path.join(source,p.project),path.join(work,`new-${p.project}`),{recursive:true});
+        await validatePrepared(work,{...target,project:`new-${p.project}`},snap,repoRoot);
+        if (snap.latest!==target.revision) process.stderr.write(`${p.project}: prepared SHA is pinned; remote now ${snap.latest}\n`);
+      });
     }
     // Merge only selected identities; preserve all other current parent rows.
     const latest=await fs.readFile(path.join(materialsRoot,'manifest.tsv'));

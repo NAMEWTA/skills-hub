@@ -32,6 +32,7 @@ export async function cleanMergedBranches({ repository, mainSha, api = githubApi
   if (!/^[0-9a-f]{40}$/i.test(mainSha ?? '')) throw new Error('未提供经过校验的主分支提交');
   const prefix = '/repos/' + repository;
   const getMain = () => api('GET', prefix + '/branches/main');
+  output('正在核对 main 提交和远端分支列表。');
   const main = await getMain();
   if (main.commit?.sha !== mainSha) throw new Error('main 已发生并发变更，停止清理');
   const branches = [];
@@ -39,14 +40,16 @@ export async function cleanMergedBranches({ repository, mainSha, api = githubApi
     const batch = await api('GET', prefix + '/branches?per_page=100&page=' + page);
     if (!Array.isArray(batch)) throw new Error('分支列表格式不正确');
     branches.push(...batch);
+    output(`已读取第 ${page} 页，共 ${branches.length} 个分支。`);
     if (batch.length < 100) break;
     if (page === 100) throw new Error('分支分页超限，不执行不完整清理');
   }
   const result = { deleted: [], skipped: [], dryRun };
-  for (const branch of branches) {
+  for (const [index, branch] of branches.entries()) {
     if (branch.name === 'main') continue;
     if (!branch.name || !/^[0-9a-f]{40}$/i.test(branch.commit?.sha ?? '')) throw new Error('分支身份或提交 SHA 无效');
     if (branch.protected) { result.skipped.push({ name: branch.name, reason: 'protected' }); continue; }
+    output(`正在核对合并状态和分支提交（${index + 1}/${branches.length}）${branch.name}`);
     const compare = await api('GET', prefix + '/compare/' + branch.commit.sha + '...' + mainSha);
     const eligibility = canDelete(branch, compare);
     if (!eligibility.ok) { result.skipped.push({ name: branch.name, reason: eligibility.reason }); continue; }
@@ -56,7 +59,12 @@ export async function cleanMergedBranches({ repository, mainSha, api = githubApi
       result.skipped.push({ name: branch.name, reason: 'changed_since_inspection' }); continue;
     }
     if ((await getMain()).commit?.sha !== mainSha) throw new Error('main 清理过程中发生变更，停止删除');
-    if (!dryRun) await api('DELETE', prefix + '/git/refs/heads/' + branchPath);
+    if (!dryRun) {
+      try { await api('DELETE', prefix + '/git/refs/heads/' + branchPath); }
+      catch (error) {
+        throw new Error(`分支 ${branch.name} 删除结果未确认，请先核对远端引用，停止后续删除。${error.message}`, { cause: error });
+      }
+    }
     result.deleted.push(branch.name);
     output((dryRun ? '将删除：' : '已删除：') + branch.name);
   }

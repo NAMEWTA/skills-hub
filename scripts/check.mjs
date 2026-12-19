@@ -15,8 +15,16 @@ const utf8 = new TextDecoder('utf-8', { fatal: true });
 
 export class CheckError extends Error {}
 
+function elapsed(started) {
+  return Math.round(performance.now() - started) + ' ms';
+}
+
 export function git(root, args, input) {
-  const result = spawnSync('git', ['-C', root, ...args], { input, windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
+  const result = spawnSync('git', ['-C', root, ...args], {
+    input, windowsHide: true, maxBuffer: 256 * 1024 * 1024,
+    timeout: args[0] === 'write-tree' ? 0 : 120_000,
+  });
+  if (result.error?.code === 'ETIMEDOUT') throw new CheckError(`Git ${args[0]} 读取快照超时（120 秒），检查未完成`);
   if (result.error) throw new CheckError(`无法执行 Git：${result.error.message}`);
   if (result.status !== 0) throw new CheckError(`Git 无法读取待检查快照：${result.stderr.toString('utf8').trim() || result.signal || result.status}`);
   return result.stdout;
@@ -27,6 +35,7 @@ export function resolveCommit(root, revision) {
 }
 
 export function withSnapshot(root, tree, inspect) {
+  const started = performance.now();
   const records = [];
   for (const row of utf8.decode(git(root, ['ls-tree', '-r', '-z', '--full-tree', tree])).split('\0').filter(Boolean)) {
     const separator = row.indexOf('\t');
@@ -42,6 +51,7 @@ export function withSnapshot(root, tree, inspect) {
   }
   const blobs = records.length ? git(root, ['cat-file', '--batch'], records.map((entry) => `${entry.objectId}\n`).join('')) : Buffer.alloc(0);
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-hub-check-'));
+  const parents = new Set();
   let offset = 0;
   try {
     for (const { mode, objectId, relative } of records) {
@@ -55,14 +65,23 @@ export function withSnapshot(root, tree, inspect) {
       if (!Number.isSafeInteger(size) || stop >= blobs.length || blobs[stop] !== 10) throw new CheckError(`${relative}: Git blob 内容不完整`);
       const target = path.resolve(temporary, ...relative.split('/'));
       if (!isWithin(target, temporary)) throw new CheckError(`快照路径越界：${relative}`);
-      fs.mkdirSync(path.dirname(target), { recursive: true });
+      const parent = path.dirname(target);
+      if (!parents.has(parent)) {
+        fs.mkdirSync(parent, { recursive: true });
+        parents.add(parent);
+      }
       fs.writeFileSync(target, blobs.subarray(start, stop));
       if (process.platform !== 'win32') fs.chmodSync(target, mode === '100755' ? 0o755 : 0o644);
       offset = stop + 1;
     }
     if (offset !== blobs.length) throw new CheckError('Git blob 输出包含未匹配内容');
+    console.log(`已构建检查快照，共 ${records.length} 个文件，耗时 ${elapsed(started)}。`);
     return inspect(temporary);
-  } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
+  } finally {
+    const cleanup = performance.now();
+    fs.rmSync(temporary, { recursive: true, force: true, maxRetries: 3 });
+    console.log(`已清理检查快照，耗时 ${elapsed(cleanup)}。`);
+  }
 }
 
 export function validationEnvironment() {
@@ -90,8 +109,10 @@ export function testFiles(root) {
 }
 
 export function checkTree(root, { full = false } = {}) {
+  const started = performance.now();
   const { failures, sizes } = checkBudget(root);
   report(sizes);
+  console.log(`入口预算检查耗时 ${elapsed(started)}。`);
   if (failures.length) {
     for (const failure of failures) console.error(`ERROR: ${failure}`);
     return 1;
@@ -108,10 +129,17 @@ export function checkTree(root, { full = false } = {}) {
   for (const [label, args] of commands) {
     if (args[0] !== '--test' && !fs.statSync(path.join(root, args[0]), { throwIfNoEntry: false })?.isFile()) throw new CheckError(`快照缺少检查入口：${args[0]}`);
     console.log(`检查：${label}`);
+    const stage = performance.now();
     const result = spawnSync(process.execPath, args, { cwd: root, windowsHide: true, env: validationEnvironment(), stdio: 'inherit' });
-    if (result.error) throw new CheckError(`无法执行 ${label}：${result.error.message}`);
-    if (result.status !== 0) return 1;
+    if (result.error) throw new CheckError(`无法执行 ${label}（${elapsed(stage)}）：${result.error.message}`);
+    if (result.status !== 0) {
+      const reason = result.signal ?? `退出码 ${result.status}`;
+      console.error(`ERROR: ${label}失败，耗时 ${elapsed(stage)}，${reason}`);
+      return 1;
+    }
+    console.log(`${label}通过，耗时 ${elapsed(stage)}。`);
   }
+  console.log(`检查通过，共耗时 ${elapsed(started)}。`);
   return 0;
 }
 

@@ -136,12 +136,21 @@ export function planFromEnvironment() {
 }
 
 export async function requestJson(url, { token, nullable = false, method = 'GET', body, request = fetch } = {}) {
-  const response = await request(url, {
+  const options = {
     method,
     headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(30_000),
-  });
+  };
+  let response = await request(url, options);
+  // 遇到临时网关错误仅重试一次只读请求，两次共用原来的 30 秒预算。
+  if (method === 'GET' && [502, 503, 504].includes(response.status) && !response.headers.has('retry-after')) {
+    await response.body?.cancel();
+    console.error(`${new URL(url).hostname} 查询返回 ${response.status}，1 秒后再读一次。`);
+    await new Promise(done => setTimeout(done, 1000));
+    options.signal.throwIfAborted();
+    response = await request(url, options);
+  }
   if (nullable && response.status === 404) return null;
   if (!response.ok) throw new Error(`${new URL(url).hostname} ${method} 返回 ${response.status}：${(await response.text()).slice(0, 1500)}`);
   if (response.status === 204) return null;
@@ -231,7 +240,9 @@ export async function ensureNpmPublication(packed, {
   let publishError;
   try { await publishPackage(); } catch (error) { publishError = error; }
   const startedAt = now();
+  let checks = 0;
   while (true) {
+    checks++;
     const result = await inspect();
     if (result) return result;
     if (publishError) throw publishError;
@@ -240,7 +251,7 @@ export async function ensureNpmPublication(packed, {
     if (remaining <= 0) {
       throw new Error(`npm 命令已返回成功，但等待 ${Math.ceil(timeoutMs / 1000)} 秒后公开版本仍不可读${token ? '，也未找到可核验的 stage' : '；缺少 NODE_AUTH_TOKEN，无法只读识别是否进入 stage'}；发布状态未确认，保留当前版本与原压缩包并核对 npm 扫描或审批状态，不要重复 npm publish`);
     }
-    output(`npm ${packed.name}@${packed.version} 上传命令已成功，公开版本尚不可读；继续只读核验（已等待 ${Math.floor(elapsed / 1000)} 秒，剩余 ${Math.ceil(remaining / 1000)} 秒），不会重复上传。`);
+    output(`npm ${packed.name}@${packed.version} 上传命令已成功，第 ${checks} 次只读核验仍未发现公开版本（已等待 ${Math.floor(elapsed / 1000)} 秒，剩余 ${Math.ceil(remaining / 1000)} 秒），不会重复上传。`);
     await wait(Math.min(intervalMs, remaining));
   }
 }
@@ -331,10 +342,12 @@ export async function publish() {
   const body = releaseNotes(plan.version);
   if (!process.env.GITHUB_TOKEN) throw new Error('发布任务缺少 GITHUB_TOKEN');
   const api = (path, options = {}) => requestJson(`${API}/repos/${REPOSITORY}${path}`, { token: process.env.GITHUB_TOKEN, ...options });
+  console.log(`正在核对 ${plan.tag} 的 GitHub 标签和 Release。`);
   const tagExists = await inspectTag(api, plan.tag, plan.sha);
   const existingRelease = await findReleaseByTag(api, plan.tag);
   const temporary = mkdtempSync(join(tmpdir(), 'skills-hub release '));
   try {
+    console.log('GitHub 状态检查完成，正在打包并查询 npm 版本。');
     const packed = packPackage(ROOT, temporary);
     const inspectLatest = published => readLatestPolicy(packed, api, { published });
     const publication = await ensureNpmPublication(packed, {
@@ -342,11 +355,13 @@ export async function publish() {
       beforePublish: () => inspectLatest(false),
       publishPackage: () => {
         if (!process.env.NODE_AUTH_TOKEN && !process.env.ACTIONS_ID_TOKEN_REQUEST_URL) throw new Error('缺少 NPM_TOKEN 或已配置的 npm trusted publisher');
+        console.log(`发布前检查完成，正在上传 ${packed.filename} 到 npm。`);
         const result = runNpm(['publish', packed.file, '--access', 'public', '--provenance', '--tag', plan.distTag, '--registry', REGISTRY, '--ignore-scripts'], { cwd: ROOT });
         console.log(result.stdout.trim());
       },
     });
     const { stage } = publication;
+    console.log(`已核验 npm ${stage ? 'stage' : '公开版本'}，正在核对发布顺序和标签。`);
     await inspectLatest(publication.published);
     if (stage && existingRelease && !existingRelease.draft) throw new Error(`npm stage ${stage.id} 尚未公开，已有 GitHub Release 也不应被当作 npm 发布成功；请由维护者核对`);
     if (!tagExists) await api('/git/refs', { method: 'POST', body: { ref: `refs/tags/${plan.tag}`, sha: plan.sha } });
@@ -356,7 +371,9 @@ export async function publish() {
     }
     const checksums = join(temporary, 'SHA256SUMS');
     writeFileSync(checksums, `${packed.sha256}  ${packed.filename}\n`);
+    console.log(`正在核对或上传 GitHub 附件 ${packed.filename}。`);
     await uploadAsset(api, release, packed.file, 'application/gzip');
+    console.log('压缩包处理完成，正在核对或上传 SHA256SUMS。');
     await uploadAsset(api, release, checksums, 'text/plain');
     const { makeLatest } = stage ? { makeLatest: false } : await inspectLatest(true);
     release = await finalizeRelease(api, release, { stage, makeLatest });

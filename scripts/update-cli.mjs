@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
-import { findNpmCli, runNpm } from './npm-cli.mjs';
+import { findNpmCli, updateNpm } from './npm-cli.mjs';
+import { displayProgress } from './install-progress.mjs';
 
 const packageName = '@namewta/skills-hub';
 const registry = 'https://registry.npmjs.org';
@@ -43,21 +44,24 @@ export async function checkLatestVersion(version, request = fetch) {
   }
 }
 
-export function installUpdate(version, { root, project, argv }) {
+export async function installUpdate(version, { root, project, argv, output }) {
   if (!stable.test(version)) throw new Error('无效的 npm 更新版本。');
-  const options = { cwd: project, timeout: 120_000 };
-  const globalRoot = runNpm(['root', '--global'], options).stdout.trim();
+  const view = output && displayProgress('正在定位 npm 安装目录', output);
+  const globalRoot = (await updateNpm(['root', '--global'], project).finally(() => view?.stop())).stdout.trim();
   const globalPackage = join(globalRoot, packageName);
   const global = existsSync(globalPackage) && realpathSync(globalPackage) === realpathSync(root);
   const spec = `${packageName}@${version}`;
   const flags = ['--ignore-scripts', `--registry=${registry}`];
   let command;
   if (global) {
-    runNpm(['install', '--global', ...flags, '--no-audit', '--no-fund', spec], options);
+    const download = output && displayProgress('正在下载并更新 skills-hub ' + version, output);
+    await updateNpm(['install', '--global', ...flags, '--no-audit', '--no-fund', spec], project)
+      .finally(() => download?.stop());
     command = [resolve(globalPackage, 'install.mjs'), ...argv];
   } else {
     command = [findNpmCli(), 'exec', '--yes', ...flags, `--package=${spec}`, '--', 'skills-hub', ...argv];
   }
+  output?.write((global ? '正在启动新版 ' : '由 npm 获取并启动新版 ') + version + '\n');
   const result = spawnSync(process.execPath, command, { cwd: project, windowsHide: true, stdio: 'inherit' });
   if (result.error) throw result.error;
   return result.status ?? 1;

@@ -19,9 +19,13 @@ export function entryIssues(filename, content) {
   let size;
   try { size = measure(filename, content); }
   catch (error) { return [`${filename}: ${error.message}`]; }
+  return budgetIssues(size);
+}
+
+function budgetIssues({ path: filename, lines, characters }) {
   const failures = [];
-  if (size.lines > maxBodyLines) failures.push(`${filename}: 正文 ${size.lines} 行，超过项目上限 ${maxBodyLines} 行`);
-  if (size.characters > maxBodyCharacters) failures.push(`${filename}: 正文 ${size.characters} 个非空白 Unicode 字符，超过项目上限 ${maxBodyCharacters}`);
+  if (lines > maxBodyLines) failures.push(`${filename}: 正文 ${lines} 行，超过项目上限 ${maxBodyLines} 行`);
+  if (characters > maxBodyCharacters) failures.push(`${filename}: 正文 ${characters} 个非空白 Unicode 字符，超过项目上限 ${maxBodyCharacters}`);
   return failures.map((failure) => `${failure}；将详细方法、示例或参数拆入本包 references/，入口保留路由、关键约束和按需读取链接；压缩重复表述，不删减完整方法。`);
 }
 
@@ -47,9 +51,9 @@ export function check(root = repositoryRoot) {
       const relative = path.relative(root, filename).split(path.sep).join('/');
       if (!entryStat.isFile() || entryStat.isSymbolicLink()) { failures.push(`${relative}: 入口及其目录必须是本仓库的常规文件/目录`); continue; }
       try {
-        const content = readUtf8(filename);
-        sizes.push(measure(relative, content));
-        failures.push(...entryIssues(relative, content));
+        const size = measure(relative, readUtf8(filename));
+        sizes.push(size);
+        failures.push(...budgetIssues(size));
       } catch (error) { failures.push(`${relative}: ${error.message}`); }
     }
   }

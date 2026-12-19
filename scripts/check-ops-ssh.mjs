@@ -87,14 +87,18 @@ export async function runAcceptance(reportFile) {
     const display = `ssh -F <fixture-root>/ssh_config ${endpoint} ${JSON.stringify(text)}`;
     record('planned', `# ${phase}\n\n- 阶段：${phase}\n- 计划命令：\`${display}\`\n- 范围：本次 loopback 隔离夹具。\n- 授权：显式运行本验收脚本，允许建立、停止和恢复此夹具；无生产目标。\n- 验证：端点与服务身份必须匹配当前夹具，逐目标记录真实退出码和健康。\n`);
     const begun = new Date().toISOString();
+    const started = performance.now();
     const result = await command(binaries.ssh, ['-F', path.join(root, 'ssh_config'), endpoint, text]);
+    const elapsed = Math.round(performance.now() - started);
+    if (process.stderr.isTTY) console.error(`${phase}（${endpoint}）耗时 ${elapsed} ms。`);
     let data = null;
     try { data = JSON.parse(result.stdout.trim()); } catch { /* 错误输出仍作为原始证据记录。 */ }
     const observed = { phase, endpoint, command: text, started_at: begun, ended_at: new Date().toISOString(), ...result, data };
     observations.push(observed);
     const state = result.timedOut ? 'unknown' : result.code === 0 ? 'succeeded' : 'failed';
     record('observed', `# ${phase} 的实际 SSH 结果\n\n- 实际入口：\`${display}\`\n- 开始：${begun}\n- 结束：${observed.ended_at}\n- 执行状态：${state}\n- 退出码：${result.code}\n- 超时：${result.timedOut}\n- 现场：依据下面的实际观测；检查退出失败不表示现场未变化。\n- 记录：本文件为原始步骤，保存结果由记录工具确认。\n\n\`\`\`json\n${sanitize(JSON.stringify(data ?? result, null, 2))}\n\`\`\`\n`);
-    requireCondition(!result.timedOut && !result.tooLarge, `SSH 调用结果未知或输出超限：${endpoint} ${text}`);
+    requireCondition(!result.timedOut, `SSH 调用超时（${elapsed} ms），结果未知：${endpoint} ${text}`);
+    requireCondition(!result.tooLarge, `SSH 输出超限，结果未知：${endpoint} ${text}`);
     requireCondition(result.code === expected, `SSH 退出码不符合场景：${endpoint} ${text}，实际 ${result.code}，${sanitize(result.stderr || result.stdout)}`);
     requireCondition(data?.lab_id === config.lab_id && data.artifact_sha256 === config.artifact_sha256, `SSH 返回身份或制品不符：${endpoint} ${text}`);
     return data;

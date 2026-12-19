@@ -45,7 +45,7 @@ function inspect(project, relative, fsOps, directory = false) {
 }
 
 // Git 的工作树注册信息不会随普通目录改名而更新。
-function checkWorktrees(project, moves, fsOps) {
+function checkWorktrees(project, moves, fsOps, runGit) {
   if (!moves.length) return;
   const planned = moves.filter(m => m.owner);
   function scan(dir) {
@@ -57,7 +57,7 @@ function checkWorktrees(project, moves, fsOps) {
   }
   for (const move of moves) if (!move.state) scan(move.source);
   if (!fsOps.lstatSync(path.join(project, '.git'), { throwIfNoEntry: false })) return;
-  const paths = git(project, 'worktree', 'list', '--porcelain', '-z').split('\0')
+  const paths = runGit(project, 'worktree', 'list', '--porcelain', '-z').split('\0')
     .filter(f => f.startsWith('worktree ')).map(f => path.resolve(f.slice(9)));
   for (const registered of paths) {
     if (planned.some(m => sameGitPath(fsOps, m.source, registered))) continue;
@@ -81,9 +81,9 @@ function checkWorktrees(project, moves, fsOps) {
   }
 }
 
-function planMoves(project, fsOps, domains, owners) {
+function planMoves(project, fsOps, domains, owners, runGit) {
   const pending = new Set();
-  const moves = planSpecialMoves(project, fsOps, domains.has('dev'), inspect, owners);
+  const moves = planSpecialMoves(project, fsOps, domains.has('dev'), inspect, owners, oldTrees, runGit);
   const existing = new Set();
   for (const root of ['.agents', 'temp']) {
     for (const domain of ['dev', 'home', 'ops', 'system']) {
@@ -117,7 +117,7 @@ function planMoves(project, fsOps, domains, owners) {
         destination: path.join(project, to), stat });
     }
   }
-  checkWorktrees(project, moves, fsOps);
+  checkWorktrees(project, moves, fsOps, runGit);
   return { moves, existing, pending };
 }
 
@@ -184,16 +184,16 @@ function ensureIgnoreRules(previous, rules, domains) {
 }
 
 // Home 已有入口由用户维护。计划只检查路径，缺少文件时才读取模板。
-export function planPersistence(skills, project, fsOps = fs, version, { owners, needsBackup, doctor } = {}) {
+export function planPersistence(skills, project, fsOps = fs, version, { owners, needsBackup, doctor, runGit = git } = {}) {
   const domains = persistenceDomains(skills);
   if (!domains.size && !skills.some(({ domain }) => domain === 'upstream-skills' || domain === 'offices')) return [];
   // doctor 逐文件合并普通资料，工作树和备份仍由安装事务移动。
   for (const domain of doctor?.domains ?? []) domains.add(domain);
   const { moves, existing, pending } = doctor
-    ? { moves: planSpecialMoves(project, fsOps, domains.has('dev'), inspect, owners, [...oldTrees, '.agents/worktrees']),
+    ? { moves: planSpecialMoves(project, fsOps, domains.has('dev'), inspect, owners, [...oldTrees, '.agents/worktrees'], runGit),
         existing: new Set(), pending: new Set() }
-    : planMoves(project, fsOps, domains, owners);
-  if (doctor) checkWorktrees(project, moves, fsOps);
+    : planMoves(project, fsOps, domains, owners, runGit);
+  if (doctor) checkWorktrees(project, moves, fsOps, runGit);
   const selected = targets.filter(([domain]) => domains.has(domain));
   const entries = [['', 'skills-hub', ''], ...selected]
     .map(([domain, template, directory]) => [
@@ -226,7 +226,7 @@ export function planPersistence(skills, project, fsOps = fs, version, { owners, 
   const gitProject = fsOps.lstatSync(path.join(project, '.git'), { throwIfNoEntry: false });
   if (ignoreRules.length && gitProject) {
     if (gitProject.isSymbolicLink()) throw new Error('无法核对 Git 归属 ' + project);
-    const tracked = git(project, 'ls-files', '-z', '--', 'temp/skills-hub', ...oldTrees, oldBackups,
+    const tracked = runGit(project, 'ls-files', '-z', '--', 'temp/skills-hub', ...oldTrees, oldBackups,
       '.agents/home/local.json', ':(glob).agents/ops/**/env.md', hub + '/home/local.json', ':(glob)' + hub + '/ops/**/env.md').split('\0').filter(Boolean);
     if (tracked.length) {
       if (tracked.some(file => moves.some(m => m.state && (file === m.from || file.startsWith(m.from + '/') || file.startsWith(m.path + '/'))))) {
@@ -272,12 +272,12 @@ function sameDirectory(a, b) {
   return a && b && a.dev === b.dev && a.ino === b.ino;
 }
 
-export function verifyPersistence(plan, project, fsOps = fs) {
+export function verifyPersistence(plan, project, fsOps = fs, runGit = git) {
   for (const item of plan) {
     if (item.version) continue;
     const current = inspect(project, item.path, fsOps, item.action === 'move');
     if (item.action === 'move') {
-      verifyMove(fsOps, item, item.destination);
+      verifyMove(fsOps, item, item.destination, runGit);
       if (!sameDirectory(item.stat, current) || inspect(project, item.from, fsOps, true)) {
         throw new Error('迁移目录核对失败：' + item.destination);
       }
@@ -289,6 +289,7 @@ export function verifyPersistence(plan, project, fsOps = fs) {
 
 // journal 保存本次创建项及被更新文件的原字节，失败时恢复。
 export function applyPersistence(plan, project, fsOps = fs, journal = [], options = {}) {
+  const { runGit = git, checkpoint } = options;
   // 分批搬迁时先保护两端。中断后保留的旧规则可由后续安装按域收敛。
   const ignore = plan.find(item => item.ignoreRules);
   if (ignore && plan.some(item => item.action === 'move')) {
@@ -313,13 +314,17 @@ export function applyPersistence(plan, project, fsOps = fs, journal = [], option
   }
   function checkProtection() {
     for (const target of ignore?.protectedPaths ?? []) {
-      try { git(project, 'check-ignore', '-q', '--no-index', '--', target); }
-      catch { throw new Error('目标未受 Git 忽略保护，请核对项目规则 ' + target); }
+      try { runGit(project, 'check-ignore', '-q', '--no-index', '--', target); }
+      catch (error) {
+        if (error.cause?.code === 'ETIMEDOUT') throw error;
+        throw new Error('目标未受 Git 忽略保护，请核对项目规则 ' + target, { cause: error });
+      }
     }
   }
   if (plan.some(item => item.action === 'move')) checkProtection();
   for (const item of plan) {
     if (item.action === 'preserve') continue;
+    checkpoint?.({ phase: item.action === 'move' ? '正在迁移项目资料' : '正在初始化项目资料' });
     const exists = inspect(project, item.path, fsOps, item.action === 'move');
     if ((item.action === 'move' && (exists || !sameDirectory(item.stat, inspect(project, item.from, fsOps, true)))) ||
         (item.action === 'create' && exists) || (item.action === 'update' &&
@@ -337,7 +342,7 @@ export function applyPersistence(plan, project, fsOps = fs, journal = [], option
     if (item.action === 'move') {
       transfer(fsOps, project, item, false, options);
       journal.push({ project, path: item.destination, directory: true, move: item, options });
-      verifyMove(fsOps, item, item.destination);
+      verifyMove(fsOps, item, item.destination, runGit);
       continue;
     }
     const descriptor = fsOps.openSync(item.destination, item.action === 'update' ? 'r+' : 'wx');
@@ -400,7 +405,7 @@ export function rollbackPersistence(journal, fsOps = fs, keepIgnore = false) {
         if (!sameDirectory(move.stat, inspect(item.project, move.path, fsOps, true)) ||
             inspect(item.project, move.from, fsOps, true)) throw new Error('迁移路径已变化，请人工恢复：' + move.from);
         transfer(fsOps, item.project, move, true, item.options);
-        verifyMove(fsOps, move, move.source);
+        verifyMove(fsOps, move, move.source, item.options?.runGit);
       }
       else if (item.previous) fsOps.writeFileSync(item.path, item.previous);
       else if (item.directory) fsOps.rmdirSync(item.path);

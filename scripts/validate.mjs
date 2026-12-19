@@ -168,12 +168,17 @@ export function localTarget(document, destination, boundary) {
   return { target, error: null };
 }
 
-function filesUnder(directory, { skipRootTemp = false } = {}) {
+function filesUnder(directory, { repository = false } = {}) {
   const files = [];
+  const materials = path.join(directory, 'materials');
   function visit(parent) {
     for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
       if (ignoredDirectories.has(entry.name)) continue;
-      if (skipRootTemp && parent === directory && entry.isDirectory() && entry.name === 'temp') continue;
+      if (repository && entry.isDirectory()) {
+        if (parent === directory && entry.name === 'temp') continue;
+        // 这两棵资料树由材料校验器核对。保留根资料导航与技能内同名目录。
+        if ((entry.name === 'upstream' || entry.name === 'zh') && path.dirname(parent) === materials) continue;
+      }
       const filename = path.join(parent, entry.name);
       if (entry.isDirectory()) visit(filename);
       else if (entry.isFile()) files.push(filename);
@@ -203,8 +208,12 @@ export function officeResourceCheck(root) {
 }
 
 export function checkScriptFormats(root = repositoryRoot, originalOfficeResource = officeResourceCheck(root)) {
+  return scriptFormatIssues(root, originalOfficeResource, filesUnder(root, { repository: true }));
+}
+
+function scriptFormatIssues(root, originalOfficeResource, files) {
   const failures = [];
-  for (const filename of filesUnder(root, { skipRootTemp: true })) {
+  for (const filename of files) {
     const relative = path.relative(root, filename).split(path.sep).join('/');
     if (relative.startsWith('materials/') || relative.startsWith('licenses/') || relative.startsWith('upstream-skills/')) continue;
     const disallowedExtension = /\.(?:py|sh|bash|ts|tsx|cjs|ps1|bat|cmd)$/i.test(filename);
@@ -267,10 +276,14 @@ export function unreachableMarkdown(root, graph) {
 }
 
 export function duplicateResourceIssues(skills) {
+  return developmentDuplicates(skills, regularFiles);
+}
+
+function developmentDuplicates(skills, filesFor) {
   const seen = new Map();
   const failures = [];
   for (const skill of skills.filter(item => item.domain === 'dev')) {
-    for (const filename of regularFiles(skill.source)) {
+    for (const filename of filesFor(skill.source)) {
       if (!/\.(?:md|mjs|js)$/.test(filename) || path.basename(filename) === 'SKILL.md') continue;
       const content = readUtf8(filename).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim();
       if (content.length < 300) continue;
@@ -295,12 +308,16 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
     failures.push('licenses/PROJECT-LICENSE.txt must preserve the root project license');
   }
   const originalOfficeResource = officeResourceCheck(root);
-  failures.push(...checkScriptFormats(root, originalOfficeResource), ...duplicateResourceIssues(skills));
+  const repositoryFiles = filesUnder(root, { repository: true });
+  const devFiles = new Map(skills.filter(skill => skill.domain === 'dev')
+    .map(skill => [skill.source, regularFiles(skill.source)]));
+  failures.push(...scriptFormatIssues(root, originalOfficeResource, repositoryFiles),
+    ...developmentDuplicates(skills, source => devFiles.get(source)));
   for (const skill of skills) {
     failures.push(...checkSkillMetadata(skill, root));
     // Standalone upstream packages keep their own legal files, tools and source URLs.
     if (skill.domain === 'upstream-skills') continue;
-    for (const filename of regularFiles(skill.source)) {
+    for (const filename of devFiles.get(skill.source) ?? regularFiles(skill.source)) {
       const relative = path.relative(root, filename);
       const posix = relative.split(path.sep).join('/');
       if (skill.domain === 'offices' && /\/(?:licenses\/|UPSTREAM\.json$)/i.test(posix)) {
@@ -325,10 +342,7 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
   }
   let checkedLinks = 0;
   const graph = new Map();
-  // Only root materials/<project>/{upstream,zh}/ trees are passive source data.
-  // Keep materials/README.md navigation, incoming links, and skill-local names.
-  const markdown = filesUnder(root, { skipRootTemp: true }).filter((filename) => filename.endsWith('.md')
-    && !/^materials\/[^/]+\/(?:upstream|zh)\//.test(path.relative(root, filename).split(path.sep).join('/')));
+  const markdown = repositoryFiles.filter(filename => filename.endsWith('.md'));
   for (const document of markdown) {
     const content = readUtf8(document);
     const skillRoot = skills.find((skill) => isWithin(document, skill.source))?.source;

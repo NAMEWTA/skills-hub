@@ -49,24 +49,29 @@ export async function checkClaudeDiscovery(root = repositoryRoot) {
         stderr: text => process.stderr.write(text),
       },
     });
+    let phase = '初始化 Claude';
+    const started = performance.now();
     const timedOut = new Promise((_, reject) => {
       timer = setTimeout(() => {
-        session.close();
-        reject(new Error('Claude 实际发现与读取检查超过 55 秒'));
+        reject(new Error(`Claude 实际发现与读取检查超过 55 秒，停留在${phase}`));
       }, 55000);
     });
     const exercise = async () => {
       const init = await session.initializationResult();
       assert.match(init.claude_code_version ?? '', /^2\./, '初始化必须返回实际 Claude Code 版本');
+      phase = '列出命令';
       const commands = await session.supportedCommands();
+      phase = '重载技能';
       const reloaded = await session.reloadSkills();
       const commandNames = new Set(commands.map(command => command.name));
       const reloadedNames = new Set(reloaded.skills.map(skill => skill.name));
       // summary uses local estimates, not the remote token-count API.
+      phase = '统计技能入口';
       const usage = await session.getContextUsage({ detail: 'summary' });
       const definitions = usage.skills?.skillFrontmatter ?? [];
       const receipts = [];
       for (const skill of selected) {
+        phase = '读取 ' + skill.name;
         assert(commandNames.has(skill.name), `实际 Claude 初始化未发现 ${skill.name}`);
         assert(reloadedNames.has(skill.name), `实际 Claude 重载未发现 ${skill.name}`);
         const canonical = path.join(project, '.agents/skills', skill.name);
@@ -117,6 +122,7 @@ export async function checkClaudeDiscovery(root = repositoryRoot) {
         })),
         receipts,
       };
+      if (process.stderr.isTTY) console.error(`Claude 发现与读取检查耗时 ${Math.round(performance.now() - started)} ms。`);
       console.log(JSON.stringify(result, null, 2));
       return result;
     };

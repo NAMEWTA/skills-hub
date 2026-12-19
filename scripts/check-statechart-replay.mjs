@@ -65,8 +65,10 @@ export async function main({ materialsRoot = ROOT, runtimeRoot = ROOT } = {}) {
     if (cases.length === 0) throw new Error("没有找到完整捕获夹具");
     const results = [];
     let next = 0;
+    let completed = 0;
+    let failure;
     async function worker() {
-      while (next < cases.length) {
+      while (!failure && next < cases.length) {
         const index = next++;
         const name = cases[index];
         const startedAt = performance.now();
@@ -81,7 +83,11 @@ export async function main({ materialsRoot = ROOT, runtimeRoot = ROOT } = {}) {
           const env = { ...process.env, JAVA: "captured-output-replay", TLA2TOOLS: placeholder, STATECHART_REPLAY: directory };
           let result;
           try { result = { ...(await run(process.execPath, args, { env, windowsHide: true, encoding: "utf8", timeout: CASE_TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024 })), code: 0 }; }
-          catch (error) { if (typeof error.code !== "number") throw error; result = error; }
+          catch (error) {
+            if (error.killed && error.signal === "SIGTERM") throw new Error("子进程回放超时", { cause: error });
+            if (typeof error.code !== "number") throw error;
+            result = error;
+          }
           const savedExit = path.join(directory, "verdict-1.exit");
           const code = fs.existsSync(savedExit) ? Number(fs.readFileSync(savedExit, "utf8")) : 0;
           const expected = code === 0 ? 0 : [11, 12, 13].includes(code) ? 1 : 2;
@@ -99,13 +105,15 @@ export async function main({ materialsRoot = ROOT, runtimeRoot = ROOT } = {}) {
           assert.equal([...report.matchAll(/^\d+\. /gm)].length, [...original.matchAll(/^\d+\. /gm)].length, `${name}: 反例轨迹长度`);
           assert.equal(fs.readFileSync(path.join(output, "tlc.out"), "utf8").includes("@!@!@"), false, `${name}: 工具协议清理`);
           results[index] = { case: name, exit: result.code, rules };
-          console.log(`${name}: 回放完成，耗时 ${Math.round(performance.now() - startedAt)} ms。`);
+          console.log(`${name}: 回放完成（${++completed}/${cases.length}），耗时 ${Math.round(performance.now() - startedAt)} ms。`);
         } catch (error) {
-          throw new Error(`${name}: 回放失败，耗时 ${Math.round(performance.now() - startedAt)} ms，子进程超时上限 ${CASE_TIMEOUT_MS} ms；${error instanceof Error ? error.message : String(error)}`, { cause: error });
+          // 首次失败后不派发新用例。等已运行的子进程退出，再删除共用夹具。
+          failure ??= new Error(`${name}: 回放失败，耗时 ${Math.round(performance.now() - startedAt)} ms，子进程超时上限 ${CASE_TIMEOUT_MS} ms；${error instanceof Error ? error.message : String(error)}`, { cause: error });
         }
       }
     }
     await Promise.all(Array.from({ length: Math.min(4, cases.length) }, worker));
+    if (failure) throw failure;
     const lean = await replayLeanCorpus({ materialsRoot, runtimeRoot });
     console.log(JSON.stringify({ kind: "captured-output replay", new_tlc_run: false, cases: results.length, passed: results.length, results, lean }, null, 2));
     return 0;

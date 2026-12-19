@@ -7,6 +7,19 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createInstaller, repositoryRoot, isMain } from '../install.mjs';
 
+function runArchify(label, args, cwd, env) {
+  const started = performance.now();
+  console.log(`正在检查 Archify ${label}。`);
+  const result = spawnSync(process.execPath, args, {
+    cwd, env, windowsHide: true, timeout: 180_000, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
+  });
+  const elapsed = Math.round(performance.now() - started);
+  if (result.error?.code === 'ETIMEDOUT') throw new Error(`Archify ${label} 超时（${elapsed} ms），检查未完成`, { cause: result.error });
+  if (result.error) throw result.error;
+  console.log(`Archify ${label} 耗时 ${elapsed} ms，退出状态 ${result.signal ?? result.status}。`);
+  return result;
+}
+
 // Let the real checker finish, then change an existing target without replacing
 // its inode or changing its size. Only the isolated deliver process loads this hook.
 function checkDeliveryConflict(cli, target, env, candidate) {
@@ -30,11 +43,8 @@ function checkDeliveryConflict(cli, target, env, candidate) {
     const input = { ...candidate, meta: { ...candidate.meta, output: 'out.html' } };
     fs.writeFileSync(path.join(cwd, 'input.json'), JSON.stringify(input));
     fs.writeFileSync(path.join(cwd, filename), 'old');
-    const result = spawnSync(process.execPath, ['--import', pathToFileURL(hook).href, cli,
-      'deliver', 'architecture', 'input.json', 'out.html', '--json'], {
-      cwd, encoding: 'utf8', windowsHide: true, env: { ...env, EDIT_TARGET: filename },
-    });
-    assert.ifError(result.error);
+    const result = runArchify('并发编辑 ' + filename, ['--import', pathToFileURL(hook).href, cli,
+      'deliver', 'architecture', 'input.json', 'out.html', '--json'], cwd, { ...env, EDIT_TARGET: filename });
     assert.equal(result.status, 1, result.stdout + result.stderr);
     const failure = JSON.parse(result.stdout);
     assert.equal(failure.ok, false);
@@ -49,7 +59,7 @@ function checkCodeAnalysis(run, target, installed) {
   const repo = path.join(target, 'repo');
   const writeJson = (file, data) => fs.writeFileSync(file, JSON.stringify(data));
   const git = (...args) => execFileSync('git', ['-c', 'core.autocrlf=false', ...args], {
-    cwd: repo, encoding: 'utf8', windowsHide: true,
+    cwd: repo, encoding: 'utf8', windowsHide: true, timeout: 30_000,
   }).trim();
   const firstSource = 'service/main.ts';
   const secondSource = 'storage/main.ts';
@@ -138,8 +148,8 @@ export function checkUpstreamRuntime(root = repositoryRoot) {
     const cli = path.join(installed, 'bin/archify.mjs');
     const env = { ...process.env, ARCHIFY_UPDATE_CHECK_DISABLED: '1' };
     const run = args => {
-      const result = spawnSync(process.execPath, [cli, ...args], { cwd: target, env, windowsHide: true, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-      if (result.error) throw result.error;
+      const label = ['code-analysis', 'pr'].includes(args[0]) ? args.slice(0, 2).join(' ') : args[0];
+      const result = runArchify(label, [cli, ...args], target, env);
       if (result.status !== 0) throw new Error(`Archify ${args[0]} 失败（exit ${result.status}）：\n${result.stdout}\n${result.stderr}`);
       return result.stdout;
     };
@@ -161,7 +171,7 @@ export function checkUpstreamRuntime(root = repositoryRoot) {
     console.log('已安装 zh-archify：本地 Code Analysis、SARIF 导入、固定提交比较、架构漂移和 PR 图包构建通过。');
     return receipt;
   } finally {
-    fs.rmSync(target, { recursive: true, force: true });
+    fs.rmSync(target, { recursive: true, force: true, maxRetries: 3 });
   }
 }
 

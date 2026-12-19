@@ -34,7 +34,8 @@ export function validatePack(info, root = ROOT) {
   const originalOfficeResource = officeResourceCheck(root);
   const allowedRoot = new Set(['install.mjs', 'package.json', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md']);
   if (pkg.dependencies?.['@clack/prompts']) {
-    for (const file of ['cli.mjs', 'scripts/npm-cli.mjs', 'scripts/update-cli.mjs']) allowedRoot.add(file);
+    for (const file of ['cli.mjs', 'scripts/npm-cli.mjs', 'scripts/update-cli.mjs',
+      'scripts/install-progress.mjs', 'scripts/install-worker.mjs']) allowedRoot.add(file);
   }
   if (pkg.dependencies?.['@clack/core']) allowedRoot.add('tree-select.mjs');
   const installerResources = persistenceResources(root);
@@ -81,7 +82,7 @@ export function packPackage(root, destination) {
 }
 
 function runNode(file, args, cwd) {
-  const result = spawnSync(process.execPath, [file, ...args], { cwd, windowsHide: true, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  const result = spawnSync(process.execPath, [file, ...args], { cwd, windowsHide: true, encoding: 'utf8', timeout: 180_000, maxBuffer: 16 * 1024 * 1024 });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`包内 CLI 失败：${result.stdout}\n${result.stderr}`);
   return result;
@@ -151,9 +152,13 @@ function checkTools(cli, temporary, root) {
 }
 
 export function checkPackage(root = ROOT) {
+  const started = performance.now();
+  const stage = message => console.log(`包检查 · ${message} · 已用 ${((performance.now() - started) / 1000).toFixed(1)} 秒`);
   const temporary = mkdtempSync(join(realpathSync(tmpdir()), 'skills-hub npm package '));
   try {
+    stage('生成并校验压缩包');
     const packed = packPackage(root, temporary);
+    stage('安装到隔离项目');
     const prefix = join(temporary, 'consumer');
     // 交互 UI 依赖由 npm 正常解析；无依赖的测试夹具仍验证完全离线安装。
     const dependencies = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).dependencies;
@@ -171,7 +176,13 @@ export function checkPackage(root = ROOT) {
     if (!/^Usage: skills-hub /m.test(runNode(cli, ['--help'], temporary).stdout)) throw new Error('已打包 CLI 的 --help 未使用 skills-hub 名称');
     if (metadata.dependencies?.['@clack/prompts']) {
       // 实际安装后的 UI 模块必须能解析全部依赖，显式命令仍不强制加载 UI。
-      runNode(join(installed, 'cli.mjs'), [], temporary);
+      stage('核对交互入口和安装线程');
+      runNode('--input-type=module', ['-e', `
+        import { interactive } from ${JSON.stringify(pathToFileURL(join(installed, 'cli.mjs')).href)};
+        const ui = { intro() {}, note() {}, outro() {}, confirm: async () => true, isCancel: () => false };
+        process.exitCode = await interactive({ ui, argv: ['install', '--dry-run'],
+          choose: async ({ skills }) => skills.map(skill => skill.name) });
+      `], prefix);
     }
     runNode(cli, ['list'], temporary);
     checkTools(cli, temporary, root);
@@ -179,6 +190,7 @@ export function checkPackage(root = ROOT) {
     if (existsSync(join(prefix, '.agents'))) throw new Error('安装预览不应创建项目目录');
     if (existsSync(join(prefix, '.claude'))) throw new Error('安装预览不应创建技能链接目录');
     if (existsSync(join(prefix, '.gitignore'))) throw new Error('安装预览不应创建 .gitignore');
+    stage('安装全部技能并核对资源');
     const skipped = skippedSkillLinks(runNode(cli, ['install', '--all'], prefix));
     let skills = 0;
     const names = [];
@@ -226,6 +238,7 @@ export function checkPackage(root = ROOT) {
     for (const resource of persistenceResources(root)) {
       if (!readFileSync(join(root, resource)).equals(readFileSync(join(installed, resource)))) throw new Error(`安装初始化资源不同：${resource}`);
     }
+    stage('复查重复安装和链接');
     const skippedAgain = skippedSkillLinks(runNode(cli, ['install', '--all'], prefix));
     const links = names.filter(name => verifySkillLink(prefix, name, skippedAgain)).length;
     const ignores = [domains.size && '/temp/skills-hub/', domains.has('home') && '/.agents/skills-hub/home/local.json', domains.has('ops') && '/.agents/skills-hub/ops/**/env.md'].filter(Boolean);

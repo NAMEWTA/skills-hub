@@ -99,6 +99,7 @@ export async function replayLeanCorpus({ materialsRoot, runtimeRoot, log = conso
     log(`Lean: 回放 ${cases.size} 组固定事实（pstack ${revision}），不会启动 Lean 或 Lake。`);
     const results = [];
     for (const name of [...cases.keys()].sort()) {
+      const started = performance.now();
       const saved = readCapture(path.join(base, name), cases.get(name));
       const facts = parseFacts(saved.get("facts.json"));
       assert.equal(facts.format, FORMAT_VERSION, `${name}: 事实格式`);
@@ -107,6 +108,7 @@ export async function replayLeanCorpus({ materialsRoot, runtimeRoot, log = conso
       const current = compileLean(facts);
       verifyCapture(name, saved, facts, current);
       results.push({ case: name, theorem: facts.target, exit: current.exit, proof: current.files.has("proof.mmd") });
+      log(`Lean ${name} 回放完成（${results.length}/${cases.size}），耗时 ${Math.round(performance.now() - started)} ms。`);
     }
     return {
       kind: "captured-facts replay",
