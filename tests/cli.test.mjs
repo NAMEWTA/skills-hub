@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
+import threads from 'node:worker_threads';
 import { interactive, formatSummary, matchesSkillSearch } from '../cli.mjs';
 import { createSkillTree } from '../tree-select.mjs';
 import { repositoryRoot } from '../install.mjs';
@@ -267,11 +269,29 @@ test('interactive link conflicts return failure and preserve the complete projec
 
 test('interactive Windows EPERM reports the missing Claude link as a warning', { skip: process.platform !== 'win32' }, async t => {
   const project = temporary(t, 'skills-hub Claude permission ');
-  t.mock.method(fs, 'symlinkSync', () => {
-    throw Object.assign(new Error('fixture symlink permission denied'), { code: 'EPERM' });
+  // 链接由安装线程创建，主线程的 fs 替身不会随 Worker 一起加载。
+  const marker = path.join(project, 'link-attempt');
+  const preload = 'data:text/javascript,' + encodeURIComponent(`
+    import fs from 'node:fs';
+    fs.symlinkSync = (_, destination) => {
+      fs.writeFileSync(${JSON.stringify(marker)}, destination);
+      throw Object.assign(new Error('fixture symlink permission denied'), { code: 'EPERM' });
+    };
+  `);
+  const OriginalWorker = threads.Worker;
+  threads.Worker = class extends OriginalWorker {
+    constructor(entry, options) {
+      super(entry, { ...options, execArgv: ['--import', preload] });
+    }
+  };
+  syncBuiltinESMExports();
+  t.after(() => {
+    threads.Worker = OriginalWorker;
+    syncBuiltinESMExports();
   });
   const ctx = context(['home-doctor']);
   assert.equal(await interactive({ project, ...ctx }), 0);
+  assert.equal(fs.readFileSync(marker, 'utf8'), path.join(fs.realpathSync(project), '.claude/skills/home-doctor'));
   const output = ctx.ui.notes.join('\n');
   assert.match(output, /skipped\s+\.claude\/skills\/home-doctor/);
   assert.match(output, /警告.*EPERM.*管理员.*开发人员模式/);
