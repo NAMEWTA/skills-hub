@@ -27,4 +27,4 @@
 - **阻塞关系**：顶部附近的一行 `Blocked by: NN, NN`。当列出的所有文件都为 `resolved` 时，任务解除阻塞。
 - **前沿**：扫描 `.scratch/<effort>/issues/`，寻找开放、未被阻塞且未被认领的文件；编号最小者优先。
 - **认领**：开始任何工作前先设置 `Status: claimed` 并保存。
-- **解决**：在 `## Answer` 标题下追加答案，设置 `Status: resolved`，再把上下文指针——要点加链接——追加到 `map.md` 的目前决定中。
+- **解决**：在 `## Answer` 标题下追加答案，设置 `Status: resolved`，再在 `map.md` 的 `## Decisions so far`（目前决定）标题下添加上下文指针（要点和链接）。

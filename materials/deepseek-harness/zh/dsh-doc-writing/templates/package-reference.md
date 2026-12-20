@@ -44,13 +44,7 @@ English | [中文](README.zh.md)
 
 ### Minimal configuration
 
-以 `cordis.yml` 片段给出可工作的最小挂载，加上配置表：
-
-| 字段 | 默认值 | 含义 |
-|---|---|---|
-| `<field>` | `<default>` 或 `required` | 一行含义 |
-
-生成的[配置目录](../../../docs/config-catalog.md#deepseek-aidsh-<name>)是所有可接受字段的穷尽来源。
+用 `cordis.yml` 片段展示能正常运行的最小挂载配置，只列读者上手所需的字段。这里不要重复完整的配置字段表。链接到生成的[配置目录](../../../docs/config-catalog.md#deepseek-aidsh-<name>)，所有可接受字段、默认值和约束以该目录为唯一依据。
 
 -----
 

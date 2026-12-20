@@ -25,7 +25,7 @@ node archify/renderers/class/render-class.mjs input.class.json output.html
 }
 ```
 
-类型通过 `label` 承载名称，包含 `kind`、`row`／`col` 网格单元（或绝对 `pos`），以及可选的 `sublabel`、`attributes`、`methods`、`sources`。作者选择解释所需的成员；类型可以不显示任何成员。
+类型通过 `label` 表示名称，包含 `kind`，还可提供 `sublabel`、`attributes`、`methods` 和 `sources`。位置可以自动确定。作者选择解释所需的成员，类型可以不显示任何成员。
 
 | `kind` | 页头 | 配色系列 |
 | --- | --- | --- |
@@ -59,7 +59,11 @@ node archify/renderers/class/render-class.mjs input.class.json output.html
 
 ## 布局
 
+初稿中，每种类型都省略 `row`、`col` 和 `pos`，也不要固定画布、关系路由、端口侧和标签。渲染器会测量卡片，让相关类型彼此靠近，并尽量把父类型放在子类型上方。`validate class input.json --layout-json` 会报告选定的单元格和实际生效的 `layout`，不修改输入。若要固定位置，请为每种类型指定 `row` 和 `col`，或给出绝对位置 `pos`。复制单元格时，一并复制报告中的 `layout`。自动布局可提高 `typeMaxW` 并减小 `gapY`，以容纳长签名。
+
 `layout.mode: "grid"`（默认）按照 `row`／`col`，将类型放在与 ERD 渲染器共享的带状网格上：每列采用最宽类型，每行采用最高类型。类型在所在行带中居中，所以同一行两个类型之间的关系是一条直线。半步 `col`（例如 `1.5`）使类型居中于两列之间，不影响任一列尺寸；这让父类型可以对称地位于两个子类型上方；它占用相邻两个单元格。`layout.gapX`／`gapY`（默认 128／84）为标记和标签留空间；`layout.typeW`（180）是最小宽度，`layout.typeMaxW`（300）是最大自动宽度。
+
+若要按自动尺寸重现这些单元格，每次校验或渲染时都要将 `ARCHIFY_CLASS_REPLAY` 设为报告顶层的 `replay` 值。例如，报告给出 `"replay": "auto"` 时，使用 `ARCHIFY_CLASS_REPLAY=auto`。这项设置放在 JSON 之外。`auto` 和 `compact` 都把 `gapX` 作为最小间距，根据各处标签的需要单独加宽间隙。`compact` 还会恢复紧凑的端口排序。`fixed-gap` 保留显式给出的 `gapX`。三种模式都会重新测量页头，为标记留出空间。如果原值带有 `:wrap` 后缀（例如 `auto:wrap`），请保留它以恢复关系标签的换行。不设置这个值时，作者指定的单元格沿用平常的间距、页头和标签。
 
 成员绝不截断。没有 `width` 的类型会增长到其最宽成员所需宽度，最多到 `typeMaxW`；更长成员换行。换行方法采用类似格式化器输出的布局：第一行以 `name(` 结束，参数再缩进一级（逗号后换行），以 `): Return` 收尾。可见性符号与类型注释使用弱化墨色，让成员名称承担行的主体。作者指定的 `width` 具有权威性；只有标题无法容纳时才报错（`class/title-text-capacity`）。
 

@@ -8,6 +8,14 @@
 
 用[日常微交互 36 例](../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/index.html)比较反馈。画廊搜索“图钉”会定位到第 34 格。在技能根目录运行 `node scripts/motion.mjs search "点赞"` 比较爱心计数和拇指加一，用 `node scripts/motion.mjs extract everyday-actions submit-ring` 提取第 11 格的提交按钮。[接入说明](../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/guide.md)包括真实请求、失败重试和取消。试玩使用本地模拟。
 
+在画廊搜索下列关键词，可按动效单独取用代码。在 `dev-ui-motion` 目录运行表中命令。
+
+| 试玩与搜索 | 提取命令 | 接入时验证 |
+| --- | --- | --- |
+| [点阵上传](../../skills/dev/dev-ui-motion/assets/components/progress/matrix-upload/index.html) | `node scripts/motion.mjs extract matrix-upload dot-progress` | [传输进度达到 100% 后等待成功确认](../../skills/dev/dev-ui-motion/assets/components/progress/matrix-upload/guide.md) |
+| [404 换位](../../skills/dev/dev-ui-motion/assets/components/feedback/shape-hop-404/index.html) | `node scripts/motion.mjs extract shape-hop-404 shape-hop` | [悬停、锁定与展开](../../skills/dev/dev-ui-motion/assets/components/feedback/shape-hop-404/guide.md) |
+| [像素饮水](../../skills/dev/dev-ui-motion/assets/components/visualization/pixel-water-tracker/index.html) | `node scripts/motion.mjs extract pixel-water-tracker fish-jump` | [加杯、达标和中途撤销](../../skills/dev/dev-ui-motion/assets/components/visualization/pixel-water-tracker/guide.md) |
+
 在本仓收录新素材或升级已有组件时用 [skills-hub-ui-motion](../../.agents/skills/skills-hub-ui-motion/SKILL.md)。用安装器按名称更新所选项目，安装时不需要生成索引。见[验证指南](../maintenance/validation.md)。
 
 ## 设计与审查
@@ -20,7 +28,10 @@
 | --- | --- |
 | “整理这个项目的字体、间距和按钮规范。” | 从真实组件追到 theme/CSS 的映射，标明已观察、推断和拟新增。保留现有品牌和密度。 |
 | “检查列表为什么错位，先给我问题报告。” | 给出行、槽位、视口、数据、复现动作与影响，产品实现保持原样。 |
+| “随机码和生成按钮为什么占了两行？把这块收紧。” | 按操作范围成组。框在前、按钮紧随，实测窄栏和文字放大后的换行。整表保存仍放组尾。 |
 | “这个页面有 AI 味，先告诉我哪些细节有问题。” | 把感觉转成具体症状、阅读或操作影响、适用规则与最小改法。只审计时不修改产品。 |
+| “去掉重复说明，统一图标，保留品牌紫。” | 说明哪些内容可以删，保留表单标签、业务状态和后果说明。按用途映射图标，核对替换范围和焦点。 |
+| “刷新时按钮跳了一下，失败后列表也没了。” | 记录刷新前、等待中和返回后的按钮位置、命中与焦点，区分请求失败、暂无记录和筛选无匹配。 |
 | “保持布局和功能，参考这张图把 UI 磨细。” | 区分图中可观察、推断与看不清的信息，保留指定品牌和结构，修改后以同内容、同状态的画面与实际操作复验。 |
 | “给这个空项目设计一个极简中文任务页。” | 选定本次需要的布局、字体、色彩、组件及状态。用真实中英文、长内容与目标窗口检查。 |
 | “直接修好这个菜单，鼠标、键盘和触摸都走一遍。” | 修改指定范围，复验菜单轨迹、切换、Escape、焦点恢复和触摸入口，标明实际环境。 |
@@ -30,6 +41,20 @@
 
 细节精修沿用一个问题清单，从症状找到完整方法。比如提交和取消同样醒目时，先核实动作优先级与已有按钮变体；图标和多行文字错位时，先核对首行、槽位和热区。结果说明具体样式位置、前后变化与剩余问题，不用“更高级”代替证据。[精修方法](../../skills/dev/dev-ui-design/references/visual-refinement.md)
 
-单技能包包含可离线打开的[原创微案例](../../skills/dev/dev-ui-design/assets/visual-refinement/index.html)，覆盖容器、中文排版、数字、留白、图标、操作、圆角与表面。按问题阅读相应案例，不把示例作为默认业务页面或已确认原型。实际字体回退和无法运行的环境如实记录。
+单技能包包含十组可离线打开的[原创微案例](../../skills/dev/dev-ui-design/assets/visual-refinement/index.html)，覆盖容器、中文排版、数字、留白、图标、操作、圆角、表面、复核队列和字段布局。按问题查看相应案例。
 
 审计动效时按旅程记录状态如何改变。静态截图说明终态，真实播放与连续输入检查中断和反转，性能用同环境、同负载的测量说明。若没有运行环境，报告中保留具体未验项。独立审查、合并和上线按原任务的授权终点交接。[技能入口](../../skills/dev/dev-ui-design/SKILL.md)
+
+## 去掉产品界面的 AI 味
+
+从[技能入口](../../skills/dev/dev-ui-design/SKILL.md)选择提取、审计、精修或新设计。产品界面按任务删冗余、排操作、统一视觉、复验状态。只审计时交付发现和改法。
+
+先找用户要处理的对象和下一步。按[文案与装饰取舍](../../skills/dev/dev-ui-design/references/visual-refinement.md#删减产品文案与装饰)删重复引导、小标题、分区标签、中圆点串和按钮尾箭头。保留真实分组、人名、方向语义和错误恢复。无基线的产品默认采用[一套无衬线字体、三档字号和常规字重](../../skills/dev/dev-ui-design/references/minimal-style.md)，用间距与对齐区分层级。已有项目先核对品牌和授权范围。[按用途命名变量](../../skills/dev/dev-ui-design/references/design-tokens.md)和[替换 Lucide](../../skills/dev/dev-ui-design/references/design-system.md#按用途替换图标)都有迁移示例。
+
+安装后打开 `.agents/skills/dev-ui-design/assets/visual-refinement/index.html`，跳到[案例 9](../../skills/dev/dev-ui-design/assets/visual-refinement/index.html#c9)。勾选“只看待复核”，用键盘刷新。失败后确认旧记录仍在，再把下次结果改为“全部已复核”并重试。取消筛选应能找回两份文件。切换到“暂无文件”再刷新，比较两种空结果的提示。此处使用本地模拟数据，实际项目按[可达状态](../../skills/dev/dev-ui-design/references/product-ui.md#状态与可达性)和[布局稳定性](../../skills/dev/dev-ui-design/references/layout-review.md#查找布局跳动的来源)复验。
+
+## 字段与直接操作同行
+
+[按操作关系组织布局](../../skills/dev/dev-ui-design/references/layout-review.md#操作关联与布局紧凑性)。按钮只作用于眼前字段时，优先放在字段旁。以[案例 10](../../skills/dev/dev-ui-design/assets/visual-refinement/index.html#c10)为例，结果框在前，生成按钮紧随。用 Tab 到达按钮，连续生成两次。把样例容器设为最多 320px，文字从 100% 放大到 200%，观察同行变成换行，再恢复。两种布局都应能读完整个码，键盘焦点保持可见。
+
+按[缺位与占位](../../skills/dev/dev-ui-design/references/layout-review.md#缺位与占位)检查初始状态。随机码未生成时保留结果框和标签。可选说明缺席时收起多余间隔。表格里某行没有操作时可保留对齐列，空位不接收点击或键盘焦点。

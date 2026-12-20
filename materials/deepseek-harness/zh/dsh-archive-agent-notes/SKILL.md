@@ -9,11 +9,11 @@ description: 在 deepseek-harness 中新增、审计、精简、归档、恢复�
 
 ## 阅读约定
 
-分类前阅读 [Agent Note 规则](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/notes/README.md)、[归档说明](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/notes/archived/AGENTS.md)以及适用的活动生命周期说明。使用当前代码、配置、包文档、生成的目录、较新的 Agent Notes 和入站链接，判断某段理由是否仍然负责或约束任何事物。
+分类前阅读 [Agent Note 规则](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.agents/notes/README.md)、[归档说明](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.agents/notes/archived/AGENTS.md)以及适用的活动生命周期说明。使用当前代码、配置、包文档、生成的目录、较新的 Agent Notes 和入站链接，判断某段理由是否仍然负责或约束任何事物。
 
 ## 新增笔记时检查替代关系
 
-起草前应用[创建标准](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/notes/README.md#when-to-write-one)。每篇新 Agent Note 都会触发一次范围明确的活动笔记审计，覆盖同一决策、机制或被拒绝方案。撰写新笔记时，对每项完全替代或部分替代进行分类：符合条件的已实施三文件组在同一个 PR 中归档；部分替代或仍有独立价值的理由保留并交叉链接；拒绝过时提案；删除不再能阻止合理误判的已拒绝笔记。新责任记录吸收了全部独特论点时，应用 Agent Note 合并规则；不要把已知的对应关系拖到以后的全资料审计。
+起草前应用[创建标准](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.agents/notes/README.md#when-to-write-one)。每篇新 Agent Note 都会触发一次范围明确的活动笔记审计，覆盖同一决策、机制或被拒绝方案。撰写新笔记时，对每项完全替代或部分替代进行分类：符合条件的已实施三文件组在同一个 PR 中归档；部分替代或仍有独立价值的理由保留并交叉链接；拒绝过时提案；删除不再能阻止合理误判的已拒绝笔记。新责任记录吸收了全部独特论点时，应用 Agent Note 合并规则；不要把已知的对应关系拖到以后的全资料审计。
 
 ## 按未来价值分类
 
@@ -25,6 +25,8 @@ description: 在 deepseek-harness 中新增、审计、精简、归档、恢复�
 - **提议中——永不归档：** 有效提案保持活动；如果不再值得推进，给出真实拒绝理由，并满足已拒绝生命周期的格式。
 - **已拒绝——仅作为防误用提醒保留：** 只有落选提案仍是有诱惑力、有意义的错误选择，且笔记说明其落选原因时才保留。
 - **已拒绝——删除：** 被拒绝想法已过时、已被替代、不再合理，或不太可能防止重复争论时，删除整个三文件组。修复或删除入站链接。
+
+对照实际使用者逐项检查提案中可以独立判断的部分。未决部分保留提议状态，其他部分若被否决，记录否决理由。当前测试或 README 能说明已有行为，却可能没有解释落选方案为何行不通。仅凭存在引用，不能断定应当保留。明确这段理由会约束未来的哪项选择，每篇相关笔记也都要说明。若引用是为了查找现行规则，将它改指仍在维护该规则的文档。封存前确认没有现行指令仍把快照当作权威来源，或要求后续作者继续更新它。
 
 不要为达到配额而归档。检查范围内的每篇笔记，用同一原则分类相似组，对接近边界的情况运用判断，并在交接中记录真正难以取舍的决定。
 
@@ -54,7 +56,7 @@ description: 在 deepseek-harness 中新增、审计、精简、归档、恢复�
 ## 归档一个已实施三文件组
 
 1. 将完整的 `foo.md`、`foo.zh.md` 和 `foo.i18n.yaml` 三文件组从 `implemented/<kind>/` 移到 `archived/<kind>/`；归档路径有意不包含 `implemented`。
-2. 不改正文。只在两个语言文件的 `Status: implemented` 下方紧接着插入 `Archived: YYYY-MM-DD`，使用归档当天日期，两边保持一致。
+2. 不改正文。若中文对照把状态值也译成了中文，将该行统一为 `Status: implemented`。随后只在两种语言文件的 `Status: implemented` 正下方插入 `Archived: YYYY-MM-DD`，两边都填同一个归档日期。
 3. 为这两处仅元数据变更机械地重新记录附属文件哈希。不翻译、重排格式、更新事实，也不修复笔记内部链接。已有标题标点、空行布局和语言切换文字都原样保留，不将它们视为归档前提。
 4. 搜索来自活动正文的入站链接。将它们重定向到当前权威记录；只有有意引用历史快照时才改为归档路径，否则删除。绝不验证或修复归档笔记的出站链接。
 5. 执行 `pnpm run verify-archived-agent-notes --write`。其只追加模式先证明全部现有封存内容仍匹配，再仅添加新三文件组的哈希。之后执行普通校验器。

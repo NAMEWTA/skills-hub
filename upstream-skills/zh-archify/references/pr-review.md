@@ -73,7 +73,7 @@ node bin/archify.mjs pr attach <pr-number-or-url> --manifest <out>/pr-pack.recei
 node bin/archify.mjs pr attach <pr-number-or-url> --manifest <out>/pr-pack.receipt.json --target "$target" --json
 ```
 
-在 GitLab 上，使用由独立视图组成的静态包。用支持 `glab api --form` 的 `glab` 版本登录 MR 宿主。使用完整的 HTTPS MR URL。GitLab 的目标默认为 `comment`。如果 URL 使用非默认 HTTPS 端口，请为该主机名配置 `glab`：把 `api_host` 设为 `hostname:port`，把 `api_protocol` 设为 `https`。
+在 GitLab 上，用 `--platform gitlab` 构建包。`story` 演示按清单主题发布为一幅动态 SVG（`both` 使用浅色主题构建）。GitLab 通过 `<img>` 渲染它，播放 CSS 动画且不运行脚本。用支持 `glab api --form` 的 `glab` 版本登录 MR 宿主。使用完整的 HTTPS MR URL。GitLab 的目标默认为 `comment`。如果 URL 使用非默认 HTTPS 端口，请为该主机名配置 `glab`：把 `api_host` 设为 `hostname:port`，把 `api_protocol` 设为 `https`。
 
 ```sh
 node bin/archify.mjs pr build <pr-pack.json> --out-dir <out> --repo-root <repo> --platform gitlab --json

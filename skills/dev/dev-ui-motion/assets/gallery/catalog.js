@@ -421,6 +421,66 @@ const motionCatalog = [
     ]
   },
   {
+    "id": "shape-hop-404",
+    "category": "feedback",
+    "title": "404 图形跳跃换位",
+    "group": "提示与反馈",
+    "summary": "四个图形轮流越过邻居。悬停收成两行，移开重新起跳。点击可把图形固定在方阵中。",
+    "tags": "404 错误页 空状态 页面不存在 加载标志 图标 排列 弹跳 鼠标 悬浮 logo empty state page not found hop shuffle hover",
+    "ratio": "43/27",
+    "adapt": "只取标志时保留四个子元素及其顺序。错误页标题、解释和返回入口在动画区域之外，换位时保持原位。",
+    "parts": [
+      {
+        "id": "shape-hop",
+        "label": "跳跃换位 悬停聚合 四格方阵 图形重排 logo hover grid",
+        "needs": [],
+        "usage": "用 const mark = mountShapeHop(button) 挂载 .sh-mark。给父级设 --sh-width。卸载调用 mark.destroy()。"
+      },
+      {
+        "id": "missing-page",
+        "label": "404 错误页 返回首页 空状态 page not found",
+        "needs": [
+          "shape-hop"
+        ],
+        "usage": "挂载 .sh-mark。将 .sh-home 换成项目的首页链接，或给按钮绑定路由。离开页面调用标志实例的 destroy()。"
+      }
+    ]
+  },
+  {
+    "id": "matrix-upload",
+    "category": "progress",
+    "title": "点阵粒子上传进度",
+    "group": "加载与进度",
+    "summary": "按 Upload 点亮蓝色点阵，前沿拖出粒子。确认成功后面板展开，光点写出青色对勾。再次按进度数字可取消模拟上传。",
+    "tags": "点阵上传 文件上传 进度条 传输速度 剩余时间 完成 成功反馈 点击 取消 重试 粒子拖尾 upload progress bar file transfer particle burst",
+    "ratio": "1/1",
+    "adapt": "保留进度、文件大小和成功事件的对应关系。允许光晕越出面板。单用点阵时移除文件信息、按钮和模拟时间线。",
+    "parts": [
+      {
+        "id": "dot-progress",
+        "label": "点阵进度条 上传粒子拖尾 发光前沿 扩展面板 dot matrix progress",
+        "needs": [
+          "matrix-check"
+        ],
+        "usage": "给父级设宽度，调用 const dots = mountDotProgress(grid) 挂载 .mu-grid。用 dots.draw(.68,5.2) 绘制进度，卸载调用 dots.destroy()。"
+      },
+      {
+        "id": "matrix-check",
+        "label": "点阵打勾 成功勾选 青色波纹 checkmark ripple",
+        "needs": [],
+        "usage": "将画布原点移到中心，宽度缩放到 64 个单位。清屏后调用 drawMatrixCheck(ctx,seconds)，时间用确认成功后的秒数。"
+      },
+      {
+        "id": "upload-card",
+        "label": "上传卡片 取消 重试 文件大小 传输速度 upload retry",
+        "needs": [
+          "dot-progress"
+        ],
+        "usage": "给 .mu-card 的父级设 --mu-width。调用 const task = mountMatrixUpload(node,{sizeMB,run})，取消用 task.cancel()，卸载用 task.destroy()。"
+      }
+    ]
+  },
+  {
     "id": "scene-lighting-panel",
     "category": "sliders",
     "title": "光感场景调灯面板",
@@ -532,6 +592,47 @@ const motionCatalog = [
           "glass-track"
         ],
         "usage": "调用 mountEclipse(button, onLight)，按 change 事件读取 aria-checked。销毁时调用返回对象的 destroy()。"
+      }
+    ]
+  },
+  {
+    "id": "pixel-water-tracker",
+    "category": "visualization",
+    "title": "像素饮水记录卡",
+    "group": "图表与数据",
+    "summary": "每次记入或撤销 250 ml。水柱落到水面，读数随波倾斜并翻动，达到 2 L 时一条鱼跃出水面。左右晃动卡片只改变波形。",
+    "tags": "喝水 饮水量 打卡 水杯 用水量 进度卡 水位图 数据可视化 目标完成 连按 加水 撤销 拖动 像素风 hydration water tracker pixel art",
+    "ratio": "1/1",
+    "adapt": "保留 9 比 10 卡面、每杯刻度和按钮下方的注水点。替换容量单位时同步修改刻度与读数。可单独移植水箱或鱼跃。",
+    "parts": [
+      {
+        "id": "pixel-tank",
+        "label": "像素水位 水面波浪 注水 水柱 漏斗 回吸 抖色 pixel water",
+        "needs": [
+          "waterline-digits"
+        ],
+        "usage": "给父级设宽度。调用 const tank = mountPixelTank(canvas) 挂载 .pw-tank，tank.draw(1.25) 设置升数，卸载调用 tank.destroy()。"
+      },
+      {
+        "id": "waterline-digits",
+        "label": "水线分色 水下反色 数字翻滚 漂浮读数 rolling digits",
+        "needs": [],
+        "usage": "在 900×1000 坐标系中调用 drawWaterDigits(ctx,liters,line,clip)。line 是 90 列水面高度，每格 10 单位。clip 为水下的 Path2D。"
+      },
+      {
+        "id": "fish-jump",
+        "label": "小鱼跃出水面 像素鱼 达标庆祝 鱼跃 水花 fish jump",
+        "needs": [],
+        "usage": "调用 drawFishJump(canvas,t) 在 .pw-fish 上绘制第 t 秒。0 至 2.4 秒为一次跳跃，传 -1 清屏。"
+      },
+      {
+        "id": "water-tracker",
+        "label": "饮水记录 加杯 撤销 晃动卡片 达标反馈 hydration tracker",
+        "needs": [
+          "pixel-tank",
+          "fish-jump"
+        ],
+        "usage": "用 const tracker = mountWaterTracker(node,{cups,onChange}) 挂载 .pw-card。父级用 --pw-width 调宽度，卸载调用 tracker.destroy()。"
       }
     ]
   }

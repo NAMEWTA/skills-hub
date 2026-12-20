@@ -44,6 +44,7 @@ node bin/archify.mjs code-analysis check /path/to/repo --language ts --config /p
 | `file` | 必需的报告路径，相对所分析仓库根目录解析。 |
 | `pathBase` | producer 报告相对路径时可选的基准目录，相对所分析根目录；默认为 `.`。 |
 | `pathMappings` | 可选的显式 producer 根目录映射，例如 `[{"from":"C:/agent/repo","to":"."}]`。最长匹配根目录优先；绝不会仅按文件 basename 匹配。 |
+| `relatedLocations` | 可选，指定 SARIF 关联位置如何影响组件归属。`"owner"`（默认）将一条 finding 计入其主位置和关联位置涉及的每个组件，适用于两处副本各有所属组件的重复代码等情况。`"reference"` 仅将 finding 计入主位置所在的组件，适用于以关联位置指明禁止依赖的目标等规则。无论如何设置，finding 及其任务都保留关联位置作为上下文。即使主位置无法解析为仓库文件（如逻辑符号），它仍然是主位置。该 finding 留在全局结果中，不转归关联组件。在这种计数方式下，只有报告完全没有提供主位置的 finding 才保留关联位置对应的归属。出于同一原因，两条其他方面完全相同的结果若只有一条报告了主位置，也不会合并。 |
 | `tool` | 可选的显示名称覆盖。来源工具的原始规则标识符与 Archify 规则代码分开保存。 |
 | `manifest` | 可选的生成时 manifest 对象，或相对所分析根目录的 JSON 文件路径。 |
 | `author` | 对于 `github-review`，按 GitHub login 选择根 review 评论。其他作者的回复保留为讨论上下文。 |

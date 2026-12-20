@@ -17,7 +17,12 @@ try {
   const installed = path.join(temp,'.agents/skills/dev-ui-motion');
   const url = file => pathToFileURL(path.join(temp,file)).href;
   const gallery = url('.agents/skills/dev-ui-motion/assets/gallery/index.html');
-  for (const [dir,name] of [['date-time/sunrise-time-picker','clock'],['switches/eclipse-theme-switch','toggle'],['sliders/scene-lighting-panel','lighting'],['feedback/everyday-actions','actions']]) {
+  for (const [dir,name] of [
+    ['date-time/sunrise-time-picker','clock'],['switches/eclipse-theme-switch','toggle'],
+    ['sliders/scene-lighting-panel','lighting'],['feedback/everyday-actions','actions'],
+    ['progress/matrix-upload','upload'],['feedback/shape-hop-404','missing'],
+    ['visualization/pixel-water-tracker','water']
+  ]) {
     fs.cpSync(path.join(installed,'assets/components',dir),path.join(temp,name),{recursive:true});
   }
   evidence = await openEvidenceBrowser({siteRoot:temp,outputDir,summary});
@@ -85,6 +90,31 @@ try {
   assert.equal(await like(actionsCard).getAttribute('aria-pressed'),'true');
   await actionsCard.locator('.replay').click();
   await actionsCard.locator('.mx-board[data-playing]').waitFor();
+  for (const [title,control,attribute,initial,changed] of [
+    ['404 图形跳跃换位','.sh-mark','aria-pressed','false','true'],
+    ['点阵粒子上传进度','.mu-head button','aria-label','Upload','Cancel upload'],
+    ['像素饮水记录卡','.pw-add','aria-disabled','false','true']
+  ]) {
+    const card = page.locator('article').filter({hasText:title});
+    await card.scrollIntoViewIfNeeded();
+    const button = card.locator(control);
+    await button.waitFor({timeout:3000});
+    const count = control === '.pw-add' ? 3 : 1;
+    for (let i=0; i<count; i++) await button.press('Space');
+    assert.equal(await button.getAttribute(attribute),changed);
+    await card.locator('.open').click();
+    assert.equal(await overlay.locator(control).getAttribute(attribute),initial);
+    await overlay.locator('.replay').click();
+    await overlay.locator('[data-playing]').waitFor();
+    await overlay.locator(control).press('Enter');
+    assert.equal(await overlay.locator('[data-playing]').count(),0);
+    await overlay.locator('.close').click();
+    await page.locator('dialog .preview > *').waitFor({state:'detached'});
+    assert.equal(await button.getAttribute(attribute),changed);
+    await card.locator('.replay').click();
+    await card.locator('[data-playing]').waitFor();
+  }
+  checked('shape, upload and water gallery controls, separate details, replay and takeover');
   await lightingCard.scrollIntoViewIfNeeded();
   await lightingCard.getByRole('switch').waitFor({timeout:3000});
   const lampBounds = await lightingCard.locator('.lc-panel').boundingBox();
@@ -124,16 +154,16 @@ try {
   await clockCard.getByText('预览加载失败').waitFor({timeout:3000});
   const fallback = clockCard.getByRole('link',{name:'独立打开 ↗'});
   assert.equal(await fallback.evaluate(a=>a.href),url('broken/components/date-time/sunrise-time-picker/index.html'));
-  await toggleCard.getByRole('switch').click();
   const standalone = context.waitForEvent('page');
   await fallback.click();
   const separate = await standalone;
   await separate.getByRole('slider').waitFor({timeout:3000});
   await separate.close();
+  await toggleCard.scrollIntoViewIfNeeded();
+  await toggleCard.getByRole('switch').click();
   checked('a broken preview offers a working standalone link and leaves other cards interactive');
   await load(gallery,1280,940);
   const waitCard = card => card.getByRole('switch').waitFor({timeout:5000});
-  await waitCard(toggleCard);
   await waitCard(clockCard);
   await screenshot('gallery');
   await page.getByRole('searchbox').fill('第11格');
@@ -160,7 +190,6 @@ try {
   await page.getByRole('searchbox').fill('no-match-89234');
   await page.locator('#empty button').click();
   await waitCard(clockCard);
-  await waitCard(toggleCard);
   await page.locator('nav').getByText('开关与切换').click();
   await page.setViewportSize({width:360,height:780});
   await waitCard(toggleCard);
@@ -183,6 +212,180 @@ try {
   const session = await context.newCDPSession(page);
   const events = [];
   session.on('Tracing.dataCollected', ({value})=>events.push(...value));
+  // 独立目录里的回放按原片时间运行。逐项记录开销，避免把三个场景的帧混在一起。
+  async function traceClip(name,width,height,verify) {
+    await page.setViewportSize({width,height});
+    const end = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
+    await session.send('Tracing.start',{categories:'devtools.timeline,disabled-by-default-devtools.timeline.frame,benchmark',transferMode:'ReportEvents'});
+    await page.goto(url(name+'/index.html')+'?embed&replay');
+    await page.locator('[data-playing]').waitFor();
+    await verify();
+    await page.locator('[data-playing]').waitFor({state:'detached',timeout:20000});
+    await session.send('Tracing.end');
+    await end;
+    summary[name+'Trace'] = Object.fromEntries(['DrawFrame','DroppedFrame','Paint','Layout','RasterTask'].map(key=>[key,events.filter(e=>e.name===key).length]));
+    fs.writeFileSync(path.join(outputDir,name+'-trace.json'),JSON.stringify({traceEvents:events}));
+    events.length = 0;
+  }
+  const tap = async element => {
+    const {x,y,width,height} = await element.boundingBox();
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+width/2,y:y+height/2}]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  const upload = page.locator('.mu-card'), send = upload.getByRole('button');
+  await traceClip('upload',1080,1080,async()=>{
+    await page.waitForFunction(()=>Number(document.querySelector('.mu-grid').ariaValueNow)>=60);
+    await screenshot('upload-trail');
+    await page.locator('[data-state=done]').waitFor();
+    await page.waitForTimeout(1290);
+    await screenshot('upload-check');
+    assert.equal(await upload.getByRole('progressbar').getAttribute('aria-valuenow'),'100');
+  });
+  assert.equal(await send.innerText(),'Upload');
+  await page.setViewportSize({width:360,height:720});
+  await tap(send);
+  await page.locator('[data-state=loading]').waitFor();
+  await send.press('Escape');
+  assert.equal(await upload.getByRole('status').textContent(),'Canceled');
+  await send.press('Enter');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('[data-state=done]').waitFor();
+  await screenshot('upload-small');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  checked('upload replay, particle trail, check, reset, touch, cancel and reduced motion');
+  const mark = page.locator('.sh-mark');
+  await page.mouse.move(1,1);
+  await traceClip('missing',1376,864,async()=>{
+    await page.waitForTimeout(330);
+    await screenshot('missing-hop');
+    await page.locator('[data-layout=grid]').waitFor();
+    await page.waitForTimeout(400);
+    await screenshot('missing-grid');
+    await page.locator('[data-layout=row]').waitFor();
+    await page.locator('[data-layout=grid]').waitFor();
+  });
+  const heading = await page.locator('h1').boundingBox();
+  await mark.hover();
+  assert.equal(await mark.getAttribute('data-layout'),'grid');
+  await page.mouse.move(2,2);
+  assert.equal(await mark.getAttribute('data-layout'),'row');
+  await mark.press('Enter');
+  await mark.press('Escape');
+  assert.equal(await mark.getAttribute('aria-pressed'),'false');
+  assert.deepEqual(await page.locator('h1').boundingBox(),heading);
+  await page.locator('.sh-home').click();
+  assert.equal(await page.locator('h1').innerText(),'Home');
+  await page.locator('.sh-home').click();
+  await load(url('missing/index.html')+'?replay',360,640);
+  await tap(mark);
+  await page.locator('.sh-mark[aria-pressed=true]').waitFor();
+  assert.equal(await page.locator('[data-playing]').count(),0);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mark.press('Space');
+  assert.equal(await mark.evaluate(n=>n.getAnimations({subtree:true}).length),0);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  checked('two logo hover cycles, interruption, keyboard, touch lock and local return');
+  const card = page.locator('.pw-card'), add = page.locator('.pw-add'), undo = page.locator('.pw-undo');
+  await traceClip('water',760,760,async()=>{
+    await page.locator('[data-cups="6"]').waitFor();
+    await page.waitForTimeout(550);
+    await screenshot('water-pour');
+    await page.locator('[data-fish]').waitFor();
+    await page.waitForTimeout(1310);
+    await screenshot('water-jump');
+    await page.locator('[data-cups="6"]').waitFor();
+    await screenshot('water-drain');
+  });
+  assert.equal(await card.getAttribute('data-cups'),'5');
+  await load(url('water/index.html')+'?show&replay',360,680);
+  await tap(add);
+  await page.locator('.pw-card:not([data-playing])').waitFor();
+  await add.press('Space');
+  await add.press('Enter');
+  assert.equal(await card.getAttribute('data-cups'),'8');
+  await page.locator('[data-fish]').waitFor();
+  await undo.press('Space');
+  await page.locator('[data-fish]').waitFor({state:'detached'});
+  assert.equal(await card.getAttribute('data-cups'),'7');
+  const tankBounds = await page.locator('.pw-tank').boundingBox();
+  const dragWater = (type,x) => session.send('Input.dispatchTouchEvent',{type,touchPoints:x===undefined?[]:[{
+    x:tankBounds.x+tankBounds.width*x,y:tankBounds.y+tankBounds.height*.7
+  }]});
+  await dragWater('touchStart',.35);
+  await dragWater('touchMove',.65);
+  await page.waitForFunction(()=>document.querySelector('.pw-card').style.transform!=='');
+  await dragWater('touchCancel');
+  await page.waitForFunction(()=>!document.querySelector('.pw-card').style.transform);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (let i=0; i<8; i++) await undo.press('Enter');
+  assert.equal(await card.getAttribute('data-cups'),'0');
+  assert.match(await card.getByRole('status').innerText(),/0.00 L/);
+  await screenshot('water-empty');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  checked('water pour, goal, fish interruption, reverse drain, touch cancellation and empty limit');
+
+  // 只将 CLI 输出写进空白页，不借助独立页的启动逻辑。
+  async function fragment(id,part,setup,instances=1) {
+    const [html,css,js] = extract(id,part);
+    fs.writeFileSync(path.join(temp,part+'.html'),`<!doctype html><meta charset="utf-8"><style>body{width:344px;margin:0}${css}</style>
+      ${html.repeat(instances)}<script>${js}\n${setup}</script>`);
+    await load(url(part+'.html'),360,740);
+  }
+  await fragment('matrix-upload','dot-progress',`
+    const dots = mountDotProgress(document.querySelector('.mu-grid'));
+    dots.draw(.68,5.2);
+  `);
+  assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'),'68');
+  await page.evaluate(()=>{ dots.draw(1,0,2.3); dots.destroy(); });
+  await fragment('matrix-upload','upload-card',`
+    const node = document.querySelector('.mu-card'), jobs = [];
+    const options = {sizeMB:600,run:(signal,report)=>new Promise((ok,fail)=>jobs.push({signal,report,ok,fail}))};
+    let task = mountMatrixUpload(node,options);
+  `);
+  await send.click();
+  await page.evaluate(()=>jobs[0].report(600,120));
+  await page.getByText('Finalizing').waitFor();
+  assert.equal(await upload.getAttribute('data-state'),'loading');
+  await page.evaluate(()=>jobs[0].fail());
+  assert.equal(await send.innerText(),'Retry');
+  assert(await send.evaluate(el=>el===document.activeElement));
+  await send.press('Enter');
+  await send.press('Space');
+  assert(await page.evaluate(()=>jobs[1].signal.aborted));
+  await send.click();
+  await page.evaluate(()=>{ jobs[1].report(600); jobs[1].ok(); });
+  assert.equal(await upload.getAttribute('data-state'),'loading');
+  await page.evaluate(()=>jobs[2].ok());
+  assert.equal(await upload.getAttribute('data-state'),'done');
+  await send.click();
+  await page.evaluate(()=>{ task.destroy(); task=mountMatrixUpload(node,options); jobs[3].ok(); });
+  assert.equal(await upload.getAttribute('data-state'),'idle');
+  checked('isolated dots, finalizing, failure, retry, aborted and stale upload promises');
+  await fragment('shape-hop-404','shape-hop',`
+    const [one,two] = document.querySelectorAll('.sh-mark');
+    const left = mountShapeHop(one), right = mountShapeHop(two);
+    left.replay(); left.destroy(); mountShapeHop(one);
+  `,2);
+  await mark.first().press('Space');
+  assert.deepEqual(await mark.evaluateAll(nodes=>nodes.map(e=>e.dataset.layout)),['grid','row']);
+  await fragment('pixel-water-tracker','pixel-tank',`
+    const tank = mountPixelTank(document.querySelector('.pw-tank'));
+    tank.draw(1.5,{drain:.7,tilt:5});`);
+  assert.equal(await page.locator('canvas').evaluate(c=>c.width),344);
+  await page.evaluate(()=>tank.destroy());
+  await fragment('pixel-water-tracker','fish-jump',`drawFishJump(document.querySelector('canvas'),1.4);`);
+  assert(await page.locator('canvas').evaluate(c=>c.getContext('2d').getImageData(0,0,90,100).data.some(x=>x)));
+  await fragment('pixel-water-tracker','water-tracker',`
+    const [one,two] = document.querySelectorAll('.pw-card'), changes=[];
+    const a = mountWaterTracker(one), b = mountWaterTracker(two);
+    a.replay(); a.destroy();
+    const c = mountWaterTracker(one,{cups:7,onChange:n=>changes.push(n)});
+    c.replay();`,2);
+  await page.evaluate(()=>{ const button=one.querySelector('.pw-add'); button.click(); button.click(); one.querySelector('.pw-undo').click(); });
+  assert.deepEqual(await page.evaluate(()=>changes),[8,7]);
+  assert.deepEqual(await card.evaluateAll(nodes=>nodes.map(e=>e.dataset.cups)),['7','5']);
+  checked('isolated logo, tank, fish and water controls, independent instances, bounds and remount');
+
   const done = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
   await session.send('Tracing.start',{categories:'devtools.timeline,disabled-by-default-devtools.timeline.frame,benchmark',transferMode:'ReportEvents'});
   await page.goto(url('toggle/index.html')+'?embed&replay');

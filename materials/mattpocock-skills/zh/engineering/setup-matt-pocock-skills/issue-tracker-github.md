@@ -47,4 +47,4 @@ GitHub 的问题与 PR 共用编号空间，因此单独的 `#42` 可能是任�
 - **阻塞**：见约定中的**阻塞**。
 - **前沿查询**：按地图顺序列出尚未关闭、尚未指派且没有未关闭阻塞项的子问题，选择第一项。`gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`。没有子问题功能时，从地图的任务列表读取子项，排除已指派的项和 `Blocked by` 行中有未关闭问题的项。
 - **认领**：`gh issue edit <n> --add-assignee @me`，这是会话中的第一次写入。
-- **解决**：`gh issue comment <n> --body "<answer>"`，然后 `gh issue close <n>`，再向地图的 Decisions-so-far 追加上下文指针（要旨 + 链接）。
+- **解决**：`gh issue comment <n> --body "<answer>"`，然后 `gh issue close <n>`，再在地图的 `## Decisions so far`（目前决定）标题下添加上下文指针（要点和链接）。

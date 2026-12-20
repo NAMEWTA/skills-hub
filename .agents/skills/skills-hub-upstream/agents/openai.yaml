@@ -1,0 +1,4 @@
+interface:
+  display_name: "同步上游与评审技能升级"
+  short_description: "自动同步全部来源，研究最新实践并生成可审核的升级 Change。审核后按原计划实施。"
+  default_prompt: "$skills-hub-upstream"

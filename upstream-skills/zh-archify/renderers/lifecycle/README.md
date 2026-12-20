@@ -29,8 +29,9 @@ node archify/renderers/lifecycle/render-lifecycle.mjs input.lifecycle.json outpu
 完整示例位于 `archify/examples/deployment-release.lifecycle.json`。
 
 - `mainPath` 是从初始状态开始的正常路径。每对相邻状态都需要一条 transition；其中第一条 transition 被绘制为主行。
-- `states[]` 只承载含义：`id`、`type`、`label`，以及可选的 `sublabel`、`tag`、`step`、`icon`、`brand` 和 `sources`。
+- `states[]` 只承载含义：`id`、`type`、`label`，以及可选的 `sublabel`、`tag`、`step`、`icon`、`brand`、`group` 和 `sources`。
 - `transitions[]` 包含 `from`、`to`，以及可选的 `id`、`label`、`note`、`variant`。没有路由或标签位置控制。
+- `groups[]` 可选，每项包含 `id` 和 `label`。当状态的 `group` 指向已声明的 id 时，阅读器会在该状态的上下文行显示相应标签，取代通用的生命周期说明，让读者看出状态所属的组。若 `group` 没有对应的声明，就会报结构错误。
 
 <a id="layout"></a>
 
@@ -50,13 +51,17 @@ node archify/renderers/lifecycle/render-lifecycle.mjs input.lifecycle.json outpu
 
 每条路由都带交叉光晕，因此不可避免的交叉（例如两个重叠循环）仍可辨读。线条为带圆角的正交线。将不同的 note 保留在原 transition 上；不要删除或复制 note，以使不同出口满足共享条件。布局重试之后，最终宽度和标签净空检查仍然适用。
 
+如果图表超出桌面文字预算或某个标签放不下，渲染器可以在词边界对触发条件和注释换行，并让它们各自留在原来的转换上。备选布局按每个标签的实测高度预留空间，还可以将带标签的相邻状态间的连线绕到行下方。Read 模式隐藏注释时，触发条件仍紧邻箭头。完整细节视图、聚焦和导出都保留全部文字。
+
+当端点顺序相反、必然出现多处交叉时，每行最多可以有两条连线穿过空隙，从下方接入各自的状态。这些路径必须与已有循环相互嵌套，并避开其他描边、标记和标签。布局尝试失败时，原有诊断保持不变。
+
 <a id="legend-and-state-marks"></a>
 
 ## 图例与状态标记
 
 状态颜色依据 `states[].type`：active 和 start 为青色，waiting 为琥珀色，decision 为紫色，success 为绿色，failure 为玫瑰色，neutral 和 external 为石板色。主路径第一个状态带初始标记；没有出边 transition 的状态以双边框表示终态。默认图例从已渲染状态推导种类，始终列出初始标记；存在终态时，添加不可交互的 `final` 条目。支持的 `meta.legend.entries` 键按稳定顺序为 `start`、`active`、`waiting`、`decision`、`success`、`failure`、`neutral`、`external`。
 
-状态装饰共享一条顶部栏：类型符号和 `step` 在左侧，品牌标识在右上角。只有阅读者应该注意的状态默认带符号：`waiting`（沙漏）、`decision`（菱形）、`success`（勾号）、`failure`（叉号）和 `external`；`start`、`active`、`neutral` 默认没有，除非 `icon` 指定；但终态会获得停止符号，让每种结果都有标记。文字缩小前，状态宽度先从 140px 增长到 220px，以容纳偏好字号的文字（label 12px、sublabel 9px、tag 8px）。
+图标和可选的 `step` 位于文字左侧。品牌标识仍在右上角。`waiting`、`decision`、`success`、`failure` 和 `external` 类型带有默认图标。`start`、`active` 和 `neutral` 类型只在作为终态时显示停止图标。用 `icon` 覆盖默认图标，或用 `icon: "none"` 隐藏图标。状态卡片的标题为 12px，详情为 10px。渲染器先测量文字，再放置端口。三行卡片的长详情可以在词边界换行。v3 输入限制仍以 220px 为参考宽度。
 
 <a id="validation"></a>
 
@@ -73,5 +78,6 @@ schema 违规以非零状态退出，并给出带路径前缀的消息。渲染�
 - 将主路径视为叙事：最多大约六个阶段。
 - 将中断、等待和出口放在主路径之外；渲染器负责摆放。
 - 多个阶段共享的出口使用一个标签，例如“cancel”。
-- 可恢复失败需要一条真实的返回 transition。
+- 如果恢复的是同一次尝试，请画一条返回活动状态的转换。单独一张“retry”卡片仍会让失败成为终态。
+- 如果重试会创建新的尝试 ID，旧尝试的 `failed` 状态就不能有出边。即使是 `failed` → `queued` 也会使其失去终态边框。在 `failed` 之前分出一条支路，以单独的交接结果作为终态。也可以使用 Workflow，将两次尝试放进独立泳道，完整展示各自的过程。
 - 完成使用 `success`，失败出口使用 `failure`，暂停使用 `waiting`，质量门禁使用 `decision`。

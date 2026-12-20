@@ -35,7 +35,9 @@
 
 ## 工作流布局契约
 
-新工作流使用 schema v2；现有来源需要保留固定几何时，保持 schema v1。两种版本中，`col` 都在 `0..5` 范围内，绝不通过删除语义边标签来修复间距。有绝对坐标时，不要仅修改 `schema_version`：遵循规范的[迁移与布局回执契约](../renderers/workflow/README.md#migration-and-layout-receipt)。完整规范不变量位于工作流渲染器的[布局契约](../renderers/workflow/README.md#layout-contracts)。单个容器内纵向堆叠的顺序阶段，使用一条 v2 泳道和一个 group，省略 `meta.viewBox`，用 `-90 / 0 / 90` 等对称 `yOffset`，让节点围绕泳道内容居中。保留语义边标签，并根据编译器诊断行动。
+新工作流使用 schema v2；现有来源需要保留固定几何时，保持 schema v1。两种版本中，`col` 都在 `0..5` 范围内，绝不通过删除语义边标签来修复间距。有绝对坐标时，不要仅修改 `schema_version`：遵循规范的[迁移与布局回执契约](../renderers/workflow/README.md#migration-and-layout-receipt)。完整规范不变量位于工作流渲染器的[布局契约](../renderers/workflow/README.md#layout-contracts)。
+
+新建[纵向链路](../renderers/workflow/README.md#vertical-workflows)时，省略所有 `yOffset`，终态结果也不例外。省略 `meta.viewBox`。可用分组包围共享容器的步骤。只有同一泳道同一列有多个节点需要手工微调位置，或需要保留既有手工几何时，才使用 `yOffset`。
 
 <a id="legend-contract"></a>
 
@@ -53,7 +55,7 @@
 
 `meta.locale` 只控制渲染器拥有的阅读界面：`<html lang>`、文档标题后缀、默认 SVG 描述与聚焦标签、默认图例标签，以及固定查看器控件、状态、可访问名称和错误。它绝不翻译作者内容。应另外将主要语言应用于标题、副标题、节点与关系文案、边界、泳道、分组、图例标签覆盖和卡片。双语图仍为查看器选择一种主要 locale；先遵循明确的主要语言请求，再依据提示顺序或对话主导语言。
 
-随附 Viewer 语言目录登记在 `locales/manifest.json`：目前为 `en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar`、`ru` 和 `th`。这些语言只需 `meta.locale` 就能选中完整目录。标签匹配不区分大小写（`zh-cn` 选择 `zh-CN`），但地区和文字变体彼此不同：`zh-Hant`、`es-MX` 或 `ko-KR` 不会选中任何随附目录。
+随附 Viewer 语言目录登记在 `locales/manifest.json`：目前为 `en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar`、`ru`、`th`、`ja` 和 `pt-BR`。这些语言只需 `meta.locale` 就能选中完整目录。标签匹配不区分大小写（`zh-cn` 选择 `zh-CN`），但地区和文字变体彼此不同：`zh-Hant`、`es-MX` 或 `ko-KR` 不会选中任何随附目录。
 
 `meta.translations` 是可选逐键覆盖：将渲染器规范消息键（`locales/en.json`，或 `renderers/shared/i18n.mjs` 中的 `catalogKeys()`）映射到译文字符串的对象，`{placeholder}` token 必须与英文来源完全一致。每条消息按以下顺序解析：有效的 `meta.translations` 值 → 所选随包目录 → 英文。随包 locale 只需提供图表需要改变措辞的键；其余语言内容保持原样。省略字段或提供 `{}`，表示无覆盖。没有随包目录的语言，在此提供目录。复用 `examples/locales/` 或先前已审阅目录中的适当译文，翻译缺失键，并用英文来源检查键和占位符。
 
@@ -67,7 +69,7 @@
 
 ## 视觉预设默认值
 
-默认省略 `meta.visual_preset`。渲染器会在浅色和深色模式中都以 `classic` 打开图表。颜色模式与视觉预设是独立的查看器状态：切换 Light／Dark 必须保留当前预设。只有用户明确请求对应视觉样式时，才写 `signal-flow`、`blueprint` 或 `editorial`。
+默认省略 `meta.visual_preset`。渲染器会在浅色和深色模式中都以 `classic` 打开图表。颜色模式与视觉预设是独立的查看器状态：切换 Light／Dark 必须保留当前预设。只有用户明确请求对应视觉样式时，才写 `signal-flow`、`blueprint`、`editorial`、`sketch`、`pastel`、`playbook` 或 `notebook`。
 
 <a id="engineering-profile-default"></a>
 
@@ -205,7 +207,13 @@ CJK characters count as two units
 
 ### Workflow
 
-泳道表达职责或阶段。列 `0..5` 表达逻辑推进。新工作流从 `readable-v2` 开始；仅为旧几何兼容保留 `fixed-v1`。readable-v2 中，只要不同 `yOffset` 为完整矩形、标签和连接路由留足空间，节点就可共享 `(lane, col)`。保持正常路径单调，保留语义边标签，将重试和异常返回放在主泳道通道之外。
+新工作流使用 `readable-v2` 和 `layout.mode: "auto"`。有证据支持主路径时，在 `mainPath` 中依次列出步骤。每个独立异常都连接到触发它的步骤。旧几何保留 `fixed-v1`。
+
+按职责或有意义的阶段为步骤分组。避免每个步骤占用一条泳道。职责归属允许时，将同一阶段的步骤及其局部异常出口放在一起。按列布局时，用 `0..5` 表达逻辑推进，保持正常路径单调。
+
+对于按列布局的[带终态分支的纵向链路](../renderers/workflow/README.md#vertical-workflows)，在同一泳道同一列内依次连接主要步骤。终态结果放入其他泳道，每条泳道的每列只放一个。省略所有 `yOffset`，包括结果上的偏移量，并保持自动路由。链内存在分叉或环路，或结果仍有出边时，需要显式定位。保留各自独立的拒绝、取消、回滚和恢复路径及其语义标签。将重试和异常返回放在主泳道通道之外。
+
+边发生冲突时，先检查 `evidence.verifiedRepair`，再添加路由控制。只有受影响的位置允许变化时，才一起应用这些编辑。手工摆放共享 `(lane, col)` 的节点时，使用不同的 `yOffset`，为矩形、标签和路由留出空间。
 
 <a id="workflow-viewport-repair"></a>
 
@@ -215,11 +223,13 @@ CJK characters count as two units
 
 运行 `validate workflow <source.json> --layout-json`，将这些框匹配到源泳道和节点。检查是否很多步骤共享最后一个逻辑列，并使用大 `yOffset`。readable-v2 围绕偏移预留对称空间。同列纵向堆叠、隐式画布、无绝对路由或标签固定值时，它独立测量每条泳道。其他情况为兼容保留共享高度几何；见规范的[泳道测量契约](../renderers/workflow/README.md#readable-v2)。
 
-来源的归属与显式几何允许时，把步骤重新分布到逻辑列和有意义的泳道中，保持主路径单调。保留每个必需节点、关系、标签和语义检查。如果归属或绝对固定值阻止重排，应报告该约束，而不是自动合并泳道或移动固定值。校验修改后的 JSON，交付新 HTML，再运行浏览器检查并检查首屏；仅静态检查通过不能证明视口适配。这些是修复方向，不是保证有效的坐标。
+归属和显式几何允许时，合并属于同一阶段的单步骤泳道。符合条件的纵向链路应一次移除所有可选偏移量。其他情况则把步骤重新分布到逻辑列和有意义的泳道中，保持主路径单调。保留每个必需节点、关系、标签和语义检查。如果归属或绝对固定值阻止重排，应报告该约束，而不是自动合并泳道或移动固定值。校验修改后的 JSON，交付新 HTML，再运行浏览器检查并检查首屏；仅静态检查通过不能证明视口适配。这些是修复方向，不是保证有效的坐标。
 
 <a id="sequence"></a>
 
 ### Sequence
+
+新建较长的 Sequence 时，在能放下标签的前提下，尝试在消息之间留 28–30 个单位。为注释和阶段边界留出额外空间。保留给定的时间。
 
 参与者按对话角色排序。消息拥有自己的纵向顺序。return／async／security variant 用于表达含义，不用于装饰；Sequence 不使用 Automatic Port Spread。segment 的 `from`／`to` 边必须距每条消息箭头（`message.y`）至少 4px：边沿箭头行进会让读者无法判断消息属于哪个阶段，showcase 质量报告 `sequence/segment-message-border-run`。standard 保留现有接受行为。
 
@@ -229,7 +239,7 @@ CJK characters count as two units
 
 ### Dataflow
 
-stage 表达转换或保管阶段。row 区分并行流。为每条 flow 给出简洁的数据契约或移动标签；按照必读的[Dataflow 创作默认值](authoring-defaults.md#presentation-and-modes)选择视觉约定。
+阶段表达转换或保管。首稿不固定可选的行。为每个经核实的汇入方各设一个独立输入，检查旁路穿过中间阶段时的交叉。用简短标签为每条流标明数据或动作。按 [Dataflow 编写默认规则](authoring-defaults.md#dataflow)选择视觉约定。
 
 首稿结构：声明 `stages[]`（每项是 `{label}`），然后给每个节点指定整数 `stage`。可选的 `row`（0–4）固定节点的位置。省略行号的节点使用该阶段中的空位，并可调整顺序以减少交叉。flow 位于 `flows[]`，必填 `from`、`to` 和非空 `label`。
 
@@ -255,9 +265,11 @@ stage 表达转换或保管阶段。row 区分并行流。为每条 flow 给出�
 
 ### Tree
 
+根据分支宽度和实测高度选择方向。又深又窄的树可尝试 `"right"`。宽纲要若高达数屏，比较 `layout.direction: "down"`（默认）的效果，并确认标签仍然清晰可读。若已指定方向则保留。
+
 树图回答“它如何拆分”：一个根节点，其他每个节点恰好指明一个 `parent`。链接只表示包含关系；不要用树图表示调用、数据移动或跨分支依赖。不会推断任何关系：缺失父节点（`tree/missing-parent`）、零个或多个根（`tree/root-count`）、parent 环（`tree/cycle`，也覆盖困在环下方的每个节点），以及重复 ID 都会被拒绝。子节点按声明顺序读取。
 
-浅层分解使用 `layout.direction: "down"`（默认）；仓库布局等深层或叶节点较多的树使用 `"right"`。向右的树若自动画布高于宽度，会从根附近开始，并在阅读器中纵向滚动。标签按词换行。`collapsed: true` 使分支在 Viewer 中初始折叠。每种导出都包含完整树。真实代码库的每个节点都应基于观察到的路径，并附 `sources`。
+向右的树若自动画布高于宽度，会从根附近开始，并在阅读器中纵向滚动。标签按词换行。`collapsed: true` 使分支在 Viewer 中初始折叠。每种导出都包含完整树。真实代码库的每个节点都应基于观察到的路径，并附 `sources`。
 
 用户要求决策树时，如果每个结果都恰有一个父节点，且条件适合写在子节点标签中，就使用 Tree。需要带标签的转换、汇合或循环时使用 Workflow。参见 [`../renderers/tree/README.md`](../renderers/tree/README.md)。
 
@@ -265,17 +277,21 @@ stage 表达转换或保管阶段。row 区分并行流。为每条 flow 给出�
 
 ### Class
 
+首稿中所有类型都省略 `row`、`col` 和 `pos`。不固定画布、关系路由、侧边和标签。写入核实过的方法参数和返回类型。
+
 类图解释一个模块内的契约：有哪些类型、哪些成员与解释有关，以及类型如何关联。选择问题所需成员；类型可以不显示成员。每个类型声明自己的 `kind`（`class`、`abstract`、`interface`、`enum`、`record`）；除 `class` 外，每种都会绘制 UML 关键字，因此接口绝不会被读成空类。真实代码库的每个类型、成员和关系都以仓库证据为依据，并附 `sources`。
 
 每条关系按 `from` -> `to` 读取，记法由 `kind` 决定：`dependency`（`from` 使用 `to`，虚线开放箭头）、`association`（`from` 持有 `to`，实线开放箭头）、`inheritance`（`from` 继承 `to`，实线空心三角）、`realization`（`from` 实现接口 `to`，虚线空心三角）、`composition` 和 `aggregation`（`from` 是整体，`from` 处分别为实心或空心菱形）。realization 必须从非接口指向接口；inheritance 不能跨越接口边界；继承环会被拒绝。
 
-将类型放在 `row`／`col` 网格中，父类型位于子类型上方。两个或更多进入同一父类型的自动泛化关系，会绘制为带一个三角的层级总线。成员绝不截断：类型增长到最宽成员所需宽度，最多到 `layout.typeMaxW`，更长成员在参数边界换行。参见 [`../renderers/class/README.md`](../renderers/class/README.md)。
+渲染器测量各类型并尽量将父类型放在子类型上方。兼容的自动泛化关系可以共用一条只有一个三角形的层级总线。成员绝不截断。类型会扩展到最宽成员所需的宽度，最多到 `layout.typeMaxW`，更长成员在参数边界换行。添加行之前，检查实测换行情况，并用 `validate class input.json --layout-json` 查看选定的单元格。要固定位置，为每个类型指定 `row` 和 `col` 或绝对 `pos`。要复现自动分配的单元格，复制其 `row` 和 `col`，以及报告的 `layout`（包括 `typeMaxW` 和 `gapY`）。每次运行都把环境变量 `ARCHIFY_CLASS_REPLAY` 设为报告中的 `replay` 值，以恢复各列的标签间距和各类型的标记净空。手工编写的网格应省略该变量。参见 [`../renderers/class/README.md`](../renderers/class/README.md)。
 
-首稿结构：使用 `row`／`col` 在网格上定位，给定坐标时使用 `pos`。字段放进 `attributes[]`，操作放进 `methods[]`，其中 `parameters` 是一个字符串，例如 `"msg: Message"`（不是对象数组）。枚举成员是只有 `name` 的 attribute。关系需要 `from`、`to` 和 `kind`，`id` 可选。
+字段放入 `attributes[]`，操作放入 `methods[]`。将 `parameters` 写成单个字符串，例如 `"msg: Message"`，返回类型放在 `returns` 中。枚举成员是只有 `name` 的属性。关系需要 `from`、`to` 和 `kind`。关系 `id` 可选。
 
 <a id="timeline"></a>
 
 ### Timeline
+
+只有需要表达有意义的区别时，才为单个事件设置独立泳道。不同时间戳较少且压缩的时间轴把一个短间隔拉伸至横贯页面时，尝试较小的 `layout.width` 并比较效果。同时发生的事件保留同一时间。
 
 时间线回答“什么事在何时发生，间隔多久”。每个事件需要带显式 `Z` 或 `±HH:MM` 偏移的 ISO 8601 `at`；无偏移时间戳会被拒绝，不猜测。`meta.timezone`（IANA，默认 `UTC`）是刻度与标签的显示时区，轴说明会注明。`meta.evidence` 必填：记录的事件（日志、git 历史、呼叫记录）用 `observed`，解释性输入用 `illustrative`。绝不将编造或近似时间标为 observed，也不以输入不存在的事件填补空白。
 
@@ -285,29 +301,41 @@ stage 表达转换或保管阶段。row 区分并行流。为每条 flow 给出�
 
 ### Waterfall
 
+选择有嵌套工作或瓶颈证据的端到端时间窗口。直接子跨度间有明显空档时，核实埋点或解释未归属的时间。保留实测跨度。仅凭空档无法确定存在空闲时间或隐藏操作。
+
 瀑布图为一次请求、任务或 agent 运行回答“时间花在哪里”。每个跨度包含 `id`、`name`、`start`，以及 `end` 或 `duration`，单位为 `meta.unit`（`us`、`ms`、`s`；默认 `ms`），另有可选 `parent`、`status`、`service`、`detail`。条形位置和长度仅来自这些数字。`meta.evidence` 必填：只有记录的计时（追踪导出、日志、profiler、计时运行）才能用 `measured`，否则用 `illustrative`。绝不根据代码结构推断时长，也不把估计数字当实测展示。
 
-没有记录结束时间的跨度必须设为 `status: "incomplete"`；以开放下界绘制到最后记录时刻。互相矛盾的 end／duration、早于 start 的 end、缺失 parent 或 parent 环都会被拒绝。百分比始终是“占墙钟总时长”；父子时长包含彼此，不相加。输入未声明依赖时，不标注关键路径或等待时间。参见 [`../renderers/waterfall/README.md`](../renderers/waterfall/README.md)。
+没有记录结束时间的跨度必须设为 `status: "incomplete"`；以开放下界绘制到最后记录时刻。互相矛盾的 end／duration、早于 start 的 end、缺失 parent 或 parent 环都会被拒绝。条形百分比始终按实际经过的总时长计算。父子跨度各自包含内部耗时，绝不相加。输入未声明依赖时，不标注关键路径或等待时间。参见 [`../renderers/waterfall/README.md`](../renderers/waterfall/README.md)。
+
+`finalize` 成功后，`timingReviewRecommendation` 会报告已完成的直接子跨度之间最长的内部空档，前提是该空档至少占父跨度的 25%。这项建议不改变跟踪数据和门禁结果。
 
 <a id="lifecycle"></a>
 
 ### Lifecycle
 
+选择有状态的实体，要求其转换条件得到验证，终态结果有明确含义。检查恢复操作是继续同一次尝试，还是启动新尝试。绝不编造重试。
+
 Schema v3 是唯一的 Lifecycle 契约。`mainPath` 从初始状态列出正常路径；每对相邻状态需要 transition。全部几何由渲染器拥有：主路径为一行，回到较早阶段（或向前跳过）的转换成为行上方弧线；其他每个状态位于其分支来源状态下方，离主路径每远一步就多下一行。只有 label、note、variant 匹配，并且恰好只有一组来自至少两个主路径阶段的出口符合该目标时，等价出口才共享一根箭头。连续阶段获得复合框，不连续阶段共享总线。其他出口保持独立，包括原 transition 上各不相同的 note。不要删除或复制 note 以强迫共享。不存在 lane、column、size 或路由控制。布局重试保留 transition 文本的最小间隙；当主路径行的最小宽度将超过原始文字可读性预算时，停止加宽。最终宽度和标签净空检查仍然适用。
 
-主路径只保留读者要跟随的阶段，最多约六个状态，transition 标签保持简短。可恢复失败必须有一条真实返回 active 状态的 transition；写着“retry”的卡片不是拓扑。
+主路径只保留读者要跟随的阶段，最多约六个状态，transition 标签保持简短。
 
-根据读者应该注意什么来选状态 `type`，因为颜色和角部符号跟随它：等待人、时间或输入用 `waiting`；评审或分支点用 `decision`；良好或失败结果用 `success`／`failure`；停放状态和既非成功也非失败结果用 `neutral`；外部方持有工作时用 `external`；其余用 `active`。从 Mermaid `stateDiagram` 转换时，`[*] -->` 指定第一个 `mainPath` 状态；带 `--> [*]` 的状态是结果（`success`、`failure` 或 `neutral`；没有其他出转换时绘制为终态）；`<<choice>>` 转为 `decision`。将复合 `state X { ... }` 展开为内部状态，并从每个内部状态以同一标签重复其出口；共享该出口的连续主路径阶段自动加框。并发区域（`--`）没有 Lifecycle 形式：每个区域单独绘制一个生命周期图。
+沿一个实体的 ID 追踪。如果继续同一次尝试，画出一条回到活动状态的转换。只有一张“重试”卡片时，失败仍是终态。
+
+如果重试生成新的尝试 ID，保留旧尝试的 `failed` 终态，不设置出转换。任何出口都会移除终态边框，包括 `failed` → `queued`。必要时从上一个判断处分支，指向独立的交接终态。若要同时展示旧尝试的结束和新尝试的完整路径，使用 Workflow，为不同尝试分设泳道。
+
+状态可用 `group` 标明所属组，顶层 `groups[]` 声明各组的 `id` 和 `label`。组标签会成为该状态面向读者的上下文行，无需增加几何元素也能显示状态归属。`group` 没有对应声明时会触发结构错误。
+
+根据希望读者注意的内容选择状态 `type`，它决定颜色和默认图标。等待人员、时间或输入用 `waiting`，评审或分支点用 `decision`，成功或失败的结果用 `success` 或 `failure`。搁置状态和其他结果用 `neutral`，外部参与方持有工作时用 `external`，其余用 `active`。从 Mermaid `stateDiagram` 转换时，`[*] -->` 指定第一个 `mainPath` 状态；带 `--> [*]` 的状态是结果（`success`、`failure` 或 `neutral`；没有其他出转换时绘制为终态）；`<<choice>>` 转为 `decision`。将复合 `state X { ... }` 展开为内部状态，并从每个内部状态以同一标签重复其出口；共享该出口的连续主路径阶段自动加框。并发区域（`--`）没有 Lifecycle 形式：每个区域单独绘制一个生命周期图。
 
 <a id="repository-evidence"></a>
 
 ## 仓库证据
 
-图表必须反映真实代码时，创作前检查仓库入口、运行时边界、存储、传输和部署配置。只记录实际验证过的证据。每种图表类型的 `render`、`validate`、`deliver`、`preview`，Architecture 的 `compare`，以及 Workflow 的 `migrate` 都接受 `--repo-root <path>`；每种模式以相同方式验证 `meta.repository` 与节点 `sources`。迁移基于源码的 Workflow 也需要相同 `--repo-root`，以便在替换目标前验证候选文件。绝不仅凭文件相邻或命名推断运行时因果。
+图表必须反映真实代码时，创作前检查仓库入口、运行时边界、存储、传输和部署配置。只记录实际验证过的证据。每种图表类型的 `render`、`validate`、`deliver`、`preview`，Architecture 的 `compare`，以及 Workflow 的 `migrate` 都接受 `--repo-root <path>`；每种模式以相同方式验证 `meta.repository`、节点 `sources` 和关系 `citations`。迁移基于源码的 Workflow 也需要相同 `--repo-root`，以便在替换目标前验证候选文件。绝不仅凭文件相邻或命名推断运行时因果。
 
-声明 `meta.repository.url` 和一个完整四十字符 `revision`，随后将 `sources` 附到模式的节点集合（Architecture `components[]`、Workflow 和 Data Flow `nodes[]`、Sequence `participants[]`、Lifecycle `states[]`），使用仓库相对 `path`，以及可选 `line`、`end_line`、`label`。验证读取该 commit 的 blob，与工作树编辑独立。验证忽略本地 Git replacement ref，包括 `GIT_REPLACE_REF_BASE` 选择的替换，并始终读取固定 SHA 对应的原始对象。它不改变仓库配置，也不删除 replacement ref。每种链接模式都要求匹配的本地 origin、可用 commit、受边界约束的路径、blob 和合法行范围。验证完全在本地，不发远程请求；它不证明公开可用性，也不证明当前读者的访问权。
+声明 `meta.repository.url` 和一个完整四十字符 `revision`，随后将 `sources` 附到模式的节点集合（Architecture `components[]`、Workflow 和 Data Flow `nodes[]`、Sequence `participants[]`、Lifecycle `states[]`），使用仓库相对 `path`，以及可选 `line`、`end_line`、`label`。显式关系可在 `citations` 下使用同样的引用。见[各图表类型的证据](repository-authoring.md#evidence-by-diagram-type)。验证读取该 commit 的 blob，与工作树编辑独立。验证忽略本地 Git replacement ref，包括 `GIT_REPLACE_REF_BASE` 选择的替换，并始终读取固定 SHA 对应的原始对象。它不改变仓库配置，也不删除 replacement ref。每种链接模式都要求匹配的本地 origin、可用 commit、受边界约束的路径、blob 和合法行范围。验证完全在本地，不发远程请求；它不证明公开可用性，也不证明当前读者的访问权。
 
-`link_mode` 默认 `web`。GitHub、Gitee 和 GitLab HTTPS 仓库 URL 生成固定 revision 的链接；公共主机 github.com、gitee.com、gitlab.com 自动选择 provider。可选 `provider: "github"`、`"gitee"` 或 `"gitlab"` 必须与公共主机一致。自托管 GitLab 主机声明 `provider: "gitlab"`；Archify 绝不联系该主机来检测托管平台。已有 GitHub 声明和默认交付回执字段保持兼容。
+`link_mode` 默认 `web`。GitHub、Gitee 和 GitLab HTTPS 仓库 URL 生成固定 revision 的链接；公共主机 github.com、gitee.com、gitlab.com 自动选择 provider。在这三个主机上，标准 Git SSH 地址也会生成 HTTPS 网页链接。可选 `provider: "github"`、`"gitee"` 或 `"gitlab"` 必须与公共主机一致。自托管 GitLab 主机声明 `provider: "gitlab"`；Archify 绝不联系该主机来检测托管平台。已有 GitHub 声明和默认交付回执字段保持兼容。
 
 GitLab URL 可包含嵌套分组（`group/subgroup/project`）。源链接使用 `<url>/-/blob/<revision>/<path>#L<line>-<end_line>`，仓库链接使用 `<url>/-/tree/<revision>`。带行范围的 Markdown 来源（`.md`、`.markdown`）链接到纯文本视图（`?plain=1`），使引用行高亮，而不是显示渲染文档。GitLab 仓库路径与 GitHub 一样，不区分大小写比较。
 
@@ -349,8 +377,10 @@ Local-only 接受 HTTP(S)、`git@host:path` 和 `ssh://git@host[:port]/path` 地
 
 ## 节点图标
 
-领域特定图表可以在 Architecture 组件、Workflow／Dataflow 节点、Sequence 参与者或 Lifecycle 状态上设置可选 `icon`。日常概念选择 `calendar`、`clock`、`person`、`briefcase`、`flag` 或 `moon`；完整目录（包括既有技术和生命周期符号）位于 `common.schema.json#/$defs/nodeIcon`。使用 `icon: "none"` 隐藏角部符号。省略 `icon` 保留按 type 的默认行为；Lifecycle 的 `start`、`active`、`neutral` 状态默认无符号。这些行内 SVG 符号由渲染器拥有，随图表导出；不接受 URL 或原始 SVG。
+领域特定图表可以在 Architecture 组件、Workflow／Dataflow 节点、Sequence 参与者或 Lifecycle 状态上设置可选 `icon`。[图标目录](../schemas/common.schema.json#/$defs/nodeIcon)包含适用于智能体的 `bot`、`terminal`、`tool`，适用于服务的 `gateway`、`cache`、`queue`，以及适用于产品操作的 `bookmark`、`edit`、`search`。
 
-图标选择只改变角部符号。节点 type 仍决定颜色和语义分组；品牌标识保持独立。假期工作流可以将 `type: "backend", icon: "calendar"` 与 `meta.legend.entries.backend.label: "假期"` 配对；补班则使用 `icon: "briefcase"` 和相应图例标签。节点 label 要有意义：图标是装饰性的，对辅助技术隐藏。
+卡片中的图标位于标题、可选副标签和标签左侧。使用 `icon: "none"` 将这段空间留给文字。省略 `icon` 保留类型默认值。Lifecycle 的 `start`、`active` 和 `neutral` 状态默认没有图标，若为终态则使用停止图标。渲染器把符号嵌入 SVG，只接受目录中的名称。
+
+节点类型仍决定颜色和语义分组。品牌标识保持独立。假期工作流可以将 `type: "backend", icon: "calendar"` 与 `meta.legend.entries.backend.label: "假期"` 配对；补班则使用 `icon: "briefcase"` 和相应图例标签。节点 label 要有意义：图标是装饰性的，对辅助技术隐藏。
 
 完整工作流示例见[假期规划](../examples/holiday-planning.workflow.json)。

@@ -36,7 +36,7 @@ export PATH="$WEKNORA_SKILL_DIR/.venv/bin:$PATH"
 | 完整本地解析 | 根 `requirements.txt`、已下载的 Docling 模型、实际 OCR 引擎和语言资源 | 标准文档转换、已验收的 OCR、表格解析、结构化导出 |
 | 语义切块 | 完整解析或 `feat-chunking`，匹配检索模型的本地分词器 | 按标题与词元边界切块并保留来源 |
 | GLM 云识别 | `requests`、部署注入 `ZHIPU_API_KEY`，所选文件的既有授权 | 调用指定 GLM 服务；与本地模型无关 |
-| Docling 远程服务 | `service-client`，已配置且获授权的服务端点 | 远程转换或切块；不代表本地模型就绪 |
+| Docling 远程服务 | `service-client`，已配置且获授权的服务端点 | 远程转换或切块，提取另需匹配的服务版本，不代表本地模型就绪 |
 
 根依赖文件融合了原 Docling 与 GLM 依赖，适合准备完整能力的安装流程：
 
@@ -74,7 +74,7 @@ Tesseract 的 `chi_sim`、`chi_tra` 和 `eng` 是独立语言数据。用
 | `feat-ocr-rapidocr`、`feat-ocr-easyocr`、`feat-ocr-tesserocr` | 对应的可选 OCR 引擎 |
 | `feat-chunking` | 标题和语义切块 |
 | `service-client` | 远程服务客户端 |
-| `extract-core` | 实验性字段提取接口，仍需配置实际模型 |
+| `extract-core` | 结构化提取接口与输出校验，另需匹配格式和推理引擎 |
 | `standard` | 与完整包对应的标准文档依赖组合 |
 
 附加依赖可以组合。只安装 OCR 引擎不等于已经安装标准 PDF 流水线所需的版面和表格模型。
@@ -82,6 +82,33 @@ Tesseract 的 `chi_sim`、`chi_tra` 和 `eng` 是独立语言数据。用
 `TesseractCliOcrOptions(lang=["chi_sim", "eng"])` 或
 `--ocr-engine tesseract --ocr-lang chi_sim,eng`。移除 RapidOCR 后，表格模型可能需要显式保留
 `opencv-python-headless`，不能因缺少该间接依赖而把表格能力误标为可用。
+
+## 字段提取的部署前提
+
+包内 `requirements.txt` 固定 `docling==2.158.0`。这份依赖声明不能证明已安装 `ExtractionSpec` 或新服务。以实际环境的导入、`DocumentExtractor.extract` 签名、模型缓存和对应样例为准，记录可用的是 `template=`、`spec=` 还是二者均支持。运行时不临时升级 SDK。旧环境只按已验收的分页接口处理。
+
+| 部署方式 | 另行核对 |
+| --- | --- |
+| 本地提取 | `extract-core`、对应格式附加项和 `models-vlm-inline`。PDF 的组合是 `docling-slim[extract-core,format-pdf,models-vlm-inline]`。预置权重、分词器及引擎所需依赖，按实际格式和模型断网重放。 |
+| 本地 SDK 调用模型 API | `extract-core`、对应格式和显式 API 引擎。只在已获授权时启用[远程模型](remote-services.md#远程模型边界)。 |
+| 由 Docling 服务处理 | `docling-slim[service-client]` 可提供同步和异步客户端、提取传输类型与结果项，不要求客户端安装本地模型或 `extract-core`。字段提取另需[服务端契约匹配](remote-services.md#远程字段提取)。 |
+
+`extract-core` 提供 SDK 执行、提取目标和 `jsonschema` 校验，不会引入 torch、Transformers 或 qwen-vl-utils。`models-local` 用于版面、表格等模型，不能替代本地视觉语言模型所需的 `models-vlm-inline`。各项以部署版本的 `pyproject.toml` 为准。
+
+需要配置新接口时，用 `ExtractionVlmOptions.from_preset(...)` 设置 `VlmExtractionPipelineOptions.vlm_options`，逐种输入格式通过 `ExtractionFormatOption` 传入。按[字段规格](structured-fields.md#选择模型输入与输出校验)选择提示与校验。
+
+| 预设 | 输入与引擎限制 |
+| --- | --- |
+| `nuextract_2b`（默认） | 原生模板或转换后的模式，支持 Transformers 和配套 API |
+| `granite_vision_4_1` | 只接受图像，模式作为提示文本，拒绝原生模板，支持 Transformers 和 API |
+| `nuextract_3` | 原生模板或转换后的模式，仅使用 Transformers 或显式配置的兼容 vLLM 的通用 API |
+| `lift` | 必须传 `json_schema`，拒绝原生模板。引擎限制同 `nuextract_3`，使用前核对权重的修改版 OpenRAIL-M 许可 |
+
+后两项不接受命名为 LM Studio、Ollama 或 OpenAI 的引擎。除 Granite 外，上表预设支持文本、图像和混合内容。`input_channels` 设为 `AUTO` 时优先选支持的图像，否则用文本。强制 `IMAGE`、`TEXT` 或混合 `IMAGE_AND_TEXT` 时，来源和模型都必须支持所选通道。
+
+PDF 和 IMAGE 提供图像。DOCX、HTML 和 MD 提供文本，Markdown 使用规范化输入，其他文本格式序列化 `DoclingDocument`。DCLX 提供结构化文本以及归档中已有的页面图像。按页限制 PDF 渲染和图片复制的资源占用，处理完及时释放。
+
+验收时用已知票据核对[字段与结果](structured-fields.md#核对字段与交付)。至少验证所选路径实际涉及的输入、页码和失败情况。例如用保留前导零的票号、缺失必填金额、从第 5 页开始的请求对照结果。不分页材料要核实文档级结果不带页码。本地、模型 API 和 Docling 服务分别记录实测范围。
 
 ## 发布前验收
 

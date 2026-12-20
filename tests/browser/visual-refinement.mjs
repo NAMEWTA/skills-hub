@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createInstaller, repositoryRoot, regularFiles, isWithin, isMain } from '../../install.mjs';
 import { markdownDestinations, localTarget } from '../../scripts/validate.mjs';
 
+const caseIds = Array.from({ length: 10 }, (_, index) => `c${index + 1}`);
 const assetPath = 'assets/visual-refinement';
 const hash = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const errorText = error => error?.stack ?? String(error);
@@ -118,6 +119,8 @@ export async function inspectLayout(page) {
       const rect = element.getBoundingClientRect();
       const style = getComputedStyle(element);
       if (style.visibility !== 'visible' || element.matches('.skip-link, option')) continue;
+      // A screen-reader-only live region has no visible text to measure.
+      if (element.matches('[role="status"]') && style.clipPath === 'inset(50%)' && rect.width <= 1 && rect.height <= 1) continue;
       // A named, keyboard-reachable, independently exercised two-dimensional
       // table may extend inside its own scrollport. Check the scrollport itself.
       const scroller = element.closest('#c3 .amount-scroll[role="region"][tabindex="0"]');
@@ -143,16 +146,16 @@ export async function inspectLayout(page) {
   return result;
 }
 
-async function assertPairs(page, cases = Array.from({ length: 8 }, (_, index) => `c${index + 1}`)) {
+async function assertPairs(page, cases = caseIds) {
   for (const caseId of cases) {
     const snapshots = await page.locator(`#${caseId} .sample`).evaluateAll(samples => samples.map(sample => {
       const clone = sample.cloneNode(true);
-      // This annotation intentionally states the different contour radii.
-      clone.querySelectorAll('[data-radius-values]').forEach(element => element.remove());
+      // C7 annotates the actual radii. C9 removes only the identified decorative copy.
+      clone.querySelectorAll('[data-radius-values], [data-ornament]').forEach(element => element.remove());
       return {
         text: clone.textContent.replace(/\s+/g, ' ').trim(),
         controls: [...sample.querySelectorAll('input, select, button')].map(element => ({ tag: element.tagName, type: element.type, value: element.value, checked: element.checked, disabled: element.disabled, ariaDisabled: element.getAttribute('aria-disabled'), expanded: element.getAttribute('aria-expanded'), pressed: element.getAttribute('aria-pressed'), invalid: element.getAttribute('aria-invalid') })),
-        visibility: [...sample.querySelectorAll('[data-preview], [data-document], [data-empty-result]')].map(element => element.hidden),
+        visibility: [...sample.querySelectorAll('[data-preview], [data-document], [data-empty-result], .queue-files li, [data-queue-empty]')].map(element => element.hidden),
       };
     }));
     assert.equal(snapshots.length, 2, `${caseId} must render two specimens`);
@@ -213,8 +216,71 @@ async function checkFocus(page, selector, evidenceRecord) {
   assert.ok(result.outlineWidth >= 1 && result.outlineStyle !== 'none', `Keyboard focus needs a visible outline: ${diagnostic}`);
   assert.equal(result.centerWithinViewport, true, `Focused control center must remain inside the viewport: ${diagnostic}`);
   assert.equal(result.hit, true, `Focused control must not be covered: ${diagnostic}`);
-  assert.ok(result.width >= 44 && result.height >= 44, `Preview target must remain at least 44 × 44 CSS pixels: ${diagnostic}`);
+  assert.ok(result.width >= 44 && result.height >= 44, `Interaction target must remain at least 44 × 44 CSS pixels: ${diagnostic}`);
   return result;
+}
+
+async function checkQueueRefresh(page) {
+  const selector = side('c9', 'after', '[data-refresh]');
+  const refresh = page.locator(selector);
+  await page.selectOption('#queue-outcome', 'error');
+  await page.locator(side('c9', 'after', '[data-pending-only]')).focus();
+  await page.keyboard.press('Shift+Tab');
+  const start = await checkFocus(page, selector);
+  const positions = [start.rect];
+  async function checkPosition() {
+    const { rect } = await checkFocus(page, selector);
+    positions.push(rect);
+    for (const key of ['x', 'y', 'width', 'height']) {
+      assert.ok(Math.abs(rect[key] - start.rect[key]) <= 1, `C9 shifted ${key}: ${JSON.stringify(positions)}`);
+    }
+    await assertPairs(page, ['c9']);
+  }
+  await page.keyboard.press('Enter');
+  await allText(page, '[data-refresh-label]', '刷新中');
+  assert.equal(await refresh.getAttribute('aria-disabled'), 'true');
+  await checkPosition();
+  await page.waitForFunction(() => document.querySelector('#queue-notice-after').textContent.includes('刷新失败'));
+  await allText(page, '[data-refresh-label]', '重试');
+  assert.equal(await refresh.getAttribute('aria-disabled'), 'false');
+  await checkPosition();
+  return positions;
+}
+
+async function checkCodeRow(page, inline) {
+  const selector = side('c10', 'after', '[data-generate]');
+  const field = page.locator(side('c10', 'after', '[data-code]'));
+  assert.ok(await field.evaluate(input => input.readOnly && input.labels[0]?.innerText && input.placeholder));
+  await field.focus();
+  await page.keyboard.press('Tab');
+  const start = await checkFocus(page, selector);
+  for (const key of ['Enter', 'Space']) {
+    await page.keyboard.press(key);
+    const value = await field.inputValue();
+    assert.match(value, /^[A-Z2-9]{6}$/);
+    assert.ok((await page.locator('#c10 [role="status"]').innerText()).includes(value));
+    await assertPairs(page, ['c10']);
+    const result = await checkFocus(page, selector);
+    assert.deepEqual(result.rect, start.rect, 'C10 generating a code must not shift the action');
+  }
+  const rows = await page.locator('#c10 .code-row').evaluateAll(nodes => nodes.map(row => {
+    const input = row.querySelector('input');
+    const button = row.querySelector('button');
+    const a = input.getBoundingClientRect();
+    const b = button.getBoundingClientRect();
+    return {
+      width: row.clientWidth, field: a.width, button: b.width, gap: b.left - a.right,
+      sameLine: Math.abs((a.top + a.bottom) - (b.top + b.bottom)) <= 2,
+      nextLine: b.top >= a.bottom && Math.abs(b.left - a.left) <= 1,
+      clipped: input.scrollWidth > input.clientWidth || button.scrollWidth > button.clientWidth || row.scrollWidth > row.clientWidth,
+    };
+  }));
+  const [before, after] = rows;
+  assert.ok(before.nextLine, JSON.stringify(before));
+  assert.equal(before.clipped || after.clipped, false, JSON.stringify(rows));
+  assert.ok(inline ? after.sameLine && after.gap > 0 && after.gap <= 12 : after.nextLine, JSON.stringify(after));
+  assert.ok(after.button < after.width, 'Button should use its content width');
+  return rows;
 }
 
 async function checkDocumentLinks(page, origin) {
@@ -244,14 +310,13 @@ async function checkDocumentLinks(page, origin) {
   return { uniqueIds: structure.ids.length, fetchedLocalResources: [...files] };
 }
 
-export async function runVisualRefinement() {
-  const outputDir = path.join(repositoryRoot, 'temp/skills-hub/dev/ui-micro-aesthetics/browser');
+export async function runVisualRefinement(outputDir = path.join(repositoryRoot, 'temp/skills-hub/dev/ui-micro-aesthetics/browser')) {
   fs.mkdirSync(outputDir, { recursive: true });
   const summary = {
     kind: 'browser-runtime-evidence', status: 'running', startedAt: new Date().toISOString(),
     interpretation: '运行与布局回归证据，不是审美自动评分。截图仍需人工检查上下文、字体、视觉层级与局部调整。',
     humanVisualReview: 'pending',
-    limitations: ['Chromium / Linux only; not cross-browser certification.', '200% uses the example text-size control, not browser page zoom.', 'Forced colors and reduced motion are emulated media conditions; no screen-reader or complete accessibility audit.'],
+    limitations: ['Chromium only. See environment.os for platform.', '200% uses the example text-size control, not browser page zoom.', 'Forced colors and reduced motion are emulated media conditions; no screen-reader or complete accessibility audit.'],
     checks: [], screenshots: [], layouts: [],
   };
   let temporary;
@@ -291,11 +356,11 @@ export async function runVisualRefinement() {
     evidence = await openEvidenceBrowser({ siteRoot: installed, outputDir, summary });
     const { page, context, origin, screenshot } = evidence;
     const url = `${origin}/${assetPath}/index.html`;
-    const reset = async () => { await page.goto(url, { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.locator('#c8 .sample').last().waitFor(); };
+    const reset = async () => { await page.goto(url, { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.locator('#c10 .sample').last().waitFor(); };
     await reset();
     summary.environment.client = await page.evaluate(() => ({ userAgent: navigator.userAgent, platform: navigator.platform, dpr: devicePixelRatio, viewport: { width: innerWidth, height: innerHeight }, rootFontSize: getComputedStyle(document.documentElement).fontSize }));
     await check('installed HTML resources, anchors, labels and cloned IDs', () => checkDocumentLinks(page, origin));
-    await check('eight pairs share initial content and control state', () => assertPairs(page));
+    await check('all pairs share task content and control state', () => assertPairs(page));
     await check('actual rendered Chinese and numeric fonts via CDP', async () => {
       summary.fonts = await samplePlatformFonts(page, ['#c2 [data-side="after"] [data-copy-title]', '#c2 [data-side="after"] [data-copy-body]', '#c3 [data-side="after"] [data-counter]']);
       return summary.fonts;
@@ -456,9 +521,71 @@ export async function runVisualRefinement() {
       assert.equal(await page.locator('[data-document]:visible').count(), 4); assert.equal(await page.locator('[data-empty-result]:visible').count(), 0); await assertPairs(page, ['c8']);
     });
     await reset();
-    await check('1280px context and all eight cases: screenshots and unclipped layout', async () => {
+    await check('C2 and C9 use one regular text stack and three sizes after refinement', async () => {
+      const styles = await page.locator('#c2 .sample--after *, #c9 .sample--after *').evaluateAll(nodes =>
+        nodes.filter(node => node.getClientRects().length && node.textContent.trim()).map(node => {
+          const { fontFamily, fontWeight, fontSize } = getComputedStyle(node);
+          return { fontFamily, fontWeight, fontSize };
+        }));
+      assert.equal(new Set(styles.map(style => style.fontFamily)).size, 1);
+      assert.deepEqual([...new Set(styles.map(style => style.fontWeight))], ['400']);
+      assert.deepEqual([...new Set(styles.map(style => style.fontSize))].sort(), ['14px', '16px', '18px']);
+      const after = page.locator('#c9 .sample--after');
+      assert.ok(await page.locator('#c9 .sample--before [data-ornament]').count() > 0);
+      assert.equal(await after.locator('[data-ornament]').count(), 0);
+      assert.doesNotMatch(await after.innerText(), /[·→]|REVIEW CENTER|文件列表|轻松管理/);
+      assert.equal(await after.getByRole('button', { name: '刷新', exact: true }).count(), 1);
+      assert.equal(await after.getByRole('checkbox', { name: '只看待复核' }).count(), 1);
+      assert.equal(await page.locator('#c9 [role="status"]').count(), 1);
+    });
+    await check('C9 refresh keeps the original keyboard target in place', () => checkQueueRefresh(page));
+    await check('C9 preserves stale rows and live filters on failure, retry and empty results', async () => {
+      const filter = page.locator(side('c9', 'after', '[data-pending-only]'));
+      const refresh = page.locator(side('c9', 'before', '[data-refresh]'));
+      const rows = page.locator('#c9 .sample--after .queue-files li:visible');
+      await filter.check();
+      assert.equal(await rows.count(), 1);
+      assert.match(await rows.innerText(), /季度归档清单.pdf/);
+      await allText(page, '[data-queue-notice]', /刷新失败.*上次结果/);
+      await assertPairs(page, ['c9']);
+      await screenshot('desktop-c9-error', '#c9');
+      await page.selectOption('#queue-outcome', 'complete');
+      await refresh.focus();
+      await page.keyboard.press('Enter');
+      await page.selectOption('#queue-outcome', 'empty');
+      assert.equal(await refresh.evaluate(el => document.activeElement === el), true);
+      await page.keyboard.press('Enter');
+      await filter.uncheck();
+      assert.equal(await rows.count(), 2);
+      await filter.check();
+      await page.waitForFunction(() => document.querySelector('#queue-notice-after').textContent.includes('已刷新'));
+      await allText(page, '[data-queue-empty]', /取消筛选/);
+      assert.equal(await filter.evaluate(el => document.activeElement === el), true);
+      await filter.uncheck();
+      assert.equal(await rows.count(), 2);
+      await allText(page, '[data-review-state]', '已复核');
+      await refresh.click();
+      await page.locator('#c9 .sample--after [data-queue-empty]').waitFor();
+      await allText(page, '[data-queue-empty]', '暂无文件。');
+      assert.equal(await rows.count(), 0);
+      await assertPairs(page, ['c9']);
+      await page.selectOption('#queue-outcome', 'pending');
+      await refresh.click();
+      await page.locator('#c9 .sample--after .queue-files').waitFor();
+      assert.equal(await rows.count(), 2);
+      await filter.check();
+      assert.equal(await rows.count(), 1);
+      await assertPairs(page, ['c9']);
+    });
+    await reset();
+    await check('C10 starts empty and keeps code and action adjacent after keyboard generation', async () => {
+      assert.equal(await page.locator('#c10 [data-code]').last().inputValue(), '');
+      await screenshot('desktop-c10-empty', '#c10');
+      return checkCodeRow(page, true);
+    });
+    await check('1280px context and all cases: screenshots and unclipped layout', async () => {
       await page.evaluate(() => scrollTo(0, 0)); await screenshot('desktop-1280-context'); await screenshot('desktop-1280-full', null, { fullPage: true });
-      for (let index = 1; index <= 8; index += 1) await screenshot(`desktop-c${index}`, `#c${index}`);
+      for (const id of caseIds) await screenshot(`desktop-${id}`, `#${id}`);
       summary.layouts.push({ condition: '1280-light-100', ...await inspectLayout(page) }); summary.placeholderContrast = { light: await checkPlaceholderContrast(page) };
     });
     await check('320px sample container is distinct from a 320px viewport', async () => {
@@ -468,13 +595,28 @@ export async function runVisualRefinement() {
       summary.layouts.push({ condition: '1280-container-320', ...await inspectLayout(page) });
       await page.selectOption('#sample-width', 'fluid');
     });
+    await check('C10 reflows by container width at 200% text without changing viewport', async () => {
+      await page.selectOption('#text-size', '200');
+      try {
+        const wide = await checkCodeRow(page, true);
+        await page.selectOption('#sample-width', 'narrow');
+        const narrow = await checkCodeRow(page, false);
+        await screenshot('narrow-c10-large-text', '#c10');
+        await page.selectOption('#sample-width', 'fluid');
+        assert.deepEqual(await checkCodeRow(page, true), wide);
+        return { wide, narrow };
+      } finally {
+        await page.selectOption('#text-size', '100');
+        await page.selectOption('#sample-width', 'fluid');
+      }
+    });
     await check('dark theme retains controls and paired content', async () => {
       const light = await page.locator('body').evaluate(element => getComputedStyle(element).backgroundColor);
       await page.selectOption('#theme', 'dark');
       assert.notEqual(await page.locator('body').evaluate(element => getComputedStyle(element).backgroundColor), light);
       for (const selector of ['[data-display-name]', '[data-file-search]']) assert.ok(await page.locator(selector).first().evaluate(element => parseFloat(getComputedStyle(element).borderLeftWidth) >= 1 && getComputedStyle(element).borderLeftStyle !== 'none'));
       await assertPairs(page); summary.layouts.push({ condition: '1280-dark-100', ...await inspectLayout(page) }); (summary.placeholderContrast ??= {}).dark = await checkPlaceholderContrast(page);
-      await screenshot('dark-c6', '#c6'); await screenshot('dark-c8', '#c8');
+      await screenshot('dark-c6', '#c6'); await screenshot('dark-c8', '#c8'); await screenshot('dark-c9', '#c9'); await screenshot('dark-c10', '#c10');
     });
     await page.selectOption('#sample-width', 'fluid'); await page.selectOption('#theme', 'light');
     await check('forced colors and reduced motion retain keyboard focus and structural boundaries', async () => {
@@ -492,18 +634,22 @@ export async function runVisualRefinement() {
       assert.match(await page.locator('[data-save-feedback]').first().evaluate(element => getComputedStyle(element).textDecorationLine), /underline/);
       const systemButtons = await page.locator('#c6 .action-row button').evaluateAll(buttons => buttons.map(button => ({ label: button.textContent, text: getComputedStyle(button).color, face: getComputedStyle(button).backgroundColor, border: getComputedStyle(button).borderTopColor })));
       assert.equal(systemButtons.length, 4); for (const b of systemButtons) { assert.ok(b.label.trim()); assert.notEqual(b.text, b.face); assert.equal(b.text, b.border, 'Forced-color button uses the system text and border pairing'); } summary.forcedColorButtons = systemButtons;
-      await screenshot('forced-colors-c5', '#c5'); await screenshot('forced-colors-c6', '#c6'); await screenshot('forced-colors-c8', '#c8');
+      await screenshot('forced-colors-c5', '#c5'); await screenshot('forced-colors-c6', '#c6'); await screenshot('forced-colors-c8', '#c8'); await screenshot('forced-colors-c9', '#c9');
     });
     await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'no-preference' });
     await reset(); await page.setViewportSize({ width: 320, height: 900 });
     for (const size of ['100', '200']) {
+      await check(`C10 at 320px and ${size}% text: placement, fit and keyboard focus`, async () => {
+        await page.selectOption('#text-size', size);
+        return checkCodeRow(page, size === '100');
+      });
       await check(`actual 320px viewport at ${size}% text: long content, controls and screenshots`, async () => {
         await page.selectOption('#text-size', size); await page.selectOption('#number-set', 'long');
         assert.equal(await page.evaluate(() => innerWidth), 320);
         assert.equal(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)), Number(size) * 0.16);
         await page.evaluate(() => scrollTo(0, 0)); await screenshot(`mobile-320-text-${size}-context`);
         if (size === '100') await screenshot('mobile-320-full', null, { fullPage: true });
-        for (const caseId of ['c2', 'c3', 'c5', 'c6', 'c7', 'c8']) await screenshot(`mobile-320-text-${size}-${caseId}`, `#${caseId}`);
+        for (const caseId of ['c2', 'c3', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']) await screenshot(`mobile-320-text-${size}-${caseId}`, `#${caseId}`);
         summary.layouts.push({ condition: `320-light-${size}`, ...await inspectLayout(page) });
         for (const variant of ['before', 'after']) {
           const table = page.locator(side('c3', variant, '.amount-scroll'));
@@ -524,7 +670,7 @@ export async function runVisualRefinement() {
           (summary.mobileAmounts ??= []).push({ variant, textSize: size, ...measured });
         }
         const preview = side('c5', 'after', '[data-action="preview"]');
-        // The preceding screenshots leave the viewport at C8, while focus can
+        // The preceding screenshots leave the viewport at C10, while focus can
         // still belong to C5 from the previous text-size run. Re-enter through
         // the native tab order before measuring; never scroll or refocus after
         // opening, so synchronized expansion must keep the actual trigger usable.
@@ -543,16 +689,40 @@ export async function runVisualRefinement() {
         for (const state of [focusEvidence.afterOpen, focusEvidence.afterClose]) assert.ok(Math.abs(state.rect.y - focusEvidence.beforeOpen.rect.y) <= 2, 'Mirrored expansion must preserve the active button’s original viewport position');
         await assertPairs(page);
       });
+      await check(`C9 stacked refresh at 320px and ${size}% text`, () => checkQueueRefresh(page));
     }
+    await check('C6 wrapped feedback in the upper copy does not shift the active save button', async () => {
+      const selector = side('c6', 'after', '[data-save]');
+      await page.selectOption('#save-outcome', 'error');
+      await page.locator(side('c6', 'after', '[data-display-name]')).focus();
+      await page.keyboard.press('Tab');
+      await page.locator(selector).evaluate(button => button.scrollIntoView({ block: 'center' }));
+      const start = await checkFocus(page, selector);
+      await page.keyboard.press('Enter');
+      await assertSaveState(page, true);
+      const busy = await checkFocus(page, selector);
+      await waitFeedback(page, '暂时无法保存');
+      const failed = await checkFocus(page, selector);
+      for (const stage of [busy, failed]) {
+        assert.ok(Math.abs(stage.rect.y - start.rect.y) <= 1, `Save button moved from ${start.rect.y} to ${stage.rect.y}`);
+      }
+      return [start.rect, busy.rect, failed.rect];
+    });
     await check('installed file URL works offline without a server', async () => {
       const offline = await context.newPage();
       try {
         await context.setOffline(true);
         await offline.goto(pathToFileURL(path.join(installed, assetPath, 'index.html')).href, { waitUntil: 'load' });
-        await offline.locator('#c8 .sample').last().waitFor();
+        await offline.locator('#c10 .sample').last().waitFor();
         await assertPairs(offline);
         await offline.locator('[data-action="increment"]').click(); await allText(offline, '[data-counter]', '1,112'); await assertPairs(offline, ['c3']);
-        return { protocol: new URL(offline.url()).protocol, offline: true, pairs: 8, interaction: 'increment' };
+        await offline.locator(side('c9', 'before', '[data-pending-only]')).check();
+        assert.equal(await offline.locator('#c9 .queue-files li:visible').count(), 2);
+        await assertPairs(offline, ['c9']);
+        await offline.locator(side('c10', 'before', '[data-generate]')).click();
+        assert.match(await offline.locator(side('c10', 'after', '[data-code]')).inputValue(), /^[A-Z2-9]{6}$/);
+        await assertPairs(offline, ['c10']);
+        return { protocol: new URL(offline.url()).protocol, offline: true, pairs: caseIds.length, interaction: 'increment, filter and generate code' };
       } finally { await context.setOffline(false); await offline.close(); }
     });
     await check('no runtime errors, failed local resources or external requests', async () => {

@@ -38,6 +38,10 @@ coverage.languageScope 与 raw-facts languageScope 报告实际选中文件／cr
 
 crate 内 crate/self/super 路径、显式路径、模块 use/use-as、分组导入、无歧义 glob，以及本地 workspace 库路径可识别自由函数。实际 Cargo 库名及重命名依赖定义边界。模块查找遵循 edition、模块文件／path 属性、词法遮蔽及条件导入。不支持或歧义路径保持未解析。跨 crate 源码绑定不证明可见性或类型正确性。
 
+查找调用路径时，若达到解析器的深度上限后仍未找到绑定，原始事实和调用导航都会携带 `reason: "rust-resolution-depth-limit"`。这表明某条查找路径被截断，不能据此判定语法出错或存在唯一目标。如果沿更短的路径仍能解析调用，则保留该目标，不附此原因。深度保护机制保持不变，`parse_errors` 仍只记录语法失败。
+
+同一处调用在所有 crate 上下文中都未解析时，即便部分查找只是未找到绑定，只要另有查找达到深度上限，合并结果就保留深度诊断。若解析出不同目标或出现其他不同结果，仍报告 `rust-context-dependent`。
+
 最初 v1 模型把方法、trait 分派、函数值、关联函数、作为目标的局部 item 函数、生成／展开宏、外部 crate 和完整类型推断保留为未知。后续有限 inherent-function revision 见下文。v5 额外记录本地 trait 声明及 impl 边，但仅 trait 调用目标仍为声明锚点，不是运行时分派。v6 额外按每份源码声明盘点一次 trait 默认方法体。v7 用捕获 inherent 返回类型及 AsRef/Borrow/Deref 实现目标，替代没有证据的单参数包装访问器假设，并按声明位置替换泛型 struct 字段。v8 从捕获本地声明解析访问器 trait（含别名及有默认值的泛型参数），读取 impl where-clause 约束，为字段接收者应用默认类型参数，跟随标准 Box/Arc/Rc 访问器载荷，并绑定 tuple-variant match 载荷。v9 在满足下列条件时遍历本地 `macro_rules!` 调用的实参表达式：宏在选中 crate 中恰定义一次，在调用点按文本可见且没有可能绑定同名的 import/glob，每条规则都匹配单个 `$x:expr`，每个展开都只在 repetition 与嵌套宏实参外使用 `$x` 一次；所得调用记录带 `macroEvidence`。v10 解析调用点实际可见的宏绑定，含先出现、遮蔽模块绑定的块局部定义，以及离开该块后恢复的外层绑定；并要求每条活动展开路径在所选 cfg 下保留实参使用；被 cfg 删除、嵌套在另一宏中，或活动配置下无法证明的使用仍未知。v11 在 trait 默认体中被调方法确实由外层 trait 声明时，把 `self` 绑定到该 trait 声明；并展开作为整个 impl 体的一个零参数本地宏，以 impl self 类型及泛型盘点生成转发方法；`*self`／`**self` 调用保留捕获 trait 约束，生成调用者标为 `macro-generated-method`，具体运行时实现仍未确定。语法函数／方法体及默认体组成调用盘点；其他宏均有不透明记录。类型／字段定义尚不是可导航实体。结构环表示源码耦合，不暗示运行时导入顺序或部分初始化。
 
 固定真实项目回放及源码／ZIP 证据见 benchmarks/code-analysis-go-rust/RUST.md。这些有限案例不是整仓准确性测量。

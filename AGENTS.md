@@ -36,6 +36,7 @@ README 说明用途、安装和导航，AGENTS 保存共通开发约束与阅读
 | --- | --- |
 | 编写或修改文档、PR 说明 | [dev-writing](skills/dev/dev-writing/SKILL.md)，按其中指针读取对应写作方法 |
 | 编写或整合技能 | [技能编写指南](docs/maintenance/skill-authoring.md)、[开发约束](docs/maintenance/development-constraints.md) |
+| 全量同步上游、评审技能体系、查历次升级结果或接续已审核的计划 | 本仓专用 [skills-hub-upstream](.agents/skills/skills-hub-upstream/SKILL.md)。单独点名运行一轮，审核后说“开始实施”接续同一 Change。查历史用 `review.mjs history` 回读对应验收 |
 | 调整方法归属或开发阶段衔接 | [开发方法归属](docs/development/method-ownership.md)、[开发流程](docs/development/workflow.md) |
 | 维护 Home 技能、用户配置或跨项目协作 | [Home 说明](docs/home/overview.md)、[Home 方法归属](docs/home/method-ownership.md)、[Home 验证](docs/home/validation.md) |
 | 维护运维技能 | [运维说明](docs/operations/overview.md)、[运维方法归属](docs/operations/method-ownership.md) |

@@ -65,3 +65,9 @@
 | 2026-12-15-offices-poster-files | bug-fix | 海报成品随系列和版本保存，中间稿归临时目录。[交付证据](changes/implemented/bug-fix_2026-12-15-offices-poster-files/evidence.md) |
 | 2026-12-19-offices-human | feature | 新增中文正文写作与编辑，验证文体、事实保留、选择与安装。[交付证据](changes/implemented/feature_2026-12-19-offices-human/evidence.md) |
 | 2026-12-19-install-progress | feature | 交互安装自动显示进度和等待状态，减少重复规划和脚本扫描。[交付证据](changes/implemented/feature_2026-12-19-install-progress/evidence.md) |
+| 2026-12-19-personal-daily-insight | feature | 新增个人领域和每日认知拓展技能，核对选题、安装和项目导航。[交付证据](changes/implemented/feature_2026-12-19-personal-daily-insight/evidence.md) |
+| 2026-12-19-ui-motion | feature | 交付离线微动效库、检索提取工具及三段录屏对应的交互示例，保留用户走查范围。[交付证据](changes/implemented/feature_2026-12-19-ui-motion/evidence.md) |
+| 2026-12-20-playbook-preflight | feature | 完善剧本分阶段引用预检、依赖比较与接续判断。[交付证据](changes/implemented/feature_2026-12-20-playbook-preflight/evidence.md) |
+| 2026-12-20-product-ui | refactor | 重组产品界面精修方法，核对同行操作、缺位状态与窄屏布局。[交付证据](changes/implemented/refactor_2026-12-20-product-ui/evidence.md) |
+| 2026-12-20-skills-hub-upgrade | feature | 新增上游同步与升级评审技能，在隔离项目验证生成意见和审核后实施。[交付证据](changes/implemented/feature_2026-12-20-skills-hub-upgrade/evidence.md) |
+| 2026-12-20-upstream-review-01 | refactor | 核对正式上游同步、运行关系与历史规划复用，记录本轮采纳范围和验证边界。[交付证据](changes/implemented/refactor_2026-12-20-upstream-review-01/evidence.md) |

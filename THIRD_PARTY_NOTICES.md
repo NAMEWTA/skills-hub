@@ -41,12 +41,12 @@ Skills Hub 将操作说明翻译并整合到六个 offices 入口和任务参考
 
 #### 双宿主审查、复验与交付方法
 
-- `dev-review` 采用 DeepSeek 的[审查方法](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/.agents/skills/dsh-code-review/SKILL.md)、[公开内容检查](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/.agents/skills/dsh-public-content-check/SKILL.md)及[预设对照](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/.agents/skills/dsh-pre-push-checks/SKILL.md)。`dev-pr` 采用公开影响和测试披露，`dev-debug` 与 `dev-verify` 分别采用错误例外核对与日期用例方法。项目命令、专用配置及例外标记只在适用时使用。[MIT](licenses/deepseek-harness-MIT.txt)
+- `dev-review` 采用 DeepSeek 的[审查方法](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.agents/skills/dsh-code-review/SKILL.md)、[公开内容检查](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.agents/skills/dsh-public-content-check/SKILL.md)及[预设对照](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.agents/skills/dsh-pre-push-checks/SKILL.md)。`dev-pr` 采用[公开影响和测试披露](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.agents/skills/dsh-pr-description/SKILL.md)，`dev-archive` 对照[归档与历史判断](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.agents/skills/dsh-archive-agent-notes/SKILL.md)，`dev-debug` 与 `dev-verify` 分别采用错误例外核对与日期用例方法。项目命令、专用配置及例外标记只在适用时使用。[MIT](licenses/deepseek-harness-MIT.txt)
 - `dev-guardrails` 与 `dev-review` 分别整合 pstack 的[指令精简](https://github.com/cursor/plugins/blob/04a5bf5f4f06732e9802b35828ba074a2c94676c/harness/pstack/claude-code/skills/no-prose/SKILL.md)和[评测](https://github.com/cursor/plugins/blob/04a5bf5f4f06732e9802b35828ba074a2c94676c/harness/pstack/claude-code/skills/poteto-mode/playbooks/eval.md)。保留分组、消融与反例，按授权和实际工具选择执行与裁判，不绑定模型。[MIT](licenses/pstack-MIT.txt)
-- 采用 Matt Pocock [26fa27a 的工程方法](https://github.com/mattpocock/skills/tree/26fa27ad68141638ee4bc87a99b37dbca79a13da/skills/engineering)与[生产力方法](https://github.com/mattpocock/skills/tree/26fa27ad68141638ee4bc87a99b37dbca79a13da/skills/productivity)。在本项目的规格、工单、提交与授权范围内整合工作区两轴审查、领域建模、交接、原型、测试替身及草稿复核。领域用语参见 Martin Fowler 的[限界上下文](https://martinfowler.com/bliki/BoundedContext.html)。[MIT](licenses/mattpocock-skills-MIT.txt)
+- 采用 Matt Pocock [6634aff 的工程方法](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering)与[生产力方法](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity)。在本项目的规格、工单、提交与授权范围内整合工作区两轴审查、领域建模、交接、原型、测试替身及草稿复核。Home 继续按[协调方法 ea](https://github.com/mattpocock/skills/blob/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/in-progress/ea/SKILL.md)保留用户决定权。领域用语参见 Martin Fowler 的[限界上下文](https://martinfowler.com/bliki/BoundedContext.html)。[MIT](licenses/mattpocock-skills-MIT.txt)
 - `dev-writing` 采用 Matt Pocock 的[实验性库文档站方法](https://github.com/mattpocock/skills/tree/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/in-progress/perfect-docs)。保留学习图、每种入口的快速入门、手工文风审查及五项检查；生成参考核对实际签名和人工说明，URL 稳定期及是否接入 CI 依目标项目约定。[MIT](licenses/mattpocock-skills-MIT.txt)
 - `dev-plan` 采用 Matt 的[父项标题与引用](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/to-tickets/SKILL.md)。`dev-issue` 采用[父项内可认领项查询](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md)的范围、次序、筛选和后备读法，单独处理缺失依赖和写入授权。`dev-build` 采用[固定实现提交并追加修正](https://github.com/mattpocock/skills/blob/fe3b143d813e0d9f0b22531e4e4c5f239745d643/skills/engineering/implement/SKILL.md)，以已有授权和项目流程为准，同时支持只审工作区的请求。[MIT](licenses/mattpocock-skills-MIT.txt)
-- `dev-archive` 核对 Matt 的[ADR 替代方法](https://github.com/mattpocock/skills/blob/26fa27ad68141638ee4bc87a99b37dbca79a13da/skills/engineering/domain-modeling/ADR-FORMAT.md)，对部分替代及无 Git 环境保留可引用的旧理由、例外和后继关系。[MIT](licenses/mattpocock-skills-MIT.txt)
+- `dev-archive` 核对 Matt 的[ADR 替代方法](https://github.com/mattpocock/skills/blob/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering/domain-modeling/ADR-FORMAT.md)，对部分替代及无 Git 环境保留可引用的旧理由、例外和后继关系。[MIT](licenses/mattpocock-skills-MIT.txt)
 - `dev-verify` 参考固定版 Archify 的[验证上下文](https://github.com/tt-a1i/archify/blob/3dccf81688933b5a019b2487c806ccf2c54e840b/archify/modules/code-analysis/lib/verification-context.mjs)与[复查实现](https://github.com/tt-a1i/archify/blob/3dccf81688933b5a019b2487c806ccf2c54e840b/archify/modules/code-analysis/lib/verification.mjs)，将原任务归属、配置、基线和观察结论纳入通用复验。`dev-pr` 按已固定的 PR base/head 引用该证据。Archify 的独立中文包继续使用原有运行映射及许可条款。[Archify 许可](#archify)
 - `dev-ui-design` 的可见焦点方法参考 Google 的[非模态浮层](https://github.com/GoogleChrome/modern-web-guidance/blob/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/modern-web-guidance/guides/ui-components/dialog.md)与[初始滚动目标](https://github.com/GoogleChrome/modern-web-guidance/blob/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/modern-web-guidance/guides/ui-behaviors/scroll-target-on-load.md)。实际按键、焦点与可见位置的取证沿用 `dev-verify`。两份源指南仍按独立中文包逐文件映射。[CC-BY 4.0](licenses/modern-web-guidance/CC-BY-4.0.txt)
 - `dev-statechart` 将 pstack 固定提交 [`2c2c4f1991c216e7e861971c072ce52c1fb5a8e0`](https://github.com/cursor/plugins/tree/2c2c4f1991c216e7e861971c072ce52c1fb5a8e0/harness/pstack/claude-code/skills/statechart) 的 Lean 事实处理、审计和两种图移植到现有 Node.js 命令，保留 TLC 模式。本地由 Lean/Lake 版本核验、隔离执行和已校验的外部 `Extract.lean` 提供真实事实；提取组件的固定来源和摘要见[运行说明](skills/dev/dev-statechart/references/runtime.md#lean-工具)。固定测试数据留在材料，用于捕获回放。实跑与捕获回放分别记录。[MIT](licenses/pstack-MIT.txt)
@@ -77,9 +77,9 @@ Skills Hub 将操作说明翻译并整合到六个 offices 入口和任务参考
 
 | 中文运行包 | 运行包采用的固定来源 | 当前材料及逐文件对应 |
 | --- | --- | --- |
-| `zh-archify` | [tt-a1i/archify 3.3.5，0533457 的 archify/](https://github.com/tt-a1i/archify/tree/0533457447cf40c351ac2a1744ab642053b88a01/archify) | [Archify 清单](materials/archify/manifest.tsv) |
-| `zh-modern-web-guidance` | [GoogleChrome/modern-web-guidance，583b65a 的 skills/modern-web-guidance/](https://github.com/GoogleChrome/modern-web-guidance/tree/583b65a74d801452949eee62242c1e432b804b1e/skills/modern-web-guidance) | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
-| `zh-chrome-extensions` | [同版 skills/chrome-extensions/](https://github.com/GoogleChrome/modern-web-guidance/tree/583b65a74d801452949eee62242c1e432b804b1e/skills/chrome-extensions)，24 份文件沿用上一版对象 | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
+| `zh-archify` | [tt-a1i/archify 3.4.0，fdca69d 的 archify/](https://github.com/tt-a1i/archify/tree/fdca69ddb12499a0f1c9264f1857a8410bf3df49/archify) | [Archify 清单](materials/archify/manifest.tsv) |
+| `zh-modern-web-guidance` | [GoogleChrome/modern-web-guidance，f86bda7 的 skills/modern-web-guidance/](https://github.com/GoogleChrome/modern-web-guidance/tree/f86bda736bdb4cf7391e097b74adb0c2c8b700d0/skills/modern-web-guidance) | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
+| `zh-chrome-extensions` | [同版 skills/chrome-extensions/](https://github.com/GoogleChrome/modern-web-guidance/tree/f86bda736bdb4cf7391e097b74adb0c2c8b700d0/skills/chrome-extensions)，24 份文件沿用上一版对象 | [Google 技能清单](materials/modern-web-guidance/manifest.tsv) |
 | `zh-dashboard-design` | [abdiraimov-otabek/dashboard-design-skill，16253ae 的 skills/dashboard-design/](https://github.com/abdiraimov-otabek/dashboard-design-skill/tree/16253ae8fdb9a04c397baa3f58afc1de90b82d06/skills/dashboard-design) | [仪表盘技能清单](materials/dashboard-design-skill/manifest.tsv) |
 
 上述中文化与名称调整是本项目的修改，原作者和相关组织未因此为译文提供背书。项目补充的来源与修改说明集中在本文，技能目录不额外添加 `UPSTREAM.md` 或翻译声明段落。材料先于运行包更新时，`zh_path` 指向当期中文对照，`runtime_paths` 指向已采用的运行文件。核对运行依据时使用表中固定来源和清单的 `runtime_reviewed_blob`，另查路径迁移。
@@ -93,14 +93,14 @@ Skills Hub 将操作说明翻译并整合到六个 offices 入口和任务参考
 | Archify 默认许可与来源归属 | [Apache 2.0](licenses/archify/LICENSE)、[NOTICE](licenses/archify/NOTICE) |
 | 历史 MIT 授权 | [LICENSE-MIT](licenses/archify/LICENSE-MIT) |
 | Simple Icons、品牌图形及其他第三方边界 | [上游第三方声明](licenses/archify/THIRD_PARTY_NOTICES.md.txt) |
-| JetBrains Mono 字体 | [SIL OFL 1.1](licenses/archify/assets/JetBrainsMono-OFL.txt) |
+| JetBrains Mono 和 Excalifont Regular 字体（Excalidraw） | [SIL OFL 1.1](licenses/archify/assets/JetBrainsMono-OFL.txt) |
 | Pele Mermaid 渲染组件，kepano | [MIT](licenses/archify/explainer/vendor/pele/LICENSE) |
 
 这些声明既有集中原文，也在 `zh-archify` 中按上游原路径保留。字体、图标和品牌分别适用各自条款。历史版本 `a7ed6fd` 的 [NOTICE](licenses/archify/a7ed6fd/NOTICE) 和[第三方声明](licenses/archify/a7ed6fd/THIRD_PARTY_NOTICES.md.txt)随集中副本保留。
 
 3.3.2 新增 Code Analysis 与 Story 资源。法律原文保留在材料及运行包中，集中副本随 npm 包分发。
 
-| 随 3.3.5 分发的组件 | 原始声明 |
+| 随 3.4.0 分发的组件 | 原始声明 |
 | --- | --- |
 | Code Analysis 模块 | [MIT](licenses/archify/modules/code-analysis/LICENSE)、[NOTICE](licenses/archify/modules/code-analysis/NOTICE) |
 | Python 分析来源 Pyright | [MIT](licenses/archify/modules/code-analysis/extract/py/upstream/LICENSE.txt) |
@@ -110,11 +110,11 @@ Skills Hub 将操作说明翻译并整合到六个 offices 入口和任务参考
 | Vue 回归摘录 | [vue-2532.LICENSE](licenses/archify/modules/code-analysis/test/fixtures/vue-2532.LICENSE) |
 | Story HTML 解析器 | [parse5 MIT](licenses/archify/story/vendor/parse5-LICENSE.txt)、[entities BSD-2-Clause](licenses/archify/story/vendor/entities-LICENSE.txt) |
 
-Archify 的 671 份来源文件逐一对应，另随包附 1 份完整 OASIS 法律声明，合计 672 份文件。SARIF schema 与 OASIS 发布件的 SHA-256 一致。技能包把原仓库许可和 Errata 01 的完整 Notices 随原路径 schema 一起分发。OASIS 对该规范采用 RF on RAND Terms Mode。 [官方 schema](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json) [规范及 Notices](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html)
+Archify 的 789 份来源文件逐一对应，另随包附 1 份完整 OASIS 法律声明，合计 790 份文件。SARIF schema 与 OASIS 发布件的 SHA-256 一致。技能包把原仓库许可和 Errata 01 的完整 Notices 随原路径 schema 一起分发。OASIS 对该规范采用 RF on RAND Terms Mode。 [官方 schema](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json) [规范及 Notices](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html)
 
-Archify 中文材料翻译说明文档。自 [3.3.5 的材料快照](https://github.com/tt-a1i/archify/tree/0533457447cf40c351ac2a1744ab642053b88a01/archify)起，增量翻译程序中新增的说明注释及相邻段落、`package.json` 与 `schemas/dataflow.schema.json` 的说明元数据。原有或随模块拆分沿用的其他注释保留原文。程序逻辑、协议值、界面语言资源和生成代码保持上游语义。机器夹具、二进制和法律原文保留原字节。
+Archify 3.4.0 的中文对照按原结构翻译文档，沿用语境一致的中文行注释和 `package.json`、`schemas/dataflow.schema.json` 中的说明译文。程序逻辑、其余注释、协议值、界面语言资源和生成代码保留原文。机器夹具和法律文本保留原字节。
 
-本项目在 3.3.5 的中文运行包中补充中文包更新指引、C/C++ 分析前提与 C6 的语言限制。`bin/cli/delivery-command.mjs`、`delivery-transaction.mjs`、`delivery-provenance.mjs` 及 `references/delivery-contract.md` 加入原地并发编辑保护。在备份前核实原 HTML 及来源文件的内容摘要，防止同一文件被等长改写后仍误覆盖。该校验不保证所有并发写入都可排除。
+本项目在 3.4.0 的中文运行包中补充中文包更新指引、C/C++ 分析前提与 C6 的语言限制。`bin/cli/delivery-command.mjs`、`delivery-transaction.mjs`、`delivery-provenance.mjs` 及 `references/delivery-contract.md` 加入原地并发编辑保护。在备份前核实原 HTML 及来源文件的内容摘要，防止同一文件被等长改写后仍误覆盖。该校验不保证所有并发写入都可排除。
 
 ### Google modern-web-guidance
 
@@ -122,7 +122,7 @@ Archify 中文材料翻译说明文档。自 [3.3.5 的材料快照](https://git
 
 按其归属声明，部分文档源自 [MDN Web Docs](https://developer.mozilla.org/) 的 Mozilla Contributors，以及 [W3C](https://www.w3.org/)、[WHATWG](https://whatwg.org/) 和 [IETF](https://www.ietf.org/) 规范。两个中文包的文档和指南保留这些来源及适用许可；商店、隐私文案模板中的自然语言也翻译为中文，原占位符和结构保留。本仓库 MIT 不替代这些许可。
 
-[运行版 583b65a](https://github.com/GoogleChrome/modern-web-guidance/blob/583b65a74d801452949eee62242c1e432b804b1e/README.md#license) 的 README 许可节与 `64a6d70` 的许可节逐字一致。集中副本保存 `64a6d70` 的完整 README。
+[运行版 f86bda7](https://github.com/GoogleChrome/modern-web-guidance/blob/f86bda736bdb4cf7391e097b74adb0c2c8b700d0/README.md#license) 的 README 许可节与 `64a6d70` 的许可节逐字一致。集中副本保存 `64a6d70` 的完整 README。
 
 ### Dashboard Design
 
@@ -186,7 +186,7 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 | 方法参考 | 在本项目中的采用范围 |
 | --- | --- |
 | Lauren Tan 的 pstack [路由](https://github.com/cursor/plugins/blob/04a5bf5f4f06732e9802b35828ba074a2c94676c/harness/pstack/claude-code/skills/poteto-mode/SKILL.md)、[功能剧本](https://github.com/cursor/plugins/blob/04a5bf5f4f06732e9802b35828ba074a2c94676c/harness/pstack/claude-code/skills/poteto-mode/playbooks/feature.md)、[缺陷调查](https://github.com/cursor/plugins/blob/04a5bf5f4f06732e9802b35828ba074a2c94676c/harness/pstack/claude-code/skills/poteto-mode/playbooks/bug-fix.md)、[接续](https://github.com/cursor/plugins/blob/04a5bf5f4f06732e9802b35828ba074a2c94676c/harness/pstack/claude-code/skills/poteto-mode/playbooks/session-pickup.md)和[个人方法编排](https://github.com/cursor/plugins/blob/04a5bf5f4f06732e9802b35828ba074a2c94676c/harness/pstack/claude-code/skills/automate-me/SKILL.md)，[MIT](licenses/pstack-MIT.txt) | 借鉴按场景选正文、先核对事实再修复、从实际产物恢复。示例调用本仓现有技能，交付终点由用户和项目约束决定，未引入固定模型或个人权限配置。 |
-| Matt Pocock 的 [ask-matt](https://github.com/mattpocock/skills/blob/26fa27ad68141638ee4bc87a99b37dbca79a13da/skills/engineering/ask-matt/SKILL.md)，[MIT](licenses/mattpocock-skills-MIT.txt)，以及[技能组合](https://www.aihero.dev/skills)和[访谈](https://www.aihero.dev/skills-grilling)说明 | 按输入、产物和返回条件组合已有方法，先核对项目事实，只追问尚未解决的选择。 |
+| Matt Pocock 的 [ask-matt](https://github.com/mattpocock/skills/blob/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering/ask-matt/SKILL.md)，[MIT](licenses/mattpocock-skills-MIT.txt)，以及[技能组合](https://www.aihero.dev/skills)和[访谈](https://www.aihero.dev/skills-grilling)说明 | 按输入、产物和返回条件组合已有方法，先核对项目事实，只追问尚未解决的选择。 |
 | [OpenAI 项目指令](https://learn.chatgpt.com/docs/agent-configuration/agents-md/)、[Anthropic 技能组织](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)、[工作流方法](https://www.anthropic.com/research/building-effective-agents)与 [Agent Skills 规范](https://agentskills.io/specification) | 参考按需读取、能力分工与阶段检查。技能主动读取剧本索引和选中的正文，不能假设宿主能自动发现任意嵌套文件。 |
 | Magpie 的[项目指令](https://github.com/yetone/magpie/blob/10bcccb5c8d3b32847dee2028d139cf680fba757/AGENTS.md)、[子系统导航](https://github.com/yetone/magpie/blob/10bcccb5c8d3b32847dee2028d139cf680fba757/docs/subsystems/README.md)与[回归要求](https://github.com/yetone/magpie/blob/10bcccb5c8d3b32847dee2028d139cf680fba757/docs/code-standards.md) | Issue 示例借鉴按实际职责和用户路径检查结果。未取得完整后台自动化配置，不包含对该系统监听、修复或发布服务的复刻。 |
 
@@ -282,9 +282,24 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 2026-12-19 查阅用户指定的[观默（@guanmo_ai）发布的灯光面板视频](https://x.com/guanmo_ai/status/2134235291330200001/video/1)。依据画面独立实现五路调光、色温弧线、场景切换和保存反馈。补充键盘、触摸、按房间暂存和窄屏布局。发布者可核对，原设计和动画作者未确认。分发包不包含视频、截图或外部代码。
 
-2026-12-19 查阅 [Max（@maxinspo）的推荐帖和视频](https://x.com/maxinspo/status/2133856551832093171/video/1)。画面页脚指向观默维护的 [UI Moments](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/README.md)。按画面独立绘制和编写 36 个交互示例，补入可操作状态、失败恢复、键盘、窄屏和减少动效。设计技能据此补充多格取证与反馈取舍。原帖所列 14 个仓库仅用于核对工具分工，见[固定版本、时间点与适用范围](.agents/skills-hub/dev/changes/2026-12-19-ui-motion/source/everyday-actions.md)。没有引入外部实现、原片、图标文件或音乐。
+2026-12-19 查阅 [Max（@maxinspo）的推荐帖和视频](https://x.com/maxinspo/status/2133856551832093171/video/1)。画面页脚指向观默维护的 [UI Moments](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/README.md)。按画面独立绘制和编写 36 个交互示例，补入可操作状态、失败恢复、键盘、窄屏和减少动效。设计技能据此补充多格取证与反馈取舍。原帖所列 14 个仓库仅用于核对工具分工，见[固定版本、时间点与适用范围](.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-19-ui-motion/source/everyday-actions.md)。没有引入外部实现、原片、图标文件或音乐。
+
+2026-12-20 查阅用户指定的 [Sean Galt（@seanaiux）的上传动效](https://x.com/seanaiux/status/2134348056061477058/video/1)、[taqib（@retaqib）的 404 页面](https://x.com/retaqib/status/2134299040590496140/video/1)和 [aadi👀（@AadiChowdhury7）的饮水卡](https://x.com/AadiChowdhury7/status/2134355586468684206/video/1)。署名按帖子发布者记录。依据[画面与动作时间点](.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-19-ui-motion/source/three-clips.md)独立绘制点阵、几何图形、像素水面和鱼，补入请求取消与重试、方阵锁定、键盘和减少动效。未分发原视频、音频、截图或外部实现。
 
 #### 设计与审查依据
+
+2026-12-20 按[用户的随机码示例和重构要求](.agents/skills-hub/dev/archive/changes/implemented/refactor_2026-12-20-product-ui/source/inline-layout.md)把字段与直接操作优先同行写入布局审查，补充换行、缺位与整表提交的边界。技能组织参考当日核对的 OpenAI [Build skills](https://learn.chatgpt.com/docs/build-skills)、Anthropic [Claude Code Skills](https://code.claude.com/docs/en/skills) 和 [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)。入口说明适用任务和执行步骤，分支直达包内参考，删去通用说明与重复检查，保留可实际操作的反例和复验。未引入宿主专属配置。
+
+2026-12-20 根据[用户提供的 14 条经验](.agents/skills-hub/dev/archive/changes/implemented/refactor_2026-12-20-product-ui/source/request.md)调整产品界面精修。单套无衬线字体、三档字号、常规字重和替换 Lucide 属于本项目的产品预设。以下公开资料于同日核对，用于研究方法与适用边界。中文步骤、案例、交互和测试由本项目编写，未引入外部技能、实现、字体或图标文件。
+
+| 研究资料 | 采用的判断与范围 |
+| --- | --- |
+| Brian Fioca 等，OpenAI [前端设计指南](https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4)，2026-03-20 | 用真实内容确定任务、检查容器是否必要、按设备和状态复验。产品工作台与营销首屏分开判断。 |
+| Anthropic [Claude Code 前端设计插件](https://claude.com/marketplace/plugins/frontend-design)及[技能正文](https://github.com/anthropics/skills/blob/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f/skills/frontend-design/SKILL.md) | 识别无意义的眉题、编号、中圆点和末尾箭头，按业务含义决定去留。设计方向服从项目与用户选择。 |
+| Rustin Banks，Google [Gemini 3 与 Stitch](https://blog.google/innovation-and-ai/models-and-research/google-labs/stitch-gemini-3/)，2025-12-10，Google Labs [DESIGN.md 设计理念](https://github.com/google-labs-code/design.md/blob/780fa38538b5cd3d6eeea8ed14657f99b861de7c/PHILOSOPHY.md) | 把相邻画面串成操作路径，记录角色的使用意图。保留项目原有主题与 CSS 值源，无需接入外部服务。 |
+| Katie Sievert，Twitter（现 X）工程团队[组件化设计实践](https://blog.x.com/en/engineering/buildingfasterwithcomponents)，2019-07-16 | 从共享组件和主题追到调用处，核对图标与变量变更的影响。此文讨论组件复用，未用来归因用户清单。 |
+| Vercel Labs [Web 界面指南](https://github.com/vercel-labs/web-interface-guidelines/blob/4ecfb9fb8d1d3b7009674869b3aaee2f904042e1/AGENTS.md)，Addy Osmani、Barry Pollard [优化 CLS](https://web.dev/articles/optimize-cls)，2025-02-07 更新 | 核对稀疏内容、等待、错误与恢复。为资源和可变内容留出空间，区分指标与交互中的实际位移。 |
+| W3C [输入标签与说明](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html)、[状态消息](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)、[重排](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)，GOV.UK [输入框](https://design-system.service.gov.uk/components/text-input/)与[错误提示](https://design-system.service.gov.uk/components/error-message/) | 删文案时保留可见输入依据、结果与纠错办法。核对辅助技术能感知的消息和窄屏重排，视觉偏好不充当无障碍标准。 |
 
 布局方法适配自 DeepSeek 的 [alignment.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/skills/dsh-client-ui-ux/references/alignment.md) 与 [spacing.md](https://github.com/deepseek-ai/deepseek-harness/blob/4b399c39a6d1479cd84ca591b4d7c88e24d38a96/.agents/skills/dsh-client-ui-ux/references/spacing.md)。项目取证、语义别名和落地页转化方法继续适配 Elaya 的设计技能。两项来源及内嵌 taste-skill 的原许可见本页材料表。各文件的采用范围保存在对应材料子清单。
 

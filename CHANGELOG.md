@@ -1,5 +1,14 @@
 # 更新记录
 
+## 0.1.78 — 2026-12-20
+
+- [dev-ui-motion](https://github.com/NAMEWTA/skills-hub/blob/v0.1.78/docs/development/ui-design.md#复用具体组件) 新增点阵上传进度、404 图形换位和像素饮水记录卡。可以离线回放三段交互，也可以单独提取粒子进度条、悬停方阵、水线分色和鱼跃。
+- [dev-ui-design](https://github.com/NAMEWTA/skills-hub/blob/v0.1.78/docs/development/ui-design.md#去掉产品界面的-ai-味) 精简为按任务选读的设计与复验步骤，涵盖文案删减、图标替换、缺位和布局稳定。极简预设采用一套无衬线字体、三档字号和常规字重。新增复核队列与[随机码同行布局](https://github.com/NAMEWTA/skills-hub/blob/v0.1.78/docs/development/ui-design.md#字段与直接操作同行)两组离线对照。
+- [历史规划](https://github.com/NAMEWTA/skills-hub/blob/v0.1.78/docs/reference/knowledge.md#借鉴历史规划)按旧计划、最终证据与现状逐项复核。区分演练和真实交付，接续时保留研究依赖、未明确问题和否决理由。
+- 实施交接覆盖本次任务的相关提交，审查不再按固定字数截断依据。Home 明确由用户决定。运维历史支持只查既有记录且不落盘，个人文章的追问按已定位的文章处理。
+- 调整 PDF 的任务描述，补齐 Docling 新旧版字段提取、校验和服务授权条件。技能写作按实际宿主核实发现与触发方式。
+- [独立中文包](https://github.com/NAMEWTA/skills-hub/blob/v0.1.78/docs/usage/upstream-skills.md)更新 Archify 3.4.0 及现代 Web 指南，补充评分与元素形状指南，保留原地交付保护和独立检索入口。
+
 ## 0.1.77 — 2026-12-20
 
 - 优化[每日认知拓展](https://github.com/NAMEWTA/skills-hub/blob/v0.1.77/docs/usage/personal.md)，精简入口与参考文档，突出每日跨领域随机拓展新知识的核心目标，同时保留维果茨基最近发展区视角、学习线索与 `feedback.md` 反馈机制。

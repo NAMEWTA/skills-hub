@@ -22,7 +22,7 @@ disable-model-invocation: true
 
 - `git remote -v` 和 `.git/config`：这是 GitHub 仓库吗？哪一个？
 - 仓库根部的 `AGENTS.md` 和 `CLAUDE.md`：是否存在？其中是否已有 `## Agent skills` 部分？
-- 根部的 `GLOSSARY.md`、`GLOSSARY-MAP.md`，以及旧版 `CONTEXT.md` / `CONTEXT-MAP.md`。如果存在旧文件，提议用 `git mv` 改为对应的 `GLOSSARY` 名称，并重写 `docs/agents/domain.md` 中的这些名称。
+- 根部的 `GLOSSARY.md`、`GLOSSARY-MAP.md`，以及旧版 `CONTEXT.md` / `CONTEXT-MAP.md`。如果旧文件确实是领域术语表（例如，要排除 `CLAUDE.md` 链接的智能体上下文文件），就提议用 `git mv` 改为对应的 `GLOSSARY` 名称，并重写 `docs/agents/domain.md` 中的这些名称。
 - `docs/adr/` 及任何 `src/*/docs/adr/` 目录
 - `docs/agents/`：是否已有本技能此前的输出？
 - `.scratch/`：表明可能已经采用本地 Markdown 问题跟踪约定

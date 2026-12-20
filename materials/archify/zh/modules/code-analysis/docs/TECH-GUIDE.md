@@ -157,6 +157,12 @@ auto 模式找不到已安装的 SDK 时，会回退到内置 SDK，并在 `lang
 
 选择器支持嵌套条件与数组，以及字面量的相对 JavaScript 端点。受影响的模式路径、包内重定向、URL、转义或旧式路径形式、非 JS 端点、数字条件键，以及相关 node-addons/module-sync 策略，都会保持未知，而不会选择猜测的回退。它不增加外部包搜索、运行时解析器进程或跨提取缓存。版本升级时必须保留声明与实现的回归测试。这不是完整的 Node 运行时加载器；自定义加载器和能否成功执行仍是独立问题。仅有已解析边，不能证明 Node 会成功加载该文件。
 
+修订版 31 处理导出指向编译产物的工作区包。若 TypeScript 将裸导入解析到分析根目录内、所选源码范围之外的现有 JavaScript 产物或声明产物，所属包的名称必须与请求的包名一致。通过 `paths` 或 `baseUrl` 查找成功时沿用原结果。若别名查找未命中，包解析仍可提供依赖边。相对导入、从 JavaScript 或 JSX 导入声明、尚未构建的包均保持原有行为。
+
+提取器使用 `ts.getOutputFileNames` 计算项目根文件和导入的 Program 成员的输出文件名。若某产物会覆盖任一输入文件（包括已排除的声明），则忽略该产物。要建立映射，须有一个已加载的项目启用了输出、未设置 `outFile`，且已显式指定 `rootDir` 或启用 `composite`。该项目必须能从根目录下捕获的一个源文件预测出此产物。其他指向该产物的预测也须一致。对于推断根目录的项目，TypeScript 5.x 的公共源码目录和 6.0 的配置文件目录都列为可能的布局。仅用于构建的配置和被排除的配置可以阻止依赖边成立，不能提供依赖边。存在被排除的实现时，提取器通过文件清单检查可能产生这些输出的源文件，无须读取被排除的源码文本。这类项目只能阻止对潜在产物的映射。被排除的入口可能导入分析根目录上层的文件。因此，当输出根目录由推断得出时，提取器会在相应的 JavaScript 或声明输出目录内暂不绑定不确定的目标。无法读取的配置可能阻止整个仓库的映射。映射边描述路径对应关系，无法据此确定是哪个工具写入了文件。
+
+可选记录 `languageScope.compiledOutputs` 和 `analysis.tsCompiledOutputs` 为每个查过的预测包产物保存路径、是否存在及唯一符合条件的源文件（若有）。若双方共同观察到的产物在存在性或源码对应关系上发生变化，比较发现结果时会报告 `typescript-compiled-outputs-changed`。仅出现新增导入不能确定构建已变化。处理变更问题时会在捕获后复查产物是否存在，以及工作区链接指向的目标。针对固定版本的架构漂移分析将产物是否存在作为解析输入。以相同路径和源文件重新构建产物，不会改变这些检查结果。
+
 <a id="bounded-esm-and-commonjs-call-targets"></a>
 ### 有界的 ESM 与 CommonJS 调用目标
 
@@ -189,7 +195,7 @@ auto 模式找不到已安装的 SDK 时，会回退到内置 SDK，并在 `lang
 <a id="what-it-is-3"></a>
 ### 是什么
 
-Python 适配器现在完全在 Node 中运行。`extract/py/upstream` 包含来自 Pyright 1.1.414、采用 MIT 许可证的必要分词器、解析器、源码位置和解析器诊断。其精确提交、原始文件哈希与修改记录在 `UPSTREAM.json` 中。`syntax.ts` 可选择 Python 3.8–3.14 语法，不受宿主 Python 安装影响；默认是 3.14。
+Python 适配器现在完全在 Node 中运行。`extract/py/upstream` 包含来自 Pyright 1.1.414、采用 MIT 许可证的必要分词器、解析器、源码位置和解析器诊断。其精确提交、原始文件哈希与修改记录在 `UPSTREAM.json` 中。`syntax.ts` 可选择 Python 3.8–3.15 语法，不受宿主 Python 安装影响；默认是 3.14。
 
 <a id="syntax-binding-and-source-declarations"></a>
 ### 语法、绑定与源码声明
@@ -540,7 +546,7 @@ Node 18 自带测试运行器，因此无需安装 jest。`node --test test/*.te
 | IR | 中间表示；Archify 的 `architecture` JSON 就是其 IR |
 | fan-in / fan-out / instability | 入边 / 出边 / 出边数 ÷（入边数 + 出边数） |
 | SCC / Tarjan | 一组彼此均可达的节点 / 通过一次遍历找到它们的算法 |
-| lazy import（延迟导入） | 函数体内的导入；在函数被调用时执行，而非加载时执行 |
+| lazy import（延迟导入） | 函数体内在调用函数时才执行的导入，或 Python 3.15 中模块执行期间未读取其绑定名称的 `lazy import`。两种导入都不会在加载时执行 |
 | partially initialised module（部分初始化的模块） | 已在 `sys.modules` 中但尚未执行完毕的模块；循环导入错误的来源 |
 | DAG | 有向无环图；分层布局的前提 |
 | back edge（回边） | DFS 期间指向正在处理节点的边；表示循环 |

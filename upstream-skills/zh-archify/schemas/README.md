@@ -26,11 +26,24 @@
 
 新图表省略 `meta.animation`。生成的 HTML 包含查看器的 Live/Still 控件。读者没有保存偏好时，查看器从 Still 开始，并遵循减少动态效果的设置。旧值 `"trace"` 和 `"none"` 仍是有效输入，对播放没有影响。
 
-`meta` 还接受 `locale`，其值为格式合法的语言标签（schema 模式为 `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$`）。该字段选择固定的查看器 UI、渲染器负责的默认图例与可访问性文案、文档标题后缀以及 `<html lang>` 值；不会翻译作者输入的字符串。`locales/manifest.json` 登记的随包语言目录（`en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar`、`ru`、`th`）按照标签选择，不区分大小写；地区和文字变体是独立标签。任何其他标签都需要匹配的 `translations` 对象（见下文），否则渲染器会回退为英文并披露。省略 `locale` 会保留旧行为，解析为英文。格式错误的语言标签会导致 schema 校验失败，不会猜测或静默改写。
+`meta` 还接受 `locale`，其值为格式合法的语言标签（schema 模式为 `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$`）。该字段选择固定的查看器 UI、渲染器负责的默认图例与可访问性文案、文档标题后缀以及 `<html lang>` 值；不会翻译作者输入的字符串。`locales/manifest.json` 登记的随包语言目录（`en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar`、`ru`、`th`、`ja`、`pt-BR`）按照标签选择，不区分大小写；地区和文字变体是独立标签。任何其他标签都需要匹配的 `translations` 对象（见下文），否则渲染器会回退为英文并披露。省略 `locale` 会保留旧行为，解析为英文。格式错误的语言标签会导致 schema 校验失败，不会猜测或静默改写。
 
 `meta.translations` 是可选的逐键覆盖数据：把规范消息键（`locales/en.json`）映射到译文字符串的对象，其中 `{placeholder}` token 必须与英文来源匹配。每条消息按以下顺序解析：有效的 `translations` 值 → `locale` 对应的随包目录 → 英文。未知键或占位符不匹配，绝不会覆盖优先级更低但有效的消息，也不会使渲染失败；`validate`／`render`／`deliver` 会将被拒绝的条目和最终解析覆盖率报告到 stderr。
 
-`visual_preset` 接受 `classic`（稳定默认值）、`signal-flow`（发光、偏重动效的呈现）、`blueprint`（高对比度工程评审）或 `editorial`（暖色出版式设计评审与文档）。预设只改变查看器样式，不改变语义 ID 或几何。每张图页面和 Explainer 页脚都以一行低调的链接结尾，指向邮件反馈、GitHub Issues 和 GitHub 仓库（star）。设置 `meta.feedback_links: false` 可省略它，例如用于面向客户的文档；Explainer 简写使用 `@meta feedback_links=false`。此行绝不会出现在 SVG、图片或视频导出中。Sequence 的 `meta` 还接受 `column_fit`。无论是否提供 `meta.viewBox`，默认值都是 `spread`。显式 `fixed` 保留历史的 108px 列间距和 86px 参与者盒子。`spread` 根据 viewBox 推导列间距和盒子宽度，在参与者卡片间至少保留 16px 沟槽，把宽画布转化为列间距和标签空间，而不是右侧空白。两种方式都不改变泳道顺序、ID 和消息语义。
+`visual_preset` 接受 `classic`（稳定默认值）、`signal-flow`（发光、偏重动效的呈现）、`blueprint`（高对比度工程评审）、`editorial`（暖色出版式设计评审与文档），以及四种手绘或插画预设。`sketch` 借鉴 Excalidraw 风格，在浅色模式下呈现白板，在深色模式下呈现黑板。`pastel` 呈现柔和的现代速写。`playbook` 以粗墨线和偏移阴影绘制轮廓清晰的插画卡片。`notebook` 采用方格纸和水墨晕染效果。预设只改变查看器样式，不改变语义 ID 或几何。
+
+查看器的 **Excalidraw (.excalidraw)** 菜单项可按当前主题和预设导出可编辑的绘图。CLI 既接受原始图表 JSON，也接受独立 HTML 产物，默认使用浅色 Sketch。
+
+```sh
+archify export-excalidraw architecture app.json app.excalidraw --json
+archify export-excalidraw app.html app.excalidraw --theme dark --preset blueprint
+```
+
+使用 `--style sketch` 可以在保留所选配色的同时添加排线。原生绘图在布局时为品牌标识保留空间，导出时省略图片资源，因此即使 JSON 固定了品牌 URL，也能离线导出。
+
+每张图页面和 Explainer 页脚都以一行低调的链接结尾，指向邮件反馈、GitHub Issues 和 GitHub 仓库（star）。设置 `meta.feedback_links: false` 可省略它，例如用于面向客户的文档。Explainer 简写使用 `@meta feedback_links=false`。此行绝不会出现在 SVG、图片或视频导出中。
+读者从 GitHub README 等其他站点打开图表页时，图表页可以设置 `meta.return: { "href": "https://github.com/owner/repo#readme" }`，在工具栏末端显示关闭控件。`href` 可以是 `http(s)` URL 或相对路径。其他协议、以 `//` 或 `\\` 开头的协议相对地址、空白字符、控制字符及浏览器无法解析的 URL 都会导致校验失败。可选的 `label` 会替换本地化的“关闭”（Close）文案。读者若来自与 `href` 同源的页面，点击后会沿浏览历史返回并保留该页的滚动位置，否则会导航到 `href`。未设置 `meta.return` 时，页面没有这个控件。嵌入模式（`?embed=1`）、框架内显示的页面（例如比较快照）、打印和导出都不会显示它。
+Sequence 的 `meta` 还接受 `column_fit`。无论是否提供 `meta.viewBox`，默认值都是 `spread`。显式 `fixed` 保留历史的 108px 列间距和 86px 参与者盒子。`spread` 根据 viewBox 推导列间距和盒子宽度，在参与者卡片间至少保留 16px 沟槽，把宽画布转化为列间距和标签空间，而不是右侧空白。两种方式都不改变泳道顺序、ID 和消息语义。
 
 `meta.views` 已退役。schema 仍接受旧的引导视图结构，使现有文件继续通过校验，但渲染器会忽略它；不要创作该字段。
 

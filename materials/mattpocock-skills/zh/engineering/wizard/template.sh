@@ -25,7 +25,7 @@ TOTAL_STAGES=0
 _STAGE_INDEX=0
 ENV_FILE="${ENV_FILE:-.env}"
 WRITTEN_ENV=()    # 本次运行写入 ENV_FILE 的键
-WRITTEN_SECRET=() # 本次运行设置的密钥名称
+WRITTEN_SECRET=() # secret NAMEs set this run
 SKIPPED=()        # 未能完成的事项（例如缺少 gh）
 
 # _clear 清空终端，使屏幕只显示当前步骤。输出不是终端时不做任何事，
@@ -90,7 +90,8 @@ confirm() {
 }
 
 # _existing KEY：读取 ENV_FILE 中 KEY 的当前值（如有），
-# 还原 write_env 的单引号或普通 dotenv 双引号值。
+# 还原 write_env 的单引号或普通 dotenv 双引号值。KEY 未保存时返回 1，
+# 已保存但无法解码时返回 2，便于调用方再次询问。
 _existing() {
   [[ -f "$ENV_FILE" ]] || return 1
   local line value sq="'\\''"; line=$(grep -E "^${1}=" "$ENV_FILE" | tail -n1) || return 1
@@ -98,21 +99,27 @@ _existing() {
   if [[ "$value" == \'*\' ]]; then value="${value:1:${#value}-2}"; value="${value//"$sq"/\'}"
   elif [[ "$value" == \"*\" ]]; then
     value="${value:1:${#value}-2}"
-    [[ "$value" == *[\\\$\"]* ]] && return 1   # 含转义、$ 或 "：无法安全解码；再次询问
+    [[ "$value" == *[\\\$\"]* ]] && return 2   # 含转义、$ 或 "：无法安全解码；再次询问
   fi
   printf '%s' "$value"
 }
 
 # ask KEY "Prompt" 将值读入 $KEY。再次运行时提供已有 .env 值作为默认值
 # （回车保留）。输入可见（非密钥），使用 Readline 编辑。
-# 遇到 EOF 且无输入时失败。
+# 遇到 EOF 且无输入时失败。无法解码的已保存值必须重新输入，
+# 只按回车会再次提示。
 ask() {
-  local key="$1" prompt="$2" current input s=$'\001' e=$'\002' p rc=0
-  current=$(_existing "$key" || true)
+  local key="$1" prompt="$2" current input s=$'\001' e=$'\002' p rc=0 existing_rc=0
+  current=$(_existing "$key") || existing_rc=$?
   # Readline 需要用 \001..\002 包住颜色码，以正确定位光标。
   p="  $s$BOLD$e$prompt$s$RESET$e "
   [[ -n "$current" ]] && p+="$s$DIM$e[Enter keeps current]$s$RESET$e "
-  read -e -r -p "$p" input || rc=1
+  while :; do
+    input=""
+    read -e -r -p "$p" input || rc=1
+    (( existing_rc == 2 && !rc )) && [[ -z "$input" ]] || break
+    warn "couldn't read the saved $key in $ENV_FILE, so enter it again"
+  done
   if (( rc )) && [[ -z "$input" ]]; then return 1; fi
   [[ -z "$input" && -n "$current" ]] && input="$current"
   printf -v "$key" '%s' "$input"
@@ -120,15 +127,20 @@ ask() {
 
 # ask_secret KEY "Prompt" 类似 ask，但隐藏输入。
 ask_secret() {
-  local key="$1" prompt="$2" current input rc=0
-  current=$(_existing "$key" || true)
-  if [[ -n "$current" ]]; then
-    printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
-  else
-    printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
-  fi
-  read -rs input || rc=1
-  printf '\n'
+  local key="$1" prompt="$2" current input rc=0 existing_rc=0
+  current=$(_existing "$key") || existing_rc=$?
+  while :; do
+    if [[ -n "$current" ]]; then
+      printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
+    else
+      printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
+    fi
+    input=""
+    read -rs input || rc=1
+    printf '\n'
+    (( existing_rc == 2 && !rc )) && [[ -z "$input" ]] || break
+    warn "couldn't read the saved $key in $ENV_FILE, so enter it again"
+  done
   if (( rc )) && [[ -z "$input" ]]; then return 1; fi
   [[ -z "$input" && -n "$current" ]] && input="$current"
   printf -v "$key" '%s' "$input"

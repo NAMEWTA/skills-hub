@@ -51,7 +51,7 @@ disable-model-invocation: true
 
 报告以**首选建议**部分结尾：先处理哪个候选项，为什么。
 
-**领域概念使用 GLOSSARY.md 的术语，架构概念使用 `/codebase-design` 的术语。** 如果 `GLOSSARY.md` 定义了 “Order”，就说 “Order intake module”，不要说 “FooBarHandler”，也不要说 “Order service”。
+**领域概念使用 GLOSSARY.md 的术语，架构概念使用 `codebase-design` 技能的术语。** 如果 `GLOSSARY.md` 定义了 “Order”，就说 “Order intake module”，不要说 “FooBarHandler”，也不要说 “Order service”。
 
 **ADR 冲突**：如果候选项与现有 ADR 矛盾，仅当实际阻力足以支持重审 ADR 时才提出。在卡片中明确标记（例如警告框：_“与 ADR-0007 冲突，但值得重新讨论，因为……”_）。不要列出 ADR 禁止的每一种理论重构。
 

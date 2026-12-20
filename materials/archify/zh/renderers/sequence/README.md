@@ -65,7 +65,7 @@ archify/schemas/sequence.schema.json
 | 消息 `y` 范围 | `[160, height − 83]` |
 | 消息间距 | 共享横向空间的消息之间，纵向至少 28px |
 | 箭头跨度 | 两个参与者之间的横向距离 ≥60px |
-| 消息 note | 箭头下方的 7px 上下文文字，在普通 Read 缩放时可见（Map 隐藏文字但不改变时间线几何）；在相邻生命线之间的一个间隙内以 11px 行距换行（消息跨越的最宽间隙；相差 0.5px 以内视为相同，选择最左侧，即 note 一直以来的起点），避开 activation 条；长的无间隔文字优先在 `/ . - ? & = # _` 后断行，否则可在任意字符处断开，使完整 note 保留在每次导出中。`showcase` 下，note 抵达后续消息时以 `sequence/note-overlap` 失败，给出该消息需要的 `y`；note 超过画布内容限制时以 `sequence/note-canvas-limit` 失败，给出所需 `meta.viewBox[1]`；segment 标签在四次向上移动后仍覆盖消息标签、路由或 note 时，以 `sequence/segment-label-overlap` 失败；每条诊断注明源路径，存在可验证修改时提供 `supportedFixes` |
+| 消息 note | 箭头下方的 8.5px 上下文文字（为保留换行或净空，必要时使用 7px），在普通 Read 缩放时可见（Map 隐藏文字但不改变时间线几何）。在相邻生命线之间的一个间隙内以 11px 行距换行，避开 activation 条。选择消息跨越的最宽间隙，相差 0.5px 以内视为相同，取最左侧，即 note 一贯的起点。长的无间隔文字优先在 `/ . - ? & = # _` 后断行，否则可在任意字符处断开，使每次导出都保留完整 note。在 `showcase` 下，拥挤的多行 note 可在字号不变的前提下利用自身间隙中空余的内边距，字号为 8.5px 时相邻行的基线相距 13px，字号为 7px 时相距 11px。渲染器逐行检查文字是否碰到后续消息。note 仍抵达后续消息时以 `sequence/note-overlap` 失败，给出该消息需要的 `y`。note 超过画布内容限制时以 `sequence/note-canvas-limit` 失败，给出所需 `meta.viewBox[1]`。segment 标签在四次向上移动后仍覆盖消息标签、路由或 note 时，以 `sequence/segment-label-overlap` 失败。每条诊断注明源路径，有已验证的修改方案时提供 `supportedFixes`。 |
 | Segments | y 像素范围，`to > from`，位于 `[72, lifeline bottom + 20]` 内 |
 | 图例 | 最后一行基线为 height − 54；额外行向上换行，始终保持在时间线内容下方 12px |
 
@@ -76,6 +76,8 @@ archify/schemas/sequence.schema.json
 ### 列适配
 
 无论是否提供 `meta.viewBox`，时序图默认 `meta.column_fit: "spread"`。显式 `"fixed"` 保留历史的 86px 盒子与 108px 列间距。要保留历史固定坐标，明确设置 `meta.column_fit: "fixed"`。宽 viewBox 否则会在右侧留下空白，或有意义的参与者标签放不进固定 86px 盒子时，使用 `"spread"`。Spread 从 viewBox 推导盒子宽度和列间距，同时保留参与者顺序、生命线和消息语义。参与者卡片保留至少 16px 沟槽。能够容纳这些卡片的窄画布，可以将左边距从 62px 减到 40px；普通画布保持 62px，右边距仍为 40px。窄到无法容纳这些边距和沟槽的框架会失败，而不是扩大作者指定的 viewBox。
+
+当使用 86px 的卡片和 16px 的沟槽仍超出常规自动宽度时，`showcase` 可加宽没有注释的自动 spread 布局。它会先尝试最小的可行卡片宽度，并把副标签字号增大到最多 10px，让两行文字在桌面显示比例下都清晰可读。显式 viewBox、固定列和可能需要 7px 文字的注释保留原有限制。
 
 产物检查器根据渲染后的参与者、路由和文字报告 `composition.sequenceColumnSpace`。固定布局右侧存在大片未用区域时，`finalize` 可能给出 `inspect-sequence-width` 建议；这只是建议，不是新的警告或失败。有界的创作修复以及显式 fixed 保留规则，见[时序图宽度审阅](../../references/delivery-contract.md#sequence-width-review)。
 

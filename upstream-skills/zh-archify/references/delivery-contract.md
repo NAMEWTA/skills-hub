@@ -8,15 +8,27 @@
 
 `finalize` 在第一道未通过的门禁停止。使用精简 stdout 或 `evidence.summaryReceipt`；只有摘要缺少连贯修复所需证据时，才阅读完整 sidecar。只有四项产物检查的回执是基础验证，不是 showcase 验收：要求全部九项检查、零构图错误、零警告。几何之前先修复 `meta.quality_profile` 和 schema 错误。密集的完整 schema ERD 首次展示全部字段时，可以保留 `standard`：要求零结构错误、没有边穿节点失败、完整字段行和可读分组网格，并记录构图警告，不为它们投入无界时间。
 
-第一次内嵌校验的所有诊断均为 `repository-evidence/line-out-of-range` 时，`finalize` 可把已有引用的 `end_line` 缩减到其固定文件的末行，并完整重试全部门禁一次。起始行必须已经存在于该非空文件；来源路径、版本、起始行和其他全部编写内容保持不变。自动修复要求原始字节与 `JSON.stringify(parsed, null, 2)` 加一个 LF 完全一致。其他格式、BOM、CRLF，或解析再序列化时会变化的数字写法，都需要作者修复，以免重新序列化改变无关字节或数值精度。文件缺失、起始行无效以及混合失败也需要作者修复。此操作只限定引用范围，不会确认或纠正所引事实。`autoRepair` 在两份回执中记录变化范围及原始/修复后哈希。重试通过时保留修复后的候选。之后任何失败或异常都会尝试逐字节恢复原件，并以修复后候选的身份及字节为保护条件；只使本次重试的 current-delivery sidecar 失效。外部编辑会保留；无法安全完成恢复时，返回的回执报告 `restore-failed`。失败诊断与 `specification` 描述本次检查的重试；`autoRepair.outcome` 说明是否恢复了原件。抛出的异常仍属于命令失败，可能使最后持久化的回执停留在较早阶段；只有完整执行并通过的命令才构成交付。
+使用 `--candidate-sha256` 时，`finalize` 会核对提供的摘要并保持候选不变。如果校验失败，返回诊断，不自动编辑，也不指示就地修改。保持用户冻结的输入原样。任何获准的更正都要在新副本中操作，并省略原来的摘要。
 
-校验失败时，重跑命令前，先编辑现有 JSON 中诊断指出的相连邻域。保留请求语义、有意义标签、源证据和固定或约定拓扑。多条路由共享节点时，应做一次摆放修复；此情况阅读[架构布局修复](architecture-layout-repair.md)。重排受阻主路径，不要微调无关标签。无关几何的构图已经清晰时保留它。只有精简证据缺少所需测量值时，才在编辑前用 `--layout-json`。Workflow v2 以稳定编译器回执作为创作证据，不使用求解器内部状态。
+对于没有使用该标志的可编辑候选，第一次内嵌校验的所有诊断均为 `repository-evidence/line-out-of-range` 时，`finalize` 可把已有引用的 `end_line` 缩减到其固定文件的末行，并完整重试全部门禁一次。起始行必须已经存在于该非空文件；来源路径、版本、起始行和其他全部编写内容保持不变。自动修复要求原始字节与 `JSON.stringify(parsed, null, 2)` 加一个 LF 完全一致。其他格式、BOM、CRLF，或解析再序列化时会变化的数字写法，都需要作者修复，以免重新序列化改变无关字节或数值精度。文件缺失、起始行无效以及混合失败也需要作者修复。此操作只限定引用范围，不会确认或纠正所引事实。`autoRepair` 在两份回执中记录变化范围及原始/修复后哈希。重试通过时保留修复后的候选。之后任何失败或异常都会尝试逐字节恢复原件，并以修复后候选的身份及字节为保护条件；只使本次重试的 current-delivery sidecar 失效。外部编辑会保留；无法安全完成恢复时，返回的回执报告 `restore-failed`。失败诊断与 `specification` 描述本次检查的重试；`autoRepair.outcome` 说明是否恢复了原件。抛出的异常仍属于命令失败，可能使最后持久化的回执停留在较早阶段；只有完整执行并通过的命令才构成交付。
+
+遇到 `input/read` 时，用工作目录核对报告的路径，找到可读的输入后再重试。保持文件内容不变。`--repo-root` 仅用来定位来源证据。
+
+可编辑草稿校验失败时，重跑命令前，先编辑现有 JSON 中诊断指出的相连邻域。保留请求语义、有意义标签、源证据和固定或约定拓扑。多条路由共享节点时，应做一次摆放修复；此情况阅读[架构布局修复](architecture-layout-repair.md)。重排受阻主路径，不要微调无关标签。无关几何的构图已经清晰时保留它。只有精简证据缺少所需测量值时，才在编辑前用 `--layout-json`。Workflow v2 以稳定编译器回执作为创作证据，不使用求解器内部状态。
 
 视口修复前，保留已经通过路由检查的最佳候选。如果视口修复引入新路由碰撞，恢复该实测布局，再处理剩余画布或文字约束。
 
 编辑后，使用 `--quality showcase` 重新运行完整 `finalize`；基于仓库的工作还需 `--repo-root <repo-root>`。如果输出路径已拥有另一候选文件的浏览器证据，为新的 `finalize` 和任何 `visual-check` 共用一个新的 `--out-dir <output-stem>.review-<revision>`。编辑后省略旧的 `--candidate-sha256`，因为它绑定前一个候选。比较诊断时看代码、对象、阶段和证据，绝不只看错误数量下降。按持续问题跟踪修复次数，使用相同代码、对象、阶段和证据；新暴露问题开始自己的修复序列。一个问题经过两次针对性修复仍存在时，检查实测几何或相关契约；再进行一次有证据依据的重试后，报告具体缺口。
 
 单独的 `validate` 仅用于针对性诊断；基于仓库的工作传入 `--repo-root`。通过的回执标记 `candidateFrozen: true`；运行 `nextAction.arguments`，只替换 `<output.html>`，不编辑、不重新验证、不重读候选。之后环境或证据失败，针对同一冻结字节重试。有实测理由要编辑时，会形成新候选，须不带旧 hash 运行完整 `finalize`。
+
+<a id="batch-delivery"></a>
+
+## 批量交付
+
+可以并行调查仓库、编写各自的候选 JSON。按**输出 HTML 所在的物理目录**为任务分组。每组内串行执行完整的 `finalize` 和 `deliver`。等上一个命令退出后再启动下一个，即使文件名不同或路径使用了符号链接也一样。需要并发交付时，给每个工作者分配不同的 HTML 物理目录和独立的审阅证据目录（省略 `--out-dir` 或为每个工作者传入不同路径）。`finalize --out-dir` 会改变审阅证据的位置，HTML 锁仍在原处。
+
+目录锁会用 `delivery/concurrent-attempt` 拒绝竞争写入。等持锁者完成后，按顺序重试被阻止的命令。保持锁、日志和来源记录完好。所有权检查与失效锁恢复见[校验与交付](#validate-and-deliver)。
 
 <a id="validate-and-deliver"></a>
 
@@ -217,6 +229,8 @@ node bin/archify.mjs browser-check <output.html> --json --require-provenance
 ```
 
 该无依赖命令通过 DevTools pipe 使用 Chrome／Chromium（或 Microsoft Edge）。设置 `ARCHIFY_CHROME` 时，它具有权威性，即使路径无效也一样：Archify 不会静默回退到其他浏览器。Windows 自动发现先检查所有 Chrome／Chromium 安装位置和 PATH 命令，再检查 `%ProgramFiles(x86)%`、`%ProgramFiles%`、`%LocalAppData%` 下的 Edge，最后检查 PATH 中的 `msedge`。macOS 和 Linux 同样先检查 Chrome／Chromium，再检查 Edge 应用包（macOS）和 PATH 中的 `microsoft-edge`／`microsoft-edge-stable`。它在 1440×900、1600×1000、1920×1080、2048×1320 测量浅色主题容纳性，并在四个视口都验证请求的浅色主题，在两个端点视口验证深色主题，以及 READ／Still 运行状态。请求主题解析成其他主题时，以实测证据失败。它创建一个 `<output-stem>.browser-check.json` 回执，不创建截图或联系表。传入 `--out-dir <dir>`，将回执放在独立证据目录。回执绑定产物 SHA-256 和字节数，标识 `evidenceKind: "automated-browser"`，并报告 `visualReview: "not-requested"`。
+
+在 macOS Codex Seatbelt 会话中，Archify 会避免自动启动桌面浏览器应用包。macOS 应用注册可能在 DevTools 握手前中止。可在宿主授权后重试浏览器操作，或用 `ARCHIFY_CHROME` 指定已知可在该环境运行的浏览器。如果启动受阻，浏览器门禁将保持失败，直到真实检查成功。
 
 横向溢出始终失败。普通文档级纵向滚动，只有具备渲染器声明契约且实测文字可读时才接受。自动画布声明 `data-reader-fit="intrinsic-height"`（按高度适配），或 `data-reader-fit="width-first"`（Sequence 和 Waterfall 阅读宽度）；其自适应阅读器必须达到可读宽度，并暴露 `data-reader-overflow="authored"`。显式 `meta.viewBox` 的 Architecture 则声明 `data-diagram-type="architecture"` 和 `data-reader-fit="authored-height"`：SVG 坐标、纵横比和现有阅读器宽度行为不变。完整 SVG 必须位于图表面板内部，没有内部滚动或裁切，文档必须允许纵向滚动。回执记录 `verticalScrollAccepted: true` 和 `overflowDisposition: "readable-vertical-scroll"`。声明缺失或未知、其他模式中的显式 viewBox、文字不可读、横向溢出、裁切和查看器界面碰撞仍然失败。不要增加内部图表滚动器，也不要隐藏溢出。
 

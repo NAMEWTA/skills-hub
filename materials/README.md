@@ -2,6 +2,8 @@
 
 `materials/` 保存维护用的来源快照、适用中文对照和逐文件运行映射。它不参与技能发现、安装或 npm 分发，也不作为任务指令加载。来源版本以[父清单](manifest.tsv)为准；第三方署名、引用与许可统一见[第三方声明](../THIRD_PARTY_NOTICES.md)。
 
+本仓维护者可直接调用 [`$skills-hub-upstream`](../.agents/skills/skills-hub-upstream/SKILL.md)。它按组准备并验证材料，应用可独立更新的部分，查证最新实践并审查两个运行根，交付含 TSV 意见表和三份计划的新 Change。审核后说“开始实施”接续原轮，也可只选部分意见。查询以前的正式评审可在仓库根运行 `node .agents/skills/skills-hub-upstream/scripts/review.mjs history`。查到的方案和实际验收分别回读，开发工具时的演练另查归档。单独维护来源时沿用下方同步命令。
+
 ## 来源单元
 
 一个来源单元对应某个提交中的完整目录。来源仓库、跟踪分支和固定提交由父清单维护，下表说明范围与使用方向；是否实际采用，以子清单的 `runtime_paths` 为准。

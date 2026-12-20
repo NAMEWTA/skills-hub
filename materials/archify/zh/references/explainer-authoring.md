@@ -215,7 +215,7 @@ Architecture 允许十二列。互相通信的组件使用 `@architecture`；读
 
 ## 数值图表
 
-一个 ```` ```mermaid ```` 围栏根据数字绘制图表：`pie`、`xychart-beta`（柱状和折线）、`quadrantChart`、`sankey-beta`、`radar-beta` 或 `venn-beta`。页面按当前主题将其渲染为静态 SVG。可选 `title="..."` 成为图题。
+一个 ```` ```mermaid ```` 围栏根据数字绘制图表：`pie`、`xychart-beta`（柱状和折线）、`quadrantChart`、`sankey-beta`、`radar-beta` 或 `venn-beta`。页面按当前主题将其渲染为SVG。对于饼图、xy 图和雷达图，悬停或聚焦图例项会保持对应系列高亮、淡化其他系列。悬停在系列上效果相同。指针和键盘分别停在不同系列上时，键盘所指的系列保持高亮。饼图占比标签不接收指针事件。没有图例的系列不受影响。打印或导出为 PNG、WebP、JPEG 时，所有系列均保持正常亮度。可选 `title="..."` 成为图题。
 
 ````md
 ```mermaid title="Latency before and after the release (ms)"
@@ -229,7 +229,7 @@ xychart-beta
 
 为每个系列命名（`bar "Before" [...]`），让图表获得图例。条形显示数值，饼图图例显示每个数值及其占比。排名项目或较长类别名称使用 `xychart-beta horizontal`。在手机宽度（约 390px）下，轴刻度、系列数量和标注仍应清晰，不要换行成拥挤行或截断图例；标签争夺空间时，拆分过载的多系列比较。数值体现主要观点时，例如一项激增而其他项持平、前后比较或占比，应画成图，让对比一眼可见；图下表格只补充每个数值需要的文字。把对比放在同一图中，例如前后的 mean、P50 和 P99。
 
-数据位于草稿目录中的 CSV 或 JSON 文件时，使用 `@chart type=bar|line|pie data=latency.csv x=day y=p50,p99 unit=ms title="..."`。`x` 指定类别列，`y` 指定一个或多个数值系列列（饼图使用第一个）。CSV 需有表头行；JSON 为对象数组。文件在交付时读取并冻结，条形图或折线图最多 60 条记录，饼图最多 12 条。空数值单元格会失败，而非变成零：补齐缺失值，或删除该行并在图注说明遗漏。
+数据位于草稿目录中的 CSV 或 JSON 文件时，使用 `@chart type=bar|line|pie data=latency.csv x=day y=p50,p99 unit=ms title="..."`。`x` 指定类别列，`y` 指定一个或多个数值系列列（饼图使用第一个）。`series` 可对每个数值列单独覆盖 `type`。省略 `series` 时，所有列均沿用 `type`。写入 `orientation=horizontal` 表示横向，省略 `orientation` 则为纵向。饼图不接受这两个参数。较长的类别名应放在条形旁。横向图表放不下所有类别名时，该图会增加高度，直到能放下。如果位于坐标轴最小值处的负条形会把数值印在类别名上，类别名及其轴标题会向左移动，图表随之加宽以容纳它们，数值轴标题仍留在数值轴上。过长的标签仍可能被图表画布裁切。CSV 需有表头行。JSON 为对象数组。文件在交付时读取并冻结，条形图或折线图最多 60 条记录，饼图最多 12 条。空数值单元格会失败，而非变成零：补齐缺失值，或删除该行并在图注说明遗漏。
 
 类别标签、系列名和单位中的双引号及反斜杠按字面显示。包含逗号或换行的 CSV 字段必须加引号，字面的双引号用 `""` 转义；引号内的 CRLF、CR 或 LF 保持为多行标签，不会拆成另一条记录。未闭合引号、闭引号后的多余文字、重复选择的列、列数不匹配、控制字符、Unicode 行/段落分隔符（`U+2028`/`U+2029`；请用 LF）、孤立代理项或纯空白标签，会使交付失败并给出带位置的诊断，同时保留此前输出，不会静默改变标签。显示时会去掉各标签行首尾的普通空白，并把制表符或连续空格压缩成单个空格，但不会修改冻结的源文件。
 
@@ -244,7 +244,7 @@ xychart-beta
 | 指令 | 头部参数 | 行 |
 | --- | --- | --- |
 | `@answer` | `scope="..."`，可选 `span=1..12`（精确桌面列数，与面板跨度相同） | 无 |
-| `@meta` | `locale`（随附图 Viewer 语言目录包括 `en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar`、`ru`、`th`）、`quality_profile`、`style`（`clean`、`editorial`、`product`、`swiss`；读者可切换）、`repo_url`、`repo_revision` | 无 |
+| `@meta` | `locale`（随附图 Viewer 语言目录包括 `en`、`zh-CN`、`zh-TW`、`es`、`ko`、`ar`、`ru`、`th`、`ja`、`pt-BR`）、`quality_profile`、`style`（`clean`、`editorial`、`product`、`swiss`；读者可切换）、`repo_url`、`repo_revision` | 无 |
 | `@source <id>` | `title`、`url`，或带 `lines=start:end` 的 `path` | 无 |
 | `@steps` | `id` | `id | title | detail? | diagram-id? | node? | from~to? | edge-ids?`（node 和 route 互斥） |
 | `@callout` | `id`、`level=note|warning|open-question`、`title` | 每行一个单元格；各行连接成段落 |
@@ -256,7 +256,7 @@ xychart-beta
 | `@code` | `id`、`source=<source-id>`、`language` | 无 |
 | `@diff` | `id`、`caption` | 后接一个 ```` ```diff ```` 围栏 |
 | `@image` | `id`、`path`、`alt`、`caption` | 无 |
-| `@chart` | `type`（`bar`、`line`、`pie`）、`data`（`.csv` 或 `.json`）、`x`、`y`、`unit`、`title`、`id` | 无 |
+| `@chart` | `type`（`bar`、`line`、`pie`）、`data`（`.csv` 或 `.json`）、`x`、`y`、`orientation=horizontal`、`series`（每个 `y` 列各指定一个 `bar` 或 `line`）、`unit`、`title`、`id` | 无 |
 | `@<diagram type>` | `id`、`title`、`changes` | 上述紧凑行 |
 | `@diagram <type>` | `id`、`source`、`title` | 无 |
 

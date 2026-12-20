@@ -1,6 +1,12 @@
 # Change 收尾与归档链接
 
-按 2026-12-13 本地实现核对。这里记录 skills-hub 的协作关系。完整步骤由 [dev-archive 的收尾方法](../../../../../skills/dev/dev-archive/references/change-closure.md)维护。
+按 2026-12-20 本地实现核对。这里记录 skills-hub 的协作关系。完整步骤由 [dev-archive 的收尾方法](../../../../../skills/dev/dev-archive/references/change-closure.md)维护。
+
+## 回看历史规划
+
+查全仓升级时，在项目根执行 `node .agents/skills/skills-hub-upstream/scripts/review.mjs history`。它同时列出正式评审的活动和归档轮次。`list` 只列未结束的评审。技能开发、隔离演练和其他命名的旧计划从[归档索引](../../archive/index.md)找。
+
+先读原计划中要解决的问题，再按意见号查同名票据报告与总验收，最后对照当前清单和实际调用方。计划里承诺的工作、仅在副本通过的检查、已在正式树采用的版本和公开制品分别取证。只接续同一未完成事项。新任务可沿用仍成立的判断，执行权限由当前授权决定。
 
 ## 从交付到归档
 

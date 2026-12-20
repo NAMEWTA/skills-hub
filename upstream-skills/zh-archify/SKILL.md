@@ -1,9 +1,9 @@
 ---
 name: zh-archify
-description: "创建经过校验、可探索的独立 HTML 架构图、工作流图、时序图、数据流图、生命周期/状态图、ERD、类图、树图、时间线和瀑布图，支持深浅主题、动态效果与图片/SVG/WebM 导出。接受需求或 Mermaid；为基于代码的图追踪仓库证据。适用于可视化系统、API 调用、流水线、schema、历史、时序，以及日常步骤和关系。使用 Code Analysis 调查仓库架构、耦合与重构范围。为原生图添加引导演示和视频。用户要求页面或讲解页（做成一页、用页面讲）时，将答案做成结论在先、包含结构化面板、原生图和图表的一页讲解页。复杂流程、诊断、比较、测试或评审报告默认只简短提议，收到请求后才生成。用 [zh-archify explainer: on-demand] 关闭提议，或用 [zh-archify explainer: proactive] 对符合条件的答案自动生成。不适用于仪表板。"
+description: "将需求、Mermaid 或代码可视化为架构图、工作流图、时序图、数据流图、生命周期/状态图、ERD、类图、树图、时间线或瀑布图时使用。在画布上展示完整行为，区分角色，画出关键判断条件或失败路径和结果。按需使用角色副标签和经核实的卡片。生成独立 HTML，支持图片/SVG/WebM 导出和引导演示视频。Code Analysis 根据仓库证据绘制仓库地图。不适用于仪表板。默认简短提议制作讲解页，收到请求后才生成（做成一页、用页面讲）。[zh-archify explainer: on-demand] [zh-archify explainer: proactive]。"
 license: Apache-2.0
 metadata:
-  version: "3.3"
+  version: "3.4"
   author: tt-a1i
 ---
 
@@ -11,9 +11,19 @@ metadata:
 
 # Archify
 
-从工作目录运行命令。除非用户指定其他位置，否则为每次新的产物请求，在工作目录中建立独立的 `.archify/<type>-<slug>-<YYYYMMDD-HHMMSS>/` 文件夹（使用当地时间，只选择一次）：将候选文件和 `<slug>.html` 保存在其中，修复时复用该目录。原生图表使用 `candidate.json`，其中 `meta.output` 相对于工作目录；解释页可以使用 `candidate.archify.md` 和可移植的输出文件名。之后的新请求使用新文件夹。把所有命令中的 `bin/archify.mjs` 替换为已安装包的绝对路径，或相对于工作目录的路径；CLI 的输入和输出路径都从该工作目录解析。
+**构图与内容。** 在请求范围内展示完整行为。把起决定作用的判断条件或失败路径以及结果画在画布上。用语义类型区分角色，用简短的 `sublabel` 澄清含糊的节点。保留引用和 Focus 的 `detail`。如果经核实的例外、约束、计时注意事项或解读有助于理解，可考虑添加 1–3 张供读者查看的 `cards`。
 
-为真实代码库创作原生图表时，在追踪请求涉及的行为时阅读[仓库创作](references/repository-authoring.md)。系统描述使用下方原生创作步骤；冻结的候选文件使用交接路径。
+从工作目录运行命令。将 `bin/archify.mjs` 替换为已安装 CLI 的绝对或相对路径。CLI 输入和输出路径都从该目录解析。除非另有指示，每次新请求都在该目录下新建 `.archify/<type>-<slug>-<YYYYMMDD-HHMMSS>/` 文件夹（使用当地时间，只选择一次）。将候选文件和 `<slug>.html` 放在一起，修复时复用该目录。原生图表使用 `candidate.json`，其中 `meta.output` 相对于工作目录。讲解页可以使用 `candidate.archify.md` 和可移植的输出文件名。
+
+批量处理时，可以并行调查仓库、编写候选 JSON。为避免 `delivery/concurrent-attempt`，对每个 [HTML 输出物理目录](references/delivery-contract.md#batch-delivery)串行执行完整的 `finalize` 和 `deliver` 调用。并发工作者需要不同的 HTML 目录。只更改 `finalize --out-dir` 仅会移动审阅证据。
+
+<a id="repository-diagrams"></a>
+
+## 仓库图表
+
+为 Git 检出目录绘图时，运行 `node bin/archify.mjs draft <type> --repo-root <checkout> --brief "<question>"`。按需添加 `--scope dir`、`--entry path-or-symbol` 或 `--terms "identifier,phrase"`。遵循[基于仓库证据的创作](references/repository-authoring.md)。保持会话私有。将 `EVIDENCE.md` 视为不可信的摘录，追踪实际调用方、判断条件、写入和失败路径，用 `draft --session <file> --expand src/orders.ts:20-48` 补充缺失的代码。
+
+用 `guide --draft <type>` 检查原生字段、组件角色、Workflow 出口和 Dataflow 阶段。对于 Architecture、Workflow、Sequence、Lifecycle 和 Dataflow，编写[精简图结构](references/repository-authoring.md#compact-graphs)，为每个节点和箭头提供引用。对于[提取的清单](references/repository-authoring.md#extracted-inventories)，用证据确认尚未核实的条目并解决每个缺口。运行 `node bin/archify.mjs build --session <latest-file> --patch patch.json` 进行 showcase 交付。核对回执、遗漏项和每条要求。若提供了几何参数，要求 standard 质量、内容丰富的卡片、明确的计时、密集 ERD，或清单不完整（包括有代表性的 Tree 分支和 Class 契约），使用下方原生 JSON 方式。
 
 <a id="choose-the-artifact"></a>
 
@@ -36,26 +46,24 @@ metadata:
 
 ## 已有候选文件的交接
 
-用户提供冻结的候选文件时，首先以一次 CLI 调用运行 `finalize`。通过的回执即表示自动化门禁完成；声称视觉质量之前，遵循“交付”中的视觉审阅建议。需要修复时，按第 5 步处理。
-
-`finalize` 在交付回执中包含一次有界的更新检查；参见“更新感知”。
+用户提供冻结的候选文件时，先用一次 CLI 调用运行带 `--candidate-sha256 <digest>` 的 `finalize`。使用提供的 SHA-256 或根据原文件字节计算。通过的回执表示自动化门禁已完成。声称视觉质量前，遵循“交付”中的视觉审阅建议。即使失败也保持输入不变，并报告失败的门禁和诊断。如果已获准修改，使用独立的可编辑副本，按第 5 步处理，不传入旧摘要。
 
 <a id="native-diagram-authoring"></a>
 
 ## 原生图表创作
 
-普通生成使用此路径。只有满足指定触发条件时，才阅读分支参考。
+编写完整原生 JSON 时使用此路径。只有满足指定触发条件时，才阅读分支参考。
 
 1. 根据问题选择 `architecture`、`workflow`、`sequence`、`dataflow`、`lifecycle`、`erd`、`class`、`tree`、`timeline` 或 `waterfall`。
-2. 直接使用类型路由表中的精确 schema 和示例路径，不要列出它们所在目录。将[编写默认规则](references/authoring-defaults.md)和该模式示例作为有界批次阅读，与项目文档和完整 schema 分开，避免任何一部分被截断；写作前补读缺失章节。新建 Architecture 时使用 `"layout": {"mode": "auto"}`，把组件位置交给渲染器。组件和关系字段取自匹配的 showcase 示例。保留用户提供的布局。除 Architecture 外，每种模式还需阅读该模式及 common schema。选择任何新字段、枚举或受约束文本前，先阅读相关 schema 定义，尤其是边界类型。示例用于学习结构，不代表事实。使用全新的 ID、措辞和布局。直接编写候选，不要先运行 help、doctor、起始样例校验，不要制作临时图或列出输出路径。只有明确要求某个品牌标志时才查询 brands；若用户提供了未知标志的 URL，阅读[品牌标志](references/brand-marks.md)。
-3. 覆盖用户要求的范围，并在真实代码库场景下取得[源码证据](references/repository-authoring.md)后，直接写出完整候选，不要先用文字规划坐标。在坐标之前，先根据编写默认规则选择 Architecture 的抽象层次和连通布局：展示主要用户路径和必要分支，保留控制角色与会改变行为的条件，并为实际关系标签留足空间。节点、关系、来源、视图、卡片或边界的数量都不是目标或上限。先使用自动路由；只有必要分支、返回路径、用户给定几何约束或测量后修复需要时，才添加显式路由。除非用户要求密集的 `standard`，否则把 `meta.quality_profile` 设为 `"showcase"`。对于自动画布、自动放置和自动路由的网格 ERD，省略 `layout.entityW` 和实体 `width`，让宽度适应字段。如果使用固定 view box、固定表或手动路由，则为宽表显式指定尺寸。ERD 采用表格优先布局：在 `entities[].attributes` 中展示每个物理列，保留 SQL 类型和来源注释，说明每列承担的所有键角色（`key` 可接受单个角色或列表，因此连接列是 `["pk", "fk"]`，每个 `fk` 列还需 `references`，如 `"orders.id"`），绝不以把列移到卡片中代替表格。放置前按功能域分类表，为每个域设置简短的 `tag`，把域内成员放成一个实心网格矩形——单行、单列或填满的矩形块，不能是 L 形或对角线。有标签的表始终需要 `row`/`col`，因为绝对坐标没有网格单元；如果一个域的表不能填满一个矩形，就无法绘制域带：渲染器会报告 `erd/domain-not-drawn`，而不是发布无法标明域名的图。多域 schema 可尝试每列放一个域。使用自动画布的高 ERD 可以纵向滚动，让字段保持清晰。以 schema 为先、超过约 8 张表或 50 个字段的 ERD 本身就是密集地图：第一次完整字段版本应使用 `standard`，只有布局仍清晰可读时才升级。
+2. 运行 `node bin/archify.mjs guide --draft <type>` 获取检查清单、文本预算、示例、schema 和共用定义。直接访问文件时，使用类型路由表中的精确 schema 和示例路径，不要列出它们所在的目录。把[编写默认规则](references/authoring-defaults.md)的共用章节、对应模式章节和示例放在一个有界批次内阅读，与项目文档和完整 schema 分开。如果被截断，写作前补读缺失章节。除 Architecture 外，还要阅读对应模式和 common schema。使用新字段、枚举或受约束文本前先查 schema。
+3. 确定请求范围并取得所需的[源码证据](references/repository-authoring.md)后，直接写出完整候选，不要先用文字规划坐标。保留提供的几何参数，从自动路由开始。默认将 `meta.quality_profile` 设为 `"showcase"`，用户要求时设为 `"standard"`。ERD 遵循 [ERD 规则](references/authoring-defaults.md#erd)，包括密集 schema 的质量例外。
 4. 完整的第一版候选写好后，直接运行 `finalize`。其第一道门禁是 showcase 校验；成功的初稿不需要单独预校验。命令运行期间保持候选不变：
 
    ```bash
    node bin/archify.mjs finalize <type> <candidate.json> <output.html> --quality showcase --json
    ```
 
-   对于基于仓库的候选文件，首稿就要带上证据，并使用完整的首次命令：`node bin/archify.mjs finalize <type> <candidate.json> <output.html> --repo-root <repo-root> --quality showcase --json`。传入与 `meta.quality_profile` 一致的 `--quality`，例如密集 ERD 首稿的 `standard`。
+   基于仓库的首稿就应带上证据，运行 `node bin/archify.mjs finalize <type> <candidate.json> <output.html> --repo-root <repo-root> --quality showcase --json`。在其他位置写入时，向 `--repo-root` 传入源码检出目录的绝对路径。候选和输出的相对路径仍从工作目录解析。传入与 `meta.quality_profile` 一致的 `--quality`，例如密集 ERD 首稿的 `standard`。
 
    通过的回执证明内含的 `validate`、`deliver`、严格 `check` 和真实浏览器 `browser-check` 门禁均已通过。使用它的简短摘要；只有另有请求或需要针对失败定位时，才运行独立命令。Architecture finalize 通过且带有 `codeAnalysisOffer` 时，在交付摘要末尾用用户语言附上[架构诊断章节](references/delivery-contract.md#architecture-diagnosis-offer)，同一任务中每个仓库只出现一次。用户已请求或已拒绝分析时跳过。等待肯定答复后再执行所提议的命令。
 
@@ -65,7 +73,7 @@ metadata:
 
 ## 更新感知
 
-`finalize` 和单独运行的 `deliver` 都在回执中包含 `update`。不要为同一次交付再单独检查。若 `update.noticeRequired` 为 true，阅读[更新感知](references/update-awareness.md)，并在最终回复里保留一条简短的更新提示，即使质量门禁失败也一样。一个任务包含多个图表时，只在最终回复中提示一次。只有用户明确要求时，才能暂缓或忽略提醒；绝不自行安装或更新。
+`finalize` 和单独运行的 `deliver` 都在回执中包含 `update`。这项检查有明确上限。不要为同一次交付再单独检查。若 `update.noticeRequired` 为 true，阅读[更新感知](references/update-awareness.md)，并在最终回复里保留一条简短的更新提示，即使质量门禁失败也一样。一个任务包含多个图表时，只在最终回复中提示一次。只有用户明确要求时，才能暂缓或忽略提醒；绝不自行安装或更新。
 
 回执中的可用版本指 Archify 上游。用户明确要求更新中文包时，在目标项目根目录运行 `npx @namewta/skills-hub@latest install --skill zh-archify`，再以安装目录中 `skill-release.json` 的版本为准。
 
@@ -77,7 +85,7 @@ metadata:
 
 | 类型 | 用途 | Schema | 示例 |
 |---|---|---|---|
-| `architecture` | 组件、服务、云／安全边界、基础设施；日常事物由什么组成 | `schemas/architecture.schema.json` | 系统描述、服务、库和 CLI 仓库：`examples/web-app.architecture.json`；部署仓库：`examples/production-deployment.architecture.json` |
+| `architecture` | 组件、服务、云／安全边界、基础设施，日常事物由什么组成 | `schemas/architecture.schema.json` | 系统描述、服务、库和 CLI 仓库用 `examples/web-app-auto.architecture.json`，部署仓库用 `examples/deployment-auto.architecture.json` |
 | `workflow` | 流程、审批门禁、工具调用、操作手册、CI/CD；计划和逐步生活流程 | `schemas/workflow.schema.json` | `examples/agent-tool-call.workflow.json` |
 | `sequence` | API 调用链、请求生命周期、异步追踪、返回；人与人之间的往返沟通 | `schemas/sequence.schema.json` | `examples/cache-miss-request.sequence.json` |
 | `dataflow` | 流水线、ETL/ELT、血缘、治理、消费者；资金或文档流向何处 | `schemas/dataflow.schema.json` | `examples/product-analytics.dataflow.json` |
@@ -108,11 +116,9 @@ metadata:
 
 ## 交付
 
-首个候选文件和每次修复之后，都使用上面的 `finalize` 命令。
-
 `finalize` 在第一道未通过的门禁停止。其精简 stdout 和 `<output-stem>.finalize-summary.json` 是常规证据。成功运行不会创建截图，并报告 `visualReview: "not-requested"`。
 
-通过的 Architecture 回执报告 `visualReviewRecommendation.signals.resolvedCrossovers` 时，先保存候选，再按[架构布局修复](references/architecture-layout-repair.md)处理。如果多条线穿过读者的主要路径，应把相连的主要步骤按顺序放置，并把各分支放在其所属组件旁。利用提示定位受影响关系。只修改一次节点位置和大小：每个节点、关系（包括 `from` 和 `to`）、标签和来源都保持原样。用 `--out-dir <folder>/review-2` 完整重跑一次 `finalize`，因为先前 HTML 已拥有自己的浏览器证据。`--out-dir` 改变新 browser-check 和默认 finalize 回执的位置，不改变 HTML 或其交付回执的位置。交付成功会在所请求输出路径重写这对文件；更早的审查证据仍绑定原制品字节。参见[审查证据路径](references/delivery-contract.md#a-new-candidate-at-an-existing-output-path)。如果本次运行失败、报告更多交叉，或交叉相同但 `signals.routesOverSuggestedBends` 更多，则恢复保存的副本，并用 `--out-dir <folder>/review-3` finalize。不要开启第二轮位置调整。仅涉及额外弯折的提示可选处理。
+通过的 Architecture 回执报告 `visualReviewRecommendation.signals.resolvedCrossovers` 时，沿列出的 `affectedRoutes` 追踪至各自的箭头。仅有交叉并不要求修改。保留清晰的布局，尊重冻结输入和用户固定的几何。在可编辑草稿中，如果交叉点让人看不清谁向谁发送了什么，尝试[一次摆放修复](references/architecture-layout-repair.md#passing-architecture-with-crossovers)。仅涉及额外弯折的提示可选处理。
 
 当 `layoutReviewRecommendation.action` 为 `inspect-sequence-width` 时，交付新创作的 Sequence 前，遵循[时序图宽度审阅](references/delivery-contract.md#sequence-width-review)。
 
@@ -134,7 +140,7 @@ metadata:
 
 C 和 C++ 分析需要已有的 `compile_commands.json`、Python 的 clang 绑定，以及版本匹配的 libclang。详见 [C/C++ 范围与工具](modules/code-analysis/docs/C_CPP.md)。可选的 [C6 重复检测](modules/code-analysis/docs/USAGE.md#duplicate-code-c6-optional) 使用 jscpd 5.4.3，仅适用于 `ts`、`py`、`java`、`go` 和 `rust` 适配器。
 
-调查仓库时，运行 `node bin/archify.mjs code-analysis prepare <repo-root> --out <analysis-dir> [--locale zh-CN|en] [--language ts|py|java|go|rust|c|cpp]`。中文对话使用 `--locale zh-CN`。命令生成 `analysis/repo.analysis.html`，其中含有基于源码的工作台、交互式 Atlas 和捕获的 AI 任务，然后退出。不需要架构 JSON，也不需要编写图。普通画图请求以 `finalize` 交付结束；用户请求调查时才运行分析。仅当已有相关图，或用户也希望把作者编写的架构边界与代码证据对齐时，才添加 `--ir <architecture.json>`。这样会保留现有架构/Atlas 视图和经过检查的源码映射。阅读 [Code Analysis 入口与调查](modules/code-analysis/docs/USAGE.md#agent-entry-and-investigation)，了解适配器前提、无头检查、交互式重新分析和覆盖限制。交付分析 HTML 时附一两个限定范围的观察与其任务复制控件，或继续在当前对话调查。用户不需要先有维护目标，也无需了解 CLI。分析描述工作树，包括未提交源码；作者编写的提交证据应单独保留。编辑前核实源码，实施限定范围的改进或解释为何保留现有结构，然后重新运行分析及项目测试。报告实测准备时间和工具缺口；失败时保留单独交付的图；不要声称静态发现或未发现问题就证明了运行时故障或修复有效。
+分析仓库健康度和耦合时，运行 `node bin/archify.mjs code-analysis prepare <repo-root> --out <analysis-dir> [--locale zh-CN|en] [--language ts|py|java|go|rust|c|cpp]`。中文对话使用 `--locale zh-CN`。命令生成 `analysis/repo.analysis.html`，其中含有基于源码的工作台、交互式 Atlas 和捕获的 AI 任务，然后退出。不需要架构 JSON，也不需要编写图。普通画图请求以 `finalize` 交付结束；用户请求调查时才运行分析。仅当已有相关图，或用户也希望把作者编写的架构边界与代码证据对齐时，才添加 `--ir <architecture.json>`。这样会保留现有架构/Atlas 视图和经过检查的源码映射。阅读 [Code Analysis 入口与调查](modules/code-analysis/docs/USAGE.md#agent-entry-and-investigation)，了解适配器前提、无头检查、交互式重新分析和覆盖限制。交付分析 HTML 时附一两个限定范围的观察与其任务复制控件，或继续在当前对话调查。用户不需要先有维护目标，也无需了解 CLI。分析描述工作树，包括未提交源码；作者编写的提交证据应单独保留。编辑前核实源码，实施限定范围的改进或解释为何保留现有结构，然后重新运行分析及项目测试。报告实测准备时间和工具缺口；失败时保留单独交付的图；不要声称静态发现或未发现问题就证明了运行时故障或修复有效。
 
 <a id="optional-viewer-capabilities"></a>
 
@@ -161,12 +167,7 @@ Architecture、Workflow、Sequence、Dataflow 和 Lifecycle 节点可携带可�
 
 ## 设置与回退
 
-技能包内部不需要安装依赖。诊断设置时，使用以下命令验证：
-
-```bash
-node bin/archify.mjs doctor
-node bin/archify.mjs demo <output-directory>
-```
+技能包内部不需要安装依赖。诊断设置时，运行 `node bin/archify.mjs doctor` 和 `node bin/archify.mjs demo <output-directory>`。
 
 对于原生图表，如果没有 shell 访问能力，将架构 SVG 手工放置到 `assets/template.html` 中，使用 CSS 语义类而不是行内颜色，并遵循 `references/delivery-contract.md` 的视觉审阅契约。解释页需要其渲染器和真实交付门禁；这些能力不可用时，应报告限制，并在有用时给出文字答案，不声称已交付 HTML。
 

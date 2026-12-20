@@ -1,0 +1,5 @@
+interface:
+  display_name: "EA"
+  short_description: "你的行政助理。任何工作都可以交给它。它会记住学到的内容，无需你管理它的上下文"
+policy:
+  allow_implicit_invocation: false

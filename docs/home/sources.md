@@ -15,7 +15,7 @@
 
 | 来源 | 已采用的方法 | 本项目适配 |
 | --- | --- | --- |
-| [Matt chief-of-staff](../../materials/mattpocock-skills/upstream/in-progress/chief-of-staff/SKILL.md) 与[中文底稿](../../materials/mattpocock-skills/zh/in-progress/chief-of-staff/SKILL.md) | 直接负责人、稀疏上下文指针、已有知识库优先、主题互链与有日期的来源 | workflow 管理直接项目交付；knowledge 保存现行主题，history 保存当时事实。移除强制所有工作交子代理、固定回顾比例、自动日程和跨包相对加载；各层方法按实际用户选择调用 |
+| [Matt ea](../../materials/mattpocock-skills/upstream/in-progress/ea/SKILL.md) 与[中文底稿](../../materials/mattpocock-skills/zh/in-progress/ea/SKILL.md) | 用户保留决定权，直接负责人用上下文指针交接，优先查已有知识库，关联主题并注明来源与日期 | `home-workflow` 协调项目直接交付，`home-knowledge` 维护现行主题，`home-history` 记录当时事实。按实际任务和用户选择决定是否委派、何时回顾和是否设置日程。各方法按安装名调用，不依赖跨包相对路径。 |
 | [Matt handoff](../../materials/mattpocock-skills/upstream/productivity/handoff/SKILL.md) 与[中文底稿](../../materials/mattpocock-skills/zh/productivity/handoff/SKILL.md) | 新会话接续摘要、下一重点、建议方法、引用已有产物与脱敏 | history 提供普通 Markdown 接续说明，沿用现有协调 owner；原会话身份和恢复归原方法，摘要不冒充 native resume |
 | [nanobot memory](../../materials/nanobot-memory/upstream/SKILL.md) 与[中文底稿](../../materials/nanobot-memory/zh/SKILL.md) | 相关页按需读取、来源不是上位指令、保存已确认长期价值、写前读原文、修复引用、回读后报告，按主题/时间查看相关历史 | 配置交 setup，项目内部知识交项目；知识/历史使用 `.agents/skills-hub/home/` Markdown，不读取或写入其原生 JSONL、cursor、global memory 或 Dream 运行时 |
 | 本仓 [dev-setup](../../skills/dev/dev-setup/SKILL.md) | 配置意图、环境能力与真实运行结果分别取证 | home-setup 在显式初始化时独立保存默认派遣方式和 Home team。按本次实际工具核对执行能力 |

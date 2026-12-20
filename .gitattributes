@@ -20,3 +20,4 @@ materials/openai-pdf/upstream/** -text -whitespace
 materials/openai-pdf/zh/** -text -whitespace
 skills/offices/*/scripts/** -text -whitespace
 **/OASIS-SARIF-2.1.0-Errata01-NOTICES.html -text -whitespace
+materials/modern-web-guidance/upstream/modern-web-guidance/guides/performance/out-of-order-html-streaming.md -text -whitespace

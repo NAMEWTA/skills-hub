@@ -2,7 +2,7 @@
 
 # 语言参考
 
-每次运行选择一种语言。从仓库根执行这些命令。JavaScript/TypeScript、Python 和 Java 示例使用已提交夹具，不构建或执行夹具项目。Go 与 Rust 使用你提供的项目路径，因为这些适配器需要各自的项目元数据及已安装工具链。
+每次运行选择一种语言。从仓库根执行这些命令。JavaScript/TypeScript、Python、Java 和 Kotlin 示例使用已提交夹具，不构建或执行夹具项目。Go 与 Rust 使用你提供的项目路径，因为这些适配器需要各自的项目元数据及已安装工具链。
 
 <a id="javascript-and-typescript"></a>
 
@@ -22,7 +22,7 @@ node archify/bin/archify.mjs code-analysis check archify/modules/code-analysis/t
 
 夹具可能报告 warning。`--fail-on never` 防止演示因 finding 门禁失败；不表示默认门禁会通过。适配器记录包相对导入并测量函数。命名空间包和 `__init__.py` 包初始化影响依赖解析。`py-basic` 夹具包含畸形源码和一个命名空间包，用于展示解析失败及未解析导入如何保留在覆盖中。
 
-Python 代码在 Node 中由从 Pyright 1.1.414 移植的源码子集解析。默认语言目标为 3.14；分析配置中设置 `{"python":{"targetVersion":"3.11"}}`，可选择更早的语法目标（3.8–3.14）。宿主 Python 版本和 `BAUIFY_PYTHON` 不影响提取。完整 Pyright 仅为测试参考，不是运行依赖。见 [Python 范围与迁移](PYTHON.md)。
+Python 代码在 Node 中由从 Pyright 1.1.414 移植的源码子集解析。默认语言目标为 3.14；分析配置中设置 `{"python":{"targetVersion":"3.11"}}`，可选择其他语法目标（3.8–3.15）。宿主 Python 版本和 `BAUIFY_PYTHON` 不影响提取。完整 Pyright 仅为测试参考，不是运行依赖。见 [Python 范围与迁移](PYTHON.md)。
 
 ## Java
 
@@ -31,6 +31,14 @@ node archify/bin/archify.mjs code-analysis check archify/modules/code-analysis/t
 ```
 
 与 Python 示例相同，`--fail-on never` 用于演示分析，不声称默认 finding 门禁通过。适配器无需运行 JDK、Maven、Gradle 或项目测试，即可记录无歧义的源码级类型依赖与方法复杂度。夹具包含声明、导入及一个外部超类型案例，其中继承的成员类型有意保持未解析。Java 环是结构依赖，不声称类初始化会失败。解析器及解析边界见 [Java 支持与限制](JAVA.md)。
+
+## Kotlin
+
+```sh
+node archify/bin/archify.mjs code-analysis check archify/modules/code-analysis/test/fixtures/kotlin-basic --language kotlin --out out/kotlin --fail-on never
+```
+
+Kotlin 源码由容错的递归下降解析器处理，无须 Kotlin 编译器或 SDK。解析范围包括包、带别名的导入、类、对象、伴生对象、枚举类和注解类、类型别名、构造函数、init 块、扩展函数和属性、字符串模板及嵌套注释。构造函数调用计入类型引用，不计入调用。Kotlin 不会继承嵌套分类器，因此词法解析无须分析超类型。适配器无需执行构建即可对 Gradle 源码集的可见性建模（`src/main/kotlin` 看不到 `src/test/kotlin`）。语法解析与引用解析的边界见 [Kotlin 支持与限制](KOTLIN.md)。
 
 ## Go
 

@@ -6,7 +6,7 @@ user-invocable: false
 
 # 编写 PR 描述
 
-本技能定义 deepseek-harness PR 描述包含什么、如何写及何时更新。[PR 模板](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/.github/pull_request_template.md)只提供章节标题及占位符；各节要求由本技能负责。所有 PR 描述均遵循本技能，包括绕过模板的 `gh pr create --body-file` 创建的 PR。
+本技能定义 deepseek-harness PR 描述包含什么、如何写及何时更新。[PR 模板](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.github/pull_request_template.md)只提供章节标题及占位符；各节要求由本技能负责。所有 PR 描述均遵循本技能，包括绕过模板的 `gh pr create --body-file` 创建的 PR。
 
 ## 范围
 
@@ -23,7 +23,7 @@ user-invocable: false
 ### Motivation
 
 - 一句话说明问题。
-- 至少引用一个同仓库 Issue：解决它时用 `Fixes #N`、`Closes #N` 或 `Resolves #N`，只提供上下文时用 `Refs #N`。PR 编号不算 Issue 引用；HTML 注释、代码围栏或行内代码中的引用也不算。准确规则及 Priority 匹配由 [Issue 管理](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/.github/issue-management/README.md)负责。
+- 至少引用一个同仓库 Issue：解决它时用 `Fixes #N`、`Closes #N` 或 `Resolves #N`，只提供上下文时用 `Refs #N`。PR 编号不算 Issue 引用；HTML 注释、代码围栏或行内代码中的引用也不算。准确规则及 Priority 匹配由 [Issue 管理](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/.github/issue-management/README.md)负责。
 
 ### Changes
 
@@ -105,10 +105,11 @@ PR 混合多种变更时，每种类型给一种形式。Changes 标为 None 的
 
 | 变化 | 描述说明什么 | 规则负责者 |
 |---|---|---|
-| 改变已有测试描述的行为 | 行为何以改变 | [根 AGENTS.md](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/AGENTS.md) 的 Tests describe behavior 规则 |
-| 提高 `scripts/doc-budgets.manifest.json` 上限 | 每项提高的旧值、新值及文字必要性 | [字数预算](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/docs/AGENTS.md#wordcount-budgets) |
+| 改变已有测试描述的行为 | 行为何以改变 | [根 AGENTS.md](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/AGENTS.md) 的 Tests describe behavior 规则 |
+| 提高 `scripts/doc-budgets.manifest.json` 上限 | 每项提高的旧值、新值及文字必要性 | [字数预算](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/docs/AGENTS.md#wordcount-budgets) |
 | 改变产品用户可见 GUI 行为 | 嵌入演示 GIF，并在旁边给出 record-browser-gif 要求的披露；每项无 GIF 的 GUI 变化，说明未嵌入及原因 | [record-browser-gif](../record-browser-gif/SKILL.md#每个-gui-pr-都含-gif) |
-| 使用术语表未收录的译词 | 译法来源，或在待定术语下提出译法 | [翻译规则](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/docs/i18n/translation-rules.md) |
+| 使用术语表未收录的译词 | 译法来源，或在待定术语下提出译法 | [翻译规则](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/docs/i18n/translation-rules.md) |
+| 更改输入后，不再按原有方式处理已发布版本接受的某些取值 | 逐类说明旧值的影响级别和所选的处理机制。若除受影响的调用或条目外还要中止其他操作，解释为何较小范围的处置不足以解决问题 | [G.9](https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/docs/core-guidelines/general.md#g9) |
 
 ## AI Usage
 
