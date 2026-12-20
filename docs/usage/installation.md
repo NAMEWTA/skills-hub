@@ -129,7 +129,7 @@ node /path/to/skills-hub/install.mjs install --skill tools-playbook
 
 选择 `--skill offices-poster`、`--domain offices` 或 `--all` 时，安装器写入 `.agents/skills-hub/offices/AGENTS.md` 并保护 `/temp/skills-hub/`。首次保存海报系列时才建立 `posters/` 下的资料，重装保留全部系列和历史版本。仅选择其他文档技能时不初始化 offices 导航，也不迁移旧目录。
 
-选中任意 `personal` 技能时，安装器维护 `.agents/skills-hub/personal/AGENTS.md` 并保护 `/temp/skills-hub/`。专属目录由各技能按完整安装名创建。每日认知拓展在首次保存时才建立文章索引。重装保留正文、反馈和手写线索，同名旧目录保持原位。
+选中任意 `personal` 技能时，安装器维护 `.agents/skills-hub/personal/AGENTS.md` 并保护 `/temp/skills-hub/`。专属目录由各技能按完整安装名创建。每日认知拓展在首次保存时才建立文章索引。重装保留正文、追问文档、反馈和手写线索，同名旧目录保持原位。
 
 只选 Home 不创建其他领域。仅装上游独立技能不创建业务域。混选建立对应集合，`--all` 明确选择所有业务域。技能文档提到其他 domain 不构成安装依赖。未选域保持原位，原有导航和资料按原字节保留。用相同版本更新仍引用旧根的已装技能，并按移动清单核对项目自有指针、生成物与跨目录引用。全局 npm 安装或升级只更新工具，项目领域仍需实际安装选择。
 

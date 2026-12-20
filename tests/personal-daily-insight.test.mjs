@@ -10,6 +10,8 @@ const script = '.agents/skills/' + skill + '/scripts/articles.mjs';
 const text = file => fs.readFileSync(file, 'utf8');
 const article = title => '# ' + title + '\n\n如果随机到站，哪个间隔更容易被碰到？\n\n---\n\n' +
   '- 学科：概率论 | 交通\n- 核心概念：按时长加权\n- 后续方向：监控采样有什么偏差？\n';
+const qaDoc = (title, body = '按对应原文 [article.md](./article.md) 拆解具体原因。') =>
+  '# ' + title + '\n\n' + body + '\n';
 
 function project(t, doctor = false) {
   const cwd = temporary(t, 'personal-test-');
@@ -19,12 +21,14 @@ function project(t, doctor = false) {
   install();
   const root = path.join(cwd, '.agents/skills-hub/personal', skill);
   const draft = title => write(path.join(cwd, 'temp/skills-hub/personal', skill, 'draft.md'), article(title));
+  const qaDraft = (title, name = 'qa-draft.md', body) =>
+    write(path.join(cwd, 'temp/skills-hub/personal', skill, name), qaDoc(title, body));
   const run = (args, { fail = false, env } = {}) => {
     const result = command(process.execPath, [script, ...args], { cwd, env });
     assert.equal(result.status, fail ? 1 : 0, result.stdout + result.stderr);
     return (fail ? result.stderr : result.stdout).trim();
   };
-  return { cwd, install, root, draft, run, index: path.join(root, 'AGENTS.md') };
+  return { cwd, install, root, draft, qaDraft, run, index: path.join(root, 'AGENTS.md') };
 }
 
 test('只读首次调用，同日复用，明确加写，清理文件名且保留原题和可用链接', t => {
@@ -39,7 +43,7 @@ test('只读首次调用，同日复用，明确加写，清理文件名且保�
   const first = run(['save', draft(title)]);
   assert.equal(first, '.agents/skills-hub/personal/' + skill + '/' + date + '-等车-两站-A-B-1/article.md');
   assert.equal(text(path.join(cwd, first)), article(title));
-  assert.match(text(index), /已生成，待反馈/);
+  assert.match(text(index), /\| 无 \| 已生成，待反馈 \|/);
   assert.match(text(index), /概率论 &#124; 交通/);
   const before = snapshot(root);
   const second = draft('为什么总能看到长任务');
@@ -71,17 +75,26 @@ test('以进程本地日历为准，跨日可以正常新增', t => {
   assert.equal(dates.size, 2);
 });
 
-test('反馈追加并保留手写区，中断后重建表格，缺失索引可从正文和反馈恢复', t => {
-  const { cwd, root, draft, run, index } = project(t);
+test('追问顺序落盘并直链索引，反馈追加并保留手写区，缺失索引可完整重建', t => {
+  const { cwd, root, draft, qaDraft, run, index } = project(t);
   const file = run(['save', draft('抽样时机')]);
   const folder = path.basename(path.dirname(file));
   const notes = text(index).replace('已有知识与兴趣', '已有知识与兴趣，喜欢公交案例').replaceAll('\n', '\r\n');
   fs.writeFileSync(index, notes + '\r\n手写补充\r\n');
+  const q1Title = '为什么 [按时刻] | 抽样会偏长?';
+  const q1 = run(['qa', folder, qaDraft(q1Title, 'qa1.md')]);
+  assert.equal(q1, '.agents/skills-hub/personal/' + skill + '/' + folder + '/qa-01-为什么-按时刻-抽样会偏长.md');
+  assert.equal(text(path.join(cwd, q1)), qaDoc(q1Title));
+  const q2 = run(['qa', folder, qaDraft('按事件抽样怎么做', 'qa2.md')]);
+  assert.equal(q2, '.agents/skills-hub/personal/' + skill + '/' + folder + '/qa-02-按事件抽样怎么做.md');
   run(['feedback', folder, '不理解 | 分母 [疑问]']);
   assert.match(text(index), /不理解 &#124; 分母 &#91;疑问&#93;/);
   run(['feedback', folder, '能自己解释等车的例子']);
   const saved = text(index);
   assert.ok(saved.includes('喜欢公交案例') && saved.endsWith('手写补充\r\n'));
+  assert.ok(saved.includes('[1. 为什么 &#91;按时刻&#93; &#124; 抽样会偏长?]'));
+  assert.ok(saved.includes('./' + folder + '/qa-01-为什么-按时刻-抽样会偏长.md'));
+  assert.ok(saved.includes('[2. 按事件抽样怎么做](./' + folder + '/qa-02-按事件抽样怎么做.md)'));
   assert.ok(saved.includes('能自己解释等车的例子') && saved.includes('./' + folder + '/feedback.md'));
   const history = text(path.join(root, folder, 'feedback.md'));
   assert.ok(history.includes('不理解 | 分母 [疑问]') && history.includes('能自己解释等车的例子'));
@@ -91,21 +104,33 @@ test('反馈追加并保留手写区，中断后重建表格，缺失索引可�
   assert.match(run(['today']), /rebuild/);
   run(['rebuild']);
   assert.ok(text(index).includes(path.basename(path.dirname(orphan))) && text(index).includes('手写补充'));
+  const manualQa = path.join(root, folder, 'qa-03-手工补录追问.md');
+  fs.writeFileSync(manualQa, qaDoc('手工补录追问'));
+  assert.match(run(['today']), /rebuild/);
   fs.unlinkSync(index);
   run(['rebuild']);
-  assert.ok(text(index).includes('能自己解释等车的例子') && text(index).includes('监控抽样'));
+  const rebuilt = text(index);
+  assert.ok(rebuilt.includes('能自己解释等车的例子') && rebuilt.includes('监控抽样'));
+  assert.ok(rebuilt.includes('./' + folder + '/qa-01-为什么-按时刻-抽样会偏长.md'));
+  assert.ok(rebuilt.includes('./' + folder + '/qa-02-按事件抽样怎么做.md'));
+  assert.ok(rebuilt.includes('./' + folder + '/qa-03-手工补录追问.md'));
   const before = snapshot(root);
   run(['rebuild']);
   assert.deepEqual(snapshot(root), before);
 });
 
-test('拒绝无完整正文的草稿、越界反馈、索引手改冲突和链接', t => {
-  const { cwd, run, draft, root, index } = project(t);
+test('拒绝无完整正文的草稿与追问、越界操作、索引手改冲突和链接', t => {
+  const { cwd, run, draft, qaDraft, root, index } = project(t);
   const file = draft('缺正文');
   fs.writeFileSync(file, '# 只有标题');
   assert.match(run(['save', file], { fail: true }), /正文/);
   assert.equal(fs.existsSync(index), false);
-  run(['save', draft('测试样本')]);
+  const saved = run(['save', draft('测试样本')]);
+  const folder = path.basename(path.dirname(saved));
+  const badQa = qaDraft('空追问', 'bad-qa.md', '');
+  fs.writeFileSync(badQa, '# 只有追问标题\n');
+  assert.match(run(['qa', folder, badQa], { fail: true }), /追问草稿/);
+  assert.match(run(['qa', '../', qaDraft('越界追问', 'good-qa.md')], { fail: true }), /找不到/);
   assert.match(run(['feedback', '../', '外部记录'], { fail: true }), /找不到/);
   const original = text(index);
   fs.writeFileSync(index, original.replace('待反馈', '手写内容'));
@@ -121,9 +146,10 @@ test('拒绝无完整正文的草稿、越界反馈、索引手改冲突和链�
   assert.equal(text(index), original);
 });
 
-test('重装保留索引、文章和反馈，不迁移旧同名目录，doctor 只盘点固定导航', t => {
-  const { cwd, install, root, index, draft, run } = project(t, true);
+test('重装保留索引、文章、追问和反馈，不迁移旧同名目录，doctor 只盘点固定导航', t => {
+  const { cwd, install, root, index, draft, qaDraft, run } = project(t, true);
   const name = path.basename(path.dirname(run(['save', draft('等车的直觉')])));
+  run(['qa', name, qaDraft('为什么要按时长加权')]);
   run(['feedback', name, '想继续看跨领域类比']);
   const old = ['.agents/personal', 'temp/personal'].map(dir => write(path.join(cwd, dir, 'mine.md'), '保留原位'));
   const before = snapshot(root);

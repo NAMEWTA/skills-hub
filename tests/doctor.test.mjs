@@ -58,7 +58,7 @@ test('doctor 补齐个人领域入口，迁移其他领域时保留个人文章�
   const { run, put, get } = fixture(t);
   const dir = '.agents/skills-hub/personal/personal-daily-insight/';
   const example = '文中的旧路径示例 .agents/dev/notes/a.md';
-  const records = ['AGENTS.md', '2026-12-19-路径/article.md', '2026-12-19-路径/feedback.md'];
+  const records = ['AGENTS.md', '2026-12-19-路径/article.md', '2026-12-19-路径/qa-01-追问.md', '2026-12-19-路径/feedback.md'];
   for (const file of records) put(dir + file, example);
   assert.deepEqual(run().待处理.filter(item => !item.includes('Claude')), []);
   assert.match(get('README.md'), /skills-hub\/dev/);

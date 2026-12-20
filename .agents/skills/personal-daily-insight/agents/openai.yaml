@@ -1,4 +1,4 @@
 interface:
   display_name: "每日认知拓展"
-  short_description: "从你熟悉的问题出发，自动选题写一篇中文文章，按反馈调整难度并保存学习索引"
-  default_prompt: "使用 $personal-daily-insight，根据我已有的知识和往期反馈，自动选择今天的主题，检索核实后写一篇认知拓展文章，保存正文并更新索引。"
+  short_description: "每天跨领域随机拓展一篇查证过的中文文章，按反馈调难度并持久化正文与追问文档"
+  default_prompt: "使用 $personal-daily-insight，围绕跨领域新知识自动选定今天的主题，结合往期反馈核实资料后写一篇中文认知拓展文章，持久化正文并更新索引。"

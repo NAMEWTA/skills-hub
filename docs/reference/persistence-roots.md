@@ -31,7 +31,7 @@
 | `.agents/skills-hub/tools/runs/` | 确需恢复且无领域负责人时的单次摘要，正式结果归原业务位置 |
 | `.agents/skills-hub/tools/herdr/`、`.agents/skills-hub/tools/herdr-core/` | Herdr 的主题、派发单和回执，不重复写业务验收 |
 | `.agents/skills-hub/offices/posters/<系列>/` | [海报系列知识](../../skills/offices/offices-poster/references/knowledge.md)保存已确认风格、口径、纠错经验及各期记录。上级 `posters/AGENTS.md` 按需建立。默认在系列内 `editions/<期次>/<版本>/` 保存正式海报、HTML 与附录，旁边的同名 Markdown 记录链接成品。中间稿放 `temp/skills-hub/offices/<系列>/<运行批次>/` |
-| `.agents/skills-hub/personal/<完整技能名>/` | [个人方法](../usage/personal.md)各自维护专属目录。`personal-daily-insight/AGENTS.md` 记录学习线索和索引，每篇有 `YYYY-MM-DD-中文主题/article.md`，有反馈时再建同目录的 `feedback.md`。草稿和日志归 `temp/skills-hub/personal/<完整技能名>/` |
+| `.agents/skills-hub/personal/<完整技能名>/` | [个人方法](../usage/personal.md)各自维护专属目录。`personal-daily-insight/AGENTS.md` 记录学习线索和索引，每篇有 `YYYY-MM-DD-中文主题/article.md`，追问内容按序持久化为同目录的 `qa-01-追问主题.md`，有反馈时再建同目录的 `feedback.md`。草稿和日志归 `temp/skills-hub/personal/<完整技能名>/` |
 | `temp/skills-hub/backups/<批次>/` | 保留的安装恢复副本，清理日志时跳过备份与工作树 |
 | `temp/skills-hub/<领域>/` | 各域运行原件，位于目标项目根，由 `/temp/skills-hub/` 忽略 |
 | `.agents/skills-hub/ops/registry/` | `INDEX.md` 提供索引，各主机档案记录身份、连接、单机运行事实及证据 |

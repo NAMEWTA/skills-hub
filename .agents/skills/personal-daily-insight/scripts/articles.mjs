@@ -7,6 +7,7 @@ const root = domain + '/personal-daily-insight';
 const index = root + '/AGENTS.md';
 const article = name => root + '/' + name + '/article.md';
 const feedback = name => root + '/' + name + '/feedback.md';
+const qaPattern = /^qa-(\d+)-.+\.md$/u;
 const now = new Date();
 const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 
@@ -46,11 +47,20 @@ function parse(text, file) {
   return { title, field, concepts, next };
 }
 
+function parseQa(text, file) {
+  const lines = text.trim().split(/\r?\n/u);
+  const title = /^# (.+)$/u.exec(lines[0])?.[1].trim();
+  if (!title || !lines.slice(1).some(line => /[\p{L}\p{N}]/u.test(line))) {
+    throw new Error('请核对追问草稿的一级标题与正文 ' + file);
+  }
+  return { title };
+}
+
 // 保留中文，去除路径分隔符、Windows 禁用字符和会干扰 Markdown 链接的标点。
-function topic(title) {
+function topic(title, max = 60) {
   const name = Array.from(title.normalize('NFC').replace(/[^\p{L}\p{N}\p{M}，。？！、：·《》_-]+/gu, '-'))
-    .slice(0, 60).join('').replace(/-+/gu, '-').replace(/^-|[-。？！、：，]+$/gu, '');
-  if (!/[\p{L}\p{N}]/u.test(name)) throw new Error('标题中缺少可用于目录的主题');
+    .slice(0, max).join('').replace(/-+/gu, '-').replace(/^-|[-。？！、：，]+$/gu, '');
+  if (!/[\p{L}\p{N}]/u.test(name)) throw new Error('标题中缺少可用于目录或文件名的主题');
   return name;
 }
 
@@ -60,19 +70,45 @@ function draft(file) {
   return { name, text };
 }
 
+function qaDraft(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  const { title } = parseQa(text, file);
+  return { slug: topic(title, 50), text };
+}
+
+function qaFiles(name) {
+  const folder = root + '/' + name;
+  return fs.readdirSync(folder).filter(file => {
+    if (!qaPattern.test(file)) return false;
+    exists(folder + '/' + file);
+    return true;
+  }).sort((a, b) => Number(qaPattern.exec(a)[1]) - Number(qaPattern.exec(b)[1]) || a.localeCompare(b));
+}
+
 const cell = text => text.replace(/[&<>|[\]\\*_\x60]/gu, c => '&#' + c.codePointAt(0) + ';');
+
+function qaLinks(name) {
+  const files = qaFiles(name);
+  if (!files.length) return '无';
+  return files.map(file => {
+    const num = Number(qaPattern.exec(file)[1]);
+    const filePath = root + '/' + name + '/' + file;
+    const { title } = parseQa(fs.readFileSync(filePath, 'utf8'), filePath);
+    return '[' + num + '. ' + cell(title) + '](./' + name + '/' + file + ')';
+  }).join('；');
+}
 
 function row(name) {
   const { title, field, concepts, next } = parse(fs.readFileSync(article(name), 'utf8'), article(name));
   const notes = exists(feedback(name)) && fs.readFileSync(feedback(name), 'utf8').trim();
   const latest = notes ? '[' + cell(notes.split(/\r?\n/u).at(-1).replace(/^- /u, '')) + '](./' + name + '/feedback.md)' : '已生成，待反馈';
   return '| ' + [name.slice(0, 10), '[' + cell(title) + '](./' + name + '/article.md)', cell(field),
-    cell(concepts), latest, cell(next)].join(' | ') + ' |';
+    cell(concepts), qaLinks(name), latest, cell(next)].join(' | ') + ' |';
 }
 
 const heading = [
   '# 每日认知拓展', '', '## 长期学习线索', '',
-  '按证据更新下面的笔记，注明日期和对应文章。自动表格由正文和读后反馈生成。', '',
+  '按证据更新下面的笔记，注明日期和对应文章。自动表格由正文、追问和读后反馈生成。', '',
   '- 已有知识与兴趣', '- 接触过、尚待验证的概念', '- 实际反馈、困难与独立运用', '- 下一步探索方向',
   '', '## 文章索引', '',
 ].join('\n') + '\n';
@@ -104,29 +140,35 @@ function replaceFile(file, text) {
 }
 
 function updateIndex(names, { before, after }) {
-  const table = ['| 日期 | 文章 | 学科 | 核心概念 | 学习反馈 | 后续方向 |',
-    '| --- | --- | --- | --- | --- | --- |', ...names.map(row), ''].join('\n');
+  const table = ['| 日期 | 文章 | 学科 | 核心概念 | 追问记录 | 学习反馈 | 后续方向 |',
+    '| --- | --- | --- | --- | --- | --- | --- |', ...names.map(row), ''].join('\n');
   const text = before + start + digest(table) + ' -->\n' + table + end + after;
   if (!exists(index) || fs.readFileSync(index, 'utf8') !== text) replaceFile(index, text);
 }
 
 function run([command, value, option, ...rest]) {
   const save = command === 'save' && value && (option === undefined || option === '--extra');
+  const qa = command === 'qa' && value && option;
   const note = command === 'feedback' && value && option?.trim() && !/[\r\n]/u.test(option);
-  if (rest.length || !(save || note || (['today', 'rebuild'].includes(command) && !value))) {
-    throw new Error('用法：articles.mjs today | save <草稿.md> [--extra] | feedback <目录名> <一行反馈> | rebuild');
+  if (rest.length || !(save || qa || note || (['today', 'rebuild'].includes(command) && !value))) {
+    throw new Error('用法：articles.mjs today | save <草稿.md> [--extra] | qa <目录名> <追问草稿.md> | feedback <目录名> <一行反馈> | rebuild');
   }
   const names = entries();
   const today = names.filter(name => name.startsWith(date + '-'));
   if (command === 'today') {
     console.log(date, ...today.map(article));
     const text = exists(index) ? fs.readFileSync(index, 'utf8') : '';
-    if (names.some(name => !text.includes('](./' + name + '/article.md)'))) console.log('有正文未入索引，请运行 rebuild');
+    const missing = names.some(name =>
+      !text.includes('](./' + name + '/article.md)') ||
+      qaFiles(name).some(file => !text.includes('](./' + name + '/' + file + ')'))
+    );
+    if (missing) console.log('有正文或追问未入索引，请运行 rebuild');
     return;
   }
-  if (note && !names.includes(value)) throw new Error('找不到对应的文章目录');
+  if ((qa || note) && !names.includes(value)) throw new Error('找不到对应的文章目录');
   if (command === 'rebuild' && !names.length) throw new Error('没有可重建的文章');
   const pending = save && (!today.length || option === '--extra') && draft(value);
+  const pendingQa = qa && qaDraft(option);
   if (pending && !exists(root, true)) fs.mkdirSync(root);
   const lock = root + '/.articles.lock';
   fs.writeFileSync(lock, String(process.pid), { flag: 'wx' });
@@ -149,6 +191,14 @@ function run([command, value, option, ...rest]) {
       fs.writeFileSync(result, text, { flag: 'wx' });
       current.push(name);
       current.sort().reverse();
+    }
+    if (qa) {
+      const { slug, text } = pendingQa;
+      const existingQa = qaFiles(value);
+      const maxNum = existingQa.reduce((max, file) => Math.max(max, Number(qaPattern.exec(file)[1])), 0);
+      const nextNum = String(maxNum + 1).padStart(2, '0');
+      result = root + '/' + value + '/qa-' + nextNum + '-' + slug + '.md';
+      fs.writeFileSync(result, text, { flag: 'wx' });
     }
     if (note) {
       result = feedback(value);

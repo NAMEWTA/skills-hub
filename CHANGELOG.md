@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.77 — 2026-12-20
+
+- 优化[每日认知拓展](https://github.com/NAMEWTA/skills-hub/blob/v0.1.77/docs/usage/personal.md)，精简入口与参考文档，突出每日跨领域随机拓展新知识的核心目标，同时保留维果茨基最近发展区视角、学习线索与 `feedback.md` 反馈机制。
+- `personal-daily-insight` 的 `articles.mjs` 新增 `qa <目录名> <追问草稿.md>` 命令。针对今日或往期文章内容的追问整理为文档后，自动按序持久化为同目录下的 `qa-01-<追问主题>.md`、`qa-02-...md`，并在 `AGENTS.md` 索引表“追问记录”列直接链接每篇追问；`today` 与 `rebuild` 同步检测并恢复追问链接。
+
 ## 0.1.76 — 2026-12-20
 
 - [剧本检查](https://github.com/NAMEWTA/skills-hub/blob/v0.1.76/docs/usage/tools.md#只读核对)不再把普通命令和引用块、列表围栏中的例子当成技能。每处引用保留来源行、条件与规则链。
