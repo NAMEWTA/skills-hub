@@ -41,7 +41,23 @@ node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file
 node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/debug.md
 ```
 
-已登记时可将 `--file` 及其参数换成 `--select` 和稳定 ID。退出码 0 表示标题、正文和已识别的引用通过检查，1 表示结构、路径或参数错误，2 表示需要核对依赖、停用或绑定变化。缺失引用按来源文件和行号定位。检查器只核对明确点名的技能、相对文件链接和引用到的规则。条件依赖、分支是否正确、确认能否复用都需结合实际情况判断。仍要验证确认内容、实际结果及授权。
+已登记时可将 `--file` 及其参数换成 `--select` 和稳定 ID。先查整份，再按实际请求缩小范围。例如“只调查这三个问题”可以只查调试示例的调查节。
+
+```sh
+node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/debug.md --section 调查
+```
+
+把共用前提放在首节前。明确链接 `common/verify.md#调查` 只检查相关规则，链接整份文件会检查所有阶段。命令写“使用 `git-lfs`”，技能写“使用技能 `invoice-check`”。按[只读检查](../../skills/tools/tools-playbook/references/authoring.md#只读检查)看引用数、不同入口、缺口、条件和来源行。退出 0 表示已检查项通过，1 表示结构、路径、定位或参数错误，2 表示需核对必需依赖、停用或版本变化。
+
+接续时可用 `--compare` 读取调用方保留的旧检查结果。更换工作树前后都用 `--repository` 指明已核实的同一仓库。按[接续示例](../../skills/tools/tools-playbook/references/execution.md#对照两次检查)取回原文、查差异和真实回执。通过预检无法证明步骤已执行。
+
+| 对 Agent 说 | 应当交回 |
+| --- | --- |
+| 帮我设计并检查自动交付剧本 | 定义、索引和检查结果。未建任务分支、实施或推送 |
+| 只调查这三个问题 | 分项证据和未复现范围。未修复或关单 |
+| 先给我看规格 | 具体版本和待答内容。确认规格后仍需核实涉及的新版原型 |
+| 按完整流程开发，验收后提交、推送、合并并清理 | 沿用已给授权，检查合并后的权限、版本和分支占用。保留其他人仍在使用的检出 |
+| 只生成月报草稿 | 交回草稿。不发送，不创建开发 Change、工作树、PR 或定时任务 |
 
 ## 旧项目怎么升级
 

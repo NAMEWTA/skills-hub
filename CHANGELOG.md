@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.76 — 2026-12-20
+
+- [剧本检查](https://github.com/NAMEWTA/skills-hub/blob/v0.1.76/docs/usage/tools.md#只读核对)不再把普通命令和引用块、列表围栏中的例子当成技能。每处引用保留来源行、条件与规则链。
+- `tools-playbook` 新增 `--section` 阶段预检和 `--compare` 只读比对，能定位规则、资料和技能入口的变化。开发和调试示例补充只调查、等待确认、合并清理和推送后接续的处理方式。
+
 ## 0.1.75 — 2026-12-19
 
 - 新增 [dev-ui-motion](https://github.com/NAMEWTA/skills-hub/blob/v0.1.75/docs/development/ui-design.md#复用具体组件)，可离线试玩日食玻璃开关、日出时间选择器、光感场景调灯面板和 36 个日常微交互。按动作或格号定位示例，单独提取 HTML、CSS 和 JS。
