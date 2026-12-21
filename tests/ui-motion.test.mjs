@@ -6,6 +6,43 @@ import { test } from 'node:test';
 import { createInstaller, repositoryRoot } from '../install.mjs';
 import { root, sync } from '../.agents/skills/skills-hub-ui-motion/scripts/build-catalog.mjs';
 import { temporary, snapshot } from './helpers.mjs';
+import { prefix, reactSource } from '../skills/dev/dev-ui-motion/scripts/motion.mjs';
+
+test('Motion Primitives 在画廊、原生片段、React 核心和调用示例中按同名对应', () => {
+  const read = name=>fs.readFileSync(path.join(root,'assets',name),'utf8');
+  const entries = JSON.parse(read('gallery/catalog.js').trim().slice(prefix.length,-1));
+  const items = entries.filter(e=>e.tags.split(' ').includes('motion-primitives'));
+  const {notice,files} = JSON.parse(read('sources/motion-primitives/sources.json'));
+  const examples = Object.entries(JSON.parse(read('sources/motion-primitives/examples.json')));
+  assert.equal(items.length,33);
+  assert.equal(examples.length,94);
+  assert.deepEqual(items.map(e=>'components/core/'+e.id+'.tsx').sort(),
+    Object.keys(files).filter(p=>p.startsWith('components/core/')).sort());
+  assert.equal(notice,fs.readFileSync(path.join(repositoryRoot,'licenses/motion-primitives-MIT.txt'),'utf8').replaceAll('\r\n','\n'));
+  for (const {id,category,parts,examples:variants} of items) {
+    assert.deepEqual(parts.map(p=>p.id),[id]);
+    assert.deepEqual(variants,examples.filter(([file])=>file.startsWith('app/docs/'+id+'/')).map(([file])=>path.basename(file,'.tsx')));
+    const output = reactSource(id);
+    assert(output.includes(files['components/core/'+id+'.tsx'].trimEnd()));
+    assert(output.includes(notice.trimEnd()));
+    const script = read('components/'+category+'/'+id+'/script.js').replaceAll('\r\n','\n');
+    assert(script.includes(notice.split('app/page.tsx')[0].trim()));
+  }
+  const images = new Set();
+  for (const [file,code] of examples) {
+    const [,,id,name] = file.split('/');
+    const output = reactSource(id,name.slice(0,-4));
+    assert(output.includes('### '+file+'\n'));
+    assert(output.includes(code.trimEnd()));
+    assert.doesNotMatch(code,/https?:\/\/|\.\/media\//);
+    for (const [,image] of code.matchAll(/['"]\.\/shared\/images\/([\w.-]+)['"]/g)) {
+      assert(fs.statSync(path.join(root,'assets/shared/images',image)).size>0);
+      images.add(image);
+    }
+  }
+  assert.equal(images.size,11);
+  assert.equal(fs.existsSync(path.join(root,'assets/react')),false);
+});
 
 test('动效库的分发索引匹配当前源码，维护入口只在源仓可见', () => {
   sync(root);
@@ -50,6 +87,20 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   assert.match(run(['search','点阵天气']), /dither-weather/);
   assert.match(run(['search','彩虹 日落']), /weather-scene/);
   assert.match(run(['search','摄氏 华氏']), /dot-temperature/);
+  assert.match(run(['search','同字换位']), /text-morph/);
+  assert.match(run(['search','motion-primitives 拖动对比']), /image-comparison/);
+  assert.match(run(['search','TextShimmerWave']), /text-shimmer-wave/);
+  assert.match(run(['search','image-comparison-hover']), /React 示例.*image-comparison-hover/);
+  assert.match(run(['extract','dock','dock']), /Copyright \(c\) 2024 ibelick[\s\S]*function mountDock/);
+  assert.match(run(['react','image-comparison']), /image-comparison-hover/);
+  assert.match(run(['react','image-comparison','image-comparison-hover']), /assets\/shared\/images\/.*landscape-3\.png、landscape-1\.png[\s\S]*enableHover/);
+  assert.doesNotMatch(run(['react','image-comparison']), /assets\/shared\/images/);
+  assert.match(run(['react','dialog']), /@react-aria\/overlays[\s\S]*### hooks\/usePreventScroll.ts/);
+  assert.match(run(['react','morphing-popover','morphing-popover-basic']), /请换成项目已有控件[\s\S]*@\/components\/ui\/button/);
+  assert.match(run(['react','tilt','tilt-spotlight']), /### components\/core\/spotlight.tsx/);
+  run(['react','../'],false);
+  run(['react','tilt','clock'],false);
+  run(['react','matrix-upload'],false);
   assert.match(run(['search','no-such-motion-48328']), /无匹配/);
   const digits = run(['extract','sunrise-time-picker','rolling-digits']);
   assert.match(digits,/function rollDigits/);

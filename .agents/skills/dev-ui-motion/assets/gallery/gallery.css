@@ -25,6 +25,10 @@ p { margin-top: 10px; color: var(--muted); line-height: 1.7 }
 .search input { width: 100%; min-width: 0; border: none; outline: none; background: transparent }
 .filters, nav, .tags, .tools { flex-wrap: wrap }
 .filters { margin-bottom: 20px }
+#primitives { white-space: nowrap }
+.filters nav { order: 3; width: 100% }
+.filters output { margin-left: auto }
+.filters nav button { padding: 6px 10px }
 nav { margin-right: auto; gap: 6px }
 nav button { border-radius: 24px; background: transparent; border-color: transparent }
 button[aria-pressed=true] { background: var(--ink); color: white }
@@ -44,6 +48,9 @@ h2 { font-size: clamp(17px,2vw,21px); font-weight: 650; letter-spacing: -.02em }
 .tags { padding: 0 22px 22px; gap: 7px }
 .tags button { font-size: 12px; padding: 4px 8px; background: #f5f5f7; border: 0; color: #505059 }
 .tags button:hover { color: var(--accent) }
+#variants { display:flex; flex-wrap:wrap; gap:5px; margin:10px 0 }
+#variants button { font-size:12px; padding:4px 8px; border-radius:7px; overflow-wrap:anywhere }
+#variants button:hover { border-color:var(--accent) }
 #empty { text-align: center; padding: 10vh 0 }
 dialog { width: min(1240px,96vw); border: 0; border-radius: 20px; padding: 22px; color: inherit }
 dialog::backdrop { background: #12101b99; backdrop-filter: blur(5px) }

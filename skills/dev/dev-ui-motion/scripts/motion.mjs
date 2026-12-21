@@ -46,6 +46,60 @@ function readCatalog() {
   return JSON.parse(js.slice(prefix.length,-1));
 }
 
+// 只在生成索引或提取 React 代码时读取。原生片段和离线预览独立运行。
+export function readPrimitives(base = root) {
+  const dir = path.join(base,'assets/sources/motion-primitives');
+  if (!fs.existsSync(dir)) return null;
+  const read = name=>JSON.parse(fs.readFileSync(path.join(dir,name),'utf8'));
+  return {...read('sources.json'),examples:read('examples.json')};
+}
+
+// 按实际 import 输出所需的本地文件，不执行第三方组件。
+export function reactSource(id, example) {
+  const data = readPrimitives();
+  if (!data) throw Error('未安装 Motion Primitives 源码');
+  const {notice,files,examples} = data;
+  const name = 'components/core/'+id+'.tsx';
+  if (!slug.test(id) || !Object.hasOwn(files,name)) throw Error('没有 React 原文 '+id);
+  const folder = 'app/docs/'+id+'/';
+  const variants = Object.keys(examples).filter(k=>k.startsWith(folder)).map(k=>k.slice(folder.length,-4));
+  const selected = new Map([[name,files[name]]]);
+  const images = new Set();
+  if (example!==undefined) {
+    if (!variants.includes(example)) throw Error('没有该组件的 React 示例 '+example);
+    const key = folder+example+'.tsx';
+    selected.set(key,examples[key]);
+    for (const [,file] of examples[key].matchAll(/['"]\.\/shared\/images\/([\w.-]+)['"]/g)) images.add(file);
+  }
+  const deps = new Set(['react','react-dom','motion','tailwindcss']);
+  const missing = new Set();
+  // 示例可组合多个核心组件。Map 保持顺序，继续解析新加入的本地引用。
+  for (const code of selected.values()) {
+    for (const [,spec] of code.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
+      if (!spec.startsWith('@/') && !spec.startsWith('.')) {
+        deps.add(spec.split('/').slice(0,spec.startsWith('@') ? 2 : 1).join('/'));
+        continue;
+      }
+      const local = spec.replace(/^(@\/|(\.\.\/)+)/,'');
+      const file = [local+'.ts',local+'.tsx'].find(k=>Object.hasOwn(files,k));
+      if (file) selected.set(file,files[file]);
+      else if (local==='hooks/usePreventScroll') {
+        // 采用公开包接口，独立维护的第三方 hook 不随包复制。
+        selected.set(local+'.ts', "export { usePreventScroll } from '@react-aria/overlays';\n");
+      } else missing.add(spec);
+    }
+  }
+  return ['React / TSX · '+id, '项目依赖（按已有版本核对） '+[...deps].join(' '),
+    '将 @/ 映射到以下相对路径的根。保留已有同用途工具。配套样式需要 Tailwind CSS。'+
+      (deps.has('@react-aria/overlays') ? ' 滚动锁为本包适配的转导出，使用前核对依赖。' : ''),
+    ...(missing.size ? ['请换成项目已有控件或自行接入 '+[...missing].join(' ')] : []),
+    ...(example ? ['示例保留调用方式，按项目调整文案和资源。'+
+      (images.size ? ' 从 assets/shared/images/ 取出 '+[...images].join('、')+'，放在页面 URL 相对的 ./shared/images/，或替换成项目图片。' : '')] :
+      variants.length ? ['在命令末尾追加一个示例名可取用对应写法。\n'+variants.join(' ')] : []),
+    ...[...selected].map(([file,code])=>'### '+file+'\n```'+file.split('.').pop()+'\n'+code.trimEnd()+'\n```'),
+    '随源码保留以下许可。\n\n'+notice.trimEnd()].join('\n\n');
+}
+
 function main([command,...args]) {
   const entries = readCatalog();
   if (command === 'search' && args.join('').trim()) {
@@ -57,11 +111,16 @@ function main([command,...args]) {
       const exact = e.parts.filter(p => words.every(w => (p.id+' '+p.label+' '+p.usage).toLowerCase().includes(w)));
       const parts = exact.length ? exact : e.parts.filter(p => words.some(w => (p.id+' '+p.label).toLowerCase().includes(w)));
       for (const p of parts.length ? parts : e.parts) console.log('  '+p.id+'  '+p.label);
+      if (e.examples?.length) console.log('  React 示例  '+e.examples.join(' '));
     }
     if (!matches.length) console.log('无匹配。请缩短关键词或查阅 references/effects.md。');
     return;
   }
-  if (command !== 'extract' || args.length !== 2) throw Error('用法 node scripts/motion.mjs search 关键词 或 extract 组件名 片段名');
+  if (command === 'react' && (args.length === 1 || args.length === 2)) {
+    console.log(reactSource(...args));
+    return;
+  }
+  if (command !== 'extract' || args.length !== 2) throw Error('用法 node scripts/motion.mjs search 关键词、extract 组件名 片段名 或 react 组件名 [示例名]');
   const entry = entries.find(e => e.id === args[0]);
   if (!entry || !slug.test(entry.category) || !slug.test(entry.id)) throw Error('未知组件 ' + args[0]);
   const wanted = resolveParts(entry, args[1]);

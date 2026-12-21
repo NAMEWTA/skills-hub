@@ -4,6 +4,8 @@
 
 在安装了 [dev-ui-motion](../../skills/dev/dev-ui-motion/SKILL.md) 的项目，先查[分类](../../skills/dev/dev-ui-motion/references/catalog.md)和[局部效果](../../skills/dev/dev-ui-motion/references/effects.md)。用浏览器打开 `.agents/skills/dev-ui-motion/assets/gallery/index.html`，可筛选、交互、重播及查看提取命令。独立目录可直接复制。整页设计仍按项目规范判断，已安装库保持只读。
 
+在画廊选 **Motion Primitives**，可以试玩 33 个组件。按[原生与 React 接法](../../skills/dev/dev-ui-motion/references/primitives.md)选择同一效果的实现。在技能目录里运行 `node scripts/motion.mjs extract image-comparison image-comparison` 可取出离线图片对比。运行 `node scripts/motion.mjs react image-comparison image-comparison-hover` 可读 React 组件和悬停示例。94 个 TSX 示例保留原调用方式，外部图片已换为本地图形。
+
 要做灯光控制，先试玩[光感场景调灯面板](../../skills/dev/dev-ui-motion/assets/components/sliders/scene-lighting-panel/index.html)。在 `dev-ui-motion` 目录运行 `node scripts/motion.mjs search "色温"`，用 `node scripts/motion.mjs extract scene-lighting-panel kelvin-arc` 单独取出弧形色温条。五路联动和单路推子的接法见[调灯面板指南](../../skills/dev/dev-ui-motion/assets/components/sliders/scene-lighting-panel/guide.md)。
 
 用[日常微交互 36 例](../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/index.html)比较反馈。画廊搜索“图钉”会定位到第 34 格。在技能根目录运行 `node scripts/motion.mjs search "点赞"` 比较爱心计数和拇指加一，用 `node scripts/motion.mjs extract everyday-actions submit-ring` 提取第 11 格的提交按钮。[接入说明](../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/guide.md)包括真实请求、失败重试和取消。试玩使用本地模拟。

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { blocks, codeFiles, resolveParts, prefix, slug } from '../../../../skills/dev/dev-ui-motion/scripts/motion.mjs';
+import { blocks, codeFiles, readPrimitives, resolveParts, prefix, slug } from '../../../../skills/dev/dev-ui-motion/scripts/motion.mjs';
 
 export const root = fileURLToPath(new URL('../../../../skills/dev/dev-ui-motion/', import.meta.url));
 const header = '<!-- 由组件 guide.md 生成，请勿手改 -->\n';
@@ -62,8 +62,27 @@ function describe(folder,category,id) {
   return { entry, preview: previewScript(id,sources) };
 }
 
+// 画廊只需要示例名。第三方 TSX 保留在安装包的数据文件，绝不拼入预览脚本。
+function reactIndex(base) {
+  const data = readPrimitives(base);
+  const index = new Map();
+  if (!data) return index;
+  const {files,examples} = data;
+  for (const name of Object.keys(files)) {
+    const match = name.match(/^components\/core\/([a-z0-9-]+)\.tsx$/);
+    if (match) index.set(match[1],[]);
+  }
+  for (const name of Object.keys(examples)) {
+    const match = name.match(/^app\/docs\/([a-z0-9-]+)\/([a-z0-9-]+)\.tsx$/);
+    if (!match || !index.has(match[1])) throw Error('React 示例没有对应组件 '+name);
+    index.get(match[1]).push(match[2]);
+  }
+  return index;
+}
+
 export function generate(base = root) {
   const dir = path.join(base,'assets/components');
+  const react = reactIndex(base);
   const entries = [], names = new Set(), outputs = new Map();
   const categories = [], effects = [];
   for (const category of folders(dir)) {
@@ -72,6 +91,11 @@ export function generate(base = root) {
       if (names.has(id)) throw Error('重复组件名 '+id);
       names.add(id);
       const {entry:e,preview} = describe(path.join(dir,category,id),category,id);
+      if (e.tags.split(' ').includes('motion-primitives')) {
+        if (!react.has(id)) throw Error('未找到 React 核心 '+id);
+        e.examples = react.get(id);
+        react.delete(id);
+      }
       outputs.set('assets/gallery/preview-'+id+'.js',preview);
       if (items.length && items[0].group!==e.group) throw Error('分类名冲突 '+category);
       entries.push(e);
@@ -83,13 +107,15 @@ export function generate(base = root) {
     for (const e of items) {
       const relative = 'assets/components/'+category+'/'+e.id+'/';
       links.push('## ['+e.title+'](../../'+relative+'guide.md)\n\n'+e.summary+
-        '\n\n'+e.tags+'\n\n[打开演示](../../'+relative+'index.html) · `'+e.id+'`');
+        '\n\n'+e.tags+'\n\n[打开演示](../../'+relative+'index.html) · `'+e.id+'`'+
+        (e.examples?.length ? '\n\nReact 示例名　'+e.examples.map(name=>'`'+name+'`').join('、') : ''));
       for (const part of e.parts) effects.push('- '+part.label+' · `'+part.id+'` · ['+e.title+'](../'+relative+'guide.md)');
     }
     categories.push('- ['+group+'](categories/'+category+'.md) · '+items.map(e=>e.title).join('、'));
     outputs.set('references/categories/'+category+'.md',header+'# '+group+'\n\n'+links.join('\n\n')+'\n');
   }
   if (!entries.length) throw Error('没有组件');
+  if (react.size) throw Error('React 核心缺少对应的离线组件 '+[...react.keys()].join('、'));
   outputs.set('references/catalog.md',header+'# 按组件用途查找\n\n'+categories.join('\n')+'\n');
   outputs.set('references/effects.md',header+'# 按局部效果查找\n\n'+effects.join('\n')+'\n');
   outputs.set('assets/gallery/catalog.js',prefix+JSON.stringify(entries,null,2)+';\n');

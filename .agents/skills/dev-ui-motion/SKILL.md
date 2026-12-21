@@ -1,6 +1,6 @@
 ---
 name: dev-ui-motion
-description: 为具体 UI 组件和微交互检索、提取并适配可离线运行的 HTML、CSS、JS 源码。遇到“让这个按钮更丝滑”“点赞时心形和计数一起变”“提交按钮收成圈再打勾”“做个有质感的开关”“让价格逐位滚动”“照这段录屏做一个时间选择器”、按图复刻局部效果、查找或试玩动效时主动使用。整页设计审计由 dev-ui-design 负责，完整确认原型由 dev-prototype 负责。
+description: 为具体 UI 组件和微交互检索、提取并适配离线 HTML、CSS、JS 或 Motion Primitives 的 React 源码和示例。遇到按钮反馈、点赞和计数联动、提交变形、开关质感、价格逐位滚动、逐字入场、共享元素弹窗、磁吸、图片对比、按图或录屏复刻局部效果、查找或试玩动效时主动使用。整页设计审计由 dev-ui-design 负责，完整确认原型由 dev-prototype 负责。
 ---
 
 # UI 微动效组件库
@@ -11,6 +11,7 @@ description: 为具体 UI 组件和微交互检索、提取并适配可离线运
 | --- | --- |
 | 有具体组件名或用途 | 查[组件分类](references/catalog.md)，从分类页进入对应指南 |
 | 只喜欢一段效果或特定材质 | 查[局部动效](references/effects.md)，按片段名读取所需代码和依赖 |
+| 想用 Motion Primitives、React 组件或对比原生接法 | 从[组件选择与接入](references/primitives.md)找行为和状态匹配的示例。原生版用 `extract`，React 版用 `react` |
 | 需要进度或达标反馈 | 看[点阵上传](assets/components/progress/matrix-upload/guide.md)如何等待请求确认，或看[饮水记录](assets/components/visualization/pixel-water-tracker/guide.md)如何处理加杯和撤销 |
 | 希望图形在悬停时重新排列 | 从[404 图形换位](assets/components/feedback/shape-hop-404/guide.md)提取四个图形，保留键盘和触摸入口 |
 | 标签栏切换时高亮像水滴一样拉开 | 看[流体胶囊标签栏](assets/components/navigation/fluid-tab-bar/guide.md)的相邻切换和跨格分离，按选中项联动页面 |
@@ -23,6 +24,9 @@ description: 为具体 UI 组件和微交互检索、提取并适配可离线运
 node scripts/motion.mjs search "玻璃 开关"
 node scripts/motion.mjs search "数字滚动"
 node scripts/motion.mjs search "第11格"
+node scripts/motion.mjs search "motion-primitives 文字"
+node scripts/motion.mjs extract text-morph text-morph
+node scripts/motion.mjs react text-effect text-effect-per-word
 node scripts/motion.mjs extract sunrise-time-picker rolling-digits
 node scripts/motion.mjs extract scene-lighting-panel light-fader
 node scripts/motion.mjs extract everyday-actions submit-ring

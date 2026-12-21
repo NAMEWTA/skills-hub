@@ -1,5 +1,14 @@
 const by = selector => document.querySelector(selector);
 const list = by('#list'), search = by('input'), filter = by('select'), dialog = by('dialog');
+const collection = by('#primitives');
+const hasReact = entry => Array.isArray(entry.examples);
+const entries = [...motionCatalog].sort((a,b)=>Number(hasReact(a))-Number(hasReact(b)));
+let primitives = new URLSearchParams(location.search).get('collection')==='motion-primitives';
+collection.onclick = () => {
+  primitives = !primitives;
+  group = filter.value = '';
+  render();
+};
 let group = '', selected, show = false;
 const previews = new Map(), scripts = new Map(), mounted = new WeakMap();
 const folder = e => 'assets/components/'+e.category+'/'+e.id+'/';
@@ -93,6 +102,26 @@ function scheduleUpdate() {
 }
 addEventListener('scroll',scheduleUpdate,{passive:true});
 addEventListener('resize',scheduleUpdate);
+function reactCommands(entry) {
+  const panel = by('#react'), variants = by('#variants'), command = by('#react code');
+  panel.hidden = !hasReact(entry);
+  variants.replaceChildren();
+  if (panel.hidden) return;
+  by('#react p').textContent = entry.examples.length
+    ? '在技能根目录运行。选择示例可一并取出调用代码。'
+    : '在技能根目录运行。此组件自带示范内容。';
+  const choose = name => {
+    command.textContent = 'node scripts/motion.mjs react '+entry.id+(name?' '+name:'');
+    for (const b of variants.children) b.setAttribute('aria-pressed',String(b.dataset.name===name));
+  };
+  if (entry.examples.length) for (const name of ['',...entry.examples]) {
+    const button = element('button',name || '仅组件');
+    button.dataset.name = name;
+    button.onclick = ()=>choose(name);
+    variants.append(button);
+  }
+  choose(entry.examples.find(name=>searchWords().includes(name)) || '');
+}
 function openDetail(entry) {
   selected = entry;
   show = false;
@@ -100,6 +129,8 @@ function openDetail(entry) {
   by('#about').textContent = entry.summary;
   by('#adapt').textContent = entry.adapt;
   by('#folder').textContent = folder(entry);
+  reactCommands(entry);
+  by('dialog .replay').textContent = hasReact(entry) ? '↻ 重播示例' : '↻ 原片回放';
   const part = preferredPart(entry);
   by('.tools a').href = source(entry)+(part?'?part='+encodeURIComponent(part):'');
   const parts = [...entry.parts].sort((a,b)=>Number(b.id===part)-Number(a.id===part));
@@ -133,26 +164,43 @@ for (const name of new Set(['',...motionCatalog.map(e => e.group)])) {
   by('nav').append(button);
 }
 const effects = new Map();
+const primitiveGroups = new Set(entries.filter(hasReact).map(e=>e.group));
+const primitiveParts = new Set(entries.filter(hasReact).flatMap(e=>e.parts.map(p=>p.id)));
 for (const entry of motionCatalog) for (const p of entry.parts) effects.set(p.id,p.label.split(' ')[0]);
 for (const [id,label] of effects) filter.add(new Option(label,id));
 function render() {
+  collection.setAttribute('aria-pressed',String(primitives));
   for (const box of previews.keys()) dispose(box);
   previews.clear();
   list.replaceChildren();
-  for (const button of by('nav').children) button.setAttribute('aria-pressed',String(button.dataset.group===group));
+  for (const button of by('nav').children) {
+    button.setAttribute('aria-pressed',String(button.dataset.group===group));
+    button.hidden = primitives && !!button.dataset.group && !primitiveGroups.has(button.dataset.group);
+  }
+  for (const option of filter.options) option.hidden = primitives && !!option.value && !primitiveParts.has(option.value);
   const words = searchWords();
-  for (const entry of motionCatalog) {
+  for (const entry of entries) {
+    if (primitives && !hasReact(entry)) continue;
     if (group && group !== entry.group) continue;
     if (filter.value && !entry.parts.some(p=>p.id===filter.value)) continue;
     const text = JSON.stringify(entry).toLowerCase();
     if (!words.every(word=>text.includes(word))) continue;
     const card = by('#card').content.firstElementChild.cloneNode(true);
     const view = card.querySelector('.preview');
-    card.querySelector('small').textContent = entry.group;
+    card.querySelector('small').textContent = entry.group + (hasReact(entry) ? ' / '+entry.id : '');
+    if (hasReact(entry)) {
+      const replay = card.querySelector('.replay');
+      replay.title = '重播示例';
+      replay.setAttribute('aria-label',replay.title);
+    }
     card.querySelector('h2').textContent = entry.title;
     card.querySelector('.replay').onclick = () => preview(view,entry,true);
     card.querySelector('.open').onclick = () => openDetail(entry);
     const tags = entry.parts.filter(p=>p.id!=='shell');
+    if (hasReact(entry)) {
+      const hint = element('small',entry.examples.length ? 'React · '+entry.examples.length+' 个示例' : 'React · 内置示例');
+      card.querySelector('.tags').append(hint);
+    }
     const match = preferredPart(entry);
     tags.sort((a,b)=>Number(b.id===match)-Number(a.id===match));
     for (const part of tags.slice(0,8)) {
@@ -173,6 +221,6 @@ function render() {
   by('#empty').hidden = !!list.children.length;
   updateVisible();
 }
-by('#empty button').onclick = () => { search.value = filter.value = group = ''; render(); search.focus(); };
+by('#empty button').onclick = () => { search.value = filter.value = group = ''; primitives = false; render(); search.focus(); };
 search.oninput = filter.onchange = render;
 render();

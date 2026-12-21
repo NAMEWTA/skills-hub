@@ -27,6 +27,7 @@
       </label>
     </section>
     <div class="filters">
+      <button id="primitives" type="button" aria-pressed="false">Motion Primitives</button>
       <nav aria-label="组件分类"></nav>
       <select aria-label="筛选局部动效"><option value="">全部动效</option></select>
       <output aria-live="polite"></output>
@@ -60,6 +61,12 @@
         <p id="about"></p><p id="adapt"></p>
         <h3>源码目录</h3>
         <code id="folder"></code>
+        <div id="react" hidden>
+          <h3>React 源码与示例</h3>
+          <p>在技能根目录运行。选择示例可一并取出调用代码。</p>
+          <div id="variants" role="group" aria-label="选择 React 示例"></div>
+          <code></code>
+        </div>
         <h3>局部复用</h3>
         <p>展开查看接法和提取命令。在技能根目录运行。</p>
         <div id="parts"></div>

@@ -1,5 +1,163 @@
 const motionCatalog = [
   {
+    "id": "border-trail",
+    "category": "buttons",
+    "title": "环绕描边流光",
+    "group": "按钮与操作",
+    "summary": "让一段高光沿按钮边界循环，点击可暂停。",
+    "tags": "motion-primitives BorderTrail Border Trail 流光边框 发光按钮 边缘光线 轨迹 border light outline",
+    "ratio": "3/2",
+    "adapt": "保持按钮本身可读，高光层不接收事件。加载完成时停止循环，由业务状态更新文案。",
+    "parts": [
+      {
+        "id": "border-trail",
+        "label": "环绕描边流光 BorderTrail 流光边框 发光按钮 边缘光线 轨迹 border light outline",
+        "needs": [],
+        "usage": "对提取的 .mp-border-trail 调用 const demo = mountBorderTrail(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "border-trail-card-1",
+      "border-trail-card-2",
+      "border-trail-textarea"
+    ]
+  },
+  {
+    "id": "glow-effect",
+    "category": "buttons",
+    "title": "多色光晕",
+    "group": "按钮与操作",
+    "summary": "在实心按钮背后柔化多色光，切换六种变化方式并暂停比较。",
+    "tags": "motion-primitives GlowEffect Glow Effect 辉光 发光按钮 呼吸 脉冲 旋转 横向流动 glow pulse breathe",
+    "ratio": "3/2",
+    "adapt": "把光层放在不裁切阴影的容器里，正文与背景保持稳定对比。避免用持续光晕传达唯一状态。",
+    "parts": [
+      {
+        "id": "glow-effect",
+        "label": "多色光晕 GlowEffect 辉光 发光按钮 呼吸 脉冲 旋转 横向流动 glow pulse breathe",
+        "needs": [],
+        "usage": "对提取的 .mp-glow-effect 调用 const demo = mountGlowEffect(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "glow-effect-button",
+      "glow-effect-card-background",
+      "glow-effect-card-mode"
+    ]
+  },
+  {
+    "id": "magnetic",
+    "category": "buttons",
+    "title": "磁吸按钮",
+    "group": "按钮与操作",
+    "summary": "指针靠近时按钮轻移，离开后回到原来的命中区域。",
+    "tags": "motion-primitives Magnetic Magnetic 鼠标吸附 跟手 回弹 磁力 悬停 magnetic pull",
+    "ratio": "3/2",
+    "adapt": "外层接收点击，内层只移动视觉。适用于孤立的主按钮，密集工具条保持位置稳定。",
+    "parts": [
+      {
+        "id": "magnetic",
+        "label": "磁吸按钮 Magnetic 鼠标吸附 跟手 回弹 磁力 悬停 magnetic pull",
+        "needs": [],
+        "usage": "对提取的 .mp-magnetic 调用 const demo = mountMagnetic(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "magnetic-basic",
+      "magnetic-nested"
+    ]
+  },
+  {
+    "id": "disclosure",
+    "category": "cards",
+    "title": "详情展收卡",
+    "group": "卡片与面板",
+    "summary": "点击订单明细，展开价格分项。收起后仍然能看到总额。",
+    "tags": "motion-primitives Disclosure Disclosure 展开详情 折叠 收据 disclosure",
+    "ratio": "3/2",
+    "adapt": "触发器与内容相邻。变高的卡片顶端固定，展开不会改变总额或篡改输入。",
+    "parts": [
+      {
+        "id": "disclosure",
+        "label": "详情展收卡 Disclosure 展开详情 折叠 收据 disclosure",
+        "needs": [],
+        "usage": "对提取的 .mp-disclosure 调用 const demo = mountDisclosure(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "disclosure-basic",
+      "disclosure-card"
+    ]
+  },
+  {
+    "id": "progressive-blur",
+    "category": "cards",
+    "title": "分层渐进模糊",
+    "group": "卡片与面板",
+    "summary": "让图片沿一个方向逐层虚化，保留前景文字的清晰度。",
+    "tags": "motion-primitives ProgressiveBlur Progressive Blur 模糊蒙版 渐变毛玻璃 图片边缘 渐进虚化 mask backdrop filter",
+    "ratio": "3/2",
+    "adapt": "把模糊层放在底图和图注之间。降低层数后检查遮罩接缝和小屏绘制成本。",
+    "parts": [
+      {
+        "id": "progressive-blur",
+        "label": "分层渐进模糊 ProgressiveBlur 模糊蒙版 渐变毛玻璃 图片边缘 渐进虚化 mask backdrop filter",
+        "needs": [],
+        "usage": "对提取的 .mp-progressive-blur 调用 const demo = mountProgressiveBlur(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "progressive-blur-basic",
+      "progressive-blur-hover",
+      "progressive-blur-slider"
+    ]
+  },
+  {
+    "id": "spotlight",
+    "category": "cards",
+    "title": "指针聚光",
+    "group": "卡片与面板",
+    "summary": "让光斑随指针在卡片上移动，离开时淡出。",
+    "tags": "motion-primitives Spotlight Spotlight 鼠标跟随 探照灯 聚光灯 悬停高光 radial gradient hover",
+    "ratio": "3/2",
+    "adapt": "坐标以卡片为原点。光层不接收事件，信息和点击区域独立于光斑。",
+    "parts": [
+      {
+        "id": "spotlight",
+        "label": "指针聚光 Spotlight 鼠标跟随 探照灯 聚光灯 悬停高光 radial gradient hover",
+        "needs": [],
+        "usage": "对提取的 .mp-spotlight 调用 const demo = mountSpotlight(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "spotlight-basic",
+      "spotlight-border",
+      "spotlight-custom-color"
+    ]
+  },
+  {
+    "id": "tilt",
+    "category": "cards",
+    "title": "透视倾斜卡片",
+    "group": "卡片与面板",
+    "summary": "指针从不同边缘进入时，卡片围绕中心沿两个轴转动，离开复位。",
+    "tags": "motion-primitives Tilt Tilt 悬停 倾斜 立体卡 旋转 视差 3D perspective",
+    "ratio": "3/2",
+    "adapt": "在外框测量坐标，内卡执行旋转。宿主若已有拖动排序，请把倾斜限制在预览状态。",
+    "parts": [
+      {
+        "id": "tilt",
+        "label": "透视倾斜卡片 Tilt 悬停 倾斜 立体卡 旋转 视差 3D perspective",
+        "needs": [],
+        "usage": "对提取的 .mp-tilt 调用 const demo = mountTilt(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "tilt-card-1",
+      "tilt-spotlight"
+    ]
+  },
+  {
     "id": "sunrise-time-picker",
     "category": "date-time",
     "title": "日出弧形时间选择器",
@@ -447,6 +605,210 @@ const motionCatalog = [
     ]
   },
   {
+    "id": "cursor",
+    "category": "gestures",
+    "title": "局部自定义光标",
+    "group": "拖拽与手势",
+    "summary": "光标进入画布后变成局部取色指针，离开恢复系统光标。",
+    "tags": "motion-primitives Cursor Cursor 光标指针 鼠标跟随 局部游标 悬停 cursor pointer",
+    "ratio": "3/2",
+    "adapt": "仅在已挂载的目标区隐藏默认鼠标。保留触屏点按与键盘选色，不覆盖整页指针。",
+    "parts": [
+      {
+        "id": "cursor",
+        "label": "局部自定义光标 Cursor 光标指针 鼠标跟随 局部游标 悬停 cursor pointer",
+        "needs": [],
+        "usage": "对提取的 .mp-cursor 调用 const demo = mountCursor(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "cursor-1",
+      "cursor-2",
+      "cursor-3"
+    ]
+  },
+  {
+    "id": "image-comparison",
+    "category": "gestures",
+    "title": "拖动对比图",
+    "group": "拖拽与手势",
+    "summary": "拖动同一画面上的竖线，逐步显示处理前后的差异。",
+    "tags": "motion-primitives ImageComparison Image Comparison 前后对比 图片分割 滑块 修图 before after slider",
+    "ratio": "3/2",
+    "adapt": "使用相同尺寸和裁切位置。将两张图的差异写入滑块名称，保留方向键和端点。",
+    "parts": [
+      {
+        "id": "image-comparison",
+        "label": "拖动对比图 ImageComparison 前后对比 图片分割 滑块 修图 before after slider",
+        "needs": [],
+        "usage": "对提取的 .mp-image-comparison 调用 const demo = mountImageComparison(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "image-comparison-basic",
+      "image-comparison-custom-slider",
+      "image-comparison-hover",
+      "image-comparison-spring"
+    ]
+  },
+  {
+    "id": "toolbar-dynamic",
+    "category": "inputs",
+    "title": "搜索工具栏变形",
+    "group": "输入与表单",
+    "summary": "将两个紧凑按钮展开成搜索输入框，返回时收回并恢复焦点。",
+    "tags": "motion-primitives ToolbarDynamic Toolbar Dynamic 搜索框 展开 收起 工具条 输入 笔记 search input",
+    "ratio": "3/2",
+    "adapt": "关联当前列表的真实查询。保留草稿并处理输入法合成，点击外部不抢回已转移的焦点。",
+    "parts": [
+      {
+        "id": "toolbar-dynamic",
+        "label": "搜索工具栏变形 ToolbarDynamic 搜索框 展开 收起 工具条 输入 笔记 search input",
+        "needs": [],
+        "usage": "对提取的 .mp-toolbar-dynamic 调用 const demo = mountToolbarDynamic(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": []
+  },
+  {
+    "id": "accordion",
+    "category": "lists",
+    "title": "手风琴问答",
+    "group": "列表与内容",
+    "summary": "选择一条问题展开答案，上一条自动收起。再次点击同一条可全部收起。",
+    "tags": "motion-primitives Accordion Accordion 折叠列表 互斥 展开 FAQ accordion",
+    "ratio": "3/2",
+    "adapt": "保留一组标题和答案的相邻关系。面板从零过渡到内容高度，折叠时禁用内部交互。",
+    "parts": [
+      {
+        "id": "accordion",
+        "label": "手风琴问答 Accordion 折叠列表 互斥 展开 FAQ accordion",
+        "needs": [],
+        "usage": "对提取的 .mp-accordion 调用 const demo = mountAccordion(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "accordion-basic",
+      "accordion-icons",
+      "accordion-variant"
+    ]
+  },
+  {
+    "id": "animated-group",
+    "category": "lists",
+    "title": "分组错峰入场",
+    "group": "列表与内容",
+    "summary": "一排封面依次入场。切换动效，比较平移、翻折与弹跳。",
+    "tags": "motion-primitives AnimatedGroup Animated Group 网格 列表 依次进场 翻转 弹跳 stagger group",
+    "ratio": "3/2",
+    "adapt": "内容按文档顺序入场，结束后不再占用动画。缩短长列表延时，保留实际阅读顺序。",
+    "parts": [
+      {
+        "id": "animated-group",
+        "label": "分组错峰入场 AnimatedGroup 网格 列表 依次进场 翻转 弹跳 stagger group",
+        "needs": [],
+        "usage": "对提取的 .mp-animated-group 调用 const demo = mountAnimatedGroup(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "animated-group-custom-variants-2",
+      "animated-group-custom-variants",
+      "animated-group-preset"
+    ]
+  },
+  {
+    "id": "infinite-slider",
+    "category": "lists",
+    "title": "无缝连续滚动",
+    "group": "列表与内容",
+    "summary": "让标记按固定像素速度循环，悬停时减速，暂停时保持当前位置。",
+    "tags": "motion-primitives InfiniteSlider Infinite Slider 跑马灯 循环滚动 图片墙 跑带 悬停减速 marquee logo",
+    "ratio": "3/2",
+    "adapt": "填满可见宽度再复制首组。仅复制非交互内容，副本不进入朗读或焦点顺序。",
+    "parts": [
+      {
+        "id": "infinite-slider",
+        "label": "无缝连续滚动 InfiniteSlider 跑马灯 循环滚动 图片墙 跑带 悬停减速 marquee logo",
+        "needs": [],
+        "usage": "对提取的 .mp-infinite-slider 调用 const demo = mountInfiniteSlider(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "infinite-slider-basic",
+      "infinite-slider-hover-speed",
+      "infinite-slider-vertical"
+    ]
+  },
+  {
+    "id": "animated-background",
+    "category": "navigation",
+    "title": "共享滑动底色",
+    "group": "导航与标签",
+    "summary": "移过项目时底色在不同宽度的按钮之间滑动，点击锁定，移出恢复已选项。",
+    "tags": "motion-primitives AnimatedBackground Animated Background 分段控件 标签 背景 滑块 悬停 点击 高亮 animated tabs",
+    "ratio": "3/2",
+    "adapt": "高亮是独立绘制层，按钮保持静止。区分预览项与已提交选项。",
+    "parts": [
+      {
+        "id": "animated-background",
+        "label": "共享滑动底色 AnimatedBackground 分段控件 标签 背景 滑块 悬停 点击 高亮 animated tabs",
+        "needs": [],
+        "usage": "对提取的 .mp-animated-background 调用 const demo = mountAnimatedBackground(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "animated-card-background-hover",
+      "animated-tabs-hover",
+      "animated-tabs",
+      "segmented-control"
+    ]
+  },
+  {
+    "id": "carousel",
+    "category": "navigation",
+    "title": "拖拽轮播",
+    "group": "导航与标签",
+    "summary": "在有限组图片中拖动翻页，按钮和圆点同步指向当前页。",
+    "tags": "motion-primitives Carousel Carousel 轮播图 幻灯片 滑动 分页 swipe gallery",
+    "ratio": "3/2",
+    "adapt": "每屏一张图。替换图注和圆点的无障碍名称，保持首尾边界。",
+    "parts": [
+      {
+        "id": "carousel",
+        "label": "拖拽轮播 Carousel 轮播图 幻灯片 滑动 分页 swipe gallery",
+        "needs": [],
+        "usage": "对提取的 .mp-carousel 调用 const demo = mountCarousel(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "carousel-basic",
+      "carousel-custom-indicator",
+      "carousel-custom-sizes",
+      "carousel-spacing"
+    ]
+  },
+  {
+    "id": "dock",
+    "category": "navigation",
+    "title": "悬停放大程序坞",
+    "group": "导航与标签",
+    "summary": "随横向距离连续放大相邻图标，显示当前标签，移开后复位。",
+    "tags": "motion-primitives Dock Dock 底栏 导航 图标邻近放大 macOS dock magnification",
+    "ratio": "3/2",
+    "adapt": "保留固定底板与标签的上方净空。将选中状态绑定到当前目的地，触摸无需经过悬停。",
+    "parts": [
+      {
+        "id": "dock",
+        "label": "悬停放大程序坞 Dock 底栏 导航 图标邻近放大 macOS dock magnification",
+        "needs": [],
+        "usage": "对提取的 .mp-dock 调用 const demo = mountDock(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "apple-style-dock"
+    ]
+  },
+  {
     "id": "fluid-tab-bar",
     "category": "navigation",
     "title": "流体胶囊标签栏",
@@ -470,6 +832,96 @@ const motionCatalog = [
         ],
         "usage": "调用 const tabs = mountFluidTabs(node,{index,onChange}) 挂载 .ft-tabs。用 tabs.select(2) 选中第三项。卸载调用 tabs.destroy()。"
       }
+    ]
+  },
+  {
+    "id": "toolbar-expandable",
+    "category": "navigation",
+    "title": "工具栏展开面板",
+    "group": "导航与标签",
+    "summary": "按下图标展开标签和对应面板，切换时按内容高度调整外框。",
+    "tags": "motion-primitives ToolbarExpandable Toolbar Expandable 展开菜单 工具条 面板 自适应高度 导航 expandable menu",
+    "ratio": "3/2",
+    "adapt": "只保持一个面板展开。内容可能异步到达时观察实际尺寸，收回后隐藏交互元素。",
+    "parts": [
+      {
+        "id": "toolbar-expandable",
+        "label": "工具栏展开面板 ToolbarExpandable 展开菜单 工具条 面板 自适应高度 导航 expandable menu",
+        "needs": [],
+        "usage": "对提取的 .mp-toolbar-expandable 调用 const demo = mountToolbarExpandable(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": []
+  },
+  {
+    "id": "dialog",
+    "category": "overlays",
+    "title": "淡入缩放弹窗",
+    "group": "弹窗与浮层",
+    "summary": "需要用户确认时淡入遮罩和对话框，关闭后焦点回到触发按钮。",
+    "tags": "motion-primitives Dialog Dialog 对话框 弹窗 模态确认 遮罩 焦点 modal dialog",
+    "ratio": "3/2",
+    "adapt": "预览把遮罩和键盘操作限制在当前画幅。接入整页时用项目已有的模态容器管理背景惯性、滚动锁和焦点。",
+    "parts": [
+      {
+        "id": "dialog",
+        "label": "淡入缩放弹窗 Dialog 对话框 弹窗 模态确认 遮罩 焦点 modal dialog",
+        "needs": [],
+        "usage": "对提取的 .mp-dialog 调用 const demo = mountDialog(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "dialog-basic",
+      "dialog-controlled",
+      "dialog-custom-backdrop",
+      "dialog-custom-exit",
+      "dialog-custom-variants-transtion"
+    ]
+  },
+  {
+    "id": "morphing-dialog",
+    "category": "overlays",
+    "title": "共享元素详情弹窗",
+    "group": "弹窗与浮层",
+    "summary": "让同一张封面和标题从小卡片展开为详情，关闭时回到原处。",
+    "tags": "motion-primitives MorphingDialog Morphing Dialog 卡片放大 共享元素 图片展开 弹窗 变形 layoutId shared element",
+    "ratio": "3/2",
+    "adapt": "图像与标题在两个状态间保持同一对象。内容增长时限制正文高度，关闭后焦点回到卡片。",
+    "parts": [
+      {
+        "id": "morphing-dialog",
+        "label": "共享元素详情弹窗 MorphingDialog 卡片放大 共享元素 图片展开 弹窗 变形 layoutId shared element",
+        "needs": [],
+        "usage": "对提取的 .mp-morphing-dialog 调用 const demo = mountMorphingDialog(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "morphing-dialog-basic-1",
+      "morphing-dialog-basic-2",
+      "morphing-dialog-image"
+    ]
+  },
+  {
+    "id": "morphing-popover",
+    "category": "overlays",
+    "title": "按钮展开编辑浮层",
+    "group": "弹窗与浮层",
+    "summary": "将触发按钮展开为可编辑的小浮层，收回后保留草稿。",
+    "tags": "motion-primitives MorphingPopover Morphing Popover 弹出框 变形气泡 反馈输入 弹层 编辑器 popover",
+    "ratio": "3/2",
+    "adapt": "非模态表单保留页面操作，关闭后不应清空未提交内容。将保存事件接到项目的数据层。",
+    "parts": [
+      {
+        "id": "morphing-popover",
+        "label": "按钮展开编辑浮层 MorphingPopover 弹出框 变形气泡 反馈输入 弹层 编辑器 popover",
+        "needs": [],
+        "usage": "对提取的 .mp-morphing-popover 调用 const demo = mountMorphingPopover(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "morphing-popover-basic",
+      "morphing-popover-custom-transition-variants",
+      "morphing-popover-textarea"
     ]
   },
   {
@@ -504,6 +956,29 @@ const motionCatalog = [
         ],
         "usage": "给 .mu-card 的父级设 --mu-width。调用 const task = mountMatrixUpload(node,{sizeMB,run})，取消用 task.cancel()，卸载用 task.destroy()。"
       }
+    ]
+  },
+  {
+    "id": "scroll-progress",
+    "category": "progress",
+    "title": "阅读进度线",
+    "group": "加载与进度",
+    "summary": "阅读时让细线跟随实际滚动距离，向上回看时同步缩短。",
+    "tags": "motion-primitives ScrollProgress Scroll Progress 滚动进度 顶部进度条 文章阅读 scroll indicator",
+    "ratio": "3/2",
+    "adapt": "将容器换成项目内真正滚动的元素，内容增减或窗口缩放时重新计算。",
+    "parts": [
+      {
+        "id": "scroll-progress",
+        "label": "阅读进度线 ScrollProgress 滚动进度 顶部进度条 文章阅读 scroll indicator",
+        "needs": [],
+        "usage": "对提取的 .mp-scroll-progress 调用 const demo = mountScrollProgress(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "scroll-progress-basic-1",
+      "scroll-progress-basic-2",
+      "scroll-progress-basic-3"
     ]
   },
   {
@@ -619,6 +1094,283 @@ const motionCatalog = [
         ],
         "usage": "调用 mountEclipse(button, onLight)，按 change 事件读取 aria-checked。销毁时调用返回对象的 destroy()。"
       }
+    ]
+  },
+  {
+    "id": "in-view",
+    "category": "transitions",
+    "title": "滚入视口显现",
+    "group": "局部过渡",
+    "summary": "当列表条目进入阅读区时淡入，滚出后可再次触发。",
+    "tags": "motion-primitives InView In View 滚动触发 入场 进入视野 可见性 淡入 reveal scroll",
+    "ratio": "3/2",
+    "adapt": "把观察目标放在不移动的外框，改变内层透明度，保持原有占位和阅读顺序。",
+    "parts": [
+      {
+        "id": "in-view",
+        "label": "滚入视口显现 InView 滚动触发 入场 进入视野 可见性 淡入 reveal scroll",
+        "needs": [],
+        "usage": "对提取的 .mp-in-view 调用 const demo = mountInView(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "in-view-basic-multiple",
+      "in-view-basic",
+      "in-view-images-grid"
+    ]
+  },
+  {
+    "id": "transition-panel",
+    "category": "transitions",
+    "title": "内容面板换场",
+    "group": "局部过渡",
+    "summary": "切换章节，旧面板退出，新内容从选择方向进入。顶部操作栏保持原位。",
+    "tags": "motion-primitives TransitionPanel Transition Panel Tab 切换面板 方向感 内容过渡 淡入淡出 transition panel",
+    "ratio": "3/2",
+    "adapt": "用稳定下标确定方向。旧面板只作退出绘制，不重复暴露给键盘和读屏。",
+    "parts": [
+      {
+        "id": "transition-panel",
+        "label": "内容面板换场 TransitionPanel Tab 切换面板 方向感 内容过渡 淡入淡出 transition panel",
+        "needs": [],
+        "usage": "对提取的 .mp-transition-panel 调用 const demo = mountTransitionPanel(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "transition-panel-card",
+      "transition-panel-tabs"
+    ]
+  },
+  {
+    "id": "animated-number",
+    "category": "typography",
+    "title": "弹簧数值",
+    "group": "数字与文字",
+    "summary": "调整步长时数值连续追向最新目标，越过千位自动分组。",
+    "tags": "motion-primitives AnimatedNumber Animated Number 计数器 统计 金额 补间 千分位 spring counter",
+    "ratio": "3/2",
+    "adapt": "用真实数值作为目标。中间的取整值只负责显示，读屏名称直接给出目标。",
+    "parts": [
+      {
+        "id": "animated-number",
+        "label": "弹簧数值 AnimatedNumber 计数器 统计 金额 补间 千分位 spring counter",
+        "needs": [],
+        "usage": "对提取的 .mp-animated-number 调用 const demo = mountAnimatedNumber(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "animated-number-basic",
+      "animated-number-counter",
+      "animated-number-in-view"
+    ]
+  },
+  {
+    "id": "sliding-number",
+    "category": "typography",
+    "title": "逐位数字滚轮",
+    "group": "数字与文字",
+    "summary": "拖动数值条。各位沿最近方向翻滚，跨零、进位和固定小数同时更新。",
+    "tags": "motion-primitives SlidingNumber Sliding Number 数字滚动 里程表 倒计时 补零 价格 odometer",
+    "ratio": "3/2",
+    "adapt": "按数位复用单独的轨道，符号和小数点不参与滚动。",
+    "parts": [
+      {
+        "id": "sliding-number",
+        "label": "逐位数字滚轮 SlidingNumber 数字滚动 里程表 倒计时 补零 价格 odometer",
+        "needs": [],
+        "usage": "对提取的 .mp-sliding-number 调用 const demo = mountSlidingNumber(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "clock",
+      "sliding-basic",
+      "sliding-slider"
+    ]
+  },
+  {
+    "id": "spinning-text",
+    "category": "typography",
+    "title": "环形旋转字",
+    "group": "数字与文字",
+    "summary": "沿圆周等角分布文字，点击中心反转方向，点击下方控件暂停。",
+    "tags": "motion-primitives SpinningText Spinning Text 圆形印章 旋转 字环 圆周 reverse spinning",
+    "ratio": "3/2",
+    "adapt": "调整环半径和文案长度，避免长文字互相覆盖。中间的图案保持静止。",
+    "parts": [
+      {
+        "id": "spinning-text",
+        "label": "环形旋转字 SpinningText 圆形印章 旋转 字环 圆周 reverse spinning",
+        "needs": [],
+        "usage": "对提取的 .mp-spinning-text 调用 const demo = mountSpinningText(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "spinning-text-basic",
+      "spinning-text-custom-transition",
+      "spinning-text-custom-variants"
+    ]
+  },
+  {
+    "id": "text-effect",
+    "category": "typography",
+    "title": "分段显现",
+    "group": "数字与文字",
+    "summary": "选择按字、词或行显现，点击标题重播同一段内容。",
+    "tags": "motion-primitives TextEffect Text Effect 打字 逐字入场 逐词 逐行 模糊 渐入 stagger reveal",
+    "ratio": "3/2",
+    "adapt": "短句按字素拆分，词按语言分段，行以显式换行为准。文案仍可完整读取。",
+    "parts": [
+      {
+        "id": "text-effect",
+        "label": "分段显现 TextEffect 打字 逐字入场 逐词 逐行 模糊 渐入 stagger reveal",
+        "needs": [],
+        "usage": "对提取的 .mp-text-effect 调用 const demo = mountTextEffect(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "text-effect-custom-delay",
+      "text-effect-exit",
+      "text-effect-line",
+      "text-effect-per-char",
+      "text-effect-per-word",
+      "text-effect-preset",
+      "text-effect-speed",
+      "text-effect-variants"
+    ]
+  },
+  {
+    "id": "text-loop",
+    "category": "typography",
+    "title": "短语轮换",
+    "group": "数字与文字",
+    "summary": "固定前缀，后一段文字按节奏向上替换。点击暂停或继续。",
+    "tags": "motion-primitives TextLoop Text Loop 文字轮播 上移 职位 替换 loop",
+    "ratio": "3/2",
+    "adapt": "为最长词保留空间。读屏只暴露当前一项，离开页面时销毁定时器。",
+    "parts": [
+      {
+        "id": "text-loop",
+        "label": "短语轮换 TextLoop 文字轮播 上移 职位 替换 loop",
+        "needs": [],
+        "usage": "对提取的 .mp-text-loop 调用 const demo = mountTextLoop(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "text-loop-basic",
+      "text-loop-custom-variants-transition",
+      "text-loop-on-index"
+    ]
+  },
+  {
+    "id": "text-morph",
+    "category": "typography",
+    "title": "同字换位",
+    "group": "数字与文字",
+    "summary": "点击切换英文短句，相同字母移动到新位置，新字淡入，旧字淡出。",
+    "tags": "motion-primitives TextMorph Text Morph 文字变形 共享字形 重排 文案 FLIP morph",
+    "ratio": "3/2",
+    "adapt": "按忽略大小写的字形和出现次数配对。替换为中文时同样保留重复字。",
+    "parts": [
+      {
+        "id": "text-morph",
+        "label": "同字换位 TextMorph 文字变形 共享字形 重排 文案 FLIP morph",
+        "needs": [],
+        "usage": "对提取的 .mp-text-morph 调用 const demo = mountTextMorph(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "text-morph-button",
+      "text-morph-input"
+    ]
+  },
+  {
+    "id": "text-roll",
+    "category": "typography",
+    "title": "逐字立体翻转",
+    "group": "数字与文字",
+    "summary": "指针移入、键盘聚焦或点按时，上下两层字符错时翻转。",
+    "tags": "motion-primitives TextRoll Text Roll 翻牌 字母 翻滚 悬停 链接 roll 3D",
+    "ratio": "3/2",
+    "adapt": "每个字符保留一个不动的宽度占位。翻转层不参与读屏和命中。",
+    "parts": [
+      {
+        "id": "text-roll",
+        "label": "逐字立体翻转 TextRoll 翻牌 字母 翻滚 悬停 链接 roll 3D",
+        "needs": [],
+        "usage": "对提取的 .mp-text-roll 调用 const demo = mountTextRoll(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "text-roll-basic",
+      "text-roll-custom-transition-delay",
+      "text-roll-custom-variants"
+    ]
+  },
+  {
+    "id": "text-scramble",
+    "category": "typography",
+    "title": "字符解码",
+    "group": "数字与文字",
+    "summary": "点击终端标题，随机符号从左到右稳定为目标文字。",
+    "tags": "motion-primitives TextScramble Text Scramble 乱码 随机字母 黑客 解密 打字 揭示 scramble",
+    "ratio": "3/2",
+    "adapt": "字符集只用于绘制噪声。按钮始终用完整目标作为可访问名称。",
+    "parts": [
+      {
+        "id": "text-scramble",
+        "label": "字符解码 TextScramble 乱码 随机字母 黑客 解密 打字 揭示 scramble",
+        "needs": [],
+        "usage": "对提取的 .mp-text-scramble 调用 const demo = mountTextScramble(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "text-scramble-basic",
+      "text-scramble-custom-char-duration",
+      "text-scramble-custom-trigger"
+    ]
+  },
+  {
+    "id": "text-shimmer",
+    "category": "typography",
+    "title": "文字流光",
+    "group": "数字与文字",
+    "summary": "亮带沿文字横扫，点击文字暂停或继续。",
+    "tags": "motion-primitives TextShimmer Text Shimmer 闪光 扫光 加载 渐变字 shimmer",
+    "ratio": "3/2",
+    "adapt": "亮带宽度随字数改变。业务等待由宿主决定，停止动画时文字仍然清楚。",
+    "parts": [
+      {
+        "id": "text-shimmer",
+        "label": "文字流光 TextShimmer 闪光 扫光 加载 渐变字 shimmer",
+        "needs": [],
+        "usage": "对提取的 .mp-text-shimmer 调用 const demo = mountTextShimmer(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "text-shimmer-basic",
+      "text-shimmer-color"
+    ]
+  },
+  {
+    "id": "text-shimmer-wave",
+    "category": "typography",
+    "title": "逐字波光",
+    "group": "数字与文字",
+    "summary": "一束光扫过字母，每个字依次抬起、转动再落下。",
+    "tags": "motion-primitives TextShimmerWave Text Shimmer Wave 逐字跳动 流光 立体 波浪 文字 wave",
+    "ratio": "3/2",
+    "adapt": "用同一时间轴驱动亮度和空间位移，保留原文字作为按钮名称。",
+    "parts": [
+      {
+        "id": "text-shimmer-wave",
+        "label": "逐字波光 TextShimmerWave 逐字跳动 流光 立体 波浪 文字 wave",
+        "needs": [],
+        "usage": "对提取的 .mp-text-shimmer-wave 调用 const demo = mountTextShimmerWave(node)。卸载调用 demo.destroy()。"
+      }
+    ],
+    "examples": [
+      "text-shimmer-wave-basic",
+      "text-shimmer-wave-color"
     ]
   },
   {

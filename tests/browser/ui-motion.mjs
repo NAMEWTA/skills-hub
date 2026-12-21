@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createInstaller, repositoryRoot } from '../../install.mjs';
 import { openEvidenceBrowser } from './visual-refinement.mjs';
+import { checkPrimitives } from './motion-primitives.mjs';
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'skills-hub-motion-'));
 const outputDir = path.join(repositoryRoot,'temp/skills-hub/dev/ui-motion/browser');
@@ -32,6 +33,15 @@ try {
   const buttons = page.getByRole('switch');
   const slider = page.getByRole('slider');
   const load = async (href,width,height) => {
+    // 先等画廊已请求的预览结束，再离开当前页。直接调整旧画廊的宽度会触发一批
+    // 新卡片加载，紧接着的导航会中止这些请求。损坏预览的回退仍由下方单独断言。
+    if (page.url().includes('/gallery/index.html')) {
+      await page.evaluate(async()=>{
+        await new Promise(requestAnimationFrame);
+        await Promise.allSettled(scripts.values());
+      });
+      await page.goto('about:blank');
+    }
     await page.setViewportSize({width,height});
     await page.goto(href);
     await page.evaluate(()=>document.fonts.ready);
@@ -830,6 +840,7 @@ try {
   assert(await slider.first().isDisabled());
   assert(await slider.last().isEnabled());
   checked('combined excerpts, duplicate instances, destroy and remount');
+  await checkPrimitives({page,load,url,temp,installed,extract,checked,screenshot,tap,session,events,summary});
   assert.deepEqual(summary.network,{externalRequests:[],failedRequests:[],badResponses:[],consoleErrors:[],pageErrors:[]});
   checked('no external network requests or script errors');
 } finally {
