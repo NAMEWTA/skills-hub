@@ -1,6 +1,8 @@
 # skills-hub
 
-按领域和独立技能分组组织的中文 Agent Skills，覆盖个人 Home、个人学习、软件开发、办公文档、系统维护、服务器运维和专门工具。每个技能包含使用入口、完整方法及所需模板、示例和脚本，可以单独安装，也可以按任务组合使用。
+为 Codex、Claude Code 等支持 Agent Skills 的工具提供中文技能。你可以给项目安装一项技能，也可以按领域组合使用，在项目里保留规格、剧本、交接和验收记录，供后续会话接续。
+
+技能覆盖个人 Home、个人学习、软件开发、办公文档、系统维护、服务器运维和专门工具。每个技能包含使用入口、完整方法及所需模板、示例和脚本，可以单独安装，也可以按任务组合使用。
 
 ## 安装
 
@@ -13,7 +15,8 @@ npx @namewta/skills-hub
 # 查看当前技能
 npx @namewta/skills-hub list
 
-# 安装整个开发分组
+# 预览迁移计划，再安装整个开发分组
+npx @namewta/skills-hub install --domain dev --dry-run
 npx @namewta/skills-hub install --domain dev
 
 # 构建、运营和管理个人 Home Repo
@@ -54,9 +57,11 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 技能的完整本体安装到当前项目的 `.agents/skills/<技能名>/`，并尝试建立 `.claude/skills/<技能名>` 到该本体的目录符号链接。两个入口读取同一份资源。Windows 创建链接遇到 `EPERM` 时，安装器继续安装技能，并提示如何补建链接。重复安装会保留相同的本体并尝试补齐缺失链接，有差异的同名本体先备份再替换。入口位置有用户文件、目录或错向链接时会报告冲突。技能由实际宿主发现，也可显式读取 `SKILL.md`。安装过程中技能工具不会运行。
 
+### 升级已有项目
+
 安装确认会显示项目已记录的版本和本次包版本。升级时，安装器只把所选领域可安全移动的旧资料和运行原件分别移入 `.agents/skills-hub/` 和 `temp/skills-hub/`，不合并同名新旧目录。可先用 `install --domain dev --dry-run` 查看移动清单。
 
-全局命令、源码离线安装、备份恢复和旧版本迁移见[安装说明](docs/usage/installation.md)。
+要复现指定版本，请在 [GitHub Releases](https://github.com/NAMEWTA/skills-hub/releases) 核对版本号，再将命令中的 `@namewta/skills-hub` 换成 `@namewta/skills-hub@版本号`。全局命令、源码离线安装、备份恢复和旧版本迁移见[安装说明](docs/usage/installation.md)。
 
 ## 选择技能
 
@@ -73,7 +78,13 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 想学点陌生的东西，可以说“$learning-daily-insight 今天换个领域，来一篇认知拓展”。有学习方向时，试试“$learning-tutor 我在准备国考，基期是什么？”接着问“为什么这里除以上月？”只保存实际发生的问答。要练时再说“换道题让我试试”。
 
+### 保存和复用剧本
+
 要反复使用一套工作方式，可[安装 tools](docs/usage/installation.md#安装工具与修复旧项目)，让 `tools-playbook` 根据项目已有的技能、文档和代码[编写场景剧本](docs/usage/tools.md)，在步骤中引用共用规则。比如先说“把先确认规格再开发保存成剧本”，下次再说“按这个剧本处理需求”。运行 `$tools-doctor` 可[一键升级已有项目](docs/usage/installation.md#自动升级已有项目)，迁移资料并清理旧位置。仅诊断时明确说“只检查”。
+
+剧本保存在 `.agents/skills-hub/tools/playbooks/`。可参考[从 Issue 到交付](skills/tools/tools-playbook/assets/examples/issue-to-delivery.md)和[定位并验证缺陷](skills/tools/tools-playbook/assets/examples/debug.md)。编写剧本不会执行步骤或创建定时任务。
+
+### 开发任务
 
 开发任务可以从 `dev-workflow` 开始，也可以直接选择当前需要的方法。多个已有 Change 要统一推进时，用 [dev-program](skills/dev/dev-program/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
 
@@ -112,6 +123,8 @@ $dev-restate 我说完了。把刚才几段合起来，讲讲你理解的目标�
 先只读核对实际部署关系，再给出需要处理的事项。
 ```
 
+## 上游独立中文技能
+
 独立中文技能可逐项安装，也可用 `install --domain upstream-skills` 安装整组：
 
 | 技能 | 用途 |
@@ -146,7 +159,7 @@ Home 了解各项目基本背景和管理关系。涉及项目内部知识、代
 
 | 位置 | 内容 |
 | --- | --- |
-| `skills/<domain>/<domain>-xxx/` | 按职责整合的 Home、开发、系统和运维技能 |
+| `skills/<domain>/<domain>-xxx/` | 按职责整合的 Home、开发、工具、办公文档、学习、系统和运维技能 |
 | `upstream-skills/zh-<原名>/` | 与原技能一一对应的独立中文运行包 |
 | `materials/` | 固定版本的来源原件、中文对照和逐文件运行映射 |
 | `docs/` | 使用说明、架构解释和维护规范 |
@@ -177,4 +190,4 @@ Home 了解各项目基本背景和管理关系。涉及项目内部知识、代
 
 ## 致谢与许可
 
-项目许可、第三方来源、贡献者归属与适用法律文本统一见[第三方声明](THIRD_PARTY_NOTICES.md)。
+项目采用 [MIT 许可](LICENSE)。第三方来源、贡献者归属与适用法律文本见[第三方声明](THIRD_PARTY_NOTICES.md)。
