@@ -63,7 +63,7 @@ body { margin: 0; background: #f9f9f9 }
 .sh-tools button:is(:hover,[aria-pressed=true]) { background: #15203b; color: white }
 .sh-demo { grid-template-columns: 100% }
 .sh-demo .sh-message { transform: translateY(-.25em) }
-@container (width < 440px) {
+@media (max-width: 440px) {
   .sh-message { font-size: clamp(18px,6cqw,23px) }
   .sh-message p { margin: .8em 0 1.15em }
   .sh-home { padding: .76em 1.35em }

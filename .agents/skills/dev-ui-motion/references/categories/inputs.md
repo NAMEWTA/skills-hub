@@ -5,6 +5,6 @@
 
 将两个紧凑按钮展开成搜索输入框，返回时收回并恢复焦点。
 
-motion-primitives ToolbarDynamic Toolbar Dynamic 搜索框 展开 收起 工具条 输入 笔记 search input
+ToolbarDynamic Toolbar Dynamic 搜索框 展开 收起 工具条 输入 笔记 search input
 
 [打开演示](../../assets/components/inputs/toolbar-dynamic/index.html) · `toolbar-dynamic`

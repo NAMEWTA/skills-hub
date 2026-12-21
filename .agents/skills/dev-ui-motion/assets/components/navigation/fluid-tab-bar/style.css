@@ -55,4 +55,3 @@ body { margin: 0; background: #000 }
 
 .ft-demo .ft-tabs { --ft-width: min(72.04cqw,280cqh,1120px) }
 @media (max-width: 640px) { .ft-demo .ft-tabs { --ft-width: 90cqw } }
-@container (width < 640px) { .ft-demo .ft-tabs { --ft-width: 90cqw } }

@@ -351,7 +351,12 @@ function mountDitherWeather(node,{index=0,unit='C',onChange}={}) {
   });
   listen(toggle,'click',()=>select(selected,!fahrenheit));
   listen(find('live'),'click',()=>select(0,fahrenheit));
-  listen(node,'keydown',e=>{ if (e.key==='Escape') stop(); });
+  listen(node,'keydown',e=>{
+    if (e.key==='Escape' && node.hasAttribute('data-playing')) {
+      e.preventDefault();
+      stop();
+    }
+  });
   listen(reduced,'change',stop);
   update(true,true);
   return {
@@ -407,4 +412,19 @@ function mountDemo(root, params) {
   };
 }
 
-mountDemo(document, new URLSearchParams(location.search));
+{
+  const demo = mountDemo(document, new URLSearchParams(location.search));
+  if (parent !== window) {
+    addEventListener('message', e => {
+      if (e.source !== parent || !e.data || typeof e.data !== 'object') return;
+      if (e.data.motion === 'replay') demo.replay?.();
+      else if (e.data.motion === 'tempo') demo.setTempo?.(!!e.data.show);
+      else if (e.data.motion === 'dismiss') demo.dismiss?.();
+    });
+    addEventListener('pointerdown', () => parent.postMessage({ motion: 'focus' }, '*'), true);
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing) parent.postMessage({ motion: 'escape' }, '*');
+    });
+    parent.postMessage({ motion: 'ready' }, '*');
+  }
+}

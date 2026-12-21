@@ -2,7 +2,7 @@
 
 用户指定 [ibelick/motion-primitives](https://github.com/ibelick/motion-primitives)，要求把 MIT 组件和可复用方法按本仓当前 dev-ui-motion 形式收录。2026-12-21 读取默认分支提交 [120f64f6ca60348e251f929e9c81f11ccbe45eda](https://github.com/ibelick/motion-primitives/tree/120f64f6ca60348e251f929e9c81f11ccbe45eda)，提交日期 2026-09-28。用 Git 对象读取目录、注册表、源码与文档。未运行上游脚本、依赖安装、开发服务器或 hook。
 
-`public/c/registry.json` 的 33 个名称与 `components/core/*.tsx` 一一对应。树中没有独立的 `SKILL.md`。组件文档和示例是调用方法的依据。以相同标识接入现有[技能入口](../../../../../../skills/dev/dev-ui-motion/SKILL.md)、[分类](../../../../../../skills/dev/dev-ui-motion/references/catalog.md)和[复用说明](../../../../../../skills/dev/dev-ui-motion/references/primitives.md)，保留原有组件。
+`public/c/registry.json` 的 33 个名称与 `components/core/*.tsx` 一一对应。树中没有独立的 `SKILL.md`。组件文档和示例是调用方法的依据。以相同标识接入现有[技能入口](../../../../../../skills/dev/dev-ui-motion/SKILL.md)、[分类](../../../../../../skills/dev/dev-ui-motion/references/catalog.md)和[复用说明（v0.1.82）](https://github.com/NAMEWTA/skills-hub/blob/v0.1.82/skills/dev/dev-ui-motion/references/primitives.md)，保留原有组件。
 
 ## 对应关系
 
@@ -46,7 +46,7 @@
 
 ## 取舍与许可
 
-- [核心文件](../../../../../../skills/dev/dev-ui-motion/assets/sources/motion-primitives/sources.json)含 33 份 TSX、`lib/utils.ts`、`hooks/useClickOutside.tsx` 与许可。[示例文件](../../../../../../skills/dev/dev-ui-motion/assets/sources/motion-primitives/examples.json)含 94 份 TSX。以静态文本收录，读命令解析本地引用，画廊不执行这些代码。第三方媒体和网站控件未带入。68 个示例保留原文。另 26 个按离线约束调整图片、替代文字、外链占位或移除 JSX 内联矢量图的冗余命名空间。其中 22 个示例复用[本仓绘制的 11 张共享图片](../../../../../../skills/dev/dev-ui-motion/assets/shared/images/)。原件可按表中路径从固定提交读取。
+- [核心文件（v0.1.82）](https://github.com/NAMEWTA/skills-hub/blob/v0.1.82/skills/dev/dev-ui-motion/assets/sources/motion-primitives/sources.json)含 33 份 TSX、`lib/utils.ts`、`hooks/useClickOutside.tsx` 与许可。[示例文件（v0.1.82）](https://github.com/NAMEWTA/skills-hub/blob/v0.1.82/skills/dev/dev-ui-motion/assets/sources/motion-primitives/examples.json)含 94 份 TSX。以静态文本收录，读命令解析本地引用，画廊不执行这些代码。第三方媒体和网站控件未带入。68 个示例保留原文。另 26 个按离线约束调整图片、替代文字、外链占位或移除 JSX 内联矢量图的冗余命名空间。其中 22 个示例复用[本仓绘制的 11 张共享图片（v0.1.82）](https://github.com/NAMEWTA/skills-hub/tree/v0.1.82/skills/dev/dev-ui-motion/assets/shared/images)。原件可按表中路径从固定提交读取。
 - 普通弹窗的 `hooks/usePreventScroll` 有单独的 Adobe 来源注释。保持核心 import 不变，命令另给出 `@react-aria/overlays` 的转导出。其他依赖按实际 import 列出。上游开发环境使用 React 18、Motion 11、Tailwind CSS 4，分发包未增加框架依赖。
 - 原生版每项维护 HTML、CSS、JS、指南。用内联矢量图、中文文案、局部焦点管理和控制器适配无构建安装、同页多实例和缩略展示。离线版保留主要交互，非逐示例重制。弹簧、颜色和共享布局按各指南近似。滚动与弹窗限制在演示区域。React 原接口与原始示例用于需要完整参数的项目。
 - [MIT 许可](../../../../../../licenses/motion-primitives-MIT.txt)照录 `LICENCE.md`，包含文件末尾额外的 `app/page.tsx` 行。原生脚本和提取片段包含其许可正文。来源与许可已列入[第三方声明](../../../../../../THIRD_PARTY_NOTICES.md)。

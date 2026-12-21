@@ -78,7 +78,7 @@ body { margin: 0; background: #f0ecda }
 .pw-tools button:is(:hover,[aria-pressed=true]) { background: #15203b; color: white }
 .pw-demo { grid-template-columns: 100%; --pw-width: min(80.4cqh,80.4cqw,650px) }
 .pw-demo:has(+ .pw-tools:not([hidden])) { --pw-width: min(88cqw, calc(81cqh - 52px), 560px) }
-@container (width < 500px) {
+@media (max-width: 500px) {
   .pw-demo { --pw-width: min(90cqw,83cqh) }
 }
 @container (width < 310px) {

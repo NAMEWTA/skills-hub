@@ -104,8 +104,8 @@ body { margin: 0; background: #101011 }
 @media (max-aspect-ratio: 1/1) {
   .dw-frame { --dw-width: min(90cqw,76cqh) }
 }
-@container (width < 640px) {
-  .dw-demo .dw-frame { --dw-width: min(89cqw,77cqh) }
+@media (max-width: 640px) {
+  .dw-demo .dw-frame { --dw-width: min(89cqw,73cqh) }
 }
 @container (width < 390px) {
   .dw-card header, .dw-now, .dw-hours button, .dw-card dd { font-size: 3.6cqw }

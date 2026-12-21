@@ -134,4 +134,19 @@ function mountDemo(root, params) {
   return { ...demo, destroy() { replay.onclick = tempo.onclick = null; demo.destroy(); } };
 }
 
-mountDemo(document, new URLSearchParams(location.search));
+{
+  const demo = mountDemo(document, new URLSearchParams(location.search));
+  if (parent !== window) {
+    addEventListener('message', e => {
+      if (e.source !== parent || !e.data || typeof e.data !== 'object') return;
+      if (e.data.motion === 'replay') demo.replay?.();
+      else if (e.data.motion === 'tempo') demo.setTempo?.(!!e.data.show);
+      else if (e.data.motion === 'dismiss') demo.dismiss?.();
+    });
+    addEventListener('pointerdown', () => parent.postMessage({ motion: 'focus' }, '*'), true);
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing) parent.postMessage({ motion: 'escape' }, '*');
+    });
+    parent.postMessage({ motion: 'ready' }, '*');
+  }
+}

@@ -13,8 +13,6 @@
 
 阅读时让细线跟随实际滚动距离，向上回看时同步缩短。
 
-motion-primitives ScrollProgress Scroll Progress 滚动进度 顶部进度条 文章阅读 scroll indicator
+ScrollProgress Scroll Progress 滚动进度 顶部进度条 文章阅读 scroll indicator
 
 [打开演示](../../assets/components/progress/scroll-progress/index.html) · `scroll-progress`
-
-React 示例名　`scroll-progress-basic-1`、`scroll-progress-basic-2`、`scroll-progress-basic-3`

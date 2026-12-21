@@ -6,192 +6,220 @@ import { test } from 'node:test';
 import { createInstaller, repositoryRoot } from '../install.mjs';
 import { root, sync } from '../.agents/skills/skills-hub-ui-motion/scripts/build-catalog.mjs';
 import { temporary, snapshot } from './helpers.mjs';
-import { prefix, reactSource } from '../skills/dev/dev-ui-motion/scripts/motion.mjs';
+import { prefix } from '../skills/dev/dev-ui-motion/scripts/motion.mjs';
 
-test('Motion Primitives 在画廊、原生片段、React 核心和调用示例中按同名对应', () => {
-  const read = name=>fs.readFileSync(path.join(root,'assets',name),'utf8');
-  const entries = JSON.parse(read('gallery/catalog.js').trim().slice(prefix.length,-1));
-  const items = entries.filter(e=>e.tags.split(' ').includes('motion-primitives'));
-  const {notice,files} = JSON.parse(read('sources/motion-primitives/sources.json'));
-  const examples = Object.entries(JSON.parse(read('sources/motion-primitives/examples.json')));
-  assert.equal(items.length,33);
-  assert.equal(examples.length,94);
-  assert.deepEqual(items.map(e=>'components/core/'+e.id+'.tsx').sort(),
-    Object.keys(files).filter(p=>p.startsWith('components/core/')).sort());
-  assert.equal(notice,fs.readFileSync(path.join(repositoryRoot,'licenses/motion-primitives-MIT.txt'),'utf8').replaceAll('\r\n','\n'));
-  for (const {id,category,parts,examples:variants} of items) {
-    assert.deepEqual(parts.map(p=>p.id),[id]);
-    assert.deepEqual(variants,examples.filter(([file])=>file.startsWith('app/docs/'+id+'/')).map(([file])=>path.basename(file,'.tsx')));
-    const output = reactSource(id);
-    assert(output.includes(files['components/core/'+id+'.tsx'].trimEnd()));
-    assert(output.includes(notice.trimEnd()));
-    const script = read('components/'+category+'/'+id+'/script.js').replaceAll('\r\n','\n');
-    assert(script.includes(notice.split('app/page.tsx')[0].trim()));
-  }
-  const images = new Set();
-  for (const [file,code] of examples) {
-    const [,,id,name] = file.split('/');
-    const output = reactSource(id,name.slice(0,-4));
-    assert(output.includes('### '+file+'\n'));
-    assert(output.includes(code.trimEnd()));
-    assert.doesNotMatch(code,/https?:\/\/|\.\/media\//);
-    for (const [,image] of code.matchAll(/['"]\.\/shared\/images\/([\w.-]+)['"]/g)) {
-      assert(fs.statSync(path.join(root,'assets/shared/images',image)).size>0);
-      images.add(image);
+const adaptedIds = [
+  'accordion', 'animated-background', 'animated-group', 'animated-number', 'border-trail',
+  'carousel', 'cursor', 'dialog', 'disclosure', 'dock', 'glow-effect', 'image-comparison',
+  'in-view', 'infinite-slider', 'magnetic', 'morphing-dialog', 'morphing-popover',
+  'progressive-blur', 'scroll-progress', 'sliding-number', 'spinning-text', 'spotlight',
+  'text-effect', 'text-loop', 'text-morph', 'text-roll', 'text-scramble', 'text-shimmer',
+  'text-shimmer-wave', 'tilt', 'toolbar-dynamic', 'toolbar-expandable', 'transition-panel'
+];
+
+const everydayCells = [
+  'orbit-pair', 'stretch-switch', 'like-burst', 'play-pause', 'check-mark', 'dash-ring',
+  'send-arrow', 'segment-glide', 'bookmark-fill', 'search-expand', 'submit-ring', 'menu-cross',
+  'copy-roll', 'track-slider', 'sun-moon', 'wire-cube', 'cart-drop', 'follow-tick',
+  'pendulum', 'download-ring', 'twist-lines', 'favorite-star', 'dot-ring', 'mute-wave',
+  'count-stepper', 'page-dots', 'star-trace', 'bell-notify', 'refresh-turn', 'hinge-lock',
+  'dot-grid', 'add-check', 'constellation', 'pin-lift', 'thumb-plus', 'square-trace'
+];
+
+test('组件库只保留纯原生 HTML/CSS/JS 组件与精简画廊，无外部源码和重复预览副本', () => {
+  const read = name => fs.readFileSync(path.join(root, 'assets', name), 'utf8');
+  const entries = JSON.parse(read('gallery/catalog.js').trim().slice(prefix.length, -1));
+  assert.equal(entries.length, 42);
+  assert.equal(fs.existsSync(path.join(root, 'assets/sources')), false);
+  assert.equal(fs.existsSync(path.join(root, 'assets/shared')), false);
+  assert.equal(fs.existsSync(path.join(root, 'references/primitives.md')), false);
+  assert.deepEqual(
+    fs.readdirSync(path.join(root, 'assets/gallery')).sort(),
+    ['catalog.js', 'gallery.css', 'gallery.js', 'index.html']
+  );
+  const notice = fs.readFileSync(path.join(repositoryRoot, 'licenses/motion-primitives-MIT.txt'), 'utf8')
+    .replaceAll('\r\n', '\n').split('app/page.tsx')[0].trim();
+  const adaptedSet = new Set(adaptedIds);
+  const foundAdapted = [];
+  for (const entry of entries) {
+    assert.equal(Object.hasOwn(entry, 'examples'), false, entry.id);
+    assert.doesNotMatch(entry.tags, /\bmotion-primitives\b/, entry.id);
+    const dir = path.join(root, 'assets/components', entry.category, entry.id);
+    assert.deepEqual(fs.readdirSync(dir).sort(), ['guide.md', 'index.html', 'script.js', 'style.css']);
+    const script = fs.readFileSync(path.join(dir, 'script.js'), 'utf8').replaceAll('\r\n', '\n');
+    if (adaptedSet.has(entry.id)) {
+      foundAdapted.push(entry.id);
+      assert.deepEqual(entry.parts.map(p => p.id), [entry.id], entry.id);
+      assert(script.includes(notice), entry.id + ' 缺少 MIT 许可正文');
+    } else {
+      assert(!script.includes(notice), entry.id + ' 不应携带第三方 MIT 许可');
     }
   }
-  assert.equal(images.size,11);
-  assert.equal(fs.existsSync(path.join(root,'assets/react')),false);
+  assert.deepEqual(foundAdapted.sort(), [...adaptedIds].sort());
 });
 
 test('动效库的分发索引匹配当前源码，维护入口只在源仓可见', () => {
   sync(root);
-  const names = createInstaller({repository:repositoryRoot}).catalog().map(s=>s.name);
+  const names = createInstaller({ repository: repositoryRoot }).catalog().map(s => s.name);
   assert(names.includes('dev-ui-motion'));
   assert(!names.includes('skills-hub-ui-motion'));
 });
 
 test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   const folder = temporary(t);
-  const installer = createInstaller({repository:repositoryRoot});
-  installer.apply(installer.catalog().filter(e=>e.name==='dev-ui-motion'),folder);
-  const cwd = path.join(folder,'.agents/skills/dev-ui-motion');
+  const installer = createInstaller({ repository: repositoryRoot });
+  installer.apply(installer.catalog().filter(e => e.name === 'dev-ui-motion'), folder);
+  const cwd = path.join(folder, '.agents/skills/dev-ui-motion');
   const before = snapshot(cwd);
+  const notice = fs.readFileSync(path.join(repositoryRoot, 'licenses/motion-primitives-MIT.txt'), 'utf8')
+    .replaceAll('\r\n', '\n').split('app/page.tsx')[0].trim();
   function run(args, ok = true) {
-    const result = spawnSync(process.execPath,['scripts/motion.mjs',...args],{cwd,encoding:'utf8'});
-    assert.equal(result.status,ok?0:1,result.stderr);
+    const result = spawnSync(process.execPath, ['scripts/motion.mjs', ...args], { cwd, encoding: 'utf8' });
+    assert.equal(result.status, ok ? 0 : 1, result.stderr);
     return result.stdout;
   }
-  assert.match(run(['search','数字滚动']), /rolling-digits/);
-  assert.match(run(['search','玻璃 开关']), /eclipse-theme-switch/);
-  assert.match(run(['search','SLIDER']), /sunrise-time-picker/);
-  assert.match(run(['search','灯光面板 场景']), /scene-lighting-panel/);
-  assert.match(run(['search','液面']), /liquid-level/);
-  const heart = run(['search','点赞 计数联动']);
+  assert.match(run(['search', '数字滚动']), /rolling-digits/);
+  assert.match(run(['search', '玻璃 开关']), /eclipse-theme-switch/);
+  assert.match(run(['search', 'SLIDER']), /sunrise-time-picker/);
+  assert.match(run(['search', '灯光面板 场景']), /scene-lighting-panel/);
+  assert.match(run(['search', '液面']), /liquid-level/);
+  const heart = run(['search', '点赞 计数联动']);
   assert.match(heart, /like-burst/);
   assert.doesNotMatch(heart, /thumb-plus/);
-  assert.match(run(['search','第3格']), /like-burst/);
-  assert.match(run(['search','第 11 格']), /submit-ring/);
-  assert.match(run(['search','提交 等待']), /submit-ring/);
-  assert.match(run(['search','PAGE DOTS']), /page-dots/);
-  assert.match(run(['search','color temperature']), /kelvin-arc/);
-  assert.match(run(['search','文件上传 进度条']), /matrix-upload/);
-  assert.match(run(['search','点阵上传']), /matrix-upload/);
-  assert.match(run(['search','点阵打勾']), /matrix-check/);
-  assert.match(run(['search','404 换位']), /shape-hop-404/);
-  assert.match(run(['search','悬停 方阵']), /shape-hop/);
-  assert.match(run(['search','饮水 达标']), /pixel-water-tracker/);
-  assert.match(run(['search','鱼跃']), /fish-jump/);
-  assert.match(run(['search','底部导航 胶囊']), /fluid-tab-bar/);
-  assert.match(run(['search','水滴分离']), /liquid-pill/);
-  assert.match(run(['search','点阵天气']), /dither-weather/);
-  assert.match(run(['search','彩虹 日落']), /weather-scene/);
-  assert.match(run(['search','摄氏 华氏']), /dot-temperature/);
-  assert.match(run(['search','同字换位']), /text-morph/);
-  assert.match(run(['search','motion-primitives 拖动对比']), /image-comparison/);
-  assert.match(run(['search','TextShimmerWave']), /text-shimmer-wave/);
-  assert.match(run(['search','image-comparison-hover']), /React 示例.*image-comparison-hover/);
-  assert.match(run(['extract','dock','dock']), /Copyright \(c\) 2024 ibelick[\s\S]*function mountDock/);
-  assert.match(run(['react','image-comparison']), /image-comparison-hover/);
-  assert.match(run(['react','image-comparison','image-comparison-hover']), /assets\/shared\/images\/.*landscape-3\.png、landscape-1\.png[\s\S]*enableHover/);
-  assert.doesNotMatch(run(['react','image-comparison']), /assets\/shared\/images/);
-  assert.match(run(['react','dialog']), /@react-aria\/overlays[\s\S]*### hooks\/usePreventScroll.ts/);
-  assert.match(run(['react','morphing-popover','morphing-popover-basic']), /请换成项目已有控件[\s\S]*@\/components\/ui\/button/);
-  assert.match(run(['react','tilt','tilt-spotlight']), /### components\/core\/spotlight.tsx/);
-  run(['react','../'],false);
-  run(['react','tilt','clock'],false);
-  run(['react','matrix-upload'],false);
-  assert.match(run(['search','no-such-motion-48328']), /无匹配/);
-  const digits = run(['extract','sunrise-time-picker','rolling-digits']);
-  assert.match(digits,/function rollDigits/);
-  assert.doesNotMatch(digits,/mountArc|<section|<footer/);
-  const full = run(['extract','eclipse-theme-switch','theme-transition']);
-  assert.equal(full.match(/<span class="em-glass"/g).length,1);
-  assert.match(full,/function mountEclipse/);
-  assert.doesNotMatch(full,/function satin|@part/);
-  const fader = run(['extract','scene-lighting-panel','light-fader']);
-  assert.equal(fader.match(/type="range"/g).length,1);
-  assert.match(fader,/function drawLightBeam/);
-  assert.match(fader,/function drawLiquidLevel/);
-  assert.doesNotMatch(fader,/mountLighting|mountKelvinArc|lc-demo/);
-  const lighting = run(['extract','scene-lighting-panel','scene-switch']);
-  assert.equal(lighting.match(/function mountLightRange/g).length,1);
-  assert.equal(lighting.match(/type="range"/g).length,6);
-  const like = run(['extract','everyday-actions','like-burst']);
-  assert.equal(like.match(/function mountMoment/g).length,1);
-  assert.match(like,/function mxNumber/);
-  assert.doesNotMatch(like,/mxTask|mxTracks|submit-ring|mountDemo|@part/);
-  const submit = run(['extract','everyday-actions','submit-ring']);
-  assert.match(submit,/await options.run/);
-  assert.doesNotMatch(submit,/mxToggle|mxNumber|simulate|mxTracks/);
-  const dots = run(['extract','matrix-upload','dot-progress']);
-  assert.match(dots,/function drawMatrixCheck/);
-  assert.doesNotMatch(dots,/mountMatrixUpload|mountDemo|mu-card/);
-  const mark = run(['extract','shape-hop-404','shape-hop']);
-  assert.match(mark,/function mountShapeHop/);
-  assert.doesNotMatch(mark,/sh-home|mountDemo|<h1/);
-  const water = run(['extract','pixel-water-tracker','pixel-tank']);
-  assert.match(water,/function drawWaterDigits/);
-  assert.doesNotMatch(water,/mountWaterTracker|drawFishJump|pw-demo/);
-  const tabs = run(['extract','fluid-tab-bar','fluid-tabs']);
-  assert.equal(tabs.match(/function mountLiquidPill/g).length,1);
-  assert.equal(tabs.match(/<button/g).length,3);
-  const pill = run(['extract','fluid-tab-bar','liquid-pill']);
-  assert.doesNotMatch(pill,/mountFluidTabs|mountDemo|<button/);
-  const weather = run(['extract','dither-weather','hourly-weather']);
-  assert.equal(weather.match(/<canvas/g).length,2);
-  assert.match(weather,/function mountDotTemperature/);
-  assert.match(weather,/function mountWeatherScene/);
-  assert.doesNotMatch(run(['extract','dither-weather','weather-scene']),/mountDotTemperature|mountDemo|forecast/);
-  assert.doesNotMatch(run(['extract','dither-weather','dot-temperature']),/mountWeatherScene|mountDemo|forecast/);
-  run(['extract','../','part'],false);
-  run(['extract','sunrise-time-picker','lost'],false);
-  assert.deepEqual(snapshot(cwd),before);
+  // 遍历全部 36 格，确认第 12、28 等格号只命中唯一目标组件与片段。
+  for (let i = 0; i < everydayCells.length; i++) {
+    const out = run(['search', `第${i + 1}格`]);
+    const guides = out.match(/assets\/components\/[^\n]+/g) ?? [];
+    assert.deepEqual(guides, ['assets/components/feedback/everyday-actions/guide.md'], `第${i + 1}格`);
+    const parts = out.split(/\r?\n/).filter(l => l.startsWith('  ')).map(l => l.trim().split(/\s+/)[0]);
+    assert.deepEqual(parts, [everydayCells[i]], `第${i + 1}格`);
+  }
+  assert.match(run(['search', '第 11 格']), /submit-ring/);
+  assert.match(run(['search', 'needs']), /无匹配/);
+  assert.match(run(['search', '提交 等待']), /submit-ring/);
+  assert.match(run(['search', 'PAGE DOTS']), /page-dots/);
+  assert.match(run(['search', 'color temperature']), /kelvin-arc/);
+  assert.match(run(['search', '文件上传 进度条']), /matrix-upload/);
+  assert.match(run(['search', '点阵上传']), /matrix-upload/);
+  assert.match(run(['search', '点阵打勾']), /matrix-check/);
+  assert.match(run(['search', '404 换位']), /shape-hop-404/);
+  assert.match(run(['search', '悬停 方阵']), /shape-hop/);
+  assert.match(run(['search', '饮水 达标']), /pixel-water-tracker/);
+  assert.match(run(['search', '鱼跃']), /fish-jump/);
+  assert.match(run(['search', '底部导航 胶囊']), /fluid-tab-bar/);
+  assert.match(run(['search', '水滴分离']), /liquid-pill/);
+  assert.match(run(['search', '点阵天气']), /dither-weather/);
+  assert.match(run(['search', '彩虹 日落']), /weather-scene/);
+  assert.match(run(['search', '摄氏 华氏']), /dot-temperature/);
+  assert.match(run(['search', '同字换位']), /text-morph/);
+  assert.match(run(['search', '拖动对比']), /image-comparison/);
+  assert.match(run(['search', 'TextShimmerWave']), /text-shimmer-wave/);
+  for (const id of adaptedIds) {
+    const out = run(['extract', id, id]);
+    assert(out.includes(notice), id + ' 提取结果缺少 MIT 许可');
+    assert.doesNotMatch(out, /postMessage|mountDemo/, id + ' 提取结果不应混入画廊桥接代码');
+  }
+  run(['react', 'image-comparison'], false);
+  assert.match(run(['search', 'no-such-motion-48328']), /无匹配/);
+  const digits = run(['extract', 'sunrise-time-picker', 'rolling-digits']);
+  assert.match(digits, /function rollDigits/);
+  assert.doesNotMatch(digits, /mountArc|<section|<footer|postMessage/);
+  const full = run(['extract', 'eclipse-theme-switch', 'theme-transition']);
+  assert.equal(full.match(/<span class="em-glass"/g).length, 1);
+  assert.match(full, /function mountEclipse/);
+  assert.doesNotMatch(full, /function satin|@part|postMessage/);
+  const fader = run(['extract', 'scene-lighting-panel', 'light-fader']);
+  assert.equal(fader.match(/type="range"/g).length, 1);
+  assert.match(fader, /function drawLightBeam/);
+  assert.match(fader, /function drawLiquidLevel/);
+  assert.doesNotMatch(fader, /mountLighting|mountKelvinArc|lc-demo/);
+  const lighting = run(['extract', 'scene-lighting-panel', 'scene-switch']);
+  assert.equal(lighting.match(/function mountLightRange/g).length, 1);
+  assert.equal(lighting.match(/type="range"/g).length, 6);
+  const like = run(['extract', 'everyday-actions', 'like-burst']);
+  assert.equal(like.match(/function mountMoment/g).length, 1);
+  assert.match(like, /function mxNumber/);
+  assert.doesNotMatch(like, /mxTask|mxTracks|submit-ring|mountDemo|@part/);
+  const submit = run(['extract', 'everyday-actions', 'submit-ring']);
+  assert.match(submit, /await options.run/);
+  assert.doesNotMatch(submit, /mxToggle|mxNumber|simulate|mxTracks/);
+  const dots = run(['extract', 'matrix-upload', 'dot-progress']);
+  assert.match(dots, /function drawMatrixCheck/);
+  assert.doesNotMatch(dots, /mountMatrixUpload|mountDemo|mu-card/);
+  const mark = run(['extract', 'shape-hop-404', 'shape-hop']);
+  assert.match(mark, /function mountShapeHop/);
+  assert.doesNotMatch(mark, /sh-home|mountDemo|<h1/);
+  const water = run(['extract', 'pixel-water-tracker', 'pixel-tank']);
+  assert.match(water, /function drawWaterDigits/);
+  assert.doesNotMatch(water, /mountWaterTracker|drawFishJump|pw-demo/);
+  const tabs = run(['extract', 'fluid-tab-bar', 'fluid-tabs']);
+  assert.equal(tabs.match(/function mountLiquidPill/g).length, 1);
+  assert.equal(tabs.match(/<button/g).length, 3);
+  const pill = run(['extract', 'fluid-tab-bar', 'liquid-pill']);
+  assert.doesNotMatch(pill, /mountFluidTabs|mountDemo|<button/);
+  const weather = run(['extract', 'dither-weather', 'hourly-weather']);
+  assert.equal(weather.match(/<canvas/g).length, 2);
+  assert.match(weather, /function mountDotTemperature/);
+  assert.match(weather, /function mountWeatherScene/);
+  assert.doesNotMatch(run(['extract', 'dither-weather', 'weather-scene']), /mountDotTemperature|mountDemo|forecast/);
+  assert.doesNotMatch(run(['extract', 'dither-weather', 'dot-temperature']), /mountWeatherScene|mountDemo|forecast/);
+  run(['extract', '../', 'part'], false);
+  run(['extract', 'sunrise-time-picker', 'lost'], false);
+  assert.deepEqual(snapshot(cwd), before);
 });
 
-test('新条目生成、移动、过期索引、重复名、片段缺失和循环依赖', t => {
+test('新条目生成、移动、头部引用检查、过期索引、重复名、片段缺失和循环依赖', t => {
   const base = temporary(t);
-  const tile = path.join(base,'assets/components/buttons/press');
-  fs.cpSync(path.join(repositoryRoot,'.agents/skills/skills-hub-ui-motion/assets/component-template'),tile,{recursive:true});
-  sync(base,true);
+  const tile = path.join(base, 'assets/components/buttons/press');
+  fs.cpSync(path.join(repositoryRoot, '.agents/skills/skills-hub-ui-motion/assets/component-template'), tile, { recursive: true });
+  sync(base, true);
   sync(base);
-  const preview = path.join(base,'assets/gallery/preview-press.js');
-  const rendered = fs.readFileSync(preview,'utf8');
-  assert.match(rendered,/mountFeedback/);
-  assert.doesNotMatch(rendered,/mountDemo\(document,/);
-  const script = path.join(tile,'script.js');
-  const source = fs.readFileSync(script,'utf8');
-  fs.writeFileSync(script,source.replace('350ms','300ms'));
-  assert.throws(()=>sync(base),/preview-press.js/);
-  sync(base,true);
-  assert.match(fs.readFileSync(preview,'utf8'),/300ms/);
-  fs.writeFileSync(script,source.replace('mountDemo(document,','invalid(document,'));
-  assert.throws(()=>sync(base),/mountDemo/);
-  fs.writeFileSync(script,source);
-  sync(base,true);
-  const guide = path.join(tile,'guide.md');
-  const original = fs.readFileSync(guide,'utf8');
-  fs.writeFileSync(guide,original.replace('反馈','效果'));
-  assert.throws(()=>sync(base),/索引未同步/);
-  fs.writeFileSync(guide,original.replace('| - |','| missing |'));
-  assert.throws(()=>sync(base),/找不到片段/);
-  fs.writeFileSync(guide,original.replace('| - |','| feedback |'));
-  assert.throws(()=>sync(base),/循环依赖/);
-  fs.writeFileSync(guide,original.replace('| feedback |','| absent |'));
-  assert.throws(()=>sync(base),/不匹配/);
-  fs.writeFileSync(guide,original);
-  fs.cpSync(tile,path.join(base,'assets/components/switches/press'),{recursive:true});
-  assert.throws(()=>sync(base),/重复组件/);
-  fs.rmSync(path.dirname(tile),{recursive:true});
-  sync(base,true);
-  assert(!fs.existsSync(path.join(base,'references/categories/buttons.md')));
-  const renamed = path.join(base,'assets/components/switches/bookmark');
-  fs.renameSync(path.join(base,'assets/components/switches/press'),renamed);
-  sync(base,true);
-  assert(!fs.existsSync(preview));
-  assert(fs.existsSync(path.join(base,'assets/gallery/preview-bookmark.js')));
+  const legacyPreview = path.join(base, 'assets/gallery/preview-press.js');
+  assert.equal(fs.existsSync(legacyPreview), false);
+  fs.writeFileSync(legacyPreview, '// 由组件独立页生成，请勿手改\n// legacy\n');
+  assert.throws(() => sync(base), /preview-press.js/);
+  sync(base, true);
+  assert.equal(fs.existsSync(legacyPreview), false);
+  const htmlFile = path.join(tile, 'index.html');
+  const htmlSource = fs.readFileSync(htmlFile, 'utf8');
+  fs.writeFileSync(htmlFile, htmlSource.replace('style.css', 'wrong.css'));
+  assert.throws(() => sync(base), /style\.css/);
+  fs.writeFileSync(htmlFile, htmlSource.replace('script.js', 'wrong.js'));
+  assert.throws(() => sync(base), /script\.js/);
+  fs.writeFileSync(htmlFile, htmlSource.replace(' defer', ''));
+  assert.throws(() => sync(base), /defer/);
+  fs.writeFileSync(htmlFile, htmlSource);
+  const script = path.join(tile, 'script.js');
+  const source = fs.readFileSync(script, 'utf8');
+  fs.writeFileSync(script, source.replace('mountDemo(document,', 'invalid(document,'));
+  assert.throws(() => sync(base), /mountDemo/);
+  fs.writeFileSync(script, source.replace("if (e.data.motion === 'replay') demo.replay?.();", ''));
+  assert.throws(() => sync(base), /嵌入通信/);
+  fs.writeFileSync(script, source.replace("parent.postMessage({ motion: 'ready' }, '*')", ''));
+  assert.throws(() => sync(base), /嵌入通信/);
+  fs.writeFileSync(script, source);
+  sync(base, true);
+  const guide = path.join(tile, 'guide.md');
+  const original = fs.readFileSync(guide, 'utf8');
+  fs.writeFileSync(guide, original.replace('反馈', '效果'));
+  assert.throws(() => sync(base), /索引未同步/);
+  fs.writeFileSync(guide, original.replace('| - |', '| missing |'));
+  assert.throws(() => sync(base), /找不到片段/);
+  fs.writeFileSync(guide, original.replace('| - |', '| feedback |'));
+  assert.throws(() => sync(base), /循环依赖/);
+  fs.writeFileSync(guide, original.replace('| feedback |', '| absent |'));
+  assert.throws(() => sync(base), /不匹配/);
+  fs.writeFileSync(guide, original);
+  fs.cpSync(tile, path.join(base, 'assets/components/switches/press'), { recursive: true });
+  assert.throws(() => sync(base), /重复组件/);
+  fs.rmSync(path.dirname(tile), { recursive: true });
+  sync(base, true);
+  assert(!fs.existsSync(path.join(base, 'references/categories/buttons.md')));
+  const renamed = path.join(base, 'assets/components/switches/bookmark');
+  fs.renameSync(path.join(base, 'assets/components/switches/press'), renamed);
+  sync(base, true);
   sync(base);
-  fs.writeFileSync(preview,'// 保留手写文件');
-  assert.throws(()=>sync(base,true),/preview-press.js/);
-  assert.equal(fs.readFileSync(preview,'utf8'),'// 保留手写文件');
+  fs.writeFileSync(legacyPreview, '// 保留手写文件');
+  assert.throws(() => sync(base, true), /preview-press.js/);
+  assert.equal(fs.readFileSync(legacyPreview, 'utf8'), '// 保留手写文件');
 });

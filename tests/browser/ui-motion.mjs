@@ -32,75 +32,132 @@ try {
   const checked = label => { summary.checks.push(label); console.log('PASS',label); };
   const buttons = page.getByRole('switch');
   const slider = page.getByRole('slider');
+  const waitFrames = async () => {
+    await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
+  };
   const load = async (href,width,height) => {
-    // 先等画廊已请求的预览结束，再离开当前页。直接调整旧画廊的宽度会触发一批
-    // 新卡片加载，紧接着的导航会中止这些请求。损坏预览的回退仍由下方单独断言。
     if (page.url().includes('/gallery/index.html')) {
-      await page.evaluate(async()=>{
-        await new Promise(requestAnimationFrame);
-        await Promise.allSettled(scripts.values());
-      });
+      await waitFrames();
       await page.goto('about:blank');
     }
     await page.setViewportSize({width,height});
     await page.goto(href);
     await page.evaluate(()=>document.fonts.ready);
   };
-  // 仅复制画廊目录，模拟不能打开子页面、可见性通知迟迟不返回的本地预览器。
-  const isolated = path.join(temp,'gallery');
-  fs.cpSync(path.join(installed,'assets/gallery'),isolated,{recursive:true});
-  const isolatedIndex = path.join(isolated,'index.html');
-  fs.writeFileSync(isolatedIndex,fs.readFileSync(isolatedIndex,'utf8').replace('<head>',
+  const frameOf = scope => scope.frameLocator('iframe.ready').first();
+
+  // 1) B1 验证：禁止嵌入 (frame-src 'none') 和单项脚本故障时，卡片独立链接始终可见、可聚焦、可点击，其余卡片仍可用。
+  const restricted = path.join(temp,'restricted');
+  fs.cpSync(path.join(installed,'assets'),restricted,{recursive:true});
+  const cspGallery = path.join(restricted,'gallery/index.html');
+  fs.writeFileSync(cspGallery,fs.readFileSync(cspGallery,'utf8').replace('<head>',
     `<head><meta http-equiv="Content-Security-Policy" content="frame-src 'none'">`));
+  await page.setViewportSize({width:900,height:760});
+  await page.goto(url('restricted/gallery/index.html'));
+  const cspClock = page.locator('article').filter({hasText:'日出弧形时间选择器'});
+  assert.equal(await cspClock.locator('iframe.ready').count(),0);
+  const cspLink = cspClock.locator('.standalone');
+  await cspLink.focus();
+  assert(await cspLink.evaluate(el=>el===document.activeElement && el.getBoundingClientRect().width>20));
+  const cspNewPage = context.waitForEvent('page');
+  await cspLink.click();
+  const cspSeparate = await cspNewPage;
+  await cspSeparate.getByRole('slider').waitFor({timeout:5000});
+  await cspSeparate.close();
+  await page.goto('about:blank');
+  // 仅消费本次刻意注入的 frame-src 'none' 预期拦截日志，其余控制台错误仍严格失败。
+  const cspUrl = url('restricted/gallery/index.html');
+  assert(summary.network.consoleErrors.length >= 1);
+  assert(summary.network.consoleErrors.every(e => e.page === cspUrl && e.text.includes("frame-src 'none'")));
+  summary.network.consoleErrors.length = 0;
+
+  const broken = path.join(temp,'broken');
+  fs.cpSync(path.join(installed,'assets'),broken,{recursive:true});
+  fs.writeFileSync(path.join(broken,'components/date-time/sunrise-time-picker/script.js'),'// 模拟脚本未就绪\n');
+  await page.setViewportSize({width:1280,height:940});
+  await page.goto(url('broken/gallery/index.html'));
+  const brokenClock = page.locator('article').filter({hasText:'日出弧形时间选择器'});
+  const brokenActions = page.locator('article').filter({hasText:'日常微交互 36 例'});
+  await frameOf(brokenActions).locator('.mx-board').waitFor({timeout:5000});
+  assert.equal(await brokenClock.locator('iframe.ready').count(),0);
+  assert.equal(await brokenClock.locator('iframe').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+  assert(await brokenClock.locator('.standalone').isVisible());
+  await brokenClock.locator('.placeholder').filter({hasText:'请点击 ↗ 独立打开'}).waitFor({timeout:5000});
+  await frameOf(brokenActions).locator('.mx-board').getByRole('button',{name:'点赞',exact:true}).click();
+  await page.goto('about:blank');
+  checked('blocked CSP and failed component iframe keep visible focusable standalone link, show timeout hint and keep peers interactive');
+
+  // 2) 在停用可见性通知的窄窗口中验证画廊直接以 iframe 加载组件独立页，不依赖生成副本。
   await page.addInitScript(() => {
-    if (location.search === '?restricted') {
+    if (location.search === '?no-io') {
       window.IntersectionObserver = class { observe() {} disconnect() {} };
     }
   });
-  await load(url('gallery/index.html')+'?restricted',656,888);
+  await load(gallery+'?no-io',656,888);
+  assert.equal(await page.locator('#primitives').count(),0);
+  assert.equal(await page.locator('select').count(),0);
+  assert.equal(await page.locator('nav button').first().innerText(),'全部');
+  assert.equal(await page.locator('#list > article').count(),42);
   await page.evaluate(()=>scrollBy(0,document.querySelector('.preview').getBoundingClientRect().top-120));
   const clockCard = page.locator('article').filter({hasText:'日出弧形时间选择器'});
   const lightingCard = page.locator('article').filter({hasText:'光感场景调灯面板'});
   const toggleCard = page.locator('article').filter({hasText:'日食玻璃主题开关'});
   const actionsCard = page.locator('article').filter({hasText:'日常微交互 36 例'});
-  await clockCard.getByRole('slider').waitFor({timeout:3000});
-  await actionsCard.locator('.mx-board').waitFor({timeout:3000});
-  assert.equal(page.frames().length,1);
-  for (const control of [clockCard.locator('.wake'),actionsCard.locator('.mx-board')]) {
+  const clockFrame = frameOf(clockCard);
+  const actionsFrame = frameOf(actionsCard);
+  await clockFrame.getByRole('slider').waitFor({timeout:5000});
+  await actionsFrame.locator('.mx-board').waitFor({timeout:5000});
+  assert.match(await clockCard.locator('iframe.ready').getAttribute('src'),/\.\.\/components\/date-time\/sunrise-time-picker\/index\.html\?embed/);
+  for (const control of [clockFrame.locator('.wake'),actionsFrame.locator('.mx-board')]) {
     const bounds = await control.boundingBox();
     assert(bounds.width>300 && bounds.width<620 && bounds.height>100);
   }
-  await screenshot('gallery-restricted');
-  const arc = await clockCard.locator('.wake-arc').boundingBox();
+  await screenshot('gallery-narrow');
+  const arc = await clockFrame.locator('.wake-arc').boundingBox();
   await page.mouse.move(arc.x+arc.width*.55,arc.y+arc.height/2);
   await page.mouse.down();
   await page.mouse.move(arc.x+arc.width/2,arc.y+arc.height/2,{steps:5});
   await page.mouse.up();
-  assert.equal(await clockCard.getByRole('slider').inputValue(),'420');
-  await clockCard.getByRole('slider').press('ArrowRight');
-  assert.equal(await clockCard.getByRole('slider').inputValue(),'425');
+  assert.equal(await clockFrame.getByRole('slider').inputValue(),'420');
+  await clockFrame.getByRole('slider').press('ArrowRight');
+  assert.equal(await clockFrame.getByRole('slider').inputValue(),'425');
   await clockCard.locator('.open').click();
-  assert.equal(await page.getByRole('dialog').getByRole('slider').inputValue(),'435');
-  await page.locator('dialog .replay').click();
-  await page.getByRole('dialog').getByRole('slider').waitFor();
-  await page.keyboard.press('Escape');
-  await page.locator('dialog .preview > *').waitFor({state:'detached'});
-  assert.equal(await clockCard.getByRole('slider').inputValue(),'425');
+  const overlay = page.getByRole('dialog');
+  const overlayFrame = frameOf(overlay);
+  assert.equal(await overlayFrame.getByRole('slider').inputValue(),'435');
+  // S7: 在子 iframe 内交互后按 Escape，外层弹窗关闭、节点卸载且焦点回到原卡片按钮。
+  await overlayFrame.getByRole('slider').press('ArrowRight');
+  assert.equal(await overlayFrame.getByRole('slider').inputValue(),'440');
+  await overlay.locator('.tools .replay').click();
+  await overlayFrame.getByRole('slider').waitFor();
+  await overlayFrame.getByRole('slider').press('Escape');
+  await overlay.waitFor({state:'hidden'});
+  assert.equal(await page.locator('dialog iframe').count(),0);
+  assert(await clockCard.locator('.open').evaluate(el=>el===document.activeElement));
+  assert.equal(await clockFrame.getByRole('slider').inputValue(),'425');
   await actionsCard.scrollIntoViewIfNeeded();
   const like = scope => scope.locator('.mx-board').getByRole('button',{name:'点赞',exact:true});
-  await like(actionsCard).click();
+  await like(actionsFrame).click();
+  assert.equal(await like(actionsFrame).getAttribute('aria-pressed'),'true');
+  // B2: 卡片已有操作后重播再接管，应保留原实例并回到原状态后响应新按键。
+  await actionsCard.locator('.info .replay').click();
+  await actionsFrame.locator('.mx-board[data-playing]').waitFor();
+  await like(actionsFrame).press('Space');
+  assert.equal(await actionsFrame.locator('[data-playing]').count(),0);
+  assert.equal(await like(actionsFrame).getAttribute('aria-pressed'),'false');
+  await like(actionsFrame).click();
+  assert.equal(await like(actionsFrame).getAttribute('aria-pressed'),'true');
   await actionsCard.locator('.open').click();
-  const overlay = page.getByRole('dialog');
-  assert.equal(await like(overlay).getAttribute('aria-pressed'),'false');
-  await overlay.locator('.replay').click();
-  await overlay.locator('.mx-board[data-playing]').waitFor();
-  await like(overlay).press('Space');
-  assert.equal(await like(overlay).getAttribute('aria-pressed'),'true');
-  assert.equal(await overlay.locator('[data-playing]').count(),0);
-  await page.keyboard.press('Escape');
-  assert.equal(await like(actionsCard).getAttribute('aria-pressed'),'true');
-  await actionsCard.locator('.replay').click();
-  await actionsCard.locator('.mx-board[data-playing]').waitFor();
+  assert.equal(await like(overlayFrame).getAttribute('aria-pressed'),'false');
+  await overlay.locator('.tools .replay').click();
+  await overlayFrame.locator('.mx-board[data-playing]').waitFor();
+  await like(overlayFrame).press('Space');
+  assert.equal(await like(overlayFrame).getAttribute('aria-pressed'),'true');
+  assert.equal(await overlayFrame.locator('[data-playing]').count(),0);
+  await like(overlayFrame).press('Escape');
+  await overlay.waitFor({state:'hidden'});
+  assert.equal(await page.locator('dialog iframe').count(),0);
+  assert.equal(await like(actionsFrame).getAttribute('aria-pressed'),'true');
   for (const [title,control,attribute,initial,changed] of [
     ['404 图形跳跃换位','.sh-mark','aria-pressed','false','true'],
     ['点阵粒子上传进度','.mu-head button','aria-label','Upload','Cancel upload'],
@@ -110,105 +167,244 @@ try {
   ]) {
     const card = page.locator('article').filter({hasText:title});
     await card.scrollIntoViewIfNeeded();
-    const button = card.locator(control);
-    await button.waitFor({timeout:3000});
+    const cardFrame = frameOf(card);
+    const button = cardFrame.locator(control);
+    await button.waitFor({timeout:5000});
     const count = control === '.pw-add' ? 3 : 1;
     for (let i=0; i<count; i++) await button.press('Space');
     assert.equal(await button.getAttribute(attribute),changed);
     await card.locator('.open').click();
-    assert.equal(await overlay.locator(control).getAttribute(attribute),initial);
-    await overlay.locator('.replay').click();
-    await overlay.locator('[data-playing]').waitFor();
-    await overlay.locator(control).press('Enter');
-    assert.equal(await overlay.locator('[data-playing]').count(),0);
-    await overlay.locator('.close').click();
-    await page.locator('dialog .preview > *').waitFor({state:'detached'});
+    assert.equal(await overlayFrame.locator(control).getAttribute(attribute),initial);
+    await overlay.locator('.tools .replay').click();
+    await overlayFrame.locator('[data-playing]').waitFor();
+    if (title === '流体胶囊标签栏' || title === '抖色点阵天气卡') {
+      // R2-4: 回放中首次 Escape 仅接管回放，第二次 Escape 才关闭详情并恢复焦点。
+      await overlayFrame.locator(control).focus();
+      await page.keyboard.press('Escape');
+      assert.equal(await overlayFrame.locator('[data-playing]').count(),0);
+      assert(await overlay.isVisible());
+      await page.keyboard.press('Escape');
+      await overlay.waitFor({state:'hidden'});
+      assert.equal(await page.locator('dialog iframe').count(),0);
+      assert(await card.locator('.open').evaluate(el=>el===document.activeElement));
+    } else {
+      await overlayFrame.locator(control).press('Enter');
+      assert.equal(await overlayFrame.locator('[data-playing]').count(),0);
+      await overlay.locator('.close').click();
+      assert.equal(await page.locator('dialog iframe').count(),0);
+    }
     assert.equal(await button.getAttribute(attribute),changed);
-    await card.locator('.replay').click();
-    await card.locator('[data-playing]').waitFor();
+    await card.locator('.info .replay').click();
+    await cardFrame.locator('[data-playing]').waitFor();
+    assert.equal(await card.locator('iframe').count(),1);
   }
-  checked('shape, upload, water, tabs and weather gallery controls, separate details, replay and takeover');
+  checked('shape, upload, water, tabs and weather gallery iframe controls, separate details, live replay and Escape');
   await lightingCard.scrollIntoViewIfNeeded();
-  await lightingCard.getByRole('switch').waitFor({timeout:3000});
-  const lampBounds = await lightingCard.locator('.lc-panel').boundingBox();
+  const lightingFrame = frameOf(lightingCard);
+  await lightingFrame.getByRole('switch').waitFor({timeout:5000});
+  const lampBounds = await lightingFrame.locator('.lc-panel').boundingBox();
   assert(lampBounds.width>300 && lampBounds.width<600 && lampBounds.height>100);
   const bulb = container => container.getByRole('slider',{name:'Bulb'});
-  await bulb(lightingCard).press('ArrowUp');
-  assert.equal(await bulb(lightingCard).inputValue(),'26');
+  await bulb(lightingFrame).press('ArrowUp');
+  assert.equal(await bulb(lightingFrame).inputValue(),'26');
   await lightingCard.locator('.open').click();
   const detail = page.getByRole('dialog');
-  assert.equal(await bulb(detail).inputValue(),'25');
-  await detail.locator('.replay').click();
-  await detail.locator('.lc-panel[data-playing]').waitFor();
-  await bulb(detail).press('End');
-  assert.equal(await bulb(detail).inputValue(),'100');
-  await page.keyboard.press('Escape');
-  await page.locator('dialog .preview > *').waitFor({state:'detached'});
-  assert.equal(await bulb(lightingCard).inputValue(),'26');
-  await lightingCard.locator('.replay').click();
-  await lightingCard.locator('.lc-panel[data-playing]').waitFor();
+  assert.equal(await bulb(overlayFrame).inputValue(),'25');
+  await detail.locator('.tools .replay').click();
+  await overlayFrame.locator('.lc-panel[data-playing]').waitFor();
+  await bulb(overlayFrame).press('End');
+  assert.equal(await bulb(overlayFrame).inputValue(),'100');
+  await detail.locator('.close').click();
+  assert.equal(await page.locator('dialog iframe').count(),0);
+  assert.equal(await bulb(lightingFrame).inputValue(),'26');
+  await lightingCard.locator('.info .replay').click();
+  await lightingFrame.locator('.lc-panel[data-playing]').waitFor();
   await toggleCard.scrollIntoViewIfNeeded();
-  const trackBounds = await toggleCard.locator('.em-track').boundingBox();
+  const toggleFrame = frameOf(toggleCard);
+  const trackBounds = await toggleFrame.locator('.em-track').boundingBox();
   assert(trackBounds.width>300 && trackBounds.width<600 && trackBounds.height>100);
-  await toggleCard.getByRole('switch').click();
-  assert.equal(await toggleCard.getByRole('switch').getAttribute('aria-checked'),'false');
+  await toggleFrame.getByRole('switch').click();
+  assert.equal(await toggleFrame.getByRole('switch').getAttribute('aria-checked'),'false');
   await toggleCard.locator('.open').click();
-  await detail.locator('.replay').click();
-  await page.keyboard.press('Escape');
-  await page.locator('dialog .preview > *').waitFor({state:'detached'});
-  assert.equal(await toggleCard.getByRole('switch').getAttribute('aria-checked'),'false');
-  checked('narrow offline gallery with no child frames, no observer callbacks and no sibling files');
+  await detail.locator('.tools .replay').click();
+  await detail.locator('.close').click();
+  assert.equal(await page.locator('dialog iframe').count(),0);
+  assert.equal(await toggleFrame.getByRole('switch').getAttribute('aria-checked'),'false');
+  checked('narrow offline gallery directly embeds standalone HTML without IntersectionObserver');
 
-  // 用缺少入口的预览文件检查失败回退。独立页和另一张卡片仍应可用。
-  const broken = path.join(temp,'broken');
-  fs.cpSync(path.join(installed,'assets'),broken,{recursive:true});
-  fs.writeFileSync(path.join(broken,'gallery/preview-sunrise-time-picker.js'),'// 缺少预览入口');
-  await load(url('broken/gallery/index.html'),1280,940);
-  await clockCard.getByText('预览加载失败').waitFor({timeout:3000});
-  const fallback = clockCard.getByRole('link',{name:'独立打开 ↗'});
-  assert.equal(await fallback.evaluate(a=>a.href),url('broken/components/date-time/sunrise-time-picker/index.html'));
-  const standalone = context.waitForEvent('page');
-  await fallback.click();
-  const separate = await standalone;
-  await separate.getByRole('slider').waitFor({timeout:3000});
-  await separate.close();
-  await toggleCard.scrollIntoViewIfNeeded();
-  await toggleCard.getByRole('switch').click();
-  checked('a broken preview offers a working standalone link and leaves other cards interactive');
+  // 3) 桌面画廊、精确格号搜索、复制反馈、滚动隔离、轻退与移动横滑。
   await load(gallery,1280,940);
-  const waitCard = card => card.getByRole('switch').waitFor({timeout:5000});
-  await waitCard(clockCard);
+  await clockFrame.getByRole('switch').waitFor({timeout:5000});
+  await waitFrames();
   await screenshot('gallery');
-  await page.getByRole('searchbox').fill('第11格');
-  await actionsCard.locator('[data-match] [data-mx="submit-ring"]').waitFor();
-  await page.getByRole('searchbox').fill('图钉');
-  await actionsCard.locator('[data-match] [data-mx="pin-lift"]').waitFor();
-  await actionsCard.locator('.open').click();
-  await detail.locator('[data-match] [data-mx="pin-lift"]').waitFor();
-  assert.match(await detail.locator('details[open] code').innerText(),/extract everyday-actions pin-lift/);
-  assert(await detail.locator('.mx-demo').evaluate(el=>el.scrollTop>0));
-  await screenshot('actions-filter');
-  await page.keyboard.press('Escape');
-  await page.getByRole('searchbox').fill('数字滚动');
-  await waitCard(clockCard);
-  await page.locator('select').selectOption('rolling-digits');
-  await waitCard(clockCard);
+  assert.equal(await clockCard.locator('.standalone').evaluate(a=>a.href),
+    url('.agents/skills/dev-ui-motion/assets/components/date-time/sunrise-time-picker/index.html'));
+  // S7: 打开弹窗后在遮罩上滚轮不滚动背景页。
+  await page.evaluate(()=>scrollTo(0,320));
+  const beforeScroll = await page.evaluate(()=>window.scrollY);
   await clockCard.locator('.open').click();
-  assert.match(await page.locator('details[open] code').first().innerText(),/extract sunrise-time-picker rolling-digits/);
-  await waitCard(page.getByRole('dialog'));
-  await page.locator('.tempo').click();
-  await page.locator('dialog [data-tempo="show"]').waitFor();
+  await overlayFrame.getByRole('switch').waitFor({timeout:5000});
+  await page.mouse.move(10,10);
+  await page.mouse.wheel(0,400);
+  await page.waitForTimeout(80);
+  assert.equal(await page.evaluate(()=>window.scrollY),beforeScroll);
+  // S1: 用测试替身验证目录与提取命令复制、连点不卡死、切换条目清空状态及拒绝降级。
+  await page.evaluate(()=>{
+    window.__copied = [];
+    window.__rejectCopy = false;
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+      writeText: text => window.__rejectCopy ? Promise.reject(new Error('denied')) : (window.__copied.push(text), Promise.resolve())
+    }});
+  });
+  const folderCopy = detail.locator('aside .copy').first();
+  await folderCopy.click();
+  assert.equal(await folderCopy.innerText(),'已复制');
+  await page.waitForTimeout(150);
+  await folderCopy.click();
+  assert.equal(await folderCopy.innerText(),'已复制');
+  await page.waitForTimeout(1350);
+  assert.equal(await folderCopy.innerText(),'复制');
+  const extractCopy = detail.locator('details[open] .copy').first();
+  await extractCopy.click();
+  assert.equal(await extractCopy.innerText(),'已复制');
+  assert.deepEqual(await page.evaluate(()=>window.__copied),[
+    'assets/components/date-time/sunrise-time-picker/',
+    'assets/components/date-time/sunrise-time-picker/',
+    'node scripts/motion.mjs extract sunrise-time-picker shell'
+  ]);
+  await page.evaluate(()=>{ window.__rejectCopy = true; document.execCommand = () => false; });
+  await extractCopy.click();
+  assert.equal(await extractCopy.innerText(),'请手动复制');
+  assert.equal(await page.evaluate(()=>getSelection().toString()),'node scripts/motion.mjs extract sunrise-time-picker shell');
+  await page.evaluate(()=>{ window.__rejectCopy = false; });
+  await folderCopy.click();
+  assert.equal(await folderCopy.innerText(),'已复制');
+  // R2-2: 过期异步复制拒绝（跨条目、同条目乱序、关闭后拒绝）均不得调用降级、修改选区或覆盖状态。
+  await page.evaluate(()=>{
+    window.__deferred = [];
+    window.__execCalls = 0;
+    document.execCommand = () => { window.__execCalls += 1; return true; };
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+      writeText: text => new Promise((resolve,reject)=>window.__deferred.push({text,resolve,reject}))
+    }});
+  });
+  await folderCopy.click();
+  await page.mouse.click(4,4);
+  await detail.waitFor({state:'hidden'});
+  await page.locator('dialog iframe').waitFor({state:'detached'});
+  await actionsCard.locator('.open').click();
+  await overlayFrame.locator('.mx-board').waitFor({timeout:5000});
+  assert.equal(await folderCopy.innerText(),'复制');
+  await folderCopy.click();
+  await page.evaluate(()=>{ window.__deferred[1].resolve(); window.__deferred[0].reject(new Error('stale A')); });
+  await page.waitForTimeout(40);
+  assert.equal(await page.evaluate(()=>window.__execCalls),0);
+  assert.equal(await folderCopy.innerText(),'已复制');
+  await folderCopy.click();
+  await folderCopy.click();
+  await page.evaluate(()=>{ window.__deferred[3].resolve(); window.__deferred[2].reject(new Error('stale same')); });
+  await page.waitForTimeout(40);
+  assert.equal(await page.evaluate(()=>window.__execCalls),0);
+  assert.equal(await folderCopy.innerText(),'已复制');
+  await folderCopy.click();
+  await detail.locator('.close').click();
+  await page.evaluate(()=>{ window.__deferred[4].reject(new Error('stale closed')); });
+  await page.waitForTimeout(40);
+  assert.equal(await page.evaluate(()=>window.__execCalls),0);
+
+  // R2-1: 长列表滚动后仅改变窗口高度，不跳回顶部也不卸载当前卡片 iframe。
+  await page.evaluate(()=>scrollTo(0,1200));
+  await waitFrames();
+  const scrollBeforeResize = await page.evaluate(()=>window.scrollY);
+  const mountedBefore = await page.evaluate(()=>{
+    const frame = [...document.querySelectorAll('#list iframe.ready')].find(f=>{
+      const r = f.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight;
+    });
+    window.__keptFrame = frame;
+    return !!frame;
+  });
+  assert(mountedBefore);
+  await page.setViewportSize({width:1280,height:720});
+  await page.waitForTimeout(60);
+  assert.equal(await page.evaluate(()=>window.scrollY),scrollBeforeResize);
+  assert.equal(await page.evaluate(()=>window.__keptFrame?.isConnected),true);
+  await page.setViewportSize({width:1280,height:940});
+  await page.evaluate(()=>scrollTo(0,0));
+
+  // R2-3: 直接点入兄弟卡片 iframe 时，自动收起另一张卡片的非模态浮层且保留草稿。
+  await page.locator('nav').getByText('弹窗与浮层').click();
+  await waitFrames();
+  const popoverCard = page.locator('article').filter({hasText:'按钮展开编辑浮层'});
+  const dialogCard = page.locator('article').filter({hasText:'淡入缩放弹窗'});
+  const popoverFrame = frameOf(popoverCard);
+  const dialogFrame = frameOf(dialogCard);
+  await popoverFrame.locator('.launch').click();
+  await popoverFrame.locator('textarea').fill('sibling-draft');
+  await dialogFrame.locator('.launch').click();
+  assert.equal(await dialogFrame.locator('.launch').getAttribute('aria-expanded'),'true');
+  await popoverFrame.locator('.launch[aria-expanded="false"]').waitFor({timeout:2000});
+  await popoverFrame.locator('.launch').click();
+  assert.equal(await popoverFrame.locator('textarea').inputValue(),'sibling-draft');
+  await page.locator('nav').getByText('全部').click();
+  await waitFrames();
+
+  // S4: 验证第 12 格、第 28 格、第 11 格、图钉与键名 needs 不误选。
+  await page.getByRole('searchbox').fill('needs');
+  await page.locator('#empty').waitFor({state:'visible'});
+  await page.getByRole('searchbox').fill('第12格');
+  await actionsFrame.locator('[data-match] [data-mx="menu-cross"]').waitFor();
+  assert.match(await actionsCard.locator('.standalone').getAttribute('href'),/\?part=menu-cross$/);
+  await waitFrames();
+  await page.getByRole('searchbox').fill('第28格');
+  await actionsFrame.locator('[data-match] [data-mx="bell-notify"]').waitFor();
+  await waitFrames();
+  await page.getByRole('searchbox').fill('第11格');
+  await actionsFrame.locator('[data-match] [data-mx="submit-ring"]').waitFor();
+  await waitFrames();
+  await page.getByRole('searchbox').fill('图钉');
+  await actionsFrame.locator('[data-match] [data-mx="pin-lift"]').waitFor();
+  await waitFrames();
+  await actionsCard.locator('.open').click();
+  await overlayFrame.locator('[data-match] [data-mx="pin-lift"]').waitFor();
+  assert.match(await detail.locator('details[open] code').innerText(),/extract everyday-actions pin-lift/);
+  assert(await overlayFrame.locator('.mx-demo').evaluate(el=>el.scrollTop>0));
+  await screenshot('actions-filter');
+  await page.mouse.click(4,4);
+  await detail.waitFor({state:'hidden'});
+  await page.getByRole('searchbox').fill('数字滚动');
+  await clockFrame.getByRole('switch').waitFor({timeout:5000});
+  await waitFrames();
+  await clockCard.locator('.open').click();
+  assert.match(await detail.locator('details[open] code').first().innerText(),/extract sunrise-time-picker rolling-digits/);
+  await overlayFrame.getByRole('switch').waitFor({timeout:5000});
+  await detail.locator('.tempo').click();
+  await overlayFrame.locator('[data-tempo="show"]').waitFor();
   await screenshot('detail');
-  await page.keyboard.press('Escape');
+  await detail.locator('.close').click();
   await page.getByRole('searchbox').fill('no-match-89234');
   await page.locator('#empty button').click();
-  await waitCard(clockCard);
+  await clockFrame.getByRole('switch').waitFor({timeout:5000});
+  await waitFrames();
   await page.locator('nav').getByText('开关与切换').click();
   await page.setViewportSize({width:360,height:780});
-  await waitCard(toggleCard);
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+  await toggleFrame.getByRole('switch').waitFor({timeout:5000});
+  await waitFrames();
+  assert(await page.evaluate(()=>{
+    const navRect = document.querySelector('nav').getBoundingClientRect();
+    const activeRect = document.querySelector('nav [aria-pressed="true"]').getBoundingClientRect();
+    return document.documentElement.scrollWidth <= innerWidth &&
+      activeRect.left >= navRect.left - 1 && activeRect.right <= navRect.right + 1;
+  }));
   await screenshot('gallery-mobile');
-  checked('file gallery, search, effect, zoom, tempo and mobile');
+  checked('file gallery, exact cell search, copy race/fallback, resize scroll stability, sibling dismiss, scroll lock, light-dismiss, tempo and mobile');
+
+  // S5: 核对天气卡在 3:2 窄嵌入和 640px 边界下无额外纵向滚动条。
+  for (const [w,h] of [[336,223],[588,391],[640,426],[641,427]]) {
+    await load(url('weather/index.html')+'?embed',w,h);
+    assert(await page.evaluate(()=>document.documentElement.scrollHeight <= window.innerHeight),`weather overflow at ${w}x${h}`);
+  }
+  checked('dither-weather embed fits without vertical scroll at narrow and 640px viewports');
   await load(url('toggle/index.html')+'?embed',1168,604);
   await screenshot('night');
   await buttons.click();

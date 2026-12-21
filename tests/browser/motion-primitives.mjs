@@ -5,7 +5,9 @@ import { prefix } from '../../skills/dev/dev-ui-motion/scripts/motion.mjs';
 
 export async function checkPrimitives({page,load,url,temp,installed,extract,checked,screenshot,tap,session,events,summary}) {
   const catalog = fs.readFileSync(path.join(installed,'assets/gallery/catalog.js'),'utf8').trim();
-  const items = JSON.parse(catalog.slice(prefix.length,-1)).filter(e=>e.tags.includes('motion-primitives'));
+  const items = JSON.parse(catalog.slice(prefix.length,-1)).filter(e =>
+    fs.readFileSync(path.join(installed,'assets/components',e.category,e.id,'script.js'),'utf8')
+      .includes('Copyright (c) 2024 ibelick'));
   assert.equal(items.length,33);
   const root = id=>'.mp-'+id;
   const open = async (id,params = '?embed')=>{
@@ -13,57 +15,79 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
     await load(url('.agents/skills/dev-ui-motion/assets/components/'+item.category+'/'+id+'/index.html')+params,360,296);
   };
 
-  // 单独复制的画廊中没有 components、React 数据或外部页面。
+  // 在统一画廊中按搜索定位 33 个独立组件，直接通过 iframe 操作、原地重播/切节奏、跨帧收起和两级 Escape。
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await load(url('gallery/index.html')+'?collection=motion-primitives',1120,860);
+  await load(url('.agents/skills/dev-ui-motion/assets/gallery/index.html'),1120,860);
+  await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
   const cards = page.locator('#list > article');
-  assert.equal(await cards.count(),items.length);
-  assert.equal(await page.locator('#primitives').getAttribute('aria-pressed'),'true');
-  await cards.first().locator('.mp-stage').waitFor();
-  await screenshot('primitives-gallery');
-  await page.locator('#primitives').click();
-  assert(await cards.count()>items.length);
-  await page.locator('#primitives').click();
+  assert.equal(await cards.count(),42);
   const modal = page.locator('dialog');
-  for (const {id,examples} of items) {
-    await page.locator('.filters select').selectOption(id);
-    assert.equal(await cards.count(),1,id);
+  const modalFrame = modal.frameLocator('iframe.ready').first();
+  for (const {id} of items) {
+    await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
+    await page.getByRole('searchbox').fill(id);
+    const card = cards.filter({has: page.locator(`iframe[src*="/${id}/index.html"]`)}).first();
+    const cardFrame = card.frameLocator('iframe.ready').first();
     const selector = root(id);
-    await cards.locator(selector).waitFor();
-    await cards.locator('.info .replay').click();
-    await cards.locator('.info .open').click();
-    const detail = modal.locator(selector);
-    await detail.waitFor();
-    assert.equal(await modal.locator('#react code').innerText(),'node scripts/motion.mjs react '+id);
-    assert.deepEqual(await modal.locator('#variants button[data-name]:not([data-name=""])').allTextContents(),examples);
-    if (examples.length) {
-      await modal.locator('#variants button').last().click();
-      assert.equal(await modal.locator('#react code').innerText(),'node scripts/motion.mjs react '+id+' '+examples.at(-1));
-    }
-    assert.equal(await modal.locator('details[open] code').innerText(),'node scripts/motion.mjs extract '+id+' '+id);
+    await cardFrame.locator(selector).waitFor({timeout:5000});
+    await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
+    // Nit 1: 单片段卡隐藏的 .tags 不应占高度。
+    assert.equal(await card.locator('.tags').evaluate(el=>el.getBoundingClientRect().height),0,id);
     if (['dialog','morphing-dialog','morphing-popover'].includes(id)) {
+      await cardFrame.locator('.launch').click();
+      if (id==='morphing-popover') await cardFrame.locator('textarea').fill('card-memo');
+    } else {
+      await card.locator('.info .replay').click();
+    }
+    await card.locator('.info .open').click();
+    const detail = modalFrame.locator(selector);
+    await detail.waitFor({timeout:5000});
+    assert.equal(await modal.locator('#react').count(),0);
+    assert.equal(await modal.locator('details[open] code').innerText(),'node scripts/motion.mjs extract '+id+' '+id);
+    // B2: 切换节奏原地更新，保留滑块位置和输入草稿。
+    if (id==='image-comparison') {
+      await detail.locator('input').press('End');
+      assert.equal(await detail.locator('input').inputValue(),'100');
+    }
+    if (id==='morphing-popover') {
       await detail.locator('.launch').click();
+      await detail.locator('textarea').fill('modal-memo');
+    }
+    await modal.locator('.tools .tempo').click();
+    assert.equal(await page.locator('dialog iframe').count(),1);
+    await modalFrame.locator(`${selector}[style*="--mp-rate: 1.55"]`).waitFor({timeout:2000});
+    assert.equal(await detail.evaluate(el=>el.style.getPropertyValue('--mp-rate')),'1.55',id);
+    if (id==='image-comparison') assert.equal(await detail.locator('input').inputValue(),'100');
+    if (id==='morphing-popover') assert.equal(await detail.locator('textarea').inputValue(),'modal-memo');
+    // S3 + S7: 非模态浮层点父页时自动收起并保留草稿；两级 Escape 依次关闭内层和外层弹窗并恢复焦点。
+    if (['dialog','morphing-dialog','morphing-popover'].includes(id)) {
+      if (id!=='morphing-popover') await detail.locator('.launch').click();
+      else await detail.locator('textarea').focus();
       assert.equal(await detail.locator('[role=dialog]').evaluate(el=>el.inert),false);
       await page.keyboard.press('Escape');
       assert(await modal.isVisible(),id+' should only close the inner panel');
       assert(await detail.locator('.launch').evaluate(el=>el.matches(':focus')));
-      // 放大按钮在原卡片的弹出框外，只有非模态浮层在按下时自动收起。
-      assert.equal(await cards.locator('.launch').getAttribute('aria-expanded'),String(id!=='morphing-popover'));
+      assert.equal(await cardFrame.locator('.launch').getAttribute('aria-expanded'),String(id!=='morphing-popover'));
+      await page.keyboard.press('Escape');
+      await modal.waitFor({state:'hidden'});
+      assert.equal(await page.locator('dialog iframe').count(),0);
+      assert(await card.locator('.open').evaluate(el=>el===document.activeElement),id+' focus return');
+      if (id==='morphing-popover') {
+        await cardFrame.locator('.launch').click();
+        assert.equal(await cardFrame.locator('textarea').inputValue(),'card-memo');
+      }
+      continue;
     }
-    await modal.locator('.tools .tempo').click();
     await modal.locator('.tools .replay').click();
-    assert.equal(await detail.evaluate(el=>el.style.getPropertyValue('--mp-rate')),'1.55');
     await modal.locator('.dialog-bar .close').click();
-    await modal.locator('.preview .stage').waitFor({state:'detached'});
+    assert.equal(await page.locator('dialog iframe').count(),0);
   }
-  await page.locator('.filters select').selectOption('');
-  await page.locator('.search input').fill('image-comparison-hover');
-  assert.equal(await cards.count(),1);
-  await cards.locator('.info .open').click();
-  assert.match(await modal.locator('#react code').innerText(),/react image-comparison image-comparison-hover$/);
-  await screenshot('primitives-example');
-  await modal.locator('.dialog-bar .close').click();
-  checked('33 offline gallery cards, independent replay, zoom, tempo, React example search and extract commands, nested Escape');
+  await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
+  await page.getByRole('searchbox').fill('border-trail');
+  await cards.first().frameLocator('iframe.ready').first().locator('.mp-border-trail').waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
+  await screenshot('atomic-gallery');
+  checked('33 adapted components in unified iframe gallery: live tempo/state, cross-frame dismiss, double Escape, focus return');
 
   // 每个独立页都用真实控件检查一次状态变化，不能只看页面挂载成功。
   const clicks = {
@@ -84,7 +108,6 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
     assert.equal(await target.getAttribute(attribute),'true',id);
     if (id==='spinning-text') {
       const ring = page.locator('.ring');
-      // pause() 在下一帧才完成。等暂停落定后比较角度，0 和 1 对应同一位置。
       const position = async el=>{
         const animation = el.getAnimations()[0];
         await animation.ready;

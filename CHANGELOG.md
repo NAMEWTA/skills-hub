@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.1.83 — 2026-12-21
+
+- 全面精简并重构 `dev-ui-motion`：移除 `assets/sources/`、`assets/shared/`、`references/primitives.md` 与 `react` 子命令，全库 42 个组件统一为零外部依赖的纯 HTML、CSS、JS 独立参考实现，可直接复刻并迁入 React、Vue 或原生项目。
+- 重构离线画廊：取消 `Motion Primitives` 独立筛选标签与冗余下拉框，统一由“全部”与分类浏览；删除全部 42 个自动生成的 `preview-*.js` 副本，改由 `<iframe>` 直接引用各组件独立 `index.html`，通过轻量 `postMessage` 桥接支持原地重播、切节奏保状态、跨帧收起非模态浮层与两级 `Escape`，并保留始终可见可聚焦的独立页链接与一键复制命令。
+- 精简 `dev-ui-motion` 的 `SKILL.md`、`scripts/motion.mjs` 与维护脚本，修复格号搜索（如第 12、28 格）误命中及天气卡窄视口溢出问题。
+
 ## 0.1.82 — 2026-12-21
 
 - `dev-ui-motion` 新增 Motion Primitives 系列 33 个离线交互组件。可按效果、组件名或示例名检索，在画廊中操作、回放和放大，按需提取原生 HTML、CSS 与 JavaScript。

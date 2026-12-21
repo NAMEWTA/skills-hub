@@ -194,7 +194,12 @@ function mountFluidTabs(node,{index=0,onChange}={}) {
   buttons.forEach((button,i) => {
     listen(button,'click',()=>select(i));
     listen(button,'keydown',e => {
-      if (e.key==='Escape') { stop(); settle(current); return; }
+      if (e.key==='Escape' && (node.hasAttribute('data-playing') || motion)) {
+        e.preventDefault();
+        stop();
+        settle(current);
+        return;
+      }
       const next = {ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
       if (!valid(next)) return;
       e.preventDefault();
@@ -260,4 +265,19 @@ function mountDemo(root, params) {
   };
 }
 
-mountDemo(document, new URLSearchParams(location.search));
+{
+  const demo = mountDemo(document, new URLSearchParams(location.search));
+  if (parent !== window) {
+    addEventListener('message', e => {
+      if (e.source !== parent || !e.data || typeof e.data !== 'object') return;
+      if (e.data.motion === 'replay') demo.replay?.();
+      else if (e.data.motion === 'tempo') demo.setTempo?.(!!e.data.show);
+      else if (e.data.motion === 'dismiss') demo.dismiss?.();
+    });
+    addEventListener('pointerdown', () => parent.postMessage({ motion: 'focus' }, '*'), true);
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing) parent.postMessage({ motion: 'escape' }, '*');
+    });
+    parent.postMessage({ motion: 'ready' }, '*');
+  }
+}
