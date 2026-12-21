@@ -447,6 +447,32 @@ const motionCatalog = [
     ]
   },
   {
+    "id": "fluid-tab-bar",
+    "category": "navigation",
+    "title": "流体胶囊标签栏",
+    "group": "导航与标签",
+    "summary": "点击三个图标切换当前页。荧光胶囊先拉长，尾部随后收拢。跨过中间项时，尾部会分成一滴再并回胶囊。只有选中项展开文字。",
+    "tags": "底部导航 底栏 标签栏 选项卡 分段控件 切换 相邻 跨项 回弹 荧光绿 胶囊 流动导航 液态导航 tab bar fluid tabs gooey navigation",
+    "ratio": "16/9",
+    "adapt": "保留三项和 922 比 238 的轨道。每个按钮放一个图标和一段短文字。替换页面内容和路由时用选中下标，经过中间项的尾滴只负责显示。",
+    "parts": [
+      {
+        "id": "liquid-pill",
+        "label": "液态胶囊 拉伸 水滴分离 尾滴 黏连 融合 跨格 回弹 荧光指示器 liquid pill metaball",
+        "needs": [],
+        "usage": "给父级设宽，调用 const pill = mountLiquidPill(canvas) 挂载 .ft-ink。用 pill.draw(0,2,1) 画到第三项。卸载调用 pill.destroy()。"
+      },
+      {
+        "id": "fluid-tabs",
+        "label": "流体标签栏 底部导航 文字展开 图标变色 快速反向 tab bar",
+        "needs": [
+          "liquid-pill"
+        ],
+        "usage": "调用 const tabs = mountFluidTabs(node,{index,onChange}) 挂载 .ft-tabs。用 tabs.select(2) 选中第三项。卸载调用 tabs.destroy()。"
+      }
+    ]
+  },
+  {
     "id": "matrix-upload",
     "category": "progress",
     "title": "点阵粒子上传进度",
@@ -592,6 +618,39 @@ const motionCatalog = [
           "glass-track"
         ],
         "usage": "调用 mountEclipse(button, onLight)，按 change 事件读取 aria-checked。销毁时调用返回对象的 destroy()。"
+      }
+    ]
+  },
+  {
+    "id": "dither-weather",
+    "category": "visualization",
+    "title": "抖色点阵天气卡",
+    "group": "图表与数据",
+    "summary": "切换京都示例的六个预报时段，观察日照、云雨、日落和星月逐点变化。点击大号温度，在摄氏和华氏之间切换主读数、最高最低温和逐时温度。",
+    "tags": "天气卡 天气预报 天气组件 逐小时预报 小时切换 温度计 数字变化 像素天气 点阵天气 抖动着色 网点 半色调 dither weather forecast halftone",
+    "ratio": "4/3",
+    "adapt": "天空、温度和小时选择可以拆开。原始数据以摄氏度保存，使用同一时段驱动场景、温度和降水概率。示例不联网，Back to live 回到 09h。",
+    "parts": [
+      {
+        "id": "weather-scene",
+        "label": "抖色天气 点阵换景 多云 晴天 太阳雨 彩虹 日落倒影 雷暴 闪电 雨滴 星月 流星 dither weather",
+        "needs": [],
+        "usage": "父级设宽。调用 const sky = mountWeatherScene(canvas) 挂载 .dw-sky，sky.show('shower') 显示太阳雨。卸载调用 sky.destroy()。"
+      },
+      {
+        "id": "dot-temperature",
+        "label": "点阵温度 点阵数字 摄氏 华氏 度数 金色闪点 dot matrix digits",
+        "needs": [],
+        "usage": "调用 const digits = mountDotTemperature(canvas) 挂载 .dw-digits，digits.show(19) 显示 19°。卸载调用 digits.destroy()。"
+      },
+      {
+        "id": "hourly-weather",
+        "label": "逐时天气 天气卡 切换时段 温度换算 单位切换 hourly forecast",
+        "needs": [
+          "weather-scene",
+          "dot-temperature"
+        ],
+        "usage": "调用 const card = mountDitherWeather(node,{index,unit,onChange}) 挂载 .dw-card。用 --dw-width 调宽度。卸载调用 card.destroy()。"
       }
     ]
   },

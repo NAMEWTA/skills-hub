@@ -15,6 +15,8 @@
 | [点阵上传](../../skills/dev/dev-ui-motion/assets/components/progress/matrix-upload/index.html) | `node scripts/motion.mjs extract matrix-upload dot-progress` | [传输进度达到 100% 后等待成功确认](../../skills/dev/dev-ui-motion/assets/components/progress/matrix-upload/guide.md) |
 | [404 换位](../../skills/dev/dev-ui-motion/assets/components/feedback/shape-hop-404/index.html) | `node scripts/motion.mjs extract shape-hop-404 shape-hop` | [悬停、锁定与展开](../../skills/dev/dev-ui-motion/assets/components/feedback/shape-hop-404/guide.md) |
 | [像素饮水](../../skills/dev/dev-ui-motion/assets/components/visualization/pixel-water-tracker/index.html) | `node scripts/motion.mjs extract pixel-water-tracker fish-jump` | [加杯、达标和中途撤销](../../skills/dev/dev-ui-motion/assets/components/visualization/pixel-water-tracker/guide.md) |
+| [流体标签栏](../../skills/dev/dev-ui-motion/assets/components/navigation/fluid-tab-bar/index.html) | `node scripts/motion.mjs extract fluid-tab-bar liquid-pill` | [跨过中间项时只选中目标页](../../skills/dev/dev-ui-motion/assets/components/navigation/fluid-tab-bar/guide.md) |
+| [点阵天气](../../skills/dev/dev-ui-motion/assets/components/visualization/dither-weather/index.html) | `node scripts/motion.mjs extract dither-weather weather-scene` | [切换时段、摄氏和华氏读数](../../skills/dev/dev-ui-motion/assets/components/visualization/dither-weather/guide.md) |
 
 在本仓收录新素材或升级已有组件时用 [skills-hub-ui-motion](../../.agents/skills/skills-hub-ui-motion/SKILL.md)。用安装器按名称更新所选项目，安装时不需要生成索引。见[验证指南](../maintenance/validation.md)。
 

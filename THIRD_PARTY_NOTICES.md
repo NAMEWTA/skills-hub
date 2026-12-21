@@ -286,6 +286,8 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 2026-12-20 查阅用户指定的 [Sean Galt（@seanaiux）的上传动效](https://x.com/seanaiux/status/2134348056061477058/video/1)、[taqib（@retaqib）的 404 页面](https://x.com/retaqib/status/2134299040590496140/video/1)和 [aadi👀（@AadiChowdhury7）的饮水卡](https://x.com/AadiChowdhury7/status/2134355586468684206/video/1)。署名按帖子发布者记录。依据[画面与动作时间点](.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-19-ui-motion/source/three-clips.md)独立绘制点阵、几何图形、像素水面和鱼，补入请求取消与重试、方阵锁定、键盘和减少动效。未分发原视频、音频、截图或外部实现。
 
+2026-12-21 查阅 [Saif（@saifcreative_）的标签栏](https://x.com/saifcreative_/status/2134677883377652071/video/1)和 [Howz Nguyen（@howznguyen）发布的天气卡](https://x.com/howznguyen/status/2134614799950745971/video/1)。后者在正文将 [Dither Weather](https://knowns-ui.com/docs/dither-weather) 署名为 @knowns_ui。依据[取帧与动作记录](.agents/skills-hub/dev/changes/2026-12-21-fluid-tabs-weather/source/clips.md)独立绘制胶囊、图标、天气点阵和温度字形。补充键盘、减少动效和回放接管，天气使用离线示例。未分发原片、音频、截图或外部代码。
+
 #### 设计与审查依据
 
 2026-12-20 按[用户的随机码示例和重构要求](.agents/skills-hub/dev/archive/changes/implemented/refactor_2026-12-20-product-ui/source/inline-layout.md)把字段与直接操作优先同行写入布局审查，补充换行、缺位与整表提交的边界。技能组织参考当日核对的 OpenAI [Build skills](https://learn.chatgpt.com/docs/build-skills)、Anthropic [Claude Code Skills](https://code.claude.com/docs/en/skills) 和 [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)。入口说明适用任务和执行步骤，分支直达包内参考，删去通用说明与重复检查，保留可实际操作的反例和复验。未引入宿主专属配置。

@@ -21,7 +21,8 @@ try {
     ['date-time/sunrise-time-picker','clock'],['switches/eclipse-theme-switch','toggle'],
     ['sliders/scene-lighting-panel','lighting'],['feedback/everyday-actions','actions'],
     ['progress/matrix-upload','upload'],['feedback/shape-hop-404','missing'],
-    ['visualization/pixel-water-tracker','water']
+    ['visualization/pixel-water-tracker','water'],
+    ['navigation/fluid-tab-bar','tabs'],['visualization/dither-weather','weather']
   ]) {
     fs.cpSync(path.join(installed,'assets/components',dir),path.join(temp,name),{recursive:true});
   }
@@ -93,7 +94,9 @@ try {
   for (const [title,control,attribute,initial,changed] of [
     ['404 图形跳跃换位','.sh-mark','aria-pressed','false','true'],
     ['点阵粒子上传进度','.mu-head button','aria-label','Upload','Cancel upload'],
-    ['像素饮水记录卡','.pw-add','aria-disabled','false','true']
+    ['像素饮水记录卡','.pw-add','aria-disabled','false','true'],
+    ['流体胶囊标签栏','.ft-tabs button:last-child','aria-current',null,'page'],
+    ['抖色点阵天气卡','.dw-hours button:last-child','aria-pressed','false','true']
   ]) {
     const card = page.locator('article').filter({hasText:title});
     await card.scrollIntoViewIfNeeded();
@@ -114,7 +117,7 @@ try {
     await card.locator('.replay').click();
     await card.locator('[data-playing]').waitFor();
   }
-  checked('shape, upload and water gallery controls, separate details, replay and takeover');
+  checked('shape, upload, water, tabs and weather gallery controls, separate details, replay and takeover');
   await lightingCard.scrollIntoViewIfNeeded();
   await lightingCard.getByRole('switch').waitFor({timeout:3000});
   const lampBounds = await lightingCard.locator('.lc-panel').boundingBox();
@@ -212,7 +215,7 @@ try {
   const session = await context.newCDPSession(page);
   const events = [];
   session.on('Tracing.dataCollected', ({value})=>events.push(...value));
-  // 独立目录里的回放按原片时间运行。逐项记录开销，避免把三个场景的帧混在一起。
+  // 独立目录里的回放按原片时间运行，逐项记录每个场景的开销。
   async function traceClip(name,width,height,verify) {
     await page.setViewportSize({width,height});
     const end = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
@@ -220,7 +223,7 @@ try {
     await page.goto(url(name+'/index.html')+'?embed&replay');
     await page.locator('[data-playing]').waitFor();
     await verify();
-    await page.locator('[data-playing]').waitFor({state:'detached',timeout:20000});
+    await page.locator('[data-playing]').waitFor({state:'detached',timeout:23000});
     await session.send('Tracing.end');
     await end;
     summary[name+'Trace'] = Object.fromEntries(['DrawFrame','DroppedFrame','Paint','Layout','RasterTask'].map(key=>[key,events.filter(e=>e.name===key).length]));
@@ -324,6 +327,65 @@ try {
   await page.emulateMedia({reducedMotion:'no-preference'});
   checked('water pour, goal, fish interruption, reverse drain, touch cancellation and empty limit');
 
+  const tabBar = page.locator('.ft-tabs'), tabs = tabBar.locator('button');
+  const currentTab = tabBar.locator('[aria-current=page]');
+  await traceClip('tabs',1280,720,async()=>{
+    await tabBar.locator('button:nth-of-type(2)[aria-current=page]').waitFor();
+    await tabBar.locator('button:last-child[aria-current=page]').waitFor();
+    await tabBar.locator('button:first-of-type[aria-current=page]').waitFor();
+    await page.waitForTimeout(228);
+    await screenshot('tabs-drop');
+  });
+  assert.equal(await currentTab.innerText(),'Notification');
+  await load(url('tabs/index.html')+'?show&replay',360,710);
+  await tap(tabs.last());
+  await tabBar.locator('button:last-child[aria-current=page]').waitFor();
+  assert.equal(await page.locator('[data-playing]').count(),0);
+  await tabs.last().press('Home');
+  await tabs.first().press('ArrowRight');
+  assert(await tabs.nth(1).evaluate(el=>el===document.activeElement));
+  await tabs.nth(1).press('End');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await tabs.last().press('ArrowRight');
+  assert.equal(await currentTab.innerText(),'Home');
+  await screenshot('tabs-small');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  checked('liquid tabs across, reverse, touch takeover, keyboard focus and reduced motion');
+
+  const hours = page.locator('.dw-hours button'), sky = page.locator('.dw-sky');
+  const unit = page.locator('.dw-unit'), digits = page.locator('.dw-digits');
+  await traceClip('weather',1440,1080,async()=>{
+    for (const name of ['sunny','shower','sunset','storm','night','cloudy']) {
+      await page.locator('.dw-sky[data-scene='+name+']').waitFor();
+      await page.waitForTimeout(620);
+      await screenshot('weather-'+name);
+    }
+    await page.locator('.dw-digits[data-value="66"]').waitFor();
+    assert.equal(await page.locator('.dw-range').innerText(),'H 81° · L 61°');
+    assert.deepEqual(await hours.evaluateAll(nodes=>nodes.map(b=>b.lastChild.data)),['66°','75°','70°','64°','59°','54°']);
+  });
+  assert.equal(await digits.getAttribute('data-value'),'19');
+  await load(url('weather/index.html')+'?replay',360,710);
+  await tap(hours.nth(2));
+  await page.locator('.dw-sky[data-scene=shower]').waitFor();
+  assert.equal(await page.locator('[data-playing]').count(),0);
+  await unit.click();
+  assert.equal(await digits.getAttribute('data-value'),'70');
+  assert.equal(await page.locator('.dw-precip').textContent(),'30% precip · 15h');
+  await page.locator('.dw-live').press('Enter');
+  assert.equal(await digits.getAttribute('data-value'),'66');
+  await hours.first().press('ArrowLeft');
+  await hours.last().press('ArrowLeft');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const still = await sky.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>resolve(el.toDataURL()))));
+  await page.waitForTimeout(190);
+  assert.equal(await sky.evaluate((el,frame)=>el.toDataURL()===frame,still),true);
+  assert.equal(await sky.getAttribute('data-scene'),'storm');
+  assert.equal(await digits.getAttribute('data-value'),'59');
+  await screenshot('weather-small');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  checked('six weather scenes, unit conversion, mobile touch, live reset, rapid changes and reduced motion');
+
   // 只将 CLI 输出写进空白页，不借助独立页的启动逻辑。
   async function fragment(id,part,setup,instances=1) {
     const [html,css,js] = extract(id,part);
@@ -331,6 +393,49 @@ try {
       ${html.repeat(instances)}<script>${js}\n${setup}</script>`);
     await load(url(part+'.html'),360,740);
   }
+  await fragment('fluid-tab-bar','liquid-pill',`
+    const pill = mountLiquidPill(document.querySelector('canvas'));
+    pill.begin(); pill.draw(0,2,.5);
+  `);
+  assert.deepEqual(await page.evaluate(()=>[pill.covers(285),pill.covers(390),pill.covers(720)]),[true,false,true]);
+  await page.evaluate(()=>pill.destroy());
+  await fragment('fluid-tab-bar','fluid-tabs',`
+    const nodes = [...document.querySelectorAll('.ft-tabs')], changes = [];
+    const options = {onChange:i=>changes.push(i)};
+    let first = mountFluidTabs(nodes[0],options);
+    const second = mountFluidTabs(nodes[1],{index:1});
+  `,2);
+  await page.evaluate(()=>{
+    first.select(2); first.select(0); first.select(0); first.select(4); first.replay();
+    first.destroy(); first = mountFluidTabs(nodes[0],options);
+  });
+  await tabBar.first().locator('button').last().press('Space');
+  assert.deepEqual(await page.evaluate(()=>changes),[2,0,2]);
+  assert.deepEqual(await currentTab.allInnerTexts(),['Notification','Meetings']);
+  await fragment('dither-weather','weather-scene',`
+    const scene = mountWeatherScene(document.querySelector('canvas'));
+    scene.show('night',0);
+  `);
+  assert.equal(await sky.getAttribute('data-scene'),'night');
+  await page.evaluate(()=>scene.destroy());
+  await fragment('dither-weather','dot-temperature',`
+    const digits = mountDotTemperature(document.querySelector('canvas'));
+    digits.show(21); digits.show(100);
+  `);
+  assert.equal(await digits.getAttribute('data-value'),'21');
+  await page.evaluate(()=>digits.destroy());
+  await fragment('dither-weather','hourly-weather',`
+    const nodes = [...document.querySelectorAll('.dw-card')], changes = [];
+    const options = {index:2,onChange:state=>changes.push(state)};
+    let first = mountDitherWeather(nodes[0],options);
+    const second = mountDitherWeather(nodes[1],{index:3});
+  `,2);
+  await page.evaluate(()=>{ first.destroy(); first = mountDitherWeather(nodes[0],options); first.replay(); });
+  await unit.first().press('Space');
+  assert.deepEqual(await page.evaluate(()=>changes),[{index:2,unit:'F'}]);
+  assert.deepEqual(await digits.evaluateAll(nodes=>nodes.map(n=>n.dataset.value)),['70','18']);
+  assert.equal(await hours.count(),12);
+  checked('all five tab and weather excerpts, separate instances, callbacks and remount');
   await fragment('matrix-upload','dot-progress',`
     const dots = mountDotProgress(document.querySelector('.mu-grid'));
     dots.draw(.68,5.2);

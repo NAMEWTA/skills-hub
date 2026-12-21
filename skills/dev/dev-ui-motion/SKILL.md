@@ -13,6 +13,8 @@ description: 为具体 UI 组件和微交互检索、提取并适配可离线运
 | 只喜欢一段效果或特定材质 | 查[局部动效](references/effects.md)，按片段名读取所需代码和依赖 |
 | 需要进度或达标反馈 | 看[点阵上传](assets/components/progress/matrix-upload/guide.md)如何等待请求确认，或看[饮水记录](assets/components/visualization/pixel-water-tracker/guide.md)如何处理加杯和撤销 |
 | 希望图形在悬停时重新排列 | 从[404 图形换位](assets/components/feedback/shape-hop-404/guide.md)提取四个图形，保留键盘和触摸入口 |
+| 标签栏切换时高亮像水滴一样拉开 | 看[流体胶囊标签栏](assets/components/navigation/fluid-tab-bar/guide.md)的相邻切换和跨格分离，按选中项联动页面 |
+| 逐时切换天气或让点阵数字换单位 | 从[抖色点阵天气卡](assets/components/visualization/dither-weather/guide.md)选取天气画布、点阵温度或整张卡 |
 | 从多格录屏里取一个动作 | 先定位对象与前后状态。点赞、复制、提交、分页或线条动画可按[日常微交互](assets/components/feedback/everyday-actions/guide.md)中的格号查找 |
 | 想直接体验 | 用浏览器打开[离线画廊](assets/gallery/index.html)，可直接操作、按原片节奏回放、放大试玩 |
 | 需要精确查询或提取代码 | 以本技能为工作目录，用 Node.js 22.14+ 运行[检索工具](scripts/motion.mjs) |
@@ -27,6 +29,8 @@ node scripts/motion.mjs extract everyday-actions submit-ring
 node scripts/motion.mjs extract matrix-upload dot-progress
 node scripts/motion.mjs extract shape-hop-404 shape-hop
 node scripts/motion.mjs extract pixel-water-tracker fish-jump
+node scripts/motion.mjs extract fluid-tab-bar liquid-pill
+node scripts/motion.mjs extract dither-weather weather-scene
 ```
 
 多个空格分隔的关键词须同时命中。搜索返回组件、指南路径与候选片段；提取输出接法及按文件分组的真实代码。命令只写标准输出，未知组件、片段或参数错误时返回非零。没有 Node 时按索引阅读对应指南和同目录源码，沿 `@part 名称` 至匹配的 `@end` 查找，可嵌套。
