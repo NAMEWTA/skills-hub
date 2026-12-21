@@ -1,0 +1,4 @@
+interface:
+  display_name: "随问随学"
+  short_description: "围绕学习目标解答当下疑问，从具体题目追到原理，按真实互动积累笔记和练习证据"
+  default_prompt: "使用 $learning-tutor，结合我的学习背景，先解答我这次的问题。把实际问答整理成笔记，我想练习时再出题。"

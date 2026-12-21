@@ -25,3 +25,4 @@ docling	https://github.com/docling-project/docling	HEAD	f3fc4a6b0b9ee10b50decbf5
 glm-ocr	https://github.com/zai-org/GLM-skills	HEAD	2ecd31c37e75671a4767342ba3a68a84c8f1b848	skills/glmocr	glm-ocr/manifest.tsv
 designskills-poster-design	https://github.com/ArnavPuri/designskills	HEAD	a2196abf00ec9a2ef149b745fb74025ddd64fc6e	skills/poster-design	designskills-poster-design/manifest.tsv
 designskills-infographic	https://github.com/ArnavPuri/designskills	HEAD	a2196abf00ec9a2ef149b745fb74025ddd64fc6e	skills/infographic	designskills-infographic/manifest.tsv
+janestreet-tutor	https://github.com/janestreet/agent_skills.git	master	45a7e47ad18b692e0df94df5619bc38b482f3d51	socratic-tutor	janestreet-tutor/manifest.tsv

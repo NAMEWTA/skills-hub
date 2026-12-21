@@ -43,8 +43,8 @@ npx @namewta/skills-hub install --skill offices-human
 # 从源码安装整个 offices 分组，按所需文件格式另备依赖
 node /path/to/skills-hub/install.mjs install --domain offices
 
-# 从源码安装个人技能，按需生成认知拓展文章
-node /path/to/skills-hub/install.mjs install --domain personal
+# 安装每日认知拓展和目标学习
+npx @namewta/skills-hub install --domain learning
 
 # 安装前预览
 npx @namewta/skills-hub install --domain upstream-skills --dry-run
@@ -66,10 +66,12 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-help](skills/dev/dev-help/SKILL.md)、[dev-workflow](skills/dev/dev-workflow/SKILL.md) |
 | `tools` | Gitea、终端协作、剧本与资料修复 | [tools-gitea](docs/usage/tools.md#操作-gitea)、[tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
 | `offices` | 中文报告与文章写作、去 AI 味、海报、Word、PDF、PPT、Excel 和扫描件识别 | [offices-human](skills/offices/offices-human/SKILL.md)、[选择技能与准备环境](docs/usage/offices.md) |
-| `personal` | 每日跨领域随机拓展新知识，按需生成认知拓展文章并持久化正文、追问文档与学习索引 | [每日认知拓展](skills/personal/personal-daily-insight/SKILL.md)、[个人方法](docs/usage/personal.md) |
+| `learning` | 随机探索陌生领域，或围绕学习背景逐问解惑，按知识点回看，想练时再用真实作答安排复习 | [每日认知拓展](skills/learning/learning-daily-insight/SKILL.md)、[目标学习](skills/learning/learning-tutor/SKILL.md)、[用法与旧档升级](docs/usage/learning.md) |
 | `system` | 主机检查、磁盘清理、Clash 订阅与整机出口、地区设置 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
 | `upstream-skills` | 保持独立结构的一对一中文技能 | 下表中的 `zh-*` 技能 |
+
+想学点陌生的东西，可以说“$learning-daily-insight 今天换个领域，来一篇认知拓展”。有学习方向时，试试“$learning-tutor 我在准备国考，基期是什么？”接着问“为什么这里除以上月？”只保存实际发生的问答。要练时再说“换道题让我试试”。
 
 要反复使用一套工作方式，可[安装 tools](docs/usage/installation.md#安装工具与修复旧项目)，让 `tools-playbook` 根据项目已有的技能、文档和代码[编写场景剧本](docs/usage/tools.md)，在步骤中引用共用规则。比如先说“把先确认规格再开发保存成剧本”，下次再说“按这个剧本处理需求”。运行 `$tools-doctor` 可[一键升级已有项目](docs/usage/installation.md#自动升级已有项目)，迁移资料并清理旧位置。仅诊断时明确说“只检查”。
 
@@ -152,7 +154,7 @@ Home 了解各项目基本背景和管理关系。涉及项目内部知识、代
 
 安装器直接扫描两个运行根，完整复制所选技能的 `SKILL.md`、`references/`、`assets/`、`scripts/` 和其他配套资源。安装后所有技能位于 `.agents/skills/` 同一层级。`materials/` 供维护时对照，不参与技能发现或安装。
 
-项目资料按领域保存。Home 在 `.agents/skills-hub/home/`，开发在 `.agents/skills-hub/dev/`，系统维护在 `.agents/skills-hub/system/`，运维在 `.agents/skills-hub/ops/`，剧本和终端协作在 `.agents/skills-hub/tools/`，海报系列在 `.agents/skills-hub/offices/posters/`，个人方法在 `.agents/skills-hub/personal/<完整技能名>/`。远端 Issue 的完整正文、讨论和必要方案附件归所属 Change 的 `source/`，设计、计划、确认原型及正式结论随 Change 跟踪。安装任一业务域时补齐根 `.gitignore` 的 `/temp/skills-hub/`，日志、截图和测量按需写入 `temp/skills-hub/<领域>/`。执行有结果时才写 `evidences/` 下的同名报告，完整交付 Change 后才写根 `evidence.md`。独立上游分组不创建 `.agents/upstream-skills/`。详见[领域持久化与迁移](docs/reference/persistence-roots.md)。
+项目资料按领域保存。Home 在 `.agents/skills-hub/home/`，开发在 `.agents/skills-hub/dev/`，系统维护在 `.agents/skills-hub/system/`，运维在 `.agents/skills-hub/ops/`，剧本和终端协作在 `.agents/skills-hub/tools/`，海报系列在 `.agents/skills-hub/offices/posters/`，学习方法在 `.agents/skills-hub/learning/<完整技能名>/`。远端 Issue 的完整正文、讨论和必要方案附件归所属 Change 的 `source/`，设计、计划、确认原型及正式结论随 Change 跟踪。安装任一业务域时补齐根 `.gitignore` 的 `/temp/skills-hub/`，日志、截图和测量按需写入 `temp/skills-hub/<领域>/`。执行有结果时才写 `evidences/` 下的同名报告，完整交付 Change 后才写根 `evidence.md`。独立上游分组不创建 `.agents/upstream-skills/`。详见[领域持久化与迁移](docs/reference/persistence-roots.md)。
 
 ## 文档导航
 

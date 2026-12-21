@@ -2,6 +2,7 @@
 
 | 主题 | 何时读取 | 入口 |
 | --- | --- | --- |
+| 学习与复习 | 调整课程、阅读历史、恢复、独立安装和旧档保护时 | [子系统](subsystems/AGENTS.md) |
 | 工具与剧本 | Gitea 接入、安装冲突、doctor 修复、接续与 Herdr 改名时 | [子系统](subsystems/AGENTS.md) |
 | 办公文档 | 更新 offices、海报系列、文件摘要和原生脚本时 | [子系统](subsystems/AGENTS.md) |
 | 归档移动、重入与错链 | 收尾、修复路径或核对证据时 | [子系统](subsystems/AGENTS.md) |

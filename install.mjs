@@ -646,7 +646,7 @@ Conflicting Claude entries are never replaced.
 --domain offices selects Chinese writing, Word, OCR, PDF, poster, PowerPoint and Excel skills.
 Use --skill offices-human for Chinese writing alone. Only the other office skills need extra runtime dependencies.
 Selecting offices-poster initializes offices navigation. Series records are created only when used.
---domain personal selects personal practices. Use --skill personal-daily-insight for on-demand articles.
+--domain learning selects learning-daily-insight for discovery and learning-tutor for goal-directed study.
 Only selected dev, system, ops and home domains move to .agents/skills-hub/ and temp/skills-hub/ when safe.
 --domain tools selects Gitea, Herdr Core, playbooks and tools-doctor. Install --skill tools-doctor separately to diagnose conflicts.
 It initializes navigation for selected domains and preserves existing Home AGENTS.md files and business records.

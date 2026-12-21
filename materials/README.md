@@ -21,6 +21,7 @@
 | [oncall-templates](oncall-templates/manifest.tsv) | `templates` | ops 经验与手册 |
 | [oncall-replay](oncall-replay/manifest.tsv) | `eval` | ops 回放评估 |
 | [openai-sentry](openai-sentry/manifest.tsv) | `skills/.curated/sentry` | ops 只读观测 |
+| [janestreet-tutor](janestreet-tutor/manifest.tsv) | `socratic-tutor` | 目标学习、诊断和评估 |
 | [archify](archify/manifest.tsv) | `archify` | 独立 `zh-archify` 技能 |
 | [modern-web-guidance](modern-web-guidance/manifest.tsv) | `skills` | 独立 `zh-modern-web-guidance`、`zh-chrome-extensions` 技能 |
 | [dashboard-design-skill](dashboard-design-skill/manifest.tsv) | `skills/dashboard-design` | 独立 `zh-dashboard-design` 仪表盘设计技能 |

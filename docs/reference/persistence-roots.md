@@ -1,6 +1,6 @@
 # 领域持久化目录与迁移
 
-技能包保存可复用的方法，领域目录保存目标项目的事实与过程。安装后的技能统一在 `.agents/skills/`，实际记录按 home、dev、system、ops、tools、offices、personal 分开维护。安装器管理导航模板、项目根 `temp/` 和开发工作树的忽略规则。
+技能包保存可复用的方法，领域目录保存目标项目的事实与过程。安装后的技能统一在 `.agents/skills/`，实际记录按 home、dev、system、ops、tools、offices、learning 分开维护。安装器管理导航模板、项目根 `temp/` 和开发工作树的忽略规则。
 
 ## 约定
 
@@ -31,7 +31,8 @@
 | `.agents/skills-hub/tools/runs/` | 确需恢复且无领域负责人时的单次摘要，正式结果归原业务位置 |
 | `.agents/skills-hub/tools/herdr/`、`.agents/skills-hub/tools/herdr-core/` | Herdr 的主题、派发单和回执，不重复写业务验收 |
 | `.agents/skills-hub/offices/posters/<系列>/` | [海报系列知识](../../skills/offices/offices-poster/references/knowledge.md)保存已确认风格、口径、纠错经验及各期记录。上级 `posters/AGENTS.md` 按需建立。默认在系列内 `editions/<期次>/<版本>/` 保存正式海报、HTML 与附录，旁边的同名 Markdown 记录链接成品。中间稿放 `temp/skills-hub/offices/<系列>/<运行批次>/` |
-| `.agents/skills-hub/personal/<完整技能名>/` | [个人方法](../usage/personal.md)各自维护专属目录。`personal-daily-insight/AGENTS.md` 记录学习线索和索引，每篇有 `YYYY-MM-DD-中文主题/article.md`，追问内容按序持久化为同目录的 `qa-01-追问主题.md`，有反馈时再建同目录的 `feedback.md`。草稿和日志归 `temp/skills-hub/personal/<完整技能名>/` |
+| `.agents/skills-hub/learning/<完整技能名>/` | [学习方法](../usage/learning.md)各自维护专属目录。`learning-daily-insight/AGENTS.md` 记录学习线索和索引，每篇有 `YYYY-MM-DD-中文主题/article.md`，追问内容按序持久化为同目录的 `qa-01-追问主题.md`，有反馈时再建同目录的 `feedback.md`。草稿和日志归 `temp/skills-hub/learning/<完整技能名>/` |
+| `.agents/skills-hub/learning/learning-tutor/<目标ID>/` | 先存背景，逐轮保存问答。计划、练习、复盘与评估按需增加。原件按六位序号、日期、类型保存为 Markdown。目标内及上一级的 `AGENTS.md` 都由[课次原件](../../skills/learning/learning-tutor/references/persistence.md)重建 |
 | `temp/skills-hub/backups/<批次>/` | 保留的安装恢复副本，清理日志时跳过备份与工作树 |
 | `temp/skills-hub/<领域>/` | 各域运行原件，位于目标项目根，由 `/temp/skills-hub/` 忽略 |
 | `.agents/skills-hub/ops/registry/` | `INDEX.md` 提供索引，各主机档案记录身份、连接、单机运行事实及证据 |
@@ -78,10 +79,10 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 | 任意 ops 技能 | `.agents/skills-hub/ops/AGENTS.md` 与根 `/.agents/skills-hub/ops/**/env.md` 忽略项 |
 | 任意 home 技能 | `.agents/skills-hub/home/AGENTS.md`；根 `.gitignore` 的 `/.agents/skills-hub/home/local.json` |
 | `offices-poster`，含 `--domain offices` 和 `--all` | `.agents/skills-hub/offices/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项。安装不预建系列目录和记录，重装保留全部系列资料 |
-| 任意 personal 技能 | `.agents/skills-hub/personal/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项，安装和重装不写专属目录 |
+| 任意 learning 技能 | `.agents/skills-hub/learning/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项，安装和重装不写专属目录 |
 | 仅其他文档技能或独立上游技能 | 保留项目入口和版本记录，无领域导航。文档交付到任务指定位置 |
 
-安装器导航模板归 `scripts/persistence/`。dev、system、ops、tools、offices、personal 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 由项目维护。已有业务记录随旧目录整体移动，不改正文。
+安装器导航模板归 `scripts/persistence/`。dev、system、ops、tools、offices、learning 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 由项目维护。已有业务记录随旧目录整体移动，不改正文。
 
 初始化集合严格等于本次最终选择的业务 domain；正文引用、建议调用和历史目录都不会扩大集合。交互确认显示最终范围，未选领域的内容与 mtime 保持。已选 dev、ops、home、system 的安全旧目录从 `.agents/<领域>/`、`temp/<领域>/` 分别移入两处 `skills-hub/`，遇冲突不合并。见[版本与迁移](../usage/installation.md#项目版本与目录迁移)。list、help、version、取消、非法选择和 dry-run 不初始化。其余子目录在真实内容出现时建立；选择 ops 不先造 registry、projects 或 runs，选择 system 不先造主机，选择 home 不先造 registry、profile、SOUL、默认团队、知识、历史或任务目录。失败回滚及路径检查见[安装契约](../usage/installation.md#更新与冲突)。
 

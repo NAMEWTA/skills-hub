@@ -25,7 +25,7 @@
 
 脚本报告实际行数、字符数及用量最高的入口；`--report` 列出全部入口。任一超限返回非零，指出文件、实际值、上限以及拆分建议。预算之内仍需审查入口是否聚焦，不能把接近上限当成写作目标。
 
-自有技能的每个包只有根目录使用 `SKILL.md`。宿主可能递归识别同名文件，示例和模板使用 `SKILL.example.md` 等其他名字。整包结构测试覆盖 dev、Home、ops、system、tools、offices 和 personal。
+自有技能的每个包只有根目录使用 `SKILL.md`。宿主可能递归识别同名文件，示例和模板使用 `SKILL.example.md` 等其他名字。整包结构测试覆盖 dev、Home、ops、system、tools、offices 和 learning。
 
 ## 独立上游包的检查范围
 

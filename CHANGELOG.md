@@ -1,5 +1,15 @@
 # 更新记录
 
+## 0.1.80 — 2026-12-21
+
+- `learning-tutor` 可以只保存学习背景，先回答当前疑问，再按知识点串联真实问答。练习、诊断和规划按需开启。插问可保留待答题，单纯听讲不产生等级和复习日期。原来的计划档案可以接着使用。
+
+## 0.1.79 — 2026-12-21
+
+- 学习领域从 `personal` 更名为 [learning](https://github.com/NAMEWTA/skills-hub/blob/v0.1.79/docs/usage/learning.md)。用 `npx @namewta/skills-hub@0.1.79 install --domain learning` 安装，也能按完整名称单装。旧资料保留原位，新目录为空时可按指南复制旧档并重建索引。
+- `learning-daily-insight` 保留跨领域随机选题、同日复用、追问文档与反馈，移除其他领域的技能引用。
+- `learning-tutor` 支持按目标诊断、示范、独立练习、跨日复习与综合评估。每个目标单独保留计划、讲义、作答依据、错题和下一步，能从 Markdown 原件恢复进度。提供考公、Java、大语言模型和开源项目四种学习示例。
+
 ## 0.1.78 — 2026-12-20
 
 - [dev-ui-motion](https://github.com/NAMEWTA/skills-hub/blob/v0.1.78/docs/development/ui-design.md#复用具体组件) 新增点阵上传进度、404 图形换位和像素饮水记录卡。可以离线回放三段交互，也可以单独提取粒子进度条、悬停方阵、水线分色和鱼跃。

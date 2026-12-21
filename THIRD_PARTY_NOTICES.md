@@ -10,6 +10,7 @@
 
 | 来源与权利人 | 收录范围与主要用途 | 许可原文与映射 |
 | --- | --- | --- |
+| [janestreet/agent_skills](https://github.com/janestreet/agent_skills)，Jane Street Group, LLC | `socratic-tutor` 中文对照与目标学习适配，保留诊断、逐题追问、独立检查和综合评估 | [MIT](licenses/janestreet-agent-skills-MIT.txt) · [清单](materials/janestreet-tutor/manifest.tsv) |
 | [cursor/plugins — pstack](https://github.com/cursor/plugins/tree/main/harness/pstack)，Lauren Tan | `harness/pstack`；开发方法、会话接续和安全暂停。既有 issue 自动化适配仍保留较早版本方法。 | [MIT](licenses/pstack-MIT.txt)；[清单](materials/pstack/manifest.tsv) |
 | [mattpocock/skills](https://github.com/mattpocock/skills)，Matt Pocock | `skills`；需求、架构、实施、诊断、审查、写作、原型和开发交接方法。 | [MIT](licenses/mattpocock-skills-MIT.txt)；[清单](materials/mattpocock-skills/manifest.tsv) |
 | [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)，DeepSeek | `.agents/skills`；知识、归档、写作、UI 对齐与间距及笔记实例。未收录 Host、vendor 或仓库根声明中的 npm/Python 依赖实现。 | [MIT](licenses/deepseek-harness-MIT.txt)；[清单](materials/deepseek-harness/manifest.tsv) |
@@ -152,9 +153,39 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 
 以下资料用于概念、格式或工具语义对照，未整篇转载，也未作为新增材料树或运行依赖收录。实际采用的开源方法和许可已列在前文；查看文章或较新提交不代表本地材料已整体更新。
 
+### 目标学习与长期复习
+
+[learning-tutor](skills/learning/learning-tutor/SKILL.md) 的诊断与辅导循环以 Jane Street 的 [Socratic Tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) 为基准。原件及逐项中文对照见[清单](materials/janestreet-tutor/manifest.tsv)，版本见[父清单](materials/manifest.tsv)，适用 [MIT 许可](licenses/janestreet-agent-skills-MIT.txt)。下表为 2026-12-21 查阅的补充资料。只取方法与边界，未引入其代码或服务依赖。
+
+本次对照 Speculo 的[问答练习与主动探究](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/learning/learning-q-question/SKILL.md)及[从表面问题探究机制](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/learning/references/inquiry.md)，采用按意图区分解惑与带练、追查隐含条件、用反例验证解释的做法。对应[清单](materials/speculo/manifest.tsv)和[许可](licenses/Speculo-MIT.txt)。在已知学习背景下先回应短问，用户要系统训练时才启用分项规划与诊断。按知识点索引实际问答、保留待答和原答字段属于本地适配。
+
+#### 学习研究怎样影响教学
+
+| 研究或指南 | 采用的做法与限制 |
+| --- | --- |
+| Rosenshine、Meister 与 Chapman，[学习者生成问题的干预研究综述](https://doi.org/10.3102/00346543066002181)，1996 | 允许学习者围绕材料提出问题，在不知道怎么问时示范一个能引出比较或解释的问题。该研究考察阅读理解，不能据此断言只做问答就足以覆盖整门考试。 |
+| 美国教育科学研究院 IES [Organizing Instruction and Study to Improve Student Learning](https://ies.ed.gov/ncee/wwc/PracticeGuide/1)，2007 | 把已解示例与自己解题交替安排。联系抽象定义与具体表示，要求解释原因。不同建议的证据强度有别。 |
+| Dunlosky 等，[学习技术综述](https://doi.org/10.1177/1529100612453266)，2013。Roediger 和 Karpicke，[测验与延迟保持](https://pubmed.ncbi.nlm.nih.gov/16507066/)，2006 | 把练习测验与分散学习纳入正常课次。读过、刚听懂和能隔日提取分开记。短文回忆的效果不能直接当作编程能力。 |
+| Cepeda 等，[间隔与保持](https://pubmed.ncbi.nlm.nih.gov/19076480/)，2008。EEF [掌握学习](https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/mastery-learning/)及[元认知与自我调节](https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/metacognition-and-self-regulation/) | 根据希望记多久、截止时间及真实表现安排回看。按具体目标检查、补救、再测。允许每项进度不同。学校课堂研究无法给所有成人学习者指定统一通过线。 |
+| Bastani 等，[高中数学课堂研究](https://pubmed.ncbi.nlm.nih.gov/40560616/)，PNAS 2025，含更正指针。Anthropic [编程技能形成实验](https://www.anthropic.com/research/AI-assistance-coding-skills)，2026 | 分开看有帮助时的产出和撤去帮助后的表现。编程练习保留预测、解释与调试。两项任务环境均有限，不能据此断定所有 AI 用法都会损害学习。 |
+| OpenAI [学习结果研究](https://openai.com/index/understanding-ai-and-learning-outcomes/)，2026 | 公布的初步结果在不同学科有差异。以分项任务和后续复测核对轨迹，避免用单次测验或会话时长代表长期效果。 |
+| Li 等，[教师设计的跨校随机试验](https://arxiv.org/abs/2611.19099)。Liu 等，[坚持性与独立表现](https://arxiv.org/abs/2604.04721)。Yang 等，[结构化辅导与语音](https://arxiv.org/abs/2609.23958)，2026 年预印本 | 课程设计、答题时能否使用 AI、互动媒介和任务环境不同。保留课程材料、无辅助检验与自我解释。语音可用于口头答辩，不用互动次数给分。预印本作为设计线索，未用来断言本技能的效果。 |
+
+#### 产品和项目的取舍
+
+| 对照 | 在学习流程中的用途 |
+| --- | --- |
+| OpenAI [ChatGPT Study Mode](https://help.openai.com/en/articles/11780217-using-study-mode-in-chatgpt) 和 Anthropic [Claude for Education](https://www.anthropic.com/news/introducing-claude-for-education) | 结合目标和材料拆题、逐步追问，用户可要求直接讲解。把接续信息保存在项目文档，跨宿主不依赖聊天记忆。 |
+| Google [Gemini Guided Learning](https://blog.google/products-and-platforms/products/gemini/guided-learning-google-gemini/) 和 [LearnLM 技术报告](https://arxiv.org/abs/2412.16429) | 按学习意图调整讲授和提问，图、表、例子服务于难点。专家对教学行为的偏好与学生能否独立完成任务分开评估。 |
+| Microsoft [Study and Learn](https://support.microsoft.com/en-au/education/copilot/learning-science-foundation-study-learn-agent) 和 [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners/blob/899f0de456385848e639b37ec639ad6ea097f97a/README.md) | 困难时增加支持，逐渐撤掉提示。从分课和实际构建中提取任务，按目标选择应用或原理方向。 |
+| [Grok for Students](https://grok.com/students) | 口语练习和模拟面试启发了答辩环节。默认用文字即可完成，不把产品介绍当作学习效果证据。 |
+| [FSRS4Anki](https://github.com/open-spaced-repetition/fsrs4anki/blob/ff7c85cee735472d1c9cec0b9252d184087f74d8/README.md) | 借鉴根据复习历史调整安排的思路。本仓记录的是任务证据，未实现 FSRS、训练个体参数或估计记忆概率。 |
+
+本仓把上游的 0～3 级用于描述可观察的基础表现，把至少两次独立检查与无提示回忆作为进入 4 级的条件。用跨日记录降低即时复述的影响，5 级分别核对陌生情境和清楚讲授。零基础时允许提前结束诊断。用带原文链接的能力表替代整体进度条，让薄弱项保持可见。复习间隔、课次结构和持久化工具都是本地设计。可执行规则见[教学](skills/learning/learning-tutor/references/teaching.md)、[评估](skills/learning/learning-tutor/references/mastery.md)和[记录](skills/learning/learning-tutor/references/persistence.md)。
+
 ### 每日认知拓展
 
-[personal-daily-insight](skills/personal/personal-daily-insight/SKILL.md) 由本仓根据个人阅读需求编写。2026-12-19 查阅维果茨基《思维与言语》[第六章](https://www.marxists.org/archive/vygotsky/works/words/ch06.htm)（1934，英文译文）。原文讨论儿童在独立解题与协助下解题之间的差异。本技能把这一观察视角用于个人阅读，依据反馈安排提示、反例与独立迁移练习。选题规则、篇幅建议和索引设计属于本仓适配，未转载原文。
+[learning-daily-insight](skills/learning/learning-daily-insight/SKILL.md) 由本仓根据个人阅读需求编写。2026-12-19 查阅维果茨基《思维与言语》[第六章](https://www.marxists.org/archive/vygotsky/works/words/ch06.htm)（1934，英文译文）。原文讨论儿童在独立解题与协助下解题之间的差异。本技能把这一观察视角用于个人阅读，依据反馈安排提示、反例与独立迁移练习。选题规则、篇幅建议和索引设计属于本仓适配，未转载原文。
 
 ### 中文写作与编辑
 
