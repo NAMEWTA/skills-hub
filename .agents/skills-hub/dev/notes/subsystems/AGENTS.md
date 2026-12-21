@@ -1,6 +1,6 @@
 # 子系统索引
 
-- [学习领域](../../../../../docs/usage/learning.md)按学习意图分开随机阅读和目标教学，运行包可各自单装。重装只管导航，记录由对应工具维护。旧阅读档案须保留原位，手动复制后才升级索引标记。核对[文章](../../../../../tests/learning-daily-insight.test.mjs)、[目标档案](../../../../../tests/learning-tutor.test.mjs)和[修复](../../../../../tests/doctor.test.mjs)回归。
+- [学习领域](../../../../../docs/usage/learning.md)分开随机阅读和有背景的连续问答，运行包可各自单装。问答按知识点回看，仅凭讲解不能登记表现。重装只管导航，记录由对应工具维护。旧阅读档案须保留原位，手动复制后才升级索引标记。核对[文章](../../../../../tests/learning-daily-insight.test.mjs)、[目标档案](../../../../../tests/learning-tutor.test.mjs)和[修复](../../../../../tests/doctor.test.mjs)回归。
 - [交互安装进度与取消](../../../../../docs/usage/installation.md#交互选择)由主线程显示，单个 Worker 串行执行，等待确认时不持锁。同步 API 仍供非交互入口和 doctor 使用。核对[终端回归](../../../../../tests/interactive-progress.test.mjs)和[事务回归](../../../../../tests/install-progress.test.mjs)。
 
 - 归档、项目反思、同名错链、中断后重试或回归失效，读[Change 收尾](change-closure.md)。

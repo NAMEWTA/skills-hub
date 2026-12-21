@@ -12,7 +12,7 @@
 
 [个人认知拓展](../usage/learning.md)的文章、追问文档、学习线索与读后反馈归 `.agents/skills-hub/learning/learning-daily-insight/`。文章索引只证明曾经覆盖哪些主题。判断能否独立运用时要回到读者的回答或实践。全局偏好和开发知识仍分别由 Home 与 dev 维护。
 
-[目标学习](../usage/learning.md)的计划、讲义、作答与评估按目标保存在 `.agents/skills-hub/learning/learning-tutor/<目标ID>/`。索引和复习安排从课次正文重新生成。
+[目标学习](../usage/learning.md)的背景、真实问答和按需开展的练习与评估按目标保存在 `.agents/skills-hub/learning/learning-tutor/<目标ID>/`。按知识点回看问题与解答。讲过什么与能独立完成什么分别记录。索引和复习安排从原件的标注字段重新生成。
 
 | 类型 | 位置 | 更新方式 |
 | --- | --- | --- |

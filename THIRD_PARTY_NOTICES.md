@@ -157,10 +157,13 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 
 [learning-tutor](skills/learning/learning-tutor/SKILL.md) 的诊断与辅导循环以 Jane Street 的 [Socratic Tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) 为基准。原件及逐项中文对照见[清单](materials/janestreet-tutor/manifest.tsv)，版本见[父清单](materials/manifest.tsv)，适用 [MIT 许可](licenses/janestreet-agent-skills-MIT.txt)。下表为 2026-12-21 查阅的补充资料。只取方法与边界，未引入其代码或服务依赖。
 
+本次对照 Speculo 的[问答练习与主动探究](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/learning/learning-q-question/SKILL.md)及[从表面问题探究机制](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/learning/references/inquiry.md)，采用按意图区分解惑与带练、追查隐含条件、用反例验证解释的做法。对应[清单](materials/speculo/manifest.tsv)和[许可](licenses/Speculo-MIT.txt)。在已知学习背景下先回应短问，用户要系统训练时才启用分项规划与诊断。按知识点索引实际问答、保留待答和原答字段属于本地适配。
+
 #### 学习研究怎样影响教学
 
 | 研究或指南 | 采用的做法与限制 |
 | --- | --- |
+| Rosenshine、Meister 与 Chapman，[学习者生成问题的干预研究综述](https://doi.org/10.3102/00346543066002181)，1996 | 允许学习者围绕材料提出问题，在不知道怎么问时示范一个能引出比较或解释的问题。该研究考察阅读理解，不能据此断言只做问答就足以覆盖整门考试。 |
 | 美国教育科学研究院 IES [Organizing Instruction and Study to Improve Student Learning](https://ies.ed.gov/ncee/wwc/PracticeGuide/1)，2007 | 把已解示例与自己解题交替安排。联系抽象定义与具体表示，要求解释原因。不同建议的证据强度有别。 |
 | Dunlosky 等，[学习技术综述](https://doi.org/10.1177/1529100612453266)，2013。Roediger 和 Karpicke，[测验与延迟保持](https://pubmed.ncbi.nlm.nih.gov/16507066/)，2006 | 把练习测验与分散学习纳入正常课次。读过、刚听懂和能隔日提取分开记。短文回忆的效果不能直接当作编程能力。 |
 | Cepeda 等，[间隔与保持](https://pubmed.ncbi.nlm.nih.gov/19076480/)，2008。EEF [掌握学习](https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/mastery-learning/)及[元认知与自我调节](https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/metacognition-and-self-regulation/) | 根据希望记多久、截止时间及真实表现安排回看。按具体目标检查、补救、再测。允许每项进度不同。学校课堂研究无法给所有成人学习者指定统一通过线。 |

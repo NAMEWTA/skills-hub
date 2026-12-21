@@ -8,7 +8,7 @@
 | --- | --- |
 | 安装、升级、预览或恢复技能 | [安装契约](usage/installation.md) |
 | 写作和润色中文报告、制作海报，处理 Word、PDF、PPT、Excel 或识别扫描件 | [offices 文档处理](usage/offices.md) |
-| 自由探索、目标学习、分阶段练习、复习与接续 | [学习方法](usage/learning.md) |
+| 自由探索、按学习背景追问、练习与接续 | [学习方法](usage/learning.md) |
 | 选择独立的上游中文技能并了解运行依赖 | [上游独立中文技能](usage/upstream-skills.md) |
 | 用 Herdr Core 启动 agent、派发任务、收取结果 | [Herdr 协作](usage/herdr-coordination.md) |
 

@@ -1,5 +1,9 @@
 # 更新记录
 
+## 未发布
+
+- `learning-tutor` 可以只保存学习背景，先回答当前疑问，再按知识点串联真实问答。练习、诊断和规划按需开启。插问可保留待答题，单纯听讲不产生等级和复习日期。原来的计划档案可以接着使用。
+
 ## 0.1.79 — 2026-12-21
 
 - 学习领域从 `personal` 更名为 [learning](https://github.com/NAMEWTA/skills-hub/blob/v0.1.79/docs/usage/learning.md)。用 `npx @namewta/skills-hub@0.1.79 install --domain learning` 安装，也能按完整名称单装。旧资料保留原位，新目录为空时可按指南复制旧档并重建索引。

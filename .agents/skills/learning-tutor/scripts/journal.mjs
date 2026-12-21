@@ -9,7 +9,7 @@ const index = root + '/AGENTS.md';
 const lock = domain + '/.learning-tutor.lock';
 const now = new Date();
 const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-const usage = 'journal.mjs status [目标ID] | start <目标ID> <计划.md> | save <目标ID> <已有记录数> <草稿.md> | rebuild';
+const usage = 'journal.mjs status [目标ID] | start <目标ID> <首份记录.md> | save <目标ID> <已有记录数> <草稿.md> | rebuild';
 
 function check(file, dir = false) {
   const stat = fs.lstatSync(file, { throwIfNoEntry: false });
@@ -41,7 +41,8 @@ function read(id) {
     const match = /^(\d{6})-(\d{4}-\d\d-\d\d)-(.+)\.md$/.exec(file);
     const source = path + '/' + file;
     if (!match || Number(match[1]) !== i + 1 || !check(source)) throw Error('课次缺失或有额外文件 ' + source);
-    const record = parse(fs.readFileSync(source, 'utf8'));
+    // 旧版以计划开课，作答只保存在正文。兼容读取，不放宽新写入。
+    const record = parse(fs.readFileSync(source, 'utf8'), { legacy: files[0].endsWith('-计划.md') });
     if (record.kind !== match[3]) throw Error('类型与文件名不同 ' + source);
     return { ...record, date: match[2], file };
   });

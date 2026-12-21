@@ -1,4 +1,4 @@
 interface:
-  display_name: "目标学习与陪练"
-  short_description: "围绕具体目标从入门到独立实践，按真实作答调难，持续记录课程、错题与复习"
-  default_prompt: "使用 $learning-tutor，结合我的学习目标和已有记录，从适合我的起点开始，一次带我练一个问题，保存学习文档和下一步。"
+  display_name: "随问随学"
+  short_description: "围绕学习目标解答当下疑问，从具体题目追到原理，按真实互动积累笔记和练习证据"
+  default_prompt: "使用 $learning-tutor，结合我的学习背景，先解答我这次的问题。把实际问答整理成笔记，我想练习时再出题。"
