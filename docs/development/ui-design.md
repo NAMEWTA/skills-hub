@@ -51,6 +51,12 @@
 
 从[技能入口](../../skills/dev/dev-ui-design/SKILL.md)选择提取、审计、精修或新设计。产品界面按任务删冗余、排操作、统一视觉、复验状态。只审计时交付发现和改法。
 
+给出一条具体任务，例如“在团队会话里找到今天会议的附件，保留现有深色主题和所有原操作”。先按[整屏判断](../../skills/dev/dev-ui-design/references/workspace-review.md)确认会议、附件和下一条消息的归属。把当前频道、未读状态和发送动作区分开。参考改版视频时，按[取证方法](../../skills/dev/dev-ui-design/references/recording-review.md#看改版对照和讲解视频)分别看原版、标尺和终版。实测热区和对比度，不能照搬画面尺寸。
+
+打开[校样批注](../../skills/dev/dev-ui-design/assets/visual-refinement/workspace.html)，安装后位于 `.agents/skills/dev-ui-design/assets/visual-refinement/workspace.html`。从初稿逐步切到调整布局、收敛强调、说清动作。比较作者与页码、当前文件和待处理数。在目录中解决一条批注后撤销，勾选“下次发送失败”，用中文输入批注，重试并切换文件。检查草稿和结果属于哪个对象。[组合输入复验](../../skills/dev/dev-ui-design/references/interaction-review.md#中文输入与提交)要区分系统输入法和合成事件。
+
+原型沿用同一组记录和状态，实施时核对真实字段，审查时指出受影响的决定，验证时回读实际结果。设计比例和示例用色不作为项目统一验收门槛。
+
 先找用户要处理的对象和下一步。按[文案与装饰取舍](../../skills/dev/dev-ui-design/references/visual-refinement.md#删减产品文案与装饰)删重复引导、小标题、分区标签、中圆点串和按钮尾箭头。保留真实分组、人名、方向语义和错误恢复。无基线的产品默认采用[一套无衬线字体、三档字号和常规字重](../../skills/dev/dev-ui-design/references/minimal-style.md)，用间距与对齐区分层级。已有项目先核对品牌和授权范围。[按用途命名变量](../../skills/dev/dev-ui-design/references/design-tokens.md)和[替换 Lucide](../../skills/dev/dev-ui-design/references/design-system.md#按用途替换图标)都有迁移示例。
 
 安装后打开 `.agents/skills/dev-ui-design/assets/visual-refinement/index.html`，跳到[案例 9](../../skills/dev/dev-ui-design/assets/visual-refinement/index.html#c9)。勾选“只看待复核”，用键盘刷新。失败后确认旧记录仍在，再把下次结果改为“全部已复核”并重试。取消筛选应能找回两份文件。切换到“暂无文件”再刷新，比较两种空结果的提示。此处使用本地模拟数据，实际项目按[可达状态](../../skills/dev/dev-ui-design/references/product-ui.md#状态与可达性)和[布局稳定性](../../skills/dev/dev-ui-design/references/layout-review.md#查找布局跳动的来源)复验。

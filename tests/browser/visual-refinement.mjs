@@ -12,6 +12,7 @@ import { markdownDestinations, localTarget } from '../../scripts/validate.mjs';
 
 const caseIds = Array.from({ length: 10 }, (_, index) => `c${index + 1}`);
 const assetPath = 'assets/visual-refinement';
+const assetFiles = ['index.html', 'styles.css', 'examples.js', 'workspace.html', 'workspace.css', 'workspace.js'];
 const hash = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const errorText = error => error?.stack ?? String(error);
 const side = (caseId, name, selector = '') => `#${caseId} [data-side="${name}"] ${selector}`.trim();
@@ -332,7 +333,7 @@ export async function runVisualRefinement(outputDir = path.join(repositoryRoot, 
     try { summary.revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repositoryRoot, encoding: 'utf8' }).trim(); }
     catch { summary.revision = null; }
     summary.githubRun = process.env.GITHUB_RUN_ID ?? null;
-    summary.hashes = Object.fromEntries(['index.html', 'styles.css', 'examples.js'].map(name => [name, hash(path.join(repositoryRoot, 'skills/dev/dev-ui-design', assetPath, name))]));
+    summary.hashes = Object.fromEntries(assetFiles.map(name => [name, hash(path.join(repositoryRoot, 'skills/dev/dev-ui-design', assetPath, name))]));
     summary.hashes['browser-test'] = hash(path.join(repositoryRoot, 'tests/browser/visual-refinement.mjs'));
     temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-hub-ui-browser-'));
     const installer = createInstaller({ repository: repositoryRoot });
@@ -342,7 +343,7 @@ export async function runVisualRefinement(outputDir = path.join(repositoryRoot, 
     const installed = path.join(temporary, '.agents/skills/dev-ui-design');
     await check('single-skill installation: example bytes and package-local Markdown targets', async () => {
       assert.deepEqual(fs.readdirSync(path.join(temporary, '.agents/skills')), ['dev-ui-design']);
-      for (const name of ['index.html', 'styles.css', 'examples.js']) assert.equal(hash(path.join(installed, assetPath, name)), summary.hashes[name], `Installed bytes differ: ${name}`);
+      for (const name of assetFiles) assert.equal(hash(path.join(installed, assetPath, name)), summary.hashes[name], `Installed bytes differ: ${name}`);
       let links = 0;
       for (const document of regularFiles(installed).filter(file => file.endsWith('.md'))) {
         for (const destination of markdownDestinations(fs.readFileSync(document, 'utf8'))) {
@@ -351,7 +352,7 @@ export async function runVisualRefinement(outputDir = path.join(repositoryRoot, 
           if (result.target) links += 1;
         }
       }
-      return { installedSkill: 'dev-ui-design', identicalExampleFiles: 3, packageLocalLinks: links };
+      return { installedSkill: 'dev-ui-design', identicalExampleFiles: assetFiles.length, packageLocalLinks: links };
     });
     evidence = await openEvidenceBrowser({ siteRoot: installed, outputDir, summary });
     const { page, context, origin, screenshot } = evidence;
@@ -360,6 +361,114 @@ export async function runVisualRefinement(outputDir = path.join(repositoryRoot, 
     await reset();
     summary.environment.client = await page.evaluate(() => ({ userAgent: navigator.userAgent, platform: navigator.platform, dpr: devicePixelRatio, viewport: { width: innerWidth, height: innerHeight }, rootFontSize: getComputedStyle(document.documentElement).fontSize }));
     await check('installed HTML resources, anchors, labels and cloned IDs', () => checkDocumentLinks(page, origin));
+    await check('workspace stages keep the same drafts, records and reversible actions', async () => {
+      await page.locator('a[href="workspace.html"]').click();
+      const links = await checkDocumentLinks(page, origin);
+      const messages = page.locator('#messages .body');
+      const original = await messages.allTextContents();
+      assert.equal(original.length, 3);
+      await page.fill('#draft', '把目录第 16 页改为 18 页。');
+      const layouts = [];
+      for (const step of [1, 2, 3, 4]) {
+        await page.locator(`label:has([name="step"][value="${step}"])`).click();
+        assert.equal(await page.inputValue('#draft'), '把目录第 16 页改为 18 页。');
+        assert.deepEqual(await messages.allTextContents(), original);
+        layouts.push(await page.locator('#messages li').first().evaluate(row => {
+          // The initial indent comes from padding. Measure the text, not the outer paragraph.
+          const range = document.createRange();
+          range.selectNodeContents(row.querySelector('.author'));
+          const author = range.getBoundingClientRect();
+          range.selectNodeContents(row.querySelector('.body'));
+          const body = range.getBoundingClientRect();
+          return { indent: body.x - author.x, gap: body.top - author.bottom };
+        }));
+        await screenshot(`workspace-step-${step}`, null, { fullPage: true });
+      }
+      assert.ok(layouts[0].gap > layouts[1].gap && layouts[0].indent > layouts[1].indent);
+      assert.equal(layouts[1].indent, 0);
+      const selector = '#messages li:first-child .resolve';
+      await page.focus(selector);
+      await page.keyboard.press('Enter');
+      await checkFocus(page, selector);
+      assert.equal(await page.innerText('.file[aria-pressed="true"] .count'), '1');
+      assert.match(await page.innerText('#summary'), /1 条待处理/);
+      await page.keyboard.press('Space');
+      await checkFocus(page, selector);
+      assert.equal(await page.innerText('.file[aria-pressed="true"] .count'), '2');
+      assert.deepEqual(await messages.allTextContents(), original);
+      return { layouts, links };
+    });
+    await check('workspace form: simulated composition, failed send, retry and changed file', async () => {
+      await page.goto(`${origin}/${assetPath}/workspace.html`);
+      const field = page.locator('#draft');
+      const send = page.locator('#send');
+      const notes = page.locator('#messages .body');
+      await page.check('#fail');
+      await field.fill('ye');
+      // Synthetic composition brackets a real implicit submit. This cannot certify platform IME behavior.
+      await field.dispatchEvent('compositionstart');
+      await field.press('Enter');
+      assert.equal(await send.getAttribute('aria-disabled'), 'false');
+      assert.ok(await page.isChecked('#fail'));
+      await field.dispatchEvent('compositionend');
+      await field.fill('页码需要调整');
+      const start = await send.boundingBox();
+      await field.press('Enter');
+      assert.equal(await send.getAttribute('aria-disabled'), 'true');
+      assert.deepEqual(await send.boundingBox(), start);
+      await field.press('Enter');
+      await page.locator('#feedback.error').waitFor();
+      assert.equal(await notes.count(), 3);
+      assert.equal(await field.inputValue(), '页码需要调整');
+      await checkFocus(page, '#draft');
+      await send.click();
+      await field.fill('另一条草稿');
+      await page.locator('.file').first().click();
+      await field.fill('封面草稿');
+      await page.waitForFunction(() => document.querySelectorAll('.file .count')[1].textContent === '3');
+      assert.equal(await field.inputValue(), '封面草稿');
+      assert.equal(await notes.count(), 1);
+      assert.equal(await page.innerText('#feedback'), '');
+      await page.locator('.file').nth(1).click();
+      assert.equal(await field.inputValue(), '另一条草稿');
+      assert.equal(await notes.count(), 4);
+      assert.equal(await notes.first().innerText(), '页码需要调整');
+      assert.match(await page.innerText('#feedback'), /当前草稿未发送/);
+    });
+    await check('workspace dark and narrow layouts with long mixed input', async () => {
+      await page.goto(`${origin}/${assetPath}/workspace.html`);
+      await page.check('#dark');
+      try {
+        await page.setViewportSize({ width: 375, height: 667 });
+        await page.fill('#draft', '检查目录中的' + 'proof-2026'.repeat(22));
+        await page.locator('#draft').evaluate(node => node.scrollIntoView({ block: 'center' }));
+        const start = await checkFocus(page, '#draft');
+        await page.keyboard.press('Enter');
+        await page.locator('#messages li:nth-child(4)').waitFor();
+        const result = await checkFocus(page, '#draft');
+        assert.deepEqual(result.rect, start.rect, 'New notes must not displace the editor');
+        assert.equal(await page.inputValue('#draft'), '');
+        for (const [width, scale] of [[800, 100], [375, 100], [320, 100], [320, 200]]) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
+          summary.layouts.push({ condition: `workspace-dark-${width}-${scale}`, ...await inspectLayout(page) });
+          const targets = await page.locator('.desk button, #draft').evaluateAll(nodes =>
+            nodes.map(node => Math.min(node.offsetWidth, node.offsetHeight)));
+          assert.ok(targets.every(size => size >= 44));
+          if (width === 375) await screenshot('workspace-mobile-dark', null, { fullPage: true });
+        }
+        // The desktop grid can fit at the original text size but leave almost no room for enlarged text.
+        await page.setViewportSize({ width: 865, height: 900 });
+        for (const step of [1, 4]) {
+          await page.locator(`label:has([name="step"][value="${step}"])`).click();
+          assert.ok(await page.locator('.copy').evaluateAll(nodes => nodes.every(node => node.scrollWidth <= node.clientWidth + 1)));
+          summary.layouts.push({ condition: `workspace-step-${step}-865-200`, ...await inspectLayout(page) });
+        }
+      } finally {
+        await page.setViewportSize({ width: 1280, height: 900 });
+      }
+    });
+    await reset();
     await check('all pairs share task content and control state', () => assertPairs(page));
     await check('actual rendered Chinese and numeric fonts via CDP', async () => {
       summary.fonts = await samplePlatformFonts(page, ['#c2 [data-side="after"] [data-copy-title]', '#c2 [data-side="after"] [data-copy-body]', '#c3 [data-side="after"] [data-counter]']);
@@ -722,7 +831,10 @@ export async function runVisualRefinement(outputDir = path.join(repositoryRoot, 
         await offline.locator(side('c10', 'before', '[data-generate]')).click();
         assert.match(await offline.locator(side('c10', 'after', '[data-code]')).inputValue(), /^[A-Z2-9]{6}$/);
         await assertPairs(offline, ['c10']);
-        return { protocol: new URL(offline.url()).protocol, offline: true, pairs: caseIds.length, interaction: 'increment, filter and generate code' };
+        await offline.locator('a[href="workspace.html"]').click();
+        await offline.locator('.resolve').first().click();
+        assert.equal(await offline.innerText('.file[aria-pressed="true"] .count'), '1');
+        return { protocol: new URL(offline.url()).protocol, offline: true, pairs: caseIds.length, interaction: 'increment, filter, generate code and resolve a note' };
       } finally { await context.setOffline(false); await offline.close(); }
     });
     await check('no runtime errors, failed local resources or external requests', async () => {

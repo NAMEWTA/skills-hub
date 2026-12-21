@@ -321,6 +321,8 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 #### 设计与审查依据
 
+2026-12-21 对照 Sreenath 的[风险工作台](https://x.com/SriNath693/status/2134667268802101715/video/1)和[团队聊天](https://x.com/SriNath693/status/2129586469782364393/video/1)、陈大黄的 [Tone UI 十一项原则](https://x.com/realchendahuang/status/2134677260791935092)及[原则定义 95cdb92](https://github.com/realchendahuang/tonenote/blob/95cdb924accd12f6c476fc4a340bee9fd6238240/packages/core/src/principles.ts)。用于工作区分组、视觉主次、业务命名、反馈和输入恢复。片中尺寸与配色比例只作局部参考。见[取帧、依据和取舍](.agents/skills-hub/dev/changes/2026-12-21-product-design-references/source/references.md)。运行包使用本仓方法与原创校样示例，未引入原片或外部实现。
+
 2026-12-20 按[用户的随机码示例和重构要求](.agents/skills-hub/dev/archive/changes/implemented/refactor_2026-12-20-product-ui/source/inline-layout.md)把字段与直接操作优先同行写入布局审查，补充换行、缺位与整表提交的边界。技能组织参考当日核对的 OpenAI [Build skills](https://learn.chatgpt.com/docs/build-skills)、Anthropic [Claude Code Skills](https://code.claude.com/docs/en/skills) 和 [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)。入口说明适用任务和执行步骤，分支直达包内参考，删去通用说明与重复检查，保留可实际操作的反例和复验。未引入宿主专属配置。
 
 2026-12-20 根据[用户提供的 14 条经验](.agents/skills-hub/dev/archive/changes/implemented/refactor_2026-12-20-product-ui/source/request.md)调整产品界面精修。单套无衬线字体、三档字号、常规字重和替换 Lucide 属于本项目的产品预设。以下公开资料于同日核对，用于研究方法与适用边界。中文步骤、案例、交互和测试由本项目编写，未引入外部技能、实现、字体或图标文件。
