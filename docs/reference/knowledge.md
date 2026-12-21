@@ -10,7 +10,9 @@
 
 项目记忆按领域维护，以下开发路径相对目标项目根目录。系统记录位于 `.agents/skills-hub/system/<host>/`，运行运维事实位于 `.agents/skills-hub/ops/`。技能安装目录 `.agents/skills/` 保存方法，不保存项目知识；根 `AGENTS.md` 提供当前事实的读取入口。完整目录及托管导航规则见[持久化规范](persistence-roots.md)。
 
-[个人认知拓展](../usage/personal.md)的文章、追问文档、学习线索与读后反馈归 `.agents/skills-hub/personal/personal-daily-insight/`。文章索引只证明曾经覆盖哪些主题。判断能否独立运用时要回到读者的回答或实践。全局偏好和开发知识仍分别由 Home 与 dev 维护。
+[个人认知拓展](../usage/learning.md)的文章、追问文档、学习线索与读后反馈归 `.agents/skills-hub/learning/learning-daily-insight/`。文章索引只证明曾经覆盖哪些主题。判断能否独立运用时要回到读者的回答或实践。全局偏好和开发知识仍分别由 Home 与 dev 维护。
+
+[目标学习](../usage/learning.md)的计划、讲义、作答与评估按目标保存在 `.agents/skills-hub/learning/learning-tutor/<目标ID>/`。索引和复习安排从课次正文重新生成。
 
 | 类型 | 位置 | 更新方式 |
 | --- | --- | --- |

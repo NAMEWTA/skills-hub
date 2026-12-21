@@ -1,4 +1,0 @@
-interface:
-  display_name: "每日认知拓展"
-  short_description: "每天跨领域随机拓展一篇查证过的中文文章，按反馈调难度并持久化正文与追问文档"
-  default_prompt: "使用 $personal-daily-insight，围绕跨领域新知识自动选定今天的主题，结合往期反馈核实资料后写一篇中文认知拓展文章，持久化正文并更新索引。"

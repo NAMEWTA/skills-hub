@@ -54,16 +54,22 @@ test('doctor 同版本混装、合并、引用、隐藏文件、只读与重跑'
   assert.deepEqual(again.备份,[]);
   assert.equal(again.待迁移,0);
 });
-test('doctor 补齐个人领域入口，迁移其他领域时保留个人文章里的路径示例', t => {
+test('doctor 补齐学习领域入口，迁移其他领域时保留个人文章里的路径示例', t => {
   const { run, put, get } = fixture(t);
-  const dir = '.agents/skills-hub/personal/personal-daily-insight/';
+  const navigation = fs.readFileSync(path.join(repositoryRoot, 'scripts/persistence/skills-hub.md'), 'utf8');
+  put('.agents/skills-hub/AGENTS.md', navigation.replace('每日认知拓展与目标学习', '个人方法与每日认知拓展').replace('./learning/', './personal/'));
+  const dir = '.agents/skills-hub/learning/learning-daily-insight/';
   const example = '文中的旧路径示例 .agents/dev/notes/a.md';
   const records = ['AGENTS.md', '2026-12-19-路径/article.md', '2026-12-19-路径/qa-01-追问.md', '2026-12-19-路径/feedback.md'];
   for (const file of records) put(dir + file, example);
+  const other = ['personal/personal-daily-insight/AGENTS.md', 'learning/learning-tutor/java/000001-2026-12-21-计划.md'];
+  for (const file of other) put('.agents/skills-hub/' + file, example);
   assert.deepEqual(run().待处理.filter(item => !item.includes('Claude')), []);
   assert.match(get('README.md'), /skills-hub\/dev/);
-  assert.match(get('.agents/skills-hub/personal/AGENTS.md'), /personal-daily-insight/);
+  assert.match(get('.agents/skills-hub/learning/AGENTS.md'), /learning-daily-insight/);
+  assert.equal(get('.agents/skills-hub/AGENTS.md'), navigation);
   for (const file of records) assert.equal(get(dir + file), example);
+  for (const file of other) assert.equal(get('.agents/skills-hub/' + file), example);
 });
 
 test('doctor 保留冲突，交接后移动 Herdr，不改写回执',t=>{

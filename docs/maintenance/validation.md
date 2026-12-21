@@ -31,7 +31,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 
 海报专项可用 `node --test tests/offices-poster.test.mjs`。真实渲染用例需要将 `UI_BROWSER_PREFIX` 指向装有海报所需 Playwright 的可写隔离目录。按[海报环境](../../skills/offices/offices-poster/references/runtime.md)准备浏览器与字体，未设置该目录时跳过此用例。测试在隔离副本验证渲染、裁切、缺图、外部请求和输出保护。成品另做逐段视觉核对。
 
-[个人技能](../usage/personal.md)用 `node --test tests/personal-daily-insight.test.mjs` 验证实际安装副本的同日复用、另写、跨日、追问持久化、重装、反馈和索引恢复。另在隔离项目用一次自然请求试写完整文章，核对跨领域选题、来源、可复算案例与索引链接。试稿、追问和测试反馈都留在隔离项目。
+[学习技能](../usage/learning.md)用 `node --test tests/learning-daily-insight.test.mjs tests/learning-tutor.test.mjs` 验证实际安装副本的同日复用、另写、跨日、追问持久化、重装、反馈和索引恢复。目标学习另查跨日回忆、分项升降、综合验收、多目标和损坏保护。另在隔离项目用一次自然请求试写完整文章，核对跨领域选题、来源、可复算案例与索引链接。试稿、追问和测试反馈都留在隔离项目。
 
 ## 结构和来源检查
 
