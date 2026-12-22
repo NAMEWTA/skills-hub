@@ -1,6 +1,6 @@
 ---
 name: skills-hub-ui-motion
-description: 仅在 skills-hub 源仓维护 dev-ui-motion。收到“把这段录屏收进动效库”“按图新增组件”“改进日食开关”“整理分类、重建索引、检查画廊或升级收录方法”时使用。在其他项目检索、适配和复刻已有交互由 dev-ui-motion 负责。
+description: 仅在 skills-hub 源仓维护 dev-ui-motion。收到“把这段录屏收进动效库”“按图新增组件”“改进像素开关”“整理分类、重建索引、检查画廊或升级收录方法”时使用。在其他项目检索、适配和复刻已有交互由 dev-ui-motion 负责。
 ---
 
 # 维护 UI 微动效组件库

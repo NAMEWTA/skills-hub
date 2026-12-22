@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.1.85 — 2026-12-22
+
+- `dev-ui-motion` 的离线画廊从 44 个组件精简到 38 个，同步更新分类和效果索引。移除了 `cursor`、`eclipse-theme-switch`、`text-loop`、`text-morph`、`text-shimmer` 和 `text-shimmer-wave`。仍需提取这些组件源码时，请使用 0.1.84 版。
+
 ## 0.1.84 — 2026-12-22
 
 - 新增 `tools-prompt-audit`，可先用“只检查”查看项目指令差异。Home 诊断统一由 `tools-doctor` 提供，单独检查时可用 `$tools-doctor 只检查 Home`。

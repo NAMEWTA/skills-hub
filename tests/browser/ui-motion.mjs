@@ -19,7 +19,7 @@ try {
   const url = file => pathToFileURL(path.join(temp,file)).href;
   const gallery = url('.agents/skills/dev-ui-motion/assets/gallery/index.html');
   for (const [dir,name] of [
-    ['date-time/sunrise-time-picker','clock'],['switches/eclipse-theme-switch','toggle'],
+    ['date-time/sunrise-time-picker','clock'],
     ['sliders/scene-lighting-panel','lighting'],['feedback/everyday-actions','actions'],
     ['progress/matrix-upload','upload'],['feedback/shape-hop-404','missing'],
     ['visualization/pixel-water-tracker','water'],
@@ -98,11 +98,11 @@ try {
   assert.equal(await page.locator('#primitives').count(),0);
   assert.equal(await page.locator('select').count(),0);
   assert.equal(await page.locator('nav button').first().innerText(),'全部');
-  assert.equal(await page.locator('#list > article').count(),44);
+  assert.equal(await page.locator('#list > article').count(),38);
   await page.evaluate(()=>scrollBy(0,document.querySelector('.preview').getBoundingClientRect().top-120));
   const clockCard = page.locator('article').filter({hasText:'日出弧形时间选择器'});
   const lightingCard = page.locator('article').filter({hasText:'光感场景调灯面板'});
-  const toggleCard = page.locator('article').filter({hasText:'日食玻璃主题开关'});
+  const toggleCard = page.locator('article').filter({hasText:'像素粒子主题开关'});
   const actionsCard = page.locator('article').filter({hasText:'日常微交互 36 例'});
   const clockFrame = frameOf(clockCard);
   const actionsFrame = frameOf(actionsCard);
@@ -222,15 +222,15 @@ try {
   await lightingFrame.locator('.lc-panel[data-playing]').waitFor();
   await toggleCard.scrollIntoViewIfNeeded();
   const toggleFrame = frameOf(toggleCard);
-  const trackBounds = await toggleFrame.locator('.em-track').boundingBox();
+  const trackBounds = await toggleFrame.locator('.pp-track').boundingBox();
   assert(trackBounds.width>300 && trackBounds.width<600 && trackBounds.height>100);
   await toggleFrame.getByRole('switch').click();
-  assert.equal(await toggleFrame.getByRole('switch').getAttribute('aria-checked'),'false');
+  assert.equal(await toggleFrame.getByRole('switch').getAttribute('aria-checked'),'true');
   await toggleCard.locator('.open').click();
   await detail.locator('.tools .replay').click();
   await detail.locator('.close').click();
   assert.equal(await page.locator('dialog iframe').count(),0);
-  assert.equal(await toggleFrame.getByRole('switch').getAttribute('aria-checked'),'false');
+  assert.equal(await toggleFrame.getByRole('switch').getAttribute('aria-checked'),'true');
   checked('narrow offline gallery directly embeds standalone HTML without IntersectionObserver');
 
   // 3) 桌面画廊、精确格号搜索、复制反馈、滚动隔离、轻退与移动横滑。
@@ -424,21 +424,10 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollHeight <= window.innerHeight),`weather overflow at ${w}x${h}`);
   }
   checked('dither-weather embed fits without vertical scroll at narrow and 640px viewports');
-  await load(url('toggle/index.html')+'?embed',1168,604);
-  await screenshot('night');
-  await buttons.click();
-  await page.waitForTimeout(70);
-  await buttons.press('Space');
-  await page.waitForFunction(()=>document.querySelector('.em-track').style.getPropertyValue('--em-shift')==='100%');
-  assert.equal(await buttons.getAttribute('aria-checked'),'true');
-  await buttons.press('Enter');
-  await page.waitForFunction(()=>document.querySelector('.em-track').style.getPropertyValue('--em-shift')==='0%');
-  assert.equal(await buttons.getAttribute('aria-checked'),'false');
-  await screenshot('day');
-  checked('standalone switch reversal, Space and Enter');
   // 真实时间回放，采集浏览器呈现和绘制事件。绝对数量受硬件、并行负载和截图影响。
   const session = await context.newCDPSession(page);
   const events = [];
+  const traceKeys = ['DrawFrame','DroppedFrame','Paint','Layout','RasterTask'];
   session.on('Tracing.dataCollected', ({value})=>events.push(...value));
   // 独立目录里的回放按原片时间运行，逐项记录每个场景的开销。
   async function traceClip(name,width,height,verify) {
@@ -451,7 +440,7 @@ try {
     await page.locator('[data-playing]').waitFor({state:'detached',timeout:23000});
     await session.send('Tracing.end');
     await end;
-    summary[name+'Trace'] = Object.fromEntries(['DrawFrame','DroppedFrame','Paint','Layout','RasterTask'].map(key=>[key,events.filter(e=>e.name===key).length]));
+    summary[name+'Trace'] = Object.fromEntries(traceKeys.map(key=>[key,events.filter(e=>e.name===key).length]));
     fs.writeFileSync(path.join(outputDir,name+'-trace.json'),JSON.stringify({traceEvents:events}));
     events.length = 0;
   }
@@ -857,18 +846,6 @@ try {
   assert.deepEqual(await card.evaluateAll(nodes=>nodes.map(e=>e.dataset.cups)),['7','5']);
   checked('isolated logo, tank, fish and water controls, independent instances, bounds and remount');
 
-  const done = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
-  await session.send('Tracing.start',{categories:'devtools.timeline,disabled-by-default-devtools.timeline.frame,benchmark',transferMode:'ReportEvents'});
-  await page.goto(url('toggle/index.html')+'?embed&replay');
-  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.em-ring')).opacity==='1');
-  await screenshot('eclipse');
-  await page.waitForFunction(()=>document.querySelector('.em-track').style.getPropertyValue('--em-shift')==='0%');
-  await session.send('Tracing.end');
-  await done;
-  summary.trace = Object.fromEntries(['DrawFrame','DroppedFrame','Paint','Layout','RasterTask'].map(name=>[name,events.filter(e=>e.name===name).length]));
-  fs.writeFileSync(path.join(outputDir,'trace.json'),JSON.stringify({traceEvents:events}));
-  events.length = 0;
-  checked('reference replay reaches eclipse and daylight');
   await load(url('clock/index.html')+'?embed',1016,956);
   await screenshot('clock');
   const box = await page.locator('.wake-arc').boundingBox();
@@ -1010,7 +987,7 @@ try {
   assert.deepEqual(await levels(),dawn);
   await session.send('Tracing.end');
   await traced;
-  summary.lightingTrace = Object.fromEntries(Object.keys(summary.trace).map(name=>[name,events.filter(e=>e.name===name).length]));
+  summary.lightingTrace = Object.fromEntries(traceKeys.map(name=>[name,events.filter(e=>e.name===name).length]));
   fs.writeFileSync(path.join(outputDir,'lighting-trace.json'),JSON.stringify({traceEvents:events}));
   events.length = 0;
   checked('lighting replay reaches Read, blackout, Saved, temperature peak and Dawn');
@@ -1023,9 +1000,6 @@ try {
   await page.goto(url('clock/index.html')+'?embed');
   await buttons.click();
   assert.equal(await page.locator('.wake').evaluate(el=>el.getAnimations({subtree:true}).length),0);
-  await page.goto(url('toggle/index.html')+'?embed');
-  await buttons.click();
-  assert.equal(await page.locator('.em-track').evaluate(el=>el.style.getPropertyValue('--em-shift')),'0%');
   checked('reduced motion final states');
   await page.emulateMedia({reducedMotion:'no-preference'});
   function extract(id,part) {
@@ -1049,7 +1023,7 @@ try {
   await playing.waitFor({state:'detached',timeout:16000});
   await session.send('Tracing.end');
   await endActions;
-  summary.actionsTrace = Object.fromEntries(Object.keys(summary.trace).map(name=>[name,events.filter(e=>e.name===name).length]));
+  summary.actionsTrace = Object.fromEntries(traceKeys.map(name=>[name,events.filter(e=>e.name===name).length]));
   fs.writeFileSync(path.join(outputDir,'actions-trace.json'),JSON.stringify({traceEvents:events}));
   events.length = 0;
   assert.equal(await like(page).getAttribute('aria-pressed'),'false');
@@ -1173,16 +1147,16 @@ try {
   assert(await bulb(page).last().isEnabled());
   checked('isolated fader, color temperature and two remounted lighting panels');
   const [clock,clockCSS,clockJS] = extract('sunrise-time-picker','resting-transition');
-  const [track,trackCSS,trackJS] = extract('eclipse-theme-switch','theme-transition');
+  const [track,trackCSS,trackJS] = extract('pixel-particle-switch','pixel-theme-switch');
   fs.writeFileSync(path.join(temp,'multiple.html'),`<!doctype html>
     <style>${clockCSS}\n${trackCSS}</style>${track}${track}${clock}${clock}
     <script>${clockJS}\n${trackJS}
       const clocks = [...document.querySelectorAll('.wake')].map(root=>mountWake(root));
-      const toggles = [...document.querySelectorAll('.em-track')].map(el=>mountEclipse(el));
+      const toggles = [...document.querySelectorAll('.pp-track')].map(el=>mountPixelThemeSwitch(el));
     </script>`);
   await load(url('multiple.html'),1024,960);
-  await page.locator('.em-track').first().click();
-  assert.deepEqual(await page.locator('.em-track').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-checked'))),['false','true']);
+  await page.locator('.pp-track').first().click();
+  assert.deepEqual(await page.locator('.pp-track').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-checked'))),['true','false']);
   await slider.last().press('End');
   assert.equal(await slider.first().inputValue(),'435');
   assert.equal(await slider.last().inputValue(),'540');
@@ -1190,7 +1164,7 @@ try {
     clocks[0].destroy();
     toggles[0].destroy();
     mountWake(document.querySelector('.wake'));
-    mountEclipse(document.querySelector('.em-track'));
+    mountPixelThemeSwitch(document.querySelector('.pp-track'));
   });
   await page.locator('.wake-head button').first().click();
   assert(await slider.first().isDisabled());

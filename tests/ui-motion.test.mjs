@@ -10,11 +10,11 @@ import { prefix } from '../skills/dev/dev-ui-motion/scripts/motion.mjs';
 
 const adaptedIds = [
   'accordion', 'animated-background', 'animated-group', 'animated-number', 'border-trail',
-  'carousel', 'cursor', 'dialog', 'disclosure', 'dock', 'glow-effect', 'image-comparison',
+  'carousel', 'dialog', 'disclosure', 'dock', 'glow-effect', 'image-comparison',
   'in-view', 'infinite-slider', 'magnetic', 'morphing-dialog', 'morphing-popover',
   'progressive-blur', 'scroll-progress', 'sliding-number', 'spinning-text', 'spotlight',
-  'text-effect', 'text-loop', 'text-morph', 'text-roll', 'text-scramble', 'text-shimmer',
-  'text-shimmer-wave', 'tilt', 'toolbar-dynamic', 'toolbar-expandable', 'transition-panel'
+  'text-effect', 'text-roll', 'text-scramble',
+  'tilt', 'toolbar-dynamic', 'toolbar-expandable', 'transition-panel'
 ];
 
 const everydayCells = [
@@ -29,7 +29,7 @@ const everydayCells = [
 test('组件库只保留纯原生 HTML/CSS/JS 组件与精简画廊，无外部源码和重复预览副本', () => {
   const read = name => fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   const entries = JSON.parse(read('gallery/catalog.js').trim().slice(prefix.length, -1));
-  assert.equal(entries.length, 44);
+  assert.equal(entries.length, 38);
   assert.equal(fs.existsSync(path.join(root, 'assets/sources')), false);
   assert.equal(fs.existsSync(path.join(root, 'assets/shared')), false);
   assert.equal(fs.existsSync(path.join(root, 'references/primitives.md')), false);
@@ -79,7 +79,6 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
     return result.stdout;
   }
   assert.match(run(['search', '数字滚动']), /rolling-digits/);
-  assert.match(run(['search', '玻璃 开关']), /eclipse-theme-switch/);
   assert.match(run(['search', 'SLIDER']), /sunrise-time-picker/);
   assert.match(run(['search', '灯光面板 场景']), /scene-lighting-panel/);
   assert.match(run(['search', '液面']), /liquid-level/);
@@ -134,9 +133,9 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   assert.match(run(['search', '点阵天气']), /dither-weather/);
   assert.match(run(['search', '彩虹 日落']), /weather-scene/);
   assert.match(run(['search', '摄氏 华氏']), /dot-temperature/);
-  assert.match(run(['search', '同字换位']), /text-morph/);
+  assert.match(run(['search', '字符解码']), /text-scramble/);
   assert.match(run(['search', '拖动对比']), /image-comparison/);
-  assert.match(run(['search', 'TextShimmerWave']), /text-shimmer-wave/);
+  assert.match(run(['search', 'TextRoll']), /text-roll/);
   for (const id of adaptedIds) {
     const out = run(['extract', id, id]);
     assert(out.includes(notice), id + ' 提取结果缺少 MIT 许可');
@@ -147,10 +146,6 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   const digits = run(['extract', 'sunrise-time-picker', 'rolling-digits']);
   assert.match(digits, /function rollDigits/);
   assert.doesNotMatch(digits, /mountArc|<section|<footer|postMessage/);
-  const full = run(['extract', 'eclipse-theme-switch', 'theme-transition']);
-  assert.equal(full.match(/<span class="em-glass"/g).length, 1);
-  assert.match(full, /function mountEclipse/);
-  assert.doesNotMatch(full, /function satin|@part|postMessage/);
   const fader = run(['extract', 'scene-lighting-panel', 'light-fader']);
   assert.equal(fader.match(/type="range"/g).length, 1);
   assert.match(fader, /function drawLightBeam/);

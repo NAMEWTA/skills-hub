@@ -9,14 +9,14 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
   const items = entries.filter(e =>
     fs.readFileSync(path.join(installed,'assets/components',e.category,e.id,'script.js'),'utf8')
       .includes('Copyright (c) 2024 ibelick'));
-  assert.equal(items.length,33);
+  assert.equal(items.length,28);
   const root = id=>'.mp-'+id;
   const open = async (id,params = '?embed')=>{
     const item = items.find(e=>e.id===id);
     await load(url('.agents/skills/dev-ui-motion/assets/components/'+item.category+'/'+id+'/index.html')+params,360,296);
   };
 
-  // 在统一画廊中按搜索定位 33 个独立组件，直接通过 iframe 操作、原地重播/切节奏、跨帧收起和两级 Escape。
+  // 在统一画廊中按搜索定位 28 个独立组件，直接通过 iframe 操作、原地重播/切节奏、跨帧收起和两级 Escape。
   await page.emulateMedia({reducedMotion:'no-preference'});
   await load(url('.agents/skills/dev-ui-motion/assets/gallery/index.html'),1120,860);
   await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
@@ -88,23 +88,22 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
   await cards.first().frameLocator('iframe.ready').first().locator('.mp-border-trail').waitFor();
   await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
   await screenshot('atomic-gallery');
-  checked('33 adapted components in unified iframe gallery: live tempo/state, cross-frame dismiss, double Escape, focus return');
+  checked('28 adapted components in unified iframe gallery: live tempo/state, cross-frame dismiss, double Escape, focus return');
 
   // 每个独立页都用真实控件检查一次状态变化，不能只看页面挂载成功。
   const clicks = {
     accordion:['section:nth-child(2) button','aria-expanded'],
     'animated-background':['button:last-child'], 'animated-group':['[data-mode=flip]'],
-    'border-trail':['button'], cursor:['button:first-child'], disclosure:['button','aria-expanded'],
+    'border-trail':['button'], disclosure:['button','aria-expanded'],
     dock:['button:last-child'], 'glow-effect':['[data-mode=pulse]'], 'infinite-slider':['button'],
     magnetic:['button'], 'spinning-text':['.hold'], spotlight:['button'],
-    'text-effect':['[data-by=line]'], 'text-loop':['button'], 'text-shimmer':['button'],
-    'text-shimmer-wave':['button'], 'toolbar-expandable':['button:nth-child(3)','aria-expanded'],
+    'text-effect':['[data-by=line]'], 'toolbar-expandable':['button:nth-child(3)','aria-expanded'],
     'transition-panel':['button:last-child']
   };
   for (const [id,[selector,attribute='aria-pressed']] of Object.entries(clicks)) {
     await open(id);
     const target = page.locator(root(id)).locator(selector);
-    if (id==='cursor' || id==='magnetic') await tap(target);
+    if (id==='magnetic') await tap(target);
     else await target.click();
     assert.equal(await target.getAttribute(attribute),'true',id);
     if (id==='spinning-text') {
@@ -184,9 +183,6 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
     if (id==='morphing-popover') assert.equal(await page.locator('textarea').inputValue(),'memo');
     await page.locator('.close').click();
   }
-  await open('text-morph');
-  await page.locator('.mp-text-morph button').click();
-  assert.equal(await page.locator('.mp-text-morph button').getAttribute('aria-label'),'Reactive');
   await open('text-scramble');
   await page.locator('.mp-text-scramble button').click();
   await page.waitForFunction(()=>document.querySelector('.mp-text-scramble button').textContent==='Signal found');
@@ -220,7 +216,7 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id);
     await page.evaluate(()=>demos[0].destroy());
   }
-  checked('all 33 CLI fragments run in duplicate, replay, reduced motion, destroy and remount without page assets');
+  checked('all 28 CLI fragments run in duplicate, replay, reduced motion, destroy and remount without page assets');
   await page.emulateMedia({reducedMotion:'no-preference'});
   events.length = 0;
   const end = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));

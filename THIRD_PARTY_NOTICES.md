@@ -314,7 +314,7 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 #### UI 微动效组件库
 
-2026-12-21 参考 [Motion Primitives](https://github.com/ibelick/motion-primitives/tree/120f64f6ca60348e251f929e9c81f11ccbe45eda) 的 33 个交互设计改写为独立离线 HTML/CSS/JS 组件，图标、演示数据和插图在本仓编写。Copyright (c) 2024 ibelick，按 [MIT 许可](licenses/motion-primitives-MIT.txt) 保留原文。当前运行包仅分发原生 HTML/CSS/JS 实现，不包含上游 TSX 源码、框架依赖或共享位图。历史版本对照见 [v0.1.82 取材与对应关系](https://github.com/NAMEWTA/skills-hub/blob/v0.1.82/.agents/skills-hub/dev/changes/2026-12-21-motion-primitives/source/motion-primitives.md)。
+2026-12-21 参考 [Motion Primitives](https://github.com/ibelick/motion-primitives/tree/120f64f6ca60348e251f929e9c81f11ccbe45eda) 改写独立离线 HTML/CSS/JS 组件（当前保留 28 个），图标、演示数据和插图在本仓编写。Copyright (c) 2024 ibelick，按 [MIT 许可](licenses/motion-primitives-MIT.txt) 保留原文。当前运行包仅分发原生 HTML/CSS/JS 实现，不包含上游 TSX 源码、框架依赖或共享位图。历史版本对照见 [v0.1.82 取材与对应关系](https://github.com/NAMEWTA/skills-hub/blob/v0.1.82/.agents/skills-hub/dev/changes/2026-12-21-motion-primitives/source/motion-primitives.md)。
 
 2026-12-19 查阅 [Uiverse Galaxy](https://github.com/uiverse-io/galaxy)、[Galaxy Design Skill](https://github.com/wujiezero/galaxy-design-skill/blob/6bda6e57111a4a128caa96ad8f8df64511c36941/SKILL.md)、[shadcn Registry](https://ui.shadcn.com/docs/registry) 和 [Storybook](https://storybook.js.org/docs/writing-stories)，用于分类、检索、源码交付与隔离演示。参考 [Video to UI](https://github.com/mmohajer9/video-to-ui/blob/795d851785670a5f7c41ac1565ed495f64e26eb0/skills/video-to-ui/SKILL.md) 和 [Motion2Code](https://github.com/lovisdotio/motion2code/blob/0f003288997604487df04c1b7a0586900d3e36bb/README.md) 的时间采样与对照思路，改为本地独立组件、真实操作和双节奏回放。
 
