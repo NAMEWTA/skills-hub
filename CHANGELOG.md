@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.1.84 — 2026-12-22
+
+- 新增 `tools-prompt-audit`，可先用“只检查”查看项目指令差异。Home 诊断统一由 `tools-doctor` 提供，单独检查时可用 `$tools-doctor 只检查 Home`。
+- `dev-guardrails` 在首次纠错时就评估根因和预防成本，帮助开发者选择能最早发现问题的检查位置，并在复盘时核对效果。
+- `dev-ui-design` 补充界面文案、多语言布局和 AI 工具审批的设计与验收方法。`dev-ui-motion` 新增像素粒子主题开关和液滴跃迁玻璃导航栏，可离线预览并提取源码。
+
 ## 0.1.83 — 2026-12-21
 
 - 全面精简并重构 `dev-ui-motion`：移除 `assets/sources/`、`assets/shared/`、`references/primitives.md` 与 `react` 子命令，全库 42 个组件统一为零外部依赖的纯 HTML、CSS、JS 独立参考实现，可直接复刻并迁入 React、Vue 或原生项目。

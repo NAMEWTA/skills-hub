@@ -325,13 +325,15 @@ export function diagnoseHome(inputHome, { requiredSkills = [], maxFiles = 2000, 
 
 export function main(argv = process.argv.slice(2)) {
   try {
-    if (argv.includes('--help')) { console.log('用法：node doctor.mjs --home HOME [--require-skill 准确名称 ...]\n默认只读诊断；不扫描项目知识，不安装、修复、启动或删除资料。'); return 0; }
+    if (argv.length === 1 && argv[0] === '--help') { console.log('node home.mjs --home HOME [--require-skill 技能名]... [--dry-run]\n只读诊断 Home 结构。不扫描项目知识，不安装、修复、启动或删除资料。'); return 0; }
     let home;
+    let dryRun = false;
     const requiredSkills = [];
-    for (let index = 0; index < argv.length; index += 2) {
+    for (let index = 0; index < argv.length; index++) {
+      if (argv[index] === '--dry-run' && !dryRun) { dryRun = true; continue; }
       if (!argv[index + 1] || argv[index + 1].startsWith('--')) throw new Error('参数缺值。');
-      if (argv[index] === '--home' && !home) home = argv[index + 1];
-      else if (argv[index] === '--require-skill') requiredSkills.push(argv[index + 1]);
+      if (argv[index] === '--home' && !home) home = argv[++index];
+      else if (argv[index] === '--require-skill') requiredSkills.push(argv[++index]);
       else throw new Error(`未知或重复参数：${argv[index]}`);
     }
     if (!home) throw new Error('需要明确 --home，不从 cwd 猜测。');

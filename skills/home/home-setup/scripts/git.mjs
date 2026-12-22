@@ -19,7 +19,7 @@ const rules = [
     `!/.agents/skills-hub/home/website/assets/${folder}/**/*.${ext}`)),
   '/.agents/skills-hub/home/**/*.mp4', '/.agents/skills-hub/home/**/*.webm', end,
 ];
-const requiredSkills = ['home-doctor', 'home-history', 'home-integrate', 'home-knowledge', 'home-map', 'home-project-changelog', 'home-route', 'home-setup', 'home-tasks', 'home-workflow'];
+const requiredSkills = ['home-history', 'home-integrate', 'home-knowledge', 'home-map', 'home-project-changelog', 'home-route', 'home-setup', 'home-tasks', 'home-workflow'];
 const noTrack = [
   /(?:^|\/)(?:temp|node_modules)(?:\/|$)/u,
   /^\.agents\/(?:(?:skills-hub\/)?dev\/worktree|\.skills-[^/]+-(?:backups|install\.lock))(?:\/|$)/u,

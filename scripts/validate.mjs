@@ -116,9 +116,12 @@ function npmTarballs(text) {
 // 这是 Lean 已校验的可运行组件地址，安装说明中的实际取件命令需要它。
 const leanExtractorUrl = 'https://raw.githubusercontent.com/cursor/plugins/2c2c4f1991c216e7e861971c072ce52c1fb5a8e0/harness/pstack/claude-code/skills/statechart/scripts/lean/Extract.lean';
 
-export function runtimeIssues(text, { allowServicePrefixes = false, clashOverride = false, npmLockfile = false, doctorLauncher = false, leanToolGuide = false, officeGuide = '' } = {}) {
+export function runtimeIssues(text, { allowServicePrefixes = false, clashOverride = false, npmLockfile = false, doctorLauncher = false, promptInventory = false, leanToolGuide = false, officeGuide = '' } = {}) {
   const failures = [];
-  const source = (leanToolGuide ? text.replaceAll(leanExtractorUrl, '') : text).match(provenance);
+  let attribution = leanToolGuide ? text.replaceAll(leanExtractorUrl, '') : text;
+  // 盘点器必须能精确排除独立中文运行包的目录，避免把它当成项目自有技能。
+  if (promptInventory) attribution = attribution.replace('|upstream-skills|', '|');
+  const source = attribution.match(provenance);
   if (source) failures.push(`source attribution/name belongs outside skills: ${source[0]}`);
   const tarballs = npmLockfile ? npmTarballs(text) : new Set();
   for (const url of new Set(unescapeHtml(text).match(webUrl) ?? [])) {
@@ -335,6 +338,7 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
         clashOverride: posix === 'skills/system/system-clash-proxy-config/assets/clash-override.js',
         npmLockfile: path.basename(filename) === 'package-lock.json',
         doctorLauncher: posix === 'skills/tools/tools-doctor/scripts/run.mjs',
+        promptInventory: posix === 'skills/tools/tools-prompt-audit/scripts/inspect.mjs',
         leanToolGuide: posix === 'skills/dev/dev-statechart/references/runtime.md',
       };
       for (const issue of runtimeIssues(content, options)) failures.push(`${relative}: ${issue}`);

@@ -29,7 +29,7 @@ npx @namewta/skills-hub@latest install --domain home
 | context、notes、history、coordination 等正文 | 按当前项目、主题或意图展开，完整读取相关结论与条件 |
 | 目标项目当地资料 | 项目 Agent 在真实 checkout 读取指令、知识、代码和技能 |
 
-同一上下文已读相同 Home 根和版本时可复用；新会话、压缩后缺失、换根或入口更新时重读。链接相对包含它的文件解析。缺索引可查询正文，可选资料尚未创建不报故障；必读入口无法读取则先核对根、路径与安装状态，由 doctor 只读诊断。
+同一上下文已读相同 Home 根和版本时可复用。新会话、压缩后缺失、换根或入口更新时重读。链接相对包含它的文件解析。缺索引可查询正文，可选资料尚未创建不报故障。必读入口无法读取时先核对实际根、路径、文件类型与安装状态。单装 Home 就能做这些检查，Home Git 和换机恢复也不依赖 tools。
 
 `home-knowledge` 按用户授权维护入口格式、资料指针和可选合作约定。技能升级原样保留整个已有入口，旧模板和手写入口均可直接使用。任务路由与执行方法以已安装技能为依据，实际用户规则和权威资料仍从 Home 读取。详见[Home 入口更新](../usage/installation.md#home-入口更新与迁移)。
 
@@ -70,9 +70,20 @@ node .agents/skills/home-setup/scripts/restore.mjs --home . --apply
 | 回忆当时理由，查事件，准备接续 | `home-history` | 当时发生什么、来源、结果与当前核查需求 |
 | 查看或更新一个、多项或全部登记项目的 Git 变更 | `home-project-changelog` | 日期区间、单行分类变更、条目与提交统计及可接续的成功节点 |
 | 协调两个以上项目联合验证 | `home-integrate` | 明确执行者、实际组合版本、环境与证据 |
-| 检查结构、路径、登记及链接 | `home-doctor` | 只读诊断与具体待处理项 |
+| 检查结构、路径、登记及链接 | `tools-doctor 只检查 Home`（可选） | 只读诊断与具体待处理项 |
 
 技能可直接调用，workflow 按当前目标调用适用方法。详细写入归属见[方法归属](method-ownership.md)。
+
+## 只检查 Home
+
+需要详细检查时，可单装 `tools-doctor` 后说「$tools-doctor 只检查 Home」，并指定 Home 根。已有本地 CLI 可直接运行下面的命令。第二条还核对本次需要的两个技能本体和 Claude 链接。
+
+```sh
+skills-hub doctor --home "<Home 根>"
+skills-hub doctor --home "<Home 根>" --require-skill home-route --require-skill home-setup
+```
+
+带 `--home` 时只读检查指定根，不联网、不初始化、不修链。单独运行 `skills-hub doctor` 会升级当前项目。报告列出问题和负责修复的方法，`complete: false` 表示仍有未检查项。详见 [Home 诊断与修复路由](../../skills/tools/tools-doctor/references/home.md)。
 
 ## 用户选择如何生效
 

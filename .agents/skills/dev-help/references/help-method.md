@@ -108,7 +108,7 @@
 | 将指定版本发布到指定环境 | [`$ops-deploy`](capabilities.md) |
 | 同步本票接口变化或归档多项任务 | `$dev-archive` 在实施中只维护知识与逐层索引。归档时复用或调用项目反思，每项独立核实结果与证据 |
 | 从完成任务中提炼经验 | `dev-reflect`（完整反思方法）；项目知识归 `$dev-archive`，个人方式归 `$dev-personalize`，结构约束归 `$dev-guardrails` |
-| 阻止代理在本仓库重复同样错误 | `dev-guardrails`（`$dev-guardrails`） |
+| 用户纠正或 Agent 主动发现错误，想知道如何更早防住同类问题 | `dev-guardrails` 的 Shift Left 防错方法 |
 | 构建按钮连接已支持 webhook 的操作页面 | `$dev-build`，使用`dev-build`（操作界面方法） |
 | 熟悉 本项目技能 的使用方式 | `$dev-help` |
 

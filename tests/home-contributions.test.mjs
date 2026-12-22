@@ -8,7 +8,7 @@ import { routeRepo } from '../skills/home/home-route/scripts/route.mjs';
 import { apply, freeze, snapshot } from '../skills/home/home-project-changelog/scripts/changelog.mjs';
 import { collectContributions } from '../skills/home/home-project-changelog/scripts/contributions.mjs';
 import { openStore } from '../skills/home/home-project-changelog/scripts/storage.mjs';
-import { diagnoseHome } from '../skills/home/home-doctor/scripts/doctor.mjs';
+import { diagnoseHome } from '../skills/tools/tools-doctor/scripts/home.mjs';
 import { initGit, inspectGit } from '../skills/home/home-setup/scripts/git.mjs';
 import { inputs } from '../skills/home/home-website/assets/website/scripts/inputs.mjs';
 import { render } from '../skills/home/home-website/assets/website/scripts/render.mjs';

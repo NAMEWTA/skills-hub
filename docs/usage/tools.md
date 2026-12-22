@@ -1,6 +1,29 @@
-# 工具、剧本与项目资料诊断
+# 工具、项目指令审计、剧本与诊断
 
 在要工作的项目根[选择安装](installation.md#安装工具与修复旧项目)。`tools` 接入通用工具并组合已有方法。指定终端协作时，按[Herdr 使用说明](herdr-coordination.md)使用 Core，旧 TUI 任务按原地址交接。检查主机、清理和网络配置仍使用 system。
+
+## 主动维护项目指令
+
+在目标项目根运行 `node /path/to/skills-hub/install.mjs install --skill tools-prompt-audit`。只装[这个技能](../../skills/tools/tools-prompt-audit/SKILL.md)即可。用户选中它、发送 `$tools-prompt-audit` 或 `/tools-prompt-audit`，或点名要求执行时才开始。日常纠错、其他技能推荐、安装和模型升级通知都不会启动审计。定期维护由用户发起。
+
+| 发给 Agent 的请求 | 会发生什么 |
+| --- | --- |
+| `$tools-prompt-audit 只检查 packages/web` | 只看限定范围，返回定位、拟议差异与缺口，不写报告、不执行项目代码。根指令需要一起看时明确加上文件名。 |
+| `$tools-prompt-audit` | 保留背景、验证命令和理由，更新有证据的自有文档与技能。清理重复目录树、通用步骤及已失效的补丁。保留技能必要步骤、人用导航、机器契约和未获替代的保护。 |
+| `$tools-prompt-audit 同时落实项目内 CI 与拒绝规则` | 按授权复用或补齐检查。验证合法输入和违规输入，分开报告规则匹配、操作阻断、本地测试、CI 运行与远端保护。验证接管后再删重复提醒。 |
+| `$tools-prompt-audit 模型升级了，复查旧补丁，先看差异` | [复核原失败场景](../../skills/tools/tools-prompt-audit/references/recheck.md)、实际加载、技能选择及旧证据。没有旧报告也能开始。不自行启动计费试验。 |
+
+只需要静态清单时可直接运行下列命令。脚本仅列候选和线索，编辑由技能按[证据和范围](../../skills/tools/tools-prompt-audit/references/maintenance.md)处理。退出码 2 时先看未完成项。作用域、排除项与宿主差异见[盘点说明](../../skills/tools/tools-prompt-audit/references/discovery.md)。
+
+```sh
+node .agents/skills/tools-prompt-audit/scripts/inspect.mjs --project . --scope AGENTS.md
+```
+
+Codex 的包内策略关闭隐式调用。讨论时直接写技能名即可，带 `$` 的引用仍可能使宿主加载正文。只讨论示例时不执行。支持 `skillOverrides` 的 Claude Code 可在个人设置中把 `tools-prompt-audit` 设为 `user-invocable-only`，合并已有设置后用 `/skills` 核对。安装器不改个人配置。其他宿主可能仍显示名称或加载正文，技能在访问目标前会再次核对本次用户意图。
+
+## 只检查 Home
+
+发送 `$tools-doctor 只检查 Home`，或在本机使用 `skills-hub doctor --home "<Home 根>" --require-skill home-route`。只需检查结构时省略 `--require-skill home-route`。这条路径在本地检查登记、地图、引用和所需技能，不查询 npm、不安装、不迁移或修链。详见[诊断范围和结果](../../skills/tools/tools-doctor/references/home.md)。Home 技能保留自身所需的基本检查，不要求安装 tools。
 
 ## 操作 Gitea
 
@@ -63,4 +86,4 @@ node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file
 
 直接运行 [tools-doctor](../../skills/tools/tools-doctor/SKILL.md) 或单独发送其入口路径，按 npm 最新版升级当前项目。明确说“只检查这个项目的持久化结构”可只读诊断。详见[安装与复验](installation.md#自动升级已有项目)。
 
-以正文、来源身份、附件和真实链接核对结果。遇到在途派发、登记工作树、未知归属或并发变化时保留原件，列出未处理位置。中断后先核对已到位的内容再接续。升级不会自动提交或发布。Home 内部地图与登记问题由 `home-doctor` 分诊。
+以正文、来源身份、附件和真实链接核对结果。遇到在途派发、登记工作树、未知归属或并发变化时保留原件，列出未处理位置。中断后先核对已到位的内容再接续。升级不会自动提交或发布。原 Home 诊断包的退役条件见[安装与修复](installation.md#安装工具与修复旧项目)。

@@ -45,6 +45,7 @@ export function validatePack(info, root = ROOT) {
       throw new Error('文档运行包含来源或许可材料：' + file.path);
     }
     if (file.path.startsWith('skills/tools/tools-herdr/')) throw new Error('npm 包仍含已退役的 TUI 文件 ' + file.path);
+    if (file.path.startsWith('skills/home/home-doctor/')) throw new Error('npm 包仍含独立 Home 诊断包 ' + file.path);
     if (!allowedRoot.has(file.path) && !/^(skills|upstream-skills|licenses)\//.test(file.path)) {
       throw new Error(`npm 包包含范围外文件：${file.path}`);
     }
@@ -127,7 +128,9 @@ function checkTools(cli, temporary, root) {
   const packages = catalog(root);
   const tools = packages.filter(item => item.domain === 'tools').map(item => item.name).sort();
   if (!tools.length && root !== ROOT) return; // 支持最小分发夹具
-  const expected = ['tools-doctor', 'tools-gitea', 'tools-herdr-core', 'tools-playbook'];
+  const doctors = packages.filter(item => item.domain !== 'upstream-skills' && item.name.endsWith('-doctor'));
+  if (doctors.length !== 1 || doctors[0].name !== 'tools-doctor') throw new Error('自编诊断入口应统一为 tools-doctor');
+  const expected = ['tools-doctor', 'tools-gitea', 'tools-herdr-core', 'tools-playbook', 'tools-prompt-audit'];
   if (tools.join() !== expected.join()) throw new Error('tools 清单不完整：' + tools.join());
   for (const choice of [...tools.map(name => [name]), ['tools-playbook', 'dev-spec'], tools]) {
     const project = mkdtempSync(join(temporary, 'tools-'));
@@ -146,6 +149,12 @@ function checkTools(cli, temporary, root) {
       }
     }
     if (choice.includes('tools-gitea')) runNode(join(directory, 'tools-gitea/scripts/gitea.mjs'), ['--help'], project);
+    if (choice.includes('tools-prompt-audit')) {
+      const entry = '.agents/skills/tools-prompt-audit/SKILL.md';
+      const report = runNode(join(directory, 'tools-prompt-audit/scripts/inspect.mjs'), ['--project', project, '--scope', entry], project);
+      const { files, complete } = JSON.parse(report.stdout);
+      if (!complete || files.length !== 1 || files[0].path !== entry) throw new Error('包内单文件盘点范围错误');
+    }
     if (choice.includes('tools-doctor')) runNode(cli, ['doctor','--dry-run'], project);
     if (choice.includes('tools-doctor')) runNode(join(directory, 'tools-doctor/scripts/inspect.mjs'), [project, 'tools'], project);
   }

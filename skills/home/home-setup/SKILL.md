@@ -1,6 +1,6 @@
 ---
 name: home-setup
-description: 初始化 Home 及其主要入口、给已有 Home 补 Git 或白名单、换机后按登记恢复项目。用于「把这里作为 Home 管理项目」、给已登记或有日志的项目指定名称、维护仓库登记、刷新分支、查看或导出清单，以及保存 Home 偏好、默认派遣方式和 team。查询项目实际在哪里用 home-route；入口文档组织或长期合作原则用 home-knowledge；单独诊断异常用 home-doctor。
+description: 初始化 Home 及其主要入口、给已有 Home 补 Git 或白名单、换机后按登记恢复项目。用于「把这里作为 Home 管理项目」、给已登记或有日志的项目指定名称、维护仓库登记、刷新分支、查看或导出清单，以及保存 Home 偏好、默认派遣方式和 team。查询项目实际在哪里用 home-route；入口文档组织或长期合作原则用 home-knowledge；单独诊断异常可用「tools-doctor 只检查 Home」。
 ---
 
 # 接入 Home 与用户配置

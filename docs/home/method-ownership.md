@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Home 任务分流、派遣协调、直接交付和主题验收 | home-workflow | 按选定方法投递、核查并交 `home-tasks` 保存结论 |
 | `coordination/` 主题、每轮 task/report、项目占用和 TSV 视图 | home-tasks | 记录 Home 直接任务，引用原派遣证据 |
-| `repos.json`（含 `projectNames` 首选名称）、`local.json`、按需生成或显式导出的项目登记地图 | home-setup | route 和 changelog 用稳定 ID 或名称查询，website 读取首选名称，doctor 只读检查；`repos.md` 可缺省，变更交 setup |
+| `repos.json`（含 `projectNames` 首选名称）、`local.json`、按需生成或显式导出的项目登记地图 | home-setup | route 和 changelog 用稳定 ID 或名称查询，website 读取首选名称。`tools-doctor 只检查 Home` 核对结构。`repos.md` 可缺省，变更交 setup |
 | Home Git 跟踪范围、基线与换机恢复登记项目 | home-setup | 用同仓技能读取正式资料，恢复时调用 route 核验项目身份 |
 | `context/profile.md`、`preferences.md`、`dispatch/`、`team/`、`environment.md` | home-setup | 保存独立的派遣方式、team、默认及明确关联 |
 | 实际路径、Git root/common dir、worktree、HEAD 与 remote 身份核验 | home-route | 按主 remote 首 fetch URL 核验，报告其他 remote 漂移；登记变更交 setup，不读取项目内部知识正文 |
@@ -20,7 +20,7 @@
 | `website/contributions/<repo-id>.json` 本机逐笔明细 | home-project-changelog | 用已保存的 Git 起点与成功节点采集作者、提交时间和新增行。与日志共用单仓锁，保留正式日志内容 |
 | `website/` 工程、`contributors.json` 身份映射、项目素材、公开投影、刷新与静态制品 | home-website | 激活时经 route 和 project-changelog 检查数据、补采缺口。页面直接从登记和分仓 JSON 构建，发布目录为 `dist/` |
 | 联合验证执行者、组合条件和真实结果核对 | home-integrate | 执行和原件归实际项目；Home 协调摘要由 workflow 保持 |
-| 导航、登记、路径、结构和链接的只读检查 | home-doctor | 报告准确缺口，修复交所属 owner，不重复知识语义判断 |
+| 导航、登记、路径、结构和链接的只读检查 | `tools-doctor 只检查 Home` | 报告准确缺口，修复交所属 owner，不重复知识语义判断 |
 | 实际投递、终端/会话、原始回执、恢复与清理 | 用户在当地选用的派遣方法 | Home 按原方法调用并核查投递结果 |
 | 项目代码、内部知识、文档、技能与开发验收 | 实际项目与当地方法 | Home 委派查询/修改，保留基本管理结论及来源 |
 
@@ -46,7 +46,7 @@ Home 默认只在用户定义的 Home 作用范围内生效。项目收到上层
 
 ## 安装与宿主
 
-安装器负责部署完整技能、逐技能 Claude 兼容链接、按所选 domain 的导航及忽略规则。Home 主入口仅缺失时创建。home-setup 维护业务资料、Home Git 范围、完整初始化的根短入口和换机恢复。Home 提交可保存 `.agents/skills/` 本体，新机直接使用同仓技能。home-doctor 诊断实际入口及链接，语义修复交 knowledge，技能安装损坏交原安装机制。
+安装器负责部署完整技能、逐技能 Claude 兼容链接、按所选 domain 的导航及忽略规则。Home 主入口仅缺失时创建。home-setup 维护业务资料、Home Git 范围、完整初始化的根短入口和换机恢复。Home 提交可保存 `.agents/skills/` 本体，新机直接使用同仓技能。单装 Home 保留根、路径与安装状态的只读自查。需要完整结构检查时用 [tools-doctor 只检查 Home](../../skills/tools/tools-doctor/references/home.md)。语义修复交 knowledge，技能安装损坏交原安装机制。
 
 入口 owner 不构成强制安装依赖。每个 Home 技能自带必要读取步骤，单装可执行本职责；只有确需其他方法的分支才调用其已安装入口。AGENTS/SOUL 的普通编辑不受原知识 CLI 主题写锁保护，按 knowledge 的读基线、最小编辑和回读方法处理。
 

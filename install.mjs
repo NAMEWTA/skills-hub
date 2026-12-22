@@ -636,6 +636,7 @@ export function catalog(repository = repositoryRoot) { return createInstaller({ 
 
 const usage = `Usage: skills-hub <list|install> [--domain DOMAIN ...] [--skill NAME ...] [--all]
        skills-hub doctor [--dry-run] [--herdr-stopped] [--repair-links] [--worktree-owner PATH]
+       skills-hub doctor --home PATH [--require-skill NAME ...] [--dry-run]  (read-only)
        skills-hub install <selection> [--dry-run] [--replace]
 
 Install complete skills into the current project's .agents/skills/ and link each selected .claude/skills/<name> to that same skill. No destination option.
@@ -648,7 +649,8 @@ Use --skill offices-human for Chinese writing alone. Only the other office skill
 Selecting offices-poster initializes offices navigation. Series records are created only when used.
 --domain learning selects learning-daily-insight for discovery and learning-tutor for goal-directed study.
 Only selected dev, system, ops and home domains move to .agents/skills-hub/ and temp/skills-hub/ when safe.
---domain tools selects Gitea, Herdr Core, playbooks and tools-doctor. Install --skill tools-doctor separately to diagnose conflicts.
+--domain tools selects Gitea, Herdr Core, playbooks, tools-doctor and the user-invoked tools-prompt-audit.
+Install --skill tools-doctor separately to diagnose conflicts. Use doctor --home PATH for Home checks without upgrading.
 It initializes navigation for selected domains and preserves existing Home AGENTS.md files and business records.
 .agents/skills-hub/version.json records the installer version after a successful project install.
 Any selected or existing domain adds /temp/skills-hub/ to .gitignore when missing.
@@ -739,7 +741,11 @@ export function main(argv = process.argv.slice(2), {
 if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2);
   const interactiveRequest = argv.length === 0 || (argv[0] === 'install' && argv.slice(1).every(value => ['--replace', '--dry-run'].includes(value)));
-  if (argv[0] === 'doctor') {
+  if (argv[0] === 'doctor' && argv.some(arg => /^--(?:home|require-skill)(?:=|$)/.test(arg))) {
+    // Home 诊断只读。缺参和混用升级参数也必须在这个分支内处理。
+    const home = await import('./skills/tools/tools-doctor/scripts/home.mjs');
+    process.exitCode = home.main(argv.slice(1));
+  } else if (argv[0] === 'doctor') {
     Promise.all([import('./skills/tools/tools-doctor/scripts/doctor.mjs'), import(import.meta.url),
       import('./scripts/install-moves.mjs'), import('./scripts/init-persistence.mjs')])
       .then(([entry, installer, moves, persistence]) => entry.run(argv.slice(1), { ...installer, ...moves, ...persistence }))

@@ -25,6 +25,14 @@ Dock 底栏 导航 图标邻近放大 macOS dock magnification
 
 [打开演示](../../assets/components/navigation/dock/index.html) · `dock`
 
+## [液滴跃迁玻璃导航栏](../../assets/components/navigation/droplet-ripple-dock/guide.md)
+
+在 5 个页面间切换。液滴沿弧线换色，落下时灌满图标，玻璃栏随落点倾斜回弹，彩色波纹扫过背景。
+
+液滴点阵波纹底栏 玻璃导航 胶囊 底部导航 跨项 切换 中途转向 抛物线 水滴 飞溅 彗尾 半调点阵 图标矩阵 涟漪 指南针 心跳 摇铃 头像 droplet ripple dock glass tab bar
+
+[打开演示](../../assets/components/navigation/droplet-ripple-dock/index.html) · `droplet-ripple-dock`
+
 ## [流体胶囊标签栏](../../assets/components/navigation/fluid-tab-bar/guide.md)
 
 点击三个图标切换当前页。荧光胶囊先拉长，尾部随后收拢。跨过中间项时，尾部会分成一滴再并回胶囊。只有选中项展开文字。

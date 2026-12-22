@@ -213,6 +213,9 @@ test('a clean Home clone directly reads all three record types and restores regi
   const missingRemote = pathToFileURL(path.join(root, 'missing')).href;
   write(old, 'AGENTS.md', '# Home\n');
   run(old, process.execPath, [installer, 'install', '--domain', 'home']);
+  for (const folder of ['.agents/skills', '.claude/skills']) {
+    assert.deepEqual(fs.readdirSync(path.join(old, folder)).filter(name => name.endsWith('-doctor')), []);
+  }
   assert.equal(fs.existsSync(path.join(old, '.git')), false);
   assert.equal(homeGit(old, 'inspect', '--home', '.').status, 'absent');
   const registry = { formatVersion: 2, repos: [

@@ -17,10 +17,16 @@
 | [像素饮水](../../skills/dev/dev-ui-motion/assets/components/visualization/pixel-water-tracker/index.html) | `node scripts/motion.mjs extract pixel-water-tracker fish-jump` | [加杯、达标和中途撤销](../../skills/dev/dev-ui-motion/assets/components/visualization/pixel-water-tracker/guide.md) |
 | [流体标签栏](../../skills/dev/dev-ui-motion/assets/components/navigation/fluid-tab-bar/index.html) | `node scripts/motion.mjs extract fluid-tab-bar liquid-pill` | [跨过中间项时只选中目标页](../../skills/dev/dev-ui-motion/assets/components/navigation/fluid-tab-bar/guide.md) |
 | [点阵天气](../../skills/dev/dev-ui-motion/assets/components/visualization/dither-weather/index.html) | `node scripts/motion.mjs extract dither-weather weather-scene` | [切换时段、摄氏和华氏读数](../../skills/dev/dev-ui-motion/assets/components/visualization/dither-weather/guide.md) |
+| [像素粒子主题开关](../../skills/dev/dev-ui-motion/assets/components/switches/pixel-particle-switch/index.html) | `node scripts/motion.mjs extract pixel-particle-switch particle-glyph` | [拖动时粒子与背光同步，取消后回到原主题](../../skills/dev/dev-ui-motion/assets/components/switches/pixel-particle-switch/guide.md) |
+| [液滴跃迁玻璃导航栏](../../skills/dev/dev-ui-motion/assets/components/navigation/droplet-ripple-dock/index.html) | `node scripts/motion.mjs extract droplet-ripple-dock droplet-arc` | [半途改向，检查当前页和落点一致](../../skills/dev/dev-ui-motion/assets/components/navigation/droplet-ripple-dock/guide.md) |
+
+用 `node scripts/motion.mjs search "像素粒子 拖动"` 或 `node scripts/motion.mjs search "液滴 玻璃导航"` 查找整件。提取整套时把表中最后一个参数分别换成 `pixel-theme-switch` 或 `droplet-dock`。按[复刻技法](../../skills/dev/dev-ui-motion/references/motion-techniques.md)对照中间帧，按[宿主选型与集成](../../skills/dev/dev-ui-motion/references/integration.md)接入实际状态。
 
 在本仓收录新素材或升级已有组件时用 [skills-hub-ui-motion](../../.agents/skills/skills-hub-ui-motion/SKILL.md)。用安装器按名称更新所选项目，安装时不需要生成索引。见[验证指南](../maintenance/validation.md)。
 
 ## 设计与审查
+
+如果弹窗只问“确定吗”，先查动作会影响谁、能否撤回。按[界面文案](../../skills/dev/dev-ui-design/references/ux-writing.md)改写标题、影响说明、执行键和恢复提示，用[术语表示例](../../skills/dev/dev-ui-design/assets/ux-writing.example.json)核对中英文词条。试译文扩张 35% 后的窄屏。对 AI 助手再按[工具调用与审批](../../skills/dev/dev-ui-design/references/product-ui.md#工具调用与审批)走一次拒绝、批准后失败与重试。
 
 参考短片里有多个控件时，按[录屏取证与反馈取舍](../../skills/dev/dev-ui-design/references/recording-review.md)追踪目标格各自的变化。只看到提交后打勾，不能据此判断请求耗时。结合实际业务补充慢请求、失败和取消后的显示，并在原入口复验。
 

@@ -289,16 +289,16 @@ test('interactive Windows EPERM reports the missing Claude link as a warning', {
     threads.Worker = OriginalWorker;
     syncBuiltinESMExports();
   });
-  const ctx = context(['home-doctor']);
+  const ctx = context(['home-route']);
   assert.equal(await interactive({ project, ...ctx }), 0);
-  assert.equal(fs.readFileSync(marker, 'utf8'), path.join(fs.realpathSync(project), '.claude/skills/home-doctor'));
+  assert.equal(fs.readFileSync(marker, 'utf8'), path.join(fs.realpathSync(project), '.claude/skills/home-route'));
   const output = ctx.ui.notes.join('\n');
-  assert.match(output, /skipped\s+\.claude\/skills\/home-doctor/);
+  assert.match(output, /skipped\s+\.claude\/skills\/home-route/);
   assert.match(output, /警告.*EPERM.*管理员.*开发人员模式/);
   assert.match(ctx.ui.outros.join('\n'), /安装完成/);
-  assert.ok(fs.existsSync(path.join(project, '.agents/skills/home-doctor/SKILL.md')));
+  assert.ok(fs.existsSync(path.join(project, '.agents/skills/home-route/SKILL.md')));
   assert.ok(fs.existsSync(path.join(project, '.agents/skills-hub/home/AGENTS.md')));
-  assert.equal(fs.lstatSync(path.join(project, '.claude/skills/home-doctor'), { throwIfNoEntry: false }), undefined);
+  assert.equal(fs.lstatSync(path.join(project, '.claude/skills/home-route'), { throwIfNoEntry: false }), undefined);
 });
 
 test('interactive Home selection reports its local mapping rule and creates the same skill link', async t => {
@@ -374,7 +374,7 @@ test('non-TTY requires explicit selection; Chinese/emoji summary wraps', () => {
 test('tools 搜索、选择树、最终预览与安装一致', async t => {
   const project = temporary(t);
   const ctx = context([]);
-  const names = ['tools-doctor', 'tools-gitea', 'tools-herdr-core', 'tools-playbook'];
+  const names = ['tools-doctor', 'tools-gitea', 'tools-herdr-core', 'tools-playbook', 'tools-prompt-audit'];
   ctx.choose = async ({skills}) => {
     const tree = createSkillTree(skills);
     tree.toggle('@domain:tools');

@@ -149,6 +149,13 @@ Lucide 与 Unsplash 补充法律文件的来源 URL、取得时间、摘要和�
 
 ## 方法与规范参考
 
+`tools-prompt-audit` 是本仓自编的中文项目维护技能。以下资料于 2026-12-22 核对。采用审计问题和产品行为作为判断依据，独立编写盘点脚本、操作方法和隔离示例，不分发来源代码、技能正文或外部运行工具。
+
+- 根据 [OpenAI 的模型升级经验](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)、[Anthropic 的 prompt-audit 固定版本](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/claude-api/shared/prompt-audit.md)及[该包许可](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/claude-api/LICENSE.txt)，复核旧补丁、原失败场景和逐条差异。结合 [Meta IWSDK 的适配器同步](https://developers.meta.com/vr/documentation/iwsdk/ai/getting-started/)和 [Meta Agentic Tools 的兼容案例](https://github.com/meta/agentic-tools/blob/c8a8b4bf1de8f936d2bac658f03ace15f5d19f5a/AGENTS.md#L21-L23)区分主本、生成内容、机器可查条件与保留理由。
+- 将 [SilentKnight87 项目审计方法](https://github.com/SilentKnight87/prompt-audit/blob/eb5a64d2f0ea4de59f00b76deb088575392423f7/SKILL.md)中有关归属、加载和生效的判断用于候选复核。采集范围限定于目标项目。根据 [GitHub 社区的诊断方法](https://github.com/github/awesome-copilot/blob/7f59e018008c52c385e7c4799430692cfe1118c2/skills/diagnose/SKILL.md)区分项目工具和宿主机制。
+- 入口选择对照 [Codex 技能策略](https://learn.chatgpt.com/docs/build-skills)、[Claude Code 技能设置](https://code.claude.com/docs/en/skills)、[GitHub Copilot 指令支持范围](https://docs.github.com/en/copilot/reference/custom-instructions-support)、[Gemini CLI 上下文](https://geminicli.com/docs/cli/gemini-md/)、[Antigravity 发现顺序](https://antigravity.google/docs/customization-discovery/)与 [Grok Build 项目规则](https://docs.grok.com/build/features/project-rules)。本仓只配置包内 Codex 策略，其他宿主按实际能力核实。
+- 执行和验证依据包括 [Codex 命令规则](https://learn.chatgpt.com/docs/agent-configuration/rules)、[Claude Code 钩子](https://code.claude.com/docs/en/hooks)、[Gemini CLI 策略引擎](https://geminicli.com/docs/reference/policy-engine/)、[Antigravity 钩子](https://antigravity.google/docs/hooks/)、[Grok Build 权限](https://docs.grok.com/build/features/permissions)和 [GitHub 必需检查故障排查](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)。本仓将可能改变项目行为的实施与只读盘点分开，按用户授权验证。
+
 [Magpie 的项目指令与分层方法](https://github.com/yetone/magpie/tree/484d33eb2ed690e1d07bbdbb968ea07b31168c66)（© 2026 yetone，[MIT](https://github.com/yetone/magpie/blob/484d33eb2ed690e1d07bbdbb968ea07b31168c66/LICENSE)）为子系统契约、归档复盘和文档与回归同步提供实践依据。结合 [OpenAI 的工程经验](https://openai.com/index/harness-engineering/)、[Codex 项目指令](https://developers.openai.com/codex/guides/agents-md/)与 [Claude Code 项目记忆](https://code.claude.com/docs/en/memory)，本仓自行编写显式逐级导航和项目级复盘方法，不分发 Magpie 源文件。
 
 以下资料用于概念、格式或工具语义对照，未整篇转载，也未作为新增材料树或运行依赖收录。实际采用的开源方法和许可已列在前文；查看文章或较新提交不代表本地材料已整体更新。
@@ -321,7 +328,11 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 2026-12-21 查阅 [Saif（@saifcreative_）的标签栏](https://x.com/saifcreative_/status/2134677883377652071/video/1)和 [Howz Nguyen（@howznguyen）发布的天气卡](https://x.com/howznguyen/status/2134614799950745971/video/1)。后者在正文将 [Dither Weather](https://knowns-ui.com/docs/dither-weather) 署名为 @knowns_ui。依据[取帧与动作记录](.agents/skills-hub/dev/changes/2026-12-21-fluid-tabs-weather/source/clips.md)独立绘制胶囊、图标、天气点阵和温度字形。补充键盘、减少动效和回放接管，天气使用离线示例。未分发原片、音频、截图或外部代码。
 
+2026-12-22 对照 [Aymen（@aymenpursue）发布的帖子和短片](https://x.com/aymenpursue/status/2134967199630852445?s=19)及用户提供的像素开关录屏，独立绘制液滴玻璃导航、线稿图标、点阵和像素开关，补入真实输入、中断与减少动效。发布者与原设计作者分别记录，两段原片的设计作者均未核实。帖中 14 个仓库用于核对技术分工。[affectUI](https://github.com/flohoeller/affectui) 的公开说明、技能、主题和检查表用于研究单文件组件、宿主状态、品牌变量与人工审批。详见[版本、取帧和迁移边界](.agents/skills-hub/dev/changes/2026-12-22-ui-design-motion-upgrade/source/references.md)。未引入第三方实现、组件文件、图标包、音频或视频。
+
 #### 设计与审查依据
+
+2026-12-22 查阅 Batuhan Karasakal 的 [ux-writing](https://github.com/batuhankarasakal/Skills/tree/63f63a8ae0d8cafcf26c31509aab0cf95c485395/skills/ux-writing)（[MIT](https://github.com/batuhankarasakal/Skills/blob/63f63a8ae0d8cafcf26c31509aab0cf95c485395/LICENSE)，Copyright (c) 2026 Batuhan Karasakal）。参考按界面时刻组织文案、英文长度预算、术语表、语气、复数和页面复核方法。中文说明、双语用词示例与项目审计流程由本仓编写，未复制或改写来源工具代码。见[文件摘要与取舍](.agents/skills-hub/dev/changes/2026-12-22-ui-design-motion-upgrade/source/references.md)。
 
 2026-12-21 对照 Sreenath 的[风险工作台](https://x.com/SriNath693/status/2134667268802101715/video/1)和[团队聊天](https://x.com/SriNath693/status/2129586469782364393/video/1)、陈大黄的 [Tone UI 十一项原则](https://x.com/realchendahuang/status/2134677260791935092)及[原则定义 95cdb92](https://github.com/realchendahuang/tonenote/blob/95cdb924accd12f6c476fc4a340bee9fd6238240/packages/core/src/principles.ts)。用于工作区分组、视觉主次、业务命名、反馈和输入恢复。片中尺寸与配色比例只作局部参考。见[取帧、依据和取舍](.agents/skills-hub/dev/changes/2026-12-21-product-design-references/source/references.md)。运行包使用本仓方法与原创校样示例，未引入原片或外部实现。
 

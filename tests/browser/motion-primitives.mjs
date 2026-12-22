@@ -5,7 +5,8 @@ import { prefix } from '../../skills/dev/dev-ui-motion/scripts/motion.mjs';
 
 export async function checkPrimitives({page,load,url,temp,installed,extract,checked,screenshot,tap,session,events,summary}) {
   const catalog = fs.readFileSync(path.join(installed,'assets/gallery/catalog.js'),'utf8').trim();
-  const items = JSON.parse(catalog.slice(prefix.length,-1)).filter(e =>
+  const entries = JSON.parse(catalog.slice(prefix.length,-1));
+  const items = entries.filter(e =>
     fs.readFileSync(path.join(installed,'assets/components',e.category,e.id,'script.js'),'utf8')
       .includes('Copyright (c) 2024 ibelick'));
   assert.equal(items.length,33);
@@ -20,7 +21,7 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
   await load(url('.agents/skills/dev-ui-motion/assets/gallery/index.html'),1120,860);
   await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
   const cards = page.locator('#list > article');
-  assert.equal(await cards.count(),42);
+  assert.equal(await cards.count(),entries.length);
   const modal = page.locator('dialog');
   const modalFrame = modal.frameLocator('iframe.ready').first();
   for (const {id} of items) {

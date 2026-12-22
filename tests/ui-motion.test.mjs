@@ -29,7 +29,7 @@ const everydayCells = [
 test('组件库只保留纯原生 HTML/CSS/JS 组件与精简画廊，无外部源码和重复预览副本', () => {
   const read = name => fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   const entries = JSON.parse(read('gallery/catalog.js').trim().slice(prefix.length, -1));
-  assert.equal(entries.length, 42);
+  assert.equal(entries.length, 44);
   assert.equal(fs.existsSync(path.join(root, 'assets/sources')), false);
   assert.equal(fs.existsSync(path.join(root, 'assets/shared')), false);
   assert.equal(fs.existsSync(path.join(root, 'references/primitives.md')), false);
@@ -108,6 +108,29 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   assert.match(run(['search', '鱼跃']), /fish-jump/);
   assert.match(run(['search', '底部导航 胶囊']), /fluid-tab-bar/);
   assert.match(run(['search', '水滴分离']), /liquid-pill/);
+  assert.match(run(['search', '液滴 玻璃导航']), /droplet-ripple-dock/);
+  assert.match(run(['search', '半调圆点']), /halftone-glow/);
+  assert.match(run(['search', '像素粒子 拖动']), /pixel-particle-switch/);
+  assert.match(run(['search', '微涡旋']), /particle-glyph/);
+  for (const [id, parts] of [
+    ['droplet-ripple-dock', ['icon-ripple-bg', 'halftone-glow', 'droplet-arc', 'droplet-dock']],
+    ['pixel-particle-switch', ['squircle-track', 'particle-glyph', 'pixel-theme-switch']]
+  ]) {
+    const entry = JSON.parse(fs.readFileSync(path.join(cwd, 'assets/gallery/catalog.js'), 'utf8')
+      .trim().slice(prefix.length, -1)).find(e => e.id === id);
+    assert.deepEqual(entry.parts.map(p => p.id), parts);
+    for (const part of parts) {
+      const out = run(['extract', id, part]);
+      const files = [...out.matchAll(/### ([\w.]+)\r?\n```\w+\r?\n([\s\S]*?)\r?\n```/g)];
+      assert.deepEqual(files.map(m => m[1]), ['index.html', 'style.css', 'script.js'], part);
+      if (part === 'squircle-track') assert.doesNotMatch(files[0][2], /canvas/);
+      assert.doesNotMatch(out, /@part|@end|postMessage|mountDemo|data-replay/);
+      const mounts = files[2][2].match(/function mount\w+\(/g);
+      assert.equal(mounts.length, part === parts.at(-1) ? parts.length : 1);
+      assert.equal(new Set(mounts).size, mounts.length);
+      assert.doesNotThrow(() => new Function(files[2][2]), part);
+    }
+  }
   assert.match(run(['search', '点阵天气']), /dither-weather/);
   assert.match(run(['search', '彩虹 日落']), /weather-scene/);
   assert.match(run(['search', '摄氏 华氏']), /dot-temperature/);

@@ -1,5 +1,24 @@
 # 诊断与修复路由
 
+「Home 为什么找不到入口」「项目路径不对」「导出的地图过期了吗」等请求只检查 Home。正常定位用 `home-route`，修改导航语义用 `home-knowledge`，编辑登记或重新导出地图用 `home-setup`。
+
+## 运行与回报
+
+1. 核实实际 Home 根和本次所需能力。尝试读取该根的 `.agents/skills-hub/home/AGENTS.md`。同一上下文已读同版本可复用。新会话、压缩后缺失、入口变化或 Home 根改变时重读。读取失败直接做最小只读检查，核对根、路径、文件类型与安装状态。
+2. 使用 Node.js 22.14+ 在本机运行[诊断脚本](../scripts/home.mjs)。下面首行检查 Home 结构，第二行另查明确要求的技能。已安装 CLI 时也可使用第三行，任选一条即可。
+
+   ```sh
+   node "<本技能目录>/scripts/home.mjs" --home "<Home 根>"
+   node "<本技能目录>/scripts/home.mjs" --home "<Home 根>" --require-skill home-route --require-skill home-setup
+   skills-hub doctor --home "<Home 根>"
+   ```
+
+   只给出已存在的真实根。CLI 与本包 `scripts/run.mjs` 带 `--home` 时均走本地只读分支，可重复使用 `--require-skill`，可加 `--dry-run`。遗漏根或混用 `--repair-links`、`--herdr-stopped`、`--worktree-owner` 都应以参数错误结束。不要省略范围改跑裸命令，后者会升级当前项目。
+3. 读 JSON 的 `checked`、`complete` 和 `findings`，报告实际范围、具体路径、问题、影响、归属与未知项。存在错误级问题退出 1，包括可定位的入口缺失、不可读或结构错误。输入、Home 根或无法继续的读取错误退出 2。其他情况退出 0，仍要报告警告和缺少的覆盖。
+4. 按需调用 `home-setup` 的只读完整 schema 与地图核查，以及 `home-route` 对相关 ID 的实际 Git 身份、路径和 worktree 核查。结构脚本不读取项目知识，不复制这些方法。缺少 owner 只限制对应核查与修复。
+
+同仓技能软链接的文件系统核查不证明 Claude 已发现并调用。资料路径存在不证明 Agent 已读取，终端存在也不证明 Agent 就绪。需要验证时使用相应实际方法。
+
 ## 有界只读检查
 
 从用户实际问题选择范围，读取有关 Home 记录。工具在 `.agents/skills-hub/home/` 检查普通 Markdown 的链接、项目日志与贡献 JSON 的结构。数据目录符号链接只报告路径，网站的 `node_modules/`、`dist/`、`.cache/` 和刷新锁跳过。单文件超过 1 MiB 时报告未检查。结构遍历最多读取 2000 个文件、总计 8 MiB，深度 10、目录 1000 个。达到预算时返回 `complete: false` 和具体未覆盖项。

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { diagnoseHome } from '../skills/home/home-doctor/scripts/doctor.mjs';
+import { diagnoseHome } from '../skills/tools/tools-doctor/scripts/home.mjs';
 import { inspectRegistry, saveRegistry } from '../skills/home/home-setup/scripts/registry.mjs';
 import { readCheckoutState } from '../skills/home/home-setup/scripts/checkout-tools.mjs';
 import { readRegistry } from '../skills/home/home-route/scripts/route.mjs';
@@ -11,7 +11,7 @@ import { readRegistry } from '../skills/home/home-route/scripts/route.mjs';
 const validEntry = '# Home 资料\n\n按任务读取已存在的正式资料。\n';
 
 function fixture(t, { entry = validEntry } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'home-doctor-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'home-diagnosis-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const file = relative => path.join(root, relative);
   const write = (relative, content) => { const target = file(relative); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, content); return target; };
@@ -102,6 +102,15 @@ test('a v2 registry without an exported map is healthy and remains unchanged', t
   assert.ok(!result.findings.some(item => item.code === 'MAP_MISSING'));
   assert.equal(fs.existsSync(file('.agents/skills-hub/home/repos.md')), false);
   assert.deepEqual(fs.readFileSync(file('.agents/skills-hub/home/repos.json')), before);
+});
+
+test('duplicate registered identifiers are reported without changing the registry', t => {
+  const { root, write } = fixture(t);
+  const text = JSON.stringify({ formatVersion: 2, repos: [{ id: 'alpha' }, { id: 'alpha' }] });
+  const file = write('.agents/skills-hub/home/repos.json', text);
+  const result = diagnoseHome(root);
+  assert.ok(result.findings.some(issue => issue.code === 'REGISTRY_IDS' && issue.owner === 'home-setup'));
+  assert.equal(fs.readFileSync(file, 'utf8'), text);
 });
 
 test('structural broken links route to their owners, while fenced examples and external pointers are not opened', t => {

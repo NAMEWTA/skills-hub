@@ -9,7 +9,7 @@ import { openEvidenceBrowser } from './visual-refinement.mjs';
 import { checkPrimitives } from './motion-primitives.mjs';
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'skills-hub-motion-'));
-const outputDir = path.join(repositoryRoot,'temp/skills-hub/dev/ui-motion/browser');
+const outputDir = process.env.UI_MOTION_OUTPUT || path.join(repositoryRoot,'temp/skills-hub/dev/ui-motion/browser');
 const summary = { checks: [] };
 let evidence;
 try {
@@ -23,7 +23,8 @@ try {
     ['sliders/scene-lighting-panel','lighting'],['feedback/everyday-actions','actions'],
     ['progress/matrix-upload','upload'],['feedback/shape-hop-404','missing'],
     ['visualization/pixel-water-tracker','water'],
-    ['navigation/fluid-tab-bar','tabs'],['visualization/dither-weather','weather']
+    ['navigation/fluid-tab-bar','tabs'],['visualization/dither-weather','weather'],
+    ['navigation/droplet-ripple-dock','droplet'],['switches/pixel-particle-switch','pixel']
   ]) {
     fs.cpSync(path.join(installed,'assets/components',dir),path.join(temp,name),{recursive:true});
   }
@@ -97,7 +98,7 @@ try {
   assert.equal(await page.locator('#primitives').count(),0);
   assert.equal(await page.locator('select').count(),0);
   assert.equal(await page.locator('nav button').first().innerText(),'全部');
-  assert.equal(await page.locator('#list > article').count(),42);
+  assert.equal(await page.locator('#list > article').count(),44);
   await page.evaluate(()=>scrollBy(0,document.querySelector('.preview').getBoundingClientRect().top-120));
   const clockCard = page.locator('article').filter({hasText:'日出弧形时间选择器'});
   const lightingCard = page.locator('article').filter({hasText:'光感场景调灯面板'});
@@ -397,6 +398,24 @@ try {
       activeRect.left >= navRect.left - 1 && activeRect.right <= navRect.right + 1;
   }));
   await screenshot('gallery-mobile');
+  await page.locator('nav button').first().click();
+  for (const [term, selector] of [['像素粒子', '.pp-track'], ['液滴跃迁', '.dr-scene']]) {
+    await page.getByRole('searchbox').fill(term);
+    const card = page.locator('article').filter({hasText:term});
+    await frameOf(card).locator(selector).waitFor();
+    await card.locator('.replay').click();
+    await frameOf(card).locator(selector+'[data-playing]').waitFor();
+    await card.locator('.open').click();
+    await overlayFrame.locator(selector).waitFor();
+    await detail.locator('.tempo').click();
+    await detail.locator('.tools .replay').click();
+    await overlayFrame.locator('[data-playing]').waitFor();
+    await overlayFrame.locator(selector === '.pp-track' ? selector : '.dr-deck button:last-child').click();
+    assert.equal(await overlayFrame.locator('[data-playing]').count(),0);
+    await screenshot(selector.slice(1)+'-detail');
+    await detail.locator('.close').click();
+    await waitFrames();
+  }
   checked('file gallery, exact cell search, copy race/fallback, resize scroll stability, sibling dismiss, scroll lock, light-dismiss, tempo and mobile');
 
   // S5: 核对天气卡在 3:2 窄嵌入和 640px 边界下无额外纵向滚动条。
@@ -591,6 +610,107 @@ try {
   await screenshot('weather-small');
   await page.emulateMedia({reducedMotion:'no-preference'});
   checked('six weather scenes, unit conversion, mobile touch, live reset, rapid changes and reduced motion');
+  const pixel = page.locator('.pp-track');
+  const day = () => pixel.getAttribute('aria-checked');
+  await traceClip('pixel',496,300,async()=>{
+    await page.locator('.pp-track[aria-checked=true]').waitFor();
+    await page.locator('.pp-track[aria-checked=false]').waitFor();
+    await screenshot('pixel-return');
+  });
+  assert.equal(await day(),'false');
+  await load(url('pixel/index.html')+'?embed&show&replay',360,222);
+  await tap(pixel);
+  assert.equal(await page.locator('[data-playing]').count(),0);
+  await pixel.press('ArrowRight');
+  assert.equal(await day(),'true');
+  await pixel.press('Space');
+  assert.equal(await day(),'false');
+  await pixel.press('Enter');
+  assert.equal(await day(),'true');
+  await pixel.press('ArrowLeft');
+  await page.waitForFunction(()=>document.querySelector('.pp-track').style.getPropertyValue('--pp-light')==='0%');
+  await page.evaluate(()=>{
+    window.values=[];
+    document.addEventListener('pointerdown',e=>{ window.capturedId=e.pointerId; });
+    document.addEventListener('change',e=>values.push(e.target.getAttribute('aria-checked')));
+  });
+  const rail = await pixel.boundingBox();
+  const dragX = ratio => rail.x+rail.width*(.25+.49*ratio);
+  const dragY = rail.y+rail.height/2;
+  await page.mouse.move(dragX(0),dragY);
+  await page.mouse.down();
+  await page.mouse.move(dragX(.52),dragY);
+  const position = () => pixel.evaluate(el=>parseFloat(el.style.getPropertyValue('--pp-light')));
+  assert(Math.abs(await position()-52)<1);
+  assert.equal(await day(),'false');
+  await screenshot('pixel-drag');
+  await page.mouse.move(dragX(1.4),dragY);
+  assert.equal(await position(),100);
+  await page.mouse.up();
+  assert.equal(await day(),'true');
+  await page.mouse.move(dragX(1),dragY);
+  await page.mouse.down();
+  await page.mouse.move(dragX(.2),dragY);
+  await pixel.evaluate(el=>el.releasePointerCapture(window.capturedId));
+  await page.mouse.move(dragX(.1),dragY);
+  await page.mouse.up();
+  await page.waitForFunction(()=>document.querySelector('.pp-track').style.getPropertyValue('--pp-light')==='100%');
+  const touchAt = (type,p) => session.send('Input.dispatchTouchEvent',{type,touchPoints:p==null?[]:[{x:dragX(p),y:dragY}]});
+  await touchAt('touchStart',1);
+  await touchAt('touchMove',.25);
+  await touchAt('touchCancel');
+  assert.equal(await day(),'true');
+  assert.deepEqual(await page.evaluate(()=>values),['true']);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await pixel.press('ArrowLeft');
+  assert.equal(await position(),0);
+  await pixel.click();
+  assert.equal(await position(),100);
+  assert.deepEqual(await page.evaluate(()=>values),['true','false','true']);
+  await page.emulateMedia({forcedColors:'active'});
+  await screenshot('pixel-contrast');
+  assert.equal(await page.locator('.pp-glyph').isVisible(),false);
+  await page.emulateMedia({forcedColors:'none',reducedMotion:'no-preference'});
+  checked('pixel switch replay, takeover, reversal, drag preview, capture loss, cancel, change count, reduced motion and contrast');
+
+  const dockScene = page.locator('.dr-scene');
+  const dockButtons = dockScene.locator('button');
+  const selectedPage = () => dockScene.locator('[aria-current=page]').getAttribute('aria-label');
+  await traceClip('droplet',648,810,async()=>{
+    await page.locator('.dr-scene[data-phase=impact]').waitFor();
+    await screenshot('droplet-impact');
+    await page.locator('.dr-scene[data-phase=flight]').waitFor();
+    await screenshot('droplet-flight');
+  });
+  assert.equal(await selectedPage(),'个人');
+  await load(url('droplet/index.html')+'?show&replay&embed',336,224);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('[data-playing]').count(),0);
+  await tap(dockButtons.nth(3));
+  await dockButtons.nth(3).press('Home');
+  await dockButtons.first().press('ArrowLeft');
+  assert.equal(await selectedPage(),'个人');
+  await dockButtons.last().press('ArrowRight');
+  assert.equal(await selectedPage(),'首页');
+  await dockButtons.first().press('End');
+  assert(await dockButtons.last().evaluate(button=>button===document.activeElement));
+  await page.locator('.dr-scene[data-phase=flight]').waitFor();
+  await dockButtons.nth(1).press('Enter');
+  assert.equal(await selectedPage(),'探索');
+  await dockButtons.nth(2).press('Space');
+  assert.equal(await selectedPage(),'收藏');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await dockButtons.last().click();
+  assert.equal(await selectedPage(),'个人');
+  assert.equal(await dockScene.getAttribute('data-phase'),null);
+  assert(await dockScene.evaluate(el=>['.dr-arc','.dr-dots'].every(selector=>{
+    const c=el.querySelector(selector);
+    return !c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(Boolean);
+  })));
+  await screenshot('droplet-narrow');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  checked('droplet gallery and replay, touch, arrow wrap, cross-page redirection, Escape and reduced motion');
+
 
   // 只将 CLI 输出写进空白页，不借助独立页的启动逻辑。
   async function fragment(id,part,setup,instances=1) {
@@ -599,6 +719,46 @@ try {
       ${html.repeat(instances)}<script>${js}\n${setup}</script>`);
     await load(url(part+'.html'),360,740);
   }
+  for (const [id, part, setup] of [
+    ['pixel-particle-switch','particle-glyph','const g = mountParticleGlyph(node); g.draw(.46); g.destroy(); mountParticleGlyph(node).draw(1);'],
+    ['pixel-particle-switch','squircle-track','mountSquircleTrack(node).draw(.42);'],
+    ['droplet-ripple-dock','icon-ripple-bg',"const bg = mountIconRippleBg(node); bg.draw({x:0,radius:240,color:'#fb7185'}); bg.destroy();"],
+    ['droplet-ripple-dock','halftone-glow',"mountHalftoneGlow(node).draw(3,'#fbbf24');"],
+    ['droplet-ripple-dock','droplet-arc',`
+      const arc = mountDropletArc(node);
+      const from={x:196,y:576,color:'#9b87f5'}, to={x:884,y:576,color:'#34d399'};
+      const mid=arc.draw(from,to,.5);
+      if(mid.x!==540 || mid.y>=576 || mid.color===from.color || mid.color===to.color) throw Error('arc');
+      const redirected=arc.draw(mid,from,0);
+      if(JSON.stringify(redirected)!==JSON.stringify(mid)) throw Error('redirect');
+    `]
+  ]) {
+    await fragment(id,part,'const node=document.querySelector("canvas,button");'+setup);
+    assert(await page.evaluate(()=>{
+      const c=document.querySelector('canvas');
+      if(!c) return document.querySelector('.pp-thumb').style.getPropertyValue('--pp-offset')!== '';
+      return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(Boolean);
+    }),part);
+  }
+  await fragment('pixel-particle-switch','pixel-theme-switch',`
+    const nodes = [...document.querySelectorAll('.pp-track')];
+    const a=mountPixelThemeSwitch(nodes[0]), b=mountPixelThemeSwitch(nodes[1]);
+    a.replay(); a.destroy(); mountPixelThemeSwitch(nodes[0]);
+  `,2);
+  await pixel.first().click();
+  assert.deepEqual(await pixel.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-checked'))),['true','false']);
+  await fragment('droplet-ripple-dock','droplet-dock',`
+    const nodes = [...document.querySelectorAll('.dr-scene')], changes = [];
+    const opts = {onChange:i=>changes.push(i)};
+    const app=mountDropletDock(nodes[0],opts);
+    app.select(4); app.select(1); app.select(1); app.select(5); app.replay(); app.destroy();
+    mountDropletDock(nodes[0],opts); mountDropletDock(nodes[1],{index:3});
+  `,2);
+  await dockScene.first().getByRole('button',{name:'收藏'}).click();
+  assert.deepEqual(await page.evaluate(()=>changes),[4,1,2]);
+  assert.deepEqual(await dockScene.locator('[aria-current=page]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label'))),['收藏','通知']);
+  checked('seven isolated fragments, arc continuity, callback order, paired instances and remount');
+
   await fragment('fluid-tab-bar','liquid-pill',`
     const pill = mountLiquidPill(document.querySelector('canvas'));
     pill.begin(); pill.draw(0,2,.5);

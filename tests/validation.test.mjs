@@ -137,6 +137,15 @@ test('provenance is rejected even without a link', () => {
   assert.deepEqual(runtimeIssues('使用本地完整参考，按规格完成实现后验证。'), []);
 });
 
+test('only the project inventory exclusion can name the independent package directory', () => {
+  const pattern = '/^(?:materials|upstream-skills|dist)$/i';
+  const options = { promptInventory: true };
+  assert.deepEqual(runtimeIssues(pattern, options), []);
+  assert.ok(runtimeIssues(pattern).length);
+  assert.ok(runtimeIssues(pattern + ' // upstream', options).length);
+  assert.ok(runtimeIssues('upstream-skills/example', options).length);
+});
+
 test('only the Clash override may use its two network service URLs', () => {
   const options = { clashOverride: true };
   for (const url of ['https://1.1.1.1/dns-query', 'https://www.gstatic.com/generate_204']) {

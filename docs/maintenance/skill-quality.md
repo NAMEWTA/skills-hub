@@ -39,6 +39,8 @@
 
 Clash 订阅模板可以包含它实际使用的两个服务端点，即数字地址 DoH 与 HTTPS 连通性探测。校验器只在这份 JS 资产内接受登记的精确地址，外部资料链接仍归第三方声明。
 
+项目指令盘点器需要排除独立中文技能。仅在 [inspect.mjs](../../skills/tools/tools-prompt-audit/scripts/inspect.mjs) 的排除表达式中允许一次独立包目录名 `upstream-skills`。其他路径和来源说明仍按原规则检查。
+
 随技能分发的 npm 工程模板可用 `package-lock.json` 固定依赖制品。运行包校验只允许 v3 锁内与包名、精确版本对应且带 SHA-512 完整性值的官方 npm tarball 地址。其他链接仍按运行包规则检查。
 
 `dev-statechart` 的工具运行说明包含 Lean 编译器组件的固定下载命令。校验只放行这份说明中的精确提交和文件地址，启动器另行核对 SHA-256。来源和许可记录在第三方声明。

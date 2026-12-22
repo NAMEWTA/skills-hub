@@ -1,5 +1,11 @@
 # 工具、剧本与迁移
 
+## 指令维护与诊断入口
+
+[tools-prompt-audit](../../../../../skills/tools/tools-prompt-audit/SKILL.md) 仅在用户主动要求运行时进入。包内 Codex 策略关闭隐式调用。盘点只读，修改按原件、用户范围与真实执行依据判断。新宿主先区分目录可见、内容加载和操作生效，见[范围与排除测试](../../../../../tests/tools-prompt-audit.test.mjs)。单装独立，不改变其他领域的职责。
+
+自有 doctor 集中在 [tools-doctor](../../../../../skills/tools/tools-doctor/SKILL.md)。[Home 只读入口](../../../../../skills/tools/tools-doctor/references/home.md)在本机分流，连参数错误也不得进入升级，见[命令测试](../../../../../tests/home-cli-entry.test.mjs)。旧诊断命令应转到 `scripts/home.mjs`，同名 `scripts/doctor.mjs` 执行升级。普通安装不会退役其他域的旧包。完整升级先验证替代入口并核实原包，保护定制与用户资料。
+
 ## Gitea 仓库与平台
 
 [tools-gitea](../../../../../skills/tools/tools-gitea/SKILL.md) 自带 Node.js 调用入口，旧版服务端可直接使用。`GITEA_HOST` 绑定环境令牌的实例，Git 远端用于推导仓库，SSH 端口不能决定 API 地址。`api describe` 从实例取字段，合并时按实际契约绑定审查头并显式决定是否保留分支。权限、实例功能和操作结果需分别验证。参见[使用入口](../../../../../docs/usage/tools.md#操作-gitea)和[模拟服务测试](../../../../../tests/gitea.test.mjs)。

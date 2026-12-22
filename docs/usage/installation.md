@@ -64,7 +64,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `list --domain dev` | 列出指定领域 |
 | `list --domain upstream-skills` | 列出独立上游中文技能 |
 | `install --domain dev system` | 安装所列领域的全部技能 |
-| `install --domain tools` | 安装 Gitea、Herdr Core、剧本和资料诊断，保留已有剧本和通用规则，按需[使用工具](tools.md) |
+| `install --domain tools` | 安装 Gitea、Herdr Core、剧本、项目指令审计与统一诊断，保留已有剧本和通用规则，按需[使用工具](tools.md) |
 | `install --domain home` | 安装完整 Home 技能域，建立同仓入口与 Home 最小导航 |
 | `install --domain upstream-skills` | 安装全部独立上游中文技能 |
 | `install --domain offices` | 安装[七个文档处理技能](offices.md)。可用 `--skill offices-human` 单装中文写作，无需额外依赖。选中 `offices-poster` 时初始化 offices 导航。其他依赖按需准备 |
@@ -111,9 +111,14 @@ node /path/to/skills-hub/install.mjs doctor
 node /path/to/skills-hub/install.mjs install --domain tools --dry-run
 node /path/to/skills-hub/install.mjs install --domain tools
 node /path/to/skills-hub/install.mjs install --skill tools-doctor
+node /path/to/skills-hub/install.mjs install --skill tools-prompt-audit
 node /path/to/skills-hub/install.mjs install --skill tools-gitea
 node /path/to/skills-hub/install.mjs install --skill tools-playbook
 ```
+
+[项目指令审计](tools.md#主动维护项目指令)单装即可使用，安装时不扫描项目。仅检查 Home 时用 `skills-hub doctor --home "<Home 根>"`，也可直接调用 `node .agents/skills/tools-doctor/scripts/home.mjs --home "<Home 根>"`。需要核实特定技能时追加 `--require-skill home-route`，可重复。此分支只读，检查通过退出 0，有错误退出 1，参数无效退出 2。缺少路径或混入升级选项会中止。单装 Home 不附带 tools。
+
+原 `home-doctor` 已并入 `tools-doctor`。普通安装保留未选旧包。用新版 doctor 完整升级时，先核实旧包、新只读入口及同仓链接，再备份并退役确认无定制的旧本体与对应链接。新链接不可用时保留旧入口。冲突或无法确认的内容保留并报告。旧只读命令应改用 `scripts/home.mjs`，不要把它指向升级执行器。
 
 其他域新旧目录并存时可先单装 doctor，再主动运行完整升级或明确要求只检查。安装不会运行 doctor，单装管理工具不切换原终端。当前项目的公共路径、版本或所选包本身异常时仍须保全原件并先排除阻断项。见[使用方法](tools.md)。
 
@@ -207,7 +212,7 @@ Home 安装器在缺少 `.agents/skills-hub/home/AGENTS.md` 时使用 `scripts/p
 | 已有普通文件，包括历史模板与自定义文件 | 原样保留，继续更新技能。安装器跳过正文读取 |
 | 路径类型异常 | 报告文件、目录或链接冲突，保留现场 |
 
-入口为空、指针失效或内容过期时，按需用 `home-doctor` 核查，由 `home-knowledge` 在编辑授权范围内直接修正文档。旧安装标记可作为原有注释保留。安装事务继续检查目标文件类型、并发写入与恢复条件。
+入口为空、指针失效或内容过期时，按需用 `$tools-doctor 只检查 Home` 核查，由 `home-knowledge` 在编辑授权范围内直接修正文档。旧安装标记可作为原有注释保留。安装事务继续检查目标文件类型、并发写入与恢复条件。
 
 ## 独立 ops 领域
 
