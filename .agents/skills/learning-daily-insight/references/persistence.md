@@ -1,6 +1,6 @@
 # 资料维护
 
-在使用者项目根用 Node.js 22.14+ 运行[文章工具](../scripts/articles.mjs)（仅标准库）。脚本负责路径、正文保存、追问落盘、反馈追加与索引重建；选题、查证、写作与解答由助手完成。
+在使用者项目根用 Node.js 22.14+ 运行[文章工具](../scripts/articles.mjs)（仅标准库）。脚本检查新稿格式，管理路径、正文、追问、反馈与索引。助手负责选题、查证、写作、出题和核对作答。只查阅时不写入。只在对话中回答时也不创建草稿。
 
 ## 资料边界
 
@@ -10,7 +10,7 @@
 | `.agents/skills-hub/learning/learning-daily-insight/AGENTS.md` | 首次保存后创建。表格外学习线索可编辑；标记之间的自动表格由脚本维护。 |
 | `YYYY-MM-DD-中文主题/article.md` | 本地年月日与标题提取的主题目录，保存完整正文。 |
 | `YYYY-MM-DD-中文主题/qa-01-追问主题.md` | 用户追问文章内容并形成解释文档时建立，按 `qa-01`、`qa-02` 顺序编号，不覆盖旧追问；索引“追问记录”列直接链接每篇追问。 |
-| `YYYY-MM-DD-中文主题/feedback.md` | 用户提供读后反馈时建立，按本地日期追加，保留历史记录。 |
+| `YYYY-MM-DD-中文主题/feedback.md` | 有读后反馈或实际自测作答时建立，按本地日期追加。索引显示最新一条并链接完整历史。 |
 | `temp/skills-hub/learning/learning-daily-insight/` | 按需建立，存放正文与追问草稿，使用独立文件名避免覆盖。 |
 
 ## 读、写、追问与反馈
@@ -27,7 +27,9 @@ node .agents/skills/learning-daily-insight/scripts/articles.mjs today
 node .agents/skills/learning-daily-insight/scripts/articles.mjs save temp/skills-hub/learning/learning-daily-insight/draft.md
 ```
 
-按[文章模板](../assets/article-template.md)保留首行一级标题、完整正文与文末三行。默认同日复用，明确加写时在末尾加 `--extra`；主题目录清理禁用字符并截断至 60 字符，正文保留原题。
+按[文章模板](../assets/article-template.md)保留首行一级标题、完整正文、理解自测和文末三行学习线索。默认同日复用，明确加写时在命令末尾加 `--extra`。主题目录清理禁用字符并截断至 60 字符，正文保留原题。
+
+新稿在写入前检查自测前的正文是否有行内 Markdown 来源链接（HTTP 或 HTTPS），以及 `## 理解自测` 下是否恰好有 `1. `、`2. `、`3. ` 开头的三个非空题面，每题一行。脚本不联网，也不能判断来源是否支持主张、题目是否有唯一答案。保存前按[文章写法](article-writing.md)逐项核对。格式不符先修草稿。回看、同日复用、追问、反馈和索引重建不要求给旧文补题或改写来源。
 
 ```sh
 node .agents/skills/learning-daily-insight/scripts/articles.mjs qa "YYYY-MM-DD-实际主题" temp/skills-hub/learning/learning-daily-insight/qa-draft.md
@@ -39,7 +41,9 @@ node .agents/skills/learning-daily-insight/scripts/articles.mjs qa "YYYY-MM-DD-�
 node .agents/skills/learning-daily-insight/scripts/articles.mjs feedback "YYYY-MM-DD-实际主题" "用户反馈的一行摘要"
 ```
 
-忠实记录简短反馈，保留不确定性；有长期价值的证据按日期和对应文章更新到索引上方手写区，隐私细节不写入共享项目。
+将反馈写到题目所在的文章目录，即使作答时已经跨日。每次只追加一行，忠实保留用户的意思。自测记录题号、实际回答、已知提示情况和能确认的判断，例如“第 2 题答 80%，把按记录抽样当成按时刻抽样，提示后改为 50%”。只有读者写明推理时才记具体错因。单纯要提示、索取解答或没有作答，不生成作答记录。另有内容追问时用 `qa` 保存讲解，不把助手的解答算作读者的表现。
+
+没有反馈时保留“已生成，待反馈”。有长期价值的证据按日期和对应文章写到索引上方手写区，区分读过、经提示完成与独立运用。不要手改自动表格，也不要把隐私细节写入共享项目。
 
 ## 校验和恢复
 

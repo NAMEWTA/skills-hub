@@ -71,12 +71,12 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-help](skills/dev/dev-help/SKILL.md)、[dev-workflow](skills/dev/dev-workflow/SKILL.md) |
 | `tools` | 项目指令审计、统一诊断、Gitea、终端协作与剧本 | [tools-prompt-audit](docs/usage/tools.md#主动维护项目指令)、[tools-gitea](docs/usage/tools.md#操作-gitea)、[tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
 | `offices` | 中文报告与文章写作、去 AI 味、海报、Word、PDF、PPT、Excel 和扫描件识别 | [offices-human](skills/offices/offices-human/SKILL.md)、[选择技能与准备环境](docs/usage/offices.md) |
-| `learning` | 随机探索陌生领域，或围绕学习背景逐问解惑，按知识点回看，想练时再用真实作答安排复习 | [每日认知拓展](skills/learning/learning-daily-insight/SKILL.md)、[目标学习](skills/learning/learning-tutor/SKILL.md)、[用法与旧档升级](docs/usage/learning.md) |
+| `learning` | 从已有知识出发探索陌生领域，用文末三题自测。也可围绕学习背景逐问解惑，按知识点回看和复习 | [每日认知拓展](skills/learning/learning-daily-insight/SKILL.md)、[目标学习](skills/learning/learning-tutor/SKILL.md)、[用法与旧档升级](docs/usage/learning.md) |
 | `system` | 主机检查、磁盘清理、Clash 订阅与整机出口、地区设置 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
 | `upstream-skills` | 保持独立结构的一对一中文技能 | 下表中的 `zh-*` 技能 |
 
-想学点陌生的东西，可以说“$learning-daily-insight 今天换个领域，来一篇认知拓展”。有学习方向时，试试“$learning-tutor 我在准备国考，基期是什么？”接着问“为什么这里除以上月？”只保存实际发生的问答。要练时再说“换道题让我试试”。
+想学点陌生的东西，可以说“$learning-daily-insight 今天换个领域，来一篇认知拓展”。文章附可核实的来源链接，文末三题想答几道都可以。有学习方向时，试试“$learning-tutor 我在准备国考，基期是什么？”接着问“为什么这里除以上月？”只保存实际发生的问答。要练时再说“换道题让我试试”。
 
 ### 保存和复用剧本
 

@@ -41,10 +41,11 @@ function parse(text, file) {
     const prefix = '- ' + label + '：';
     return line?.startsWith(prefix) && line.slice(prefix.length).trim();
   });
-  if (!title || !lines.slice(1, -3).some(line => /[\p{L}\p{N}]/u.test(line)) || !field || !concepts || !next) {
+  const body = lines.slice(1, -3);
+  if (!title || !body.some(line => /[\p{L}\p{N}]/u.test(line)) || !field || !concepts || !next) {
     throw new Error('请核对一级标题、正文与文末三行学习线索 ' + file);
   }
-  return { title, field, concepts, next };
+  return { title, field, concepts, next, body };
 }
 
 function parseQa(text, file) {
@@ -64,9 +65,25 @@ function topic(title, max = 60) {
   return name;
 }
 
+// 只检查新稿的格式。重建索引或给旧文追加反馈时不要求改写原文。
+function checkNewArticle(body, file) {
+  const start = body.findIndex(line => line.trim() === '## 理解自测');
+  const questions = body.slice(start + 1).map(line => line.trim()).filter(Boolean);
+  if (questions.at(-1) === '---') questions.pop();
+  if (start < 0 || questions.length !== 3 || questions.some((line, i) => !line.startsWith(`${i + 1}. `))) {
+    throw new Error('请在正文末尾用「## 理解自测」列出三题，每题一行，依次以「1. 」「2. 」「3. 」开头 ' + file);
+  }
+  const links = body.slice(0, start).join('\n').matchAll(/(?<!!)\[[^\]\n]+\]\((https?:\/\/[^\s)]+)\)/giu);
+  if (![...links].some(([, url]) => URL.canParse(url))) {
+    throw new Error('请在自测前的正文中补充已核实的 Markdown 来源链接 ' + file);
+  }
+}
+
 function draft(file) {
   const text = fs.readFileSync(file, 'utf8');
-  const name = date + '-' + topic(parse(text, file).title);
+  const { title, body } = parse(text, file);
+  checkNewArticle(body, file);
+  const name = date + '-' + topic(title);
   return { name, text };
 }
 

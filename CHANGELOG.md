@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.1.86 — 2026-12-23
+
+- `dev-ui-motion` 的 `sunrise-time-picker` 改为全天提醒时间选择器。支持拖动日月光点、切换 1 / 5 分钟吸附、输入精确时间和预览快捷调整。整件提取 `shell`，不再使用早晨设备联动的 `resting-transition`。
+
+- `learning-daily-insight` 根据学习记录跨领域选题并查重，给关键知识和观点附来源链接。新文章以三道可判定的理解题收尾，可选答或跳过。真实作答记入原文反馈，用于调整后续难度。旧文无需补题。
+
 ## 0.1.85 — 2026-12-22
 
 - `dev-ui-motion` 的离线画廊从 44 个组件精简到 38 个，同步更新分类和效果索引。移除了 `cursor`、`eclipse-theme-switch`、`text-loop`、`text-morph`、`text-shimmer` 和 `text-shimmer-wave`。仍需提取这些组件源码时，请使用 0.1.84 版。

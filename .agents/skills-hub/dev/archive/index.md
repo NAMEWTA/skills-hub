@@ -73,3 +73,4 @@
 | 2026-12-20-upstream-review-01 | refactor | 核对正式上游同步、运行关系与历史规划复用，记录本轮采纳范围和验证边界。[交付证据](changes/implemented/refactor_2026-12-20-upstream-review-01/evidence.md) |
 | 2026-12-21-learning | feature | 学习领域更名，保留随机探索，新增按目标诊断、分阶段练习、复习与接续。[交付证据](changes/implemented/feature_2026-12-21-learning/evidence.md) |
 | 2026-12-21-tutor-inquiry | refactor | 目标学习从真实问题开始，按知识点回看，保留未答题并按需检验。[交付证据](changes/implemented/refactor_2026-12-21-tutor-inquiry/evidence.md) |
+| 2026-12-23-daily-insight | feature | 每日认知拓展根据学习记录选题查重，附来源和三道理解题，用实际作答调整后续难度。[交付证据](changes/implemented/feature_2026-12-23-daily-insight/evidence.md) |

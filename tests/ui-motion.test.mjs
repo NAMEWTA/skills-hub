@@ -143,6 +143,13 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   }
   run(['react', 'image-comparison'], false);
   assert.match(run(['search', 'no-such-motion-48328']), /无匹配/);
+  assert.match(run(['search', '添加提醒 昼夜']), /sunrise-time-picker/);
+  assert.match(run(['search', '五分钟吸附']), /snap-switch/);
+  const picker = run(['extract', 'sunrise-time-picker', 'shell']);
+  assert.match(picker, /function mountWake/);
+  assert.equal(picker.match(/function wakeTime\(/g).length, 1);
+  assert.equal(picker.match(/type="range"/g).length, 1);
+  assert.doesNotMatch(picker, /mountDemo|postMessage|data-replay|resting-transition|wake-devices/);
   const digits = run(['extract', 'sunrise-time-picker', 'rolling-digits']);
   assert.match(digits, /function rollDigits/);
   assert.doesNotMatch(digits, /mountArc|<section|<footer|postMessage/);

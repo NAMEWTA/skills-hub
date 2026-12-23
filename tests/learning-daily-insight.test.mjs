@@ -8,8 +8,15 @@ import { command, snapshot, temporary, write } from './helpers.mjs';
 const skill = 'learning-daily-insight';
 const script = '.agents/skills/' + skill + '/scripts/articles.mjs';
 const text = file => fs.readFileSync(file, 'utf8');
-const article = title => '# ' + title + '\n\n如果随机到站，哪个间隔更容易被碰到？\n\n---\n\n' +
-  '- 学科：概率论 | 交通\n- 核心概念：按时长加权\n- 后续方向：监控采样有什么偏差？\n';
+const source = '[抽样示例](https://example.org/intervals)';
+const quiz = [
+  '## 理解自测', '',
+  '1. 发车间隔交替为 2 和 8 分钟。在一轮中均匀随机选一时刻，落在长间隔的概率是多少？',
+  '2. 改为从两个间隔中等概率抽一个，抽到长间隔的概率是多少？',
+  '3. 两项任务各执行一次，分别耗时 3 秒和 6 秒。均匀随机观察一个忙碌时刻，看到后者的概率是多少？',
+].join('\n');
+const article = title => '# ' + title + '\n\n随机到站更容易碰到长间隔，见' + source + '。\n\n' + quiz + '\n\n---\n\n' +
+  '- 学科：概率论 | 交通\n- 核心概念：按时长加权\n- 后续方向：监控采样的偏差\n';
 const qaDoc = (title, body = '按对应原文 [article.md](./article.md) 拆解具体原因。') =>
   '# ' + title + '\n\n' + body + '\n';
 
@@ -58,6 +65,31 @@ test('只读首次调用，同日复用，明确加写，清理文件名且保�
   const targets = Array.from(text(index).matchAll(/\]\((\.\/.+?\/article\.md)\)/g), m => path.resolve(root, m[1]));
   assert.deepEqual(targets.sort(), [first, extra].map(f => path.join(cwd, f)).sort());
   assert.deepEqual(snapshot(installed), packages);
+});
+
+test('新稿在写入前检查正文来源和文末三题，题外的反问和编号不充数', t => {
+  const { cwd, root, draft, run } = project(t);
+  const file = draft('间隔');
+  const valid = text(file).replace('随机到站', '1. 先猜结果。\n2. 什么会改变？\n3. 如何观察？\n\n随机到站');
+  for (const invalid of [
+    valid.replace(quiz, '你有什么感想？'),
+    valid.replace(/3\. 两项任务.+/u, ''),
+    valid.replace('2. 改为', '1. 改为'),
+    valid.replace(/2\. 改为.+/u, '2. '),
+    valid.replace(quiz, quiz + '\n4. 还能想到什么？'),
+  ]) {
+    fs.writeFileSync(file, invalid);
+    assert.match(run(['save', file], { fail: true }), /理解自测/u);
+    assert.equal(fs.existsSync(root), false);
+  }
+  fs.writeFileSync(file, valid.replaceAll('\n', '\r\n'));
+  const saved = run(['save', file]);
+  assert.equal(text(path.join(cwd, saved)), text(file));
+  const before = snapshot(root);
+  const extra = draft('另一个主题');
+  fs.writeFileSync(extra, text(extra).replace(source, '!' + source).replace('1. 发车', '1. ' + source + '发车'));
+  assert.match(run(['save', extra, '--extra'], { fail: true }), /来源链接/u);
+  assert.deepEqual(snapshot(root), before);
 });
 
 test('以进程本地日历为准，跨日可以正常新增', t => {
@@ -169,7 +201,13 @@ test('重装保留索引、文章、追问和反馈，不迁移旧同名目录�
 
 test('用户复制旧档后，校验已有自动表并保留手写笔记、追问和原目录', t => {
   const { cwd, run, root, index, draft, qaDraft } = project(t);
-  const folder = path.basename(path.dirname(run(['save', draft('抽样偏差')])));
+  const folder = run(['today']) + '-抽样偏差';
+  const legacy = '# 抽样偏差\n\n如果随机到站，哪个间隔更容易被碰到？\n\n---\n\n' +
+    '- 学科：概率论 | 交通\n- 核心概念：按时长加权\n- 后续方向：监控采样有什么偏差？\n';
+  const file = write(path.join(root, folder, 'article.md'), legacy);
+  run(['rebuild']);
+  assert.match(run(['save', draft('不应覆盖旧文')]), /沿用/u);
+  run(['feedback', folder, '能区分按时刻与按事件抽样']);
   run(['qa', folder, qaDraft('如何修正')]);
   const old = path.join(cwd, '.agents/skills-hub/personal/personal-daily-insight');
   const original = text(index).replaceAll('learning-daily-insight:', 'personal-daily-insight:') + '\n手写线索\n';
@@ -180,5 +218,7 @@ test('用户复制旧档后，校验已有自动表并保留手写笔记、追�
   assert.match(text(index), /learning-daily-insight:articles/);
   assert.match(text(index), /手写线索/);
   assert.match(text(index), /qa-01-如何修正/);
+  assert.match(text(index), /能区分按时刻与按事件抽样/u);
+  assert.equal(text(file), legacy);
   assert.deepEqual(snapshot(old), before);
 });
