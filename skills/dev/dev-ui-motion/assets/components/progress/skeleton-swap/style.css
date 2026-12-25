@@ -53,8 +53,8 @@
 .hs[data-half="skeleton-swap"] .hs-rise { --hs-y: 9px }
 .hs[data-half="skeleton-swap"] .hs-zoom { --hs-size: .86 }
 .hs[data-half="skeleton-swap"] .hs-fade { --hs-alpha: 0 }
-.hs[data-half="skeleton-swap"] .hs-enter { animation: hs-enter var(--hs-time) var(--hs-ease, ease-out) var(--hs-delay, 0ms) backwards }
-@keyframes hs-enter {
+.hs[data-half="skeleton-swap"] .hs-enter { animation: hs-skeleton-enter var(--hs-time) var(--hs-ease, ease-out) var(--hs-delay, 0ms) backwards }
+@keyframes hs-skeleton-enter {
   from { translate: 0 var(--hs-y, 0px); scale: var(--hs-size, 1); opacity: var(--hs-alpha, 1) }
 }
 

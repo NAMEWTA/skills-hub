@@ -50,8 +50,8 @@
 .hs[data-half="hint-bubble"] .hs-rise { --hs-y: 9px }
 .hs[data-half="hint-bubble"] .hs-zoom { --hs-size: .86 }
 .hs[data-half="hint-bubble"] .hs-fade { --hs-alpha: 0 }
-.hs[data-half="hint-bubble"] .hs-enter { animation: hs-enter var(--hs-time) var(--hs-ease, ease-out) var(--hs-delay, 0ms) backwards }
-@keyframes hs-enter {
+.hs[data-half="hint-bubble"] .hs-enter { animation: hs-hint-enter var(--hs-time) var(--hs-ease, ease-out) var(--hs-delay, 0ms) backwards }
+@keyframes hs-hint-enter {
   from { translate: 0 var(--hs-y, 0px); scale: var(--hs-size, 1); opacity: var(--hs-alpha, 1) }
 }
 

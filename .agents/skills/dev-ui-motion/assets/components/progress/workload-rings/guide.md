@@ -4,7 +4,7 @@
 用途｜四阶段看板圆形 SVG 进度环网格（Backlog、Not started、Working on、Completed），配居中计数、截止日、头像徽章与底部联动阶段详情条；切换周期时圆弧与任务数平滑滚动，支持明暗切换与方向键漫游。
 检索｜进度环 工作负载 看板进度 圆形进度条 任务统计 头像徽章 明暗切换 workload rings circular progress kanban status
 画幅｜3/2
-窄屏高度｜390
+窄屏高度｜420
 适配｜自带 container-type:inline-size 与主题变量，圆环计数以 CSS Grid 同格居中无偏移风险。支持通过 options.data 注入各阶段计数与进度，完整适配减少动效与强制高对比度模式。
 
 [试玩](index.html) · [样式](style.css) · [交互](script.js)
