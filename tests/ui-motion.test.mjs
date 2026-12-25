@@ -35,7 +35,7 @@ test('组件库只保留纯原生 HTML/CSS/JS 组件与精简画廊，无外部�
   assert.equal(fs.existsSync(path.join(root, 'references/primitives.md')), false);
   assert.deepEqual(
     fs.readdirSync(path.join(root, 'assets/gallery')).sort(),
-    ['catalog.js', 'gallery.css', 'gallery.js', 'index.html']
+    ['catalog.js', 'gallery.css', 'gallery.js', 'index.html', 'search.js']
   );
   const notice = fs.readFileSync(path.join(repositoryRoot, 'licenses/motion-primitives-MIT.txt'), 'utf8')
     .replaceAll('\r\n', '\n').split('app/page.tsx')[0].trim();
@@ -94,6 +94,29 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
     assert.deepEqual(parts, [everydayCells[i]], `第${i + 1}格`);
   }
   assert.match(run(['search', '第 11 格']), /submit-ring/);
+  for (const query of ['第 03 格 点赞', '第3格点赞', '第03格 第3格 点赞']) {
+    assert.match(run(['search', query]), /like-burst/);
+  }
+  const conflict = run(['search', '第11格 点赞']);
+  assert.match(conflict, /无匹配.*第 11 格.*提交.*第 03 格.*点赞/);
+  assert.doesNotMatch(conflict, /submit-ring|guide\.md/);
+  for (const query of ['点赞 提交', '第3格 第11格', '第99格', '第11格 无此动作']) {
+    assert.match(run(['search', query]), /无匹配/);
+  }
+  assert.match(run(['search', '保存 重试']), /submit-ring/);
+  assert.match(run(['search', '提交 失败']), /submit-ring/);
+  assert.match(run(['search', '拖动 时间']), /arc-slider/);
+  const whole = run(['search', '6×6']);
+  assert.match(whole, /整件.*everyday-actions/);
+  assert.doesNotMatch(whole, /orbit-pair/);
+  assert.match(run(['search', '减少动效']), /运行中.*偏好/);
+  assert.match(run(['search', '像素']), /pixel-water-tracker/);
+  run(['search', '  '], false);
+  const imported = spawnSync(process.execPath, ['--input-type=module', '-'], {
+    cwd, encoding: 'utf8', input: "import './scripts/motion.mjs'"
+  });
+  assert.equal(imported.status, 0, imported.stderr);
+  assert.equal(imported.stdout, '');
   assert.match(run(['search', 'needs']), /无匹配/);
   assert.match(run(['search', '提交 等待']), /submit-ring/);
   assert.match(run(['search', 'PAGE DOTS']), /page-dots/);

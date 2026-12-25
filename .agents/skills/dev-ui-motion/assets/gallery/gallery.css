@@ -219,6 +219,7 @@ dialog::backdrop {
 
 aside { font-size: 13px; max-height: 74vh; overflow: auto; padding-right: 4px }
 aside p { color: var(--muted); margin-top: 8px; line-height: 1.6 }
+#guide { display: inline-block; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px }
 aside p:first-child { color: var(--ink); margin-top: 0 }
 h3 { margin-top: 16px; font-size: 13px; font-weight: 630; color: var(--ink) }
 .hint { margin-top: 4px }

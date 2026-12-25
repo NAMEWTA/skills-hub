@@ -351,6 +351,45 @@ try {
   await page.locator('nav').getByText('全部').click();
   await waitFrames();
 
+  const queryBox = page.getByRole('searchbox');
+  for (const [query, hint] of [['第11格 点赞', /第 11 格是提交.*第 03 格是点赞/],
+    ['第3格 第11格', /一次只能查一格/], ['第99格', /没有第 99 格/],
+    ['点赞 提交', /缩短关键词/], ['减少动效', /运行中.*偏好/]]) {
+    await queryBox.fill(query);
+    assert.equal(await queryBox.inputValue(), query);
+    assert.equal(await page.locator('article').count(), 0);
+    assert.match(await page.locator('#empty p').innerText(), hint);
+  }
+  await queryBox.fill('6×6');
+  assert.match(await actionsCard.locator('small').innerText(), /整件/);
+  assert.doesNotMatch(await actionsCard.locator('.standalone').getAttribute('href'), /part=/);
+  await actionsCard.locator('.open').click();
+  assert.equal(await detail.locator('details[open]').count(), 0);
+  assert.match(await detail.locator('#guide').getAttribute('href'), /everyday-actions\/guide\.md$/);
+  await detail.locator('.close').click();
+  for (const [query, card, id, part] of [
+    ['保存 重试', actionsCard, 'everyday-actions', 'submit-ring'],
+    ['第 03 格 点赞', actionsCard, 'everyday-actions', 'like-burst'],
+    ['拖动 时间', clockCard, 'sunrise-time-picker', 'arc-slider']
+  ]) {
+    await queryBox.fill(query);
+    await card.locator('iframe.ready').waitFor();
+    const href = await card.locator('.standalone').getAttribute('href');
+    assert.equal(new URL(href, gallery).searchParams.get('part'), part);
+    assert.equal(new URL(await card.locator('iframe').getAttribute('src'), gallery).searchParams.get('part'), part);
+    await card.locator('.open').click();
+    assert.equal(await detail.locator('.standalone').getAttribute('href'), href);
+    await extractCopy.click();
+    const copied = await page.evaluate(() => {
+      const last = window.__deferred.at(-1);
+      last.resolve();
+      return last.text;
+    });
+    assert.equal(copied, 'node scripts/motion.mjs extract ' + id + ' ' + part);
+    await detail.locator('.close').click();
+  }
+  checked('single-part queries, contradictory cells, whole-component guide and copied commands');
+
   // S4: 验证第 12 格、第 28 格、第 11 格、图钉与键名 needs 不误选。
   await page.getByRole('searchbox').fill('needs');
   await page.locator('#empty').waitFor({state:'visible'});
@@ -1163,6 +1202,47 @@ try {
   assert.equal(await submit.getAttribute('data-state'),'idle');
   await page.emulateMedia({reducedMotion:'no-preference'});
   checked('submission double-click, rejection, retry, cancellation and late completion after remount');
+
+  {
+    // 将同一片段放进宿主表单。原生 dialog 负责焦点，按 Esc 取消尚在进行的请求。
+    const [buttonHTML, buttonCSS, buttonJS] = extract('everyday-actions','submit-ring');
+    fs.writeFileSync(path.join(temp,'draft.html'),`<!doctype html><meta charset="utf-8">
+      <style>${buttonCSS}</style><button id="edit">编辑</button>${buttonHTML}
+      <dialog><textarea aria-label="笔记" autofocus></textarea>${buttonHTML}<button id="cancel">取消</button></dialog>
+      <script>${buttonJS}
+        const modal = document.querySelector('dialog');
+        const tasks = [];
+        const [outside, inside] = [...document.querySelectorAll('.mx')].map(node =>
+          mountMoment(node, {run:signal=>new Promise(resolve=>tasks.push({signal,resolve}))}));
+        document.querySelector('#edit').onclick = () => modal.showModal();
+        document.querySelector('#cancel').onclick = () => modal.close();
+        modal.onclose = () => inside.cancel();
+      </script>`);
+    await page.goto(url('draft.html'));
+    const edit = page.locator('#edit'), field = page.locator('textarea'), action = page.locator('dialog .mx');
+    const outside = page.locator('body > .mx');
+    await outside.locator('button').click();
+    await edit.click();
+    await field.fill('修改记录');
+    await field.press('Tab');
+    assert(await action.locator('button').evaluate(node=>node===document.activeElement));
+    const cancelBox = await page.locator('#cancel').boundingBox();
+    await page.keyboard.press('Enter');
+    assert.equal(await action.getAttribute('data-state'),'pending');
+    assert.deepEqual(await page.locator('#cancel').boundingBox(), cancelBox);
+    await page.keyboard.press('Tab');
+    assert(await page.locator('#cancel').evaluate(node=>node===document.activeElement));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>tasks[1]?.signal.aborted);
+    assert(await edit.evaluate(node=>node===document.activeElement));
+    await page.evaluate(()=>{ tasks[1].resolve(); tasks[0].resolve(); });
+    assert.equal(await outside.getAttribute('data-state'),'done');
+    await edit.click();
+    assert.equal(await field.inputValue(),'修改记录');
+    assert.equal(await action.getAttribute('data-state'),'idle');
+    assert.equal(await page.evaluate(()=>tasks.length),2);
+    checked('two submissions, dialog Tab order, stable cancel target, draft and late responses');
+  }
 
   const [html,css,js] = extract('sunrise-time-picker','rolling-digits');
   fs.writeFileSync(path.join(temp,'price.html'),`<!doctype html><style>body{font-size:48px}${css}</style>¥ ${html}<script>${js}

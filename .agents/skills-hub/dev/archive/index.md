@@ -71,6 +71,14 @@
 | 2026-12-20-product-ui | refactor | 重组产品界面精修方法，核对同行操作、缺位状态与窄屏布局。[交付证据](changes/implemented/refactor_2026-12-20-product-ui/evidence.md) |
 | 2026-12-20-skills-hub-upgrade | feature | 新增上游同步与升级评审技能，在隔离项目验证生成意见和审核后实施。[交付证据](changes/implemented/feature_2026-12-20-skills-hub-upgrade/evidence.md) |
 | 2026-12-20-upstream-review-01 | refactor | 核对正式上游同步、运行关系与历史规划复用，记录本轮采纳范围和验证边界。[交付证据](changes/implemented/refactor_2026-12-20-upstream-review-01/evidence.md) |
+| 2026-12-21-fluid-tabs-weather | feature | 新增流体标签、抖色天气与五个片段，覆盖回放接管与重挂。[交付证据](changes/implemented/feature_2026-12-21-fluid-tabs-weather/evidence.md) |
 | 2026-12-21-learning | feature | 学习领域更名，保留随机探索，新增按目标诊断、分阶段练习、复习与接续。[交付证据](changes/implemented/feature_2026-12-21-learning/evidence.md) |
+| 2026-12-21-motion-primitives | feature | 按固定版本适配 Motion Primitives，保留初版原生组件、React 和 TSX 的采用与验证记录。[交付证据](changes/implemented/feature_2026-12-21-motion-primitives/evidence.md) |
+| 2026-12-21-product-design-references | feature | 增加整屏比较、风险工作台、团队会话与校样批注的设计方法。[交付证据](changes/implemented/feature_2026-12-21-product-design-references/evidence.md) |
 | 2026-12-21-tutor-inquiry | refactor | 目标学习从真实问题开始，按知识点回看，保留未答题并按需检验。[交付证据](changes/implemented/refactor_2026-12-21-tutor-inquiry/evidence.md) |
+| 2026-12-22-shift-left | feature | 首次发现问题即评估前移防错，应用到开发各阶段的实际纠错与复验。[交付证据](changes/implemented/feature_2026-12-22-shift-left/evidence.md) |
+| 2026-12-22-tools-prompt-audit | feature | 提供主动项目指令审计，统一 doctor 入口并保留本地 Home 诊断。[交付证据](changes/implemented/feature_2026-12-22-tools-prompt-audit/evidence.md) |
+| 2026-12-22-ui-design-motion-upgrade | feature | 新增界面文案、术语示例、液滴导航与像素主题开关，回核派发验收。[交付证据](changes/implemented/feature_2026-12-22-ui-design-motion-upgrade/evidence.md) |
 | 2026-12-23-daily-insight | feature | 每日认知拓展根据学习记录选题查重，附来源和三道理解题，用实际作答调整后续难度。[交付证据](changes/implemented/feature_2026-12-23-daily-insight/evidence.md) |
+| 2026-12-23-sunrise-time-picker | feature | 升级全天时间选择、分钟吸附、快捷预览与昼夜反馈。[交付证据](changes/implemented/feature_2026-12-23-sunrise-time-picker/evidence.md) |
+| 2026-12-25-ui-craft | feature | 完成两个 UI 技能重构，加入内容构图与像素诊断，统一片段检索，验证宿主交互。[交付证据](changes/implemented/feature_2026-12-25-ui-craft/evidence.md) |

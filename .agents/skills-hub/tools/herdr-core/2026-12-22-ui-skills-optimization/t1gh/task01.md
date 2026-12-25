@@ -167,3 +167,5 @@ Lead 发布前已核对全部路径可达。请严格按本文件执行。
 
 <worker 留空。Lead 复审后追加决定。>
 ```
+
+2026-12-25 归档补记。文内旧目录保留派发时的位置，后续查阅[业务验收与来源](../../../../dev/archive/changes/implemented/feature_2026-12-22-ui-design-motion-upgrade/evidence.md)。

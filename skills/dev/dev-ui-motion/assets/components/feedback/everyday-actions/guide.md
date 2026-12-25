@@ -24,7 +24,7 @@
 | segment-glide | 分段选择 分段切换 列表 网格 Segmented | moment-choice | 第 08 格。value 为列表 0 或网格 1。 |
 | bookmark-fill | 书签 收藏 填充 Bookmark | moment-toggle | 第 09 格。按下切换，外部变更调用 set(boolean)。 |
 | search-expand | 展开搜索 搜索框 输入框 Search | moment-core | 第 10 格。onChange 接收文字，Esc 收起并还原焦点。 |
-| submit-ring | 提交 按钮收缩 转圈 等待 成功 失败 Submit Done | moment-task | 第 11 格。run 返回提交操作的 Promise，拒绝后原位重试。 |
+| submit-ring | 提交 保存 重试 按钮收缩 转圈 等待 成功 失败 Submit Done | moment-task | 第 11 格。run 返回提交操作的 Promise，拒绝后原位重试。 |
 | menu-cross | 菜单 汉堡菜单 关闭 Menu | moment-toggle | 第 12 格。按下切换，外部变更调用 set(boolean)。 |
 | copy-roll | 复制 复制成功 双纸片 上滚 Copy Copied | moment-task label-roll | 第 13 格。run 等待实际剪贴板写入。 |
 | track-slider | 水平滑块 拖动 滑杆 Slider | moment-core | 第 14 格。value 为 0 到 100 的整数。 |

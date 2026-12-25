@@ -1,11 +1,6 @@
 const by = selector => document.querySelector(selector);
 const list = by('#list'), search = by('input'), dialog = by('dialog'), nav = by('nav');
 const dialogPreview = by('dialog .preview'), folderCopy = by('aside .copy');
-const entries = [...motionCatalog].sort((a, b) => Number(b.parts.length > 1) - Number(a.parts.length > 1));
-const searchable = new WeakMap(entries.map(e => [e, [
-  e.id, e.category, e.title, e.group, e.summary, e.tags,
-  ...e.parts.flatMap(p => [p.id, p.label, p.usage])
-].join('\n').toLowerCase()]));
 const previews = new Map(), frames = new Map(), pending = new WeakMap(), readyTimers = new WeakMap(), copyTimers = new WeakMap();
 let group = '', show = false, copySeq = 0, scheduled = 0;
 
@@ -16,26 +11,6 @@ function el(tag, text) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
   return node;
-}
-
-// 规范化格号保持为完整短语，避免“第 12 格”拆成数字后误命中其他说明里的 128。
-function queryTerms(raw = search.value) {
-  const cells = [];
-  const rest = raw.toLowerCase().trim().replace(/第\s*(\d+)\s*格/g, (_, n) => {
-    cells.push('第 ' + n.padStart(2, '0') + ' 格');
-    return ' ';
-  });
-  return { cells, terms: [...cells, ...rest.split(/\s+/).filter(Boolean)] };
-}
-
-function preferredPart(entry) {
-  const { cells, terms } = queryTerms();
-  if (!terms.length) return '';
-  if (cells.length) {
-    const byCell = entry.parts.find(p => cells.every(c => p.usage.toLowerCase().startsWith(c)));
-    if (byCell) return byCell.id;
-  }
-  return entry.parts.find(p => terms.every(w => (p.id + ' ' + p.label + ' ' + p.usage).toLowerCase().includes(w)))?.id || '';
 }
 
 function frameUrl(entry, part = '') {
@@ -132,11 +107,11 @@ addEventListener('message', e => {
 
 // 按本页视口主动挂载首屏及相邻卡片，不依赖外层可见性通知。
 function updateVisible() {
-  for (const [box, entry] of previews) {
+  for (const [box, { entry, part }] of previews) {
     const { top, bottom } = box.getBoundingClientRect();
     const near = top < innerHeight + 420 && bottom > -420;
     const active = frames.has(box);
-    if (near && !active) mountFrame(box, entry, preferredPart(entry));
+    if (near && !active) mountFrame(box, entry, part);
     else if (!near && active) clearFrame(box);
   }
 }
@@ -230,14 +205,14 @@ function updateTempoButton() {
   button.setAttribute('aria-pressed', String(show));
 }
 
-function openDetail(entry) {
+function openDetail(entry, part, filtered) {
   dismissCards();
   copySeq += 1;
   show = false;
   clearTimeout(copyTimers.get(folderCopy));
   copyTimers.delete(folderCopy);
   folderCopy.textContent = '复制';
-  const part = preferredPart(entry);
+  by('#guide').href = '../components/' + entry.category + '/' + entry.id + '/guide.md';
   by('#name').textContent = entry.title;
   by('#about').textContent = entry.summary;
   by('#adapt').textContent = entry.adapt;
@@ -250,7 +225,7 @@ function openDetail(entry) {
     item.append(el('summary', p.label), el('p', p.usage));
     if (p.needs.length) item.append(el('p', '包含依赖 · ' + p.needs.join('、')));
     item.append(commandRow('node scripts/motion.mjs extract ' + entry.id + ' ' + p.id, p.label.split(' ')[0]));
-    item.open = part ? p.id === part : index === 0;
+    item.open = part ? p.id === part : !filtered && index === 0;
     return item;
   }));
   dialogPreview.style.aspectRatio = entry.ratio;
@@ -267,16 +242,16 @@ function render() {
   for (const button of nav.children) {
     button.setAttribute('aria-pressed', String(button.dataset.group === group));
   }
-  const { terms } = queryTerms();
-  for (const entry of entries) {
-    if (group && group !== entry.group) continue;
-    const text = searchable.get(entry);
-    if (!terms.every(word => text.includes(word))) continue;
+  const filtered = !!search.value.trim();
+  const scope = group ? motionCatalog.filter(e => group === e.group) : motionCatalog;
+  const { hits, message } = globalThis.searchMotionCatalog(scope, search.value);
+  for (const { entry, parts } of hits) {
     const card = by('#card').content.firstElementChild.cloneNode(true);
     const view = card.querySelector('.preview');
-    const match = preferredPart(entry);
+    const match = parts[0]?.id || '';
     const href = source(entry) + (match ? '?part=' + encodeURIComponent(match) : '');
-    card.querySelector('small').textContent = entry.group;
+    card.querySelector('small').textContent = entry.group + (filtered
+      ? ' · ' + (match ? '片段 ' + parts[0].label.split(' ')[0] : '整件') : '');
     card.querySelector('h2').textContent = entry.title;
     const replay = card.querySelector('.replay');
     replay.setAttribute('aria-label', '重播 ' + entry.title);
@@ -286,7 +261,7 @@ function render() {
     standalone.setAttribute('aria-label', '独立打开 ' + entry.title);
     const open = card.querySelector('.open');
     open.setAttribute('aria-label', '查看 ' + entry.title + ' 详情');
-    open.addEventListener('click', () => openDetail(entry));
+    open.addEventListener('click', () => openDetail(entry, match, filtered));
     const tags = entry.parts.filter(p => p.id !== 'shell');
     if (tags.length > 1) {
       const box = card.querySelector('.tags');
@@ -310,7 +285,7 @@ function render() {
         const more = el('button', '+' + (tags.length - 6) + ' 更多');
         more.type = 'button';
         more.setAttribute('aria-label', '查看 ' + entry.title + ' 全部片段');
-        more.addEventListener('click', () => openDetail(entry));
+        more.addEventListener('click', () => openDetail(entry, match, filtered));
         box.append(more);
       }
     } else {
@@ -319,9 +294,10 @@ function render() {
       desc.hidden = false;
     }
     list.append(card);
-    previews.set(view, entry);
+    previews.set(view, { entry, part: match });
   }
   by('#count').textContent = list.children.length + ' 个组件';
+  by('#empty p').textContent = message;
   by('#empty').hidden = !!list.children.length;
   updateVisible();
 }

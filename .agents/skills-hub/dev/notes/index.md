@@ -2,6 +2,7 @@
 
 | 主题 | 何时读取 | 入口 |
 | --- | --- | --- |
+| UI 设计与动效 | 改首屏、查动效、复验可达状态、排查片段误选或离线白屏时 | [维护入口](subsystems/ui-design-motion.md) · [错误经验](errors/ui-validation.md) |
 | 学习与复习 | 调整课程、阅读历史、恢复、独立安装和旧档保护时 | [子系统](subsystems/AGENTS.md) |
 | 工具与剧本 | Gitea 接入、安装冲突、doctor 修复、接续与 Herdr 改名时 | [子系统](subsystems/AGENTS.md) |
 | 办公文档 | 更新 offices、海报系列、文件摘要和原生脚本时 | [子系统](subsystems/AGENTS.md) |

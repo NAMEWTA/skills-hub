@@ -8,6 +8,8 @@
 
 用[日常微交互 36 例](../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/index.html)比较反馈。画廊搜索“图钉”会定位到第 34 格。在技能根目录运行 `node scripts/motion.mjs search "点赞"` 比较爱心计数和拇指加一，用 `node scripts/motion.mjs extract everyday-actions submit-ring` 提取第 11 格的提交按钮。[接入说明](../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/guide.md)包括真实请求、失败重试和取消。试玩使用本地模拟。
 
+用 `node scripts/motion.mjs search "保存 重试"` 与画廊对照。两处都应选中 `submit-ring`。搜“第11格 点赞”会提示第 11 格是提交，第 03 格是点赞。只命中整件时从详情看接入指南，自行选取片段。格号、别名与整件的区别见[检索范围](../../skills/dev/dev-ui-motion/references/integration.md#看清命中的范围)。把独立示例放回表单时，按[宿主交互](../../skills/dev/dev-ui-motion/references/integration.md#放回宿主交互)检查一次操作只发起一次请求。
+
 在画廊搜索下列关键词，可按动效单独取用代码。在 `dev-ui-motion` 目录运行表中命令。
 
 | 试玩与搜索 | 提取命令 | 接入时验证 |
@@ -45,7 +47,7 @@
 | “直接修好这个菜单，鼠标、键盘和触摸都走一遍。” | 修改指定范围，复验菜单轨迹、切换、Escape、焦点恢复和触摸入口，标明实际环境。 |
 | “把这份规格做成完整可交互原型让我确认。” | 选择 `dev-prototype`，使用已有规范与实际组件，保存本次确认的内容版本和范围。 |
 
-用户要求与有效项目规则优先。没有项目基线时使用包内极简预设，作为新的设计决定记录。明确只重设计某一页时，先核对共享组件调用方，再限定覆盖位置。新的体验需要完整确认时沿用项目的[原型流程](prototype.md)。
+用户要求与有效项目规则优先。没有项目基线的新产品控件使用包内极简预设，作为新的设计决定记录。明确只重设计某一页时，先核对共享组件调用方，再限定覆盖位置。新的体验需要完整确认时沿用项目的[原型流程](prototype.md)。
 
 细节精修沿用一个问题清单，从症状找到完整方法。比如提交和取消同样醒目时，先核实动作优先级与已有按钮变体；图标和多行文字错位时，先核对首行、槽位和热区。结果说明具体样式位置、前后变化与剩余问题，不用“更高级”代替证据。[精修方法](../../skills/dev/dev-ui-design/references/visual-refinement.md)
 
@@ -54,6 +56,10 @@
 审计动效时按旅程记录状态如何改变。静态截图说明终态，真实播放与连续输入检查中断和反转，性能用同环境、同负载的测量说明。若没有运行环境，报告中保留具体未验项。独立审查、合并和上线按原任务的授权终点交接。[技能入口](../../skills/dev/dev-ui-design/SKILL.md)
 
 ## 去掉产品界面的 AI 味
+
+同一份记录可以有不同的首屏。选观测时刻要把时间、可拖动的刻度与环境变化放在一起。比对上周记录则让名称、日期和同单位数值共享列。按[构图方法](../../skills/dev/dev-ui-design/references/workspace-review.md#按内容定构图)核对真实数据，遮住站名再看任务是否清楚。已有品牌、图标和确认过的布局继续沿用，只有明确要求时才迁移依赖。
+
+按图精修时，先[核对裁切与缩放](../../skills/dev/dev-ui-design/references/layout-review.md#像素校准)。画布模糊时再查[位图和显示尺寸](../../skills/dev/dev-ui-motion/references/motion-techniques.md#画布与像素画)。同一时刻有多处变化，先定[主要反馈](../../skills/dev/dev-ui-design/references/motion.md#同屏动效的取舍)，再决定需要哪一段动效。两包可分别安装。只装设计包也能用浏览器完成诊断。只装动效包可按本地指南核对宿主。
 
 从[技能入口](../../skills/dev/dev-ui-design/SKILL.md)选择提取、审计、精修或新设计。产品界面按任务删冗余、排操作、统一视觉、复验状态。只审计时交付发现和改法。
 

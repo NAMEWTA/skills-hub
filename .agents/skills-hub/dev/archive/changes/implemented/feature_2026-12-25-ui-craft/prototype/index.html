@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>白礁灯塔 · 汐序</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="tide.css">
+  <script defer src="coast.js"></script>
+  <script defer src="motion.js"></script>
+  <script defer src="tide.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="waves" viewBox="0 0 44 36">
+    <circle cx="22" cy="13" r="11" fill="var(--sun)"/>
+    <path fill="var(--paper)" d="M0 15Q5 9 12 15T25 15T38 15L44 14V30H0Z"/>
+    <path stroke="currentColor" stroke-width="3.3" fill="none" d="M2 17Q7 12 13 17T25 17T37 17Q40 19 42 18M2 24Q7 19 13 24T25 24T37 24Q40 26 42 25M2 31Q7 26 13 31T25 31T37 31Q40 33 42 32"/>
+  </symbol>
+  <symbol id="sunrise" viewBox="0 0 24 24"><path d="M2 17h20M5 21h14M6 17a6 6 0 0 1 12 0M12 2v6M9 5l3-3 3 3M3 8l2 2M21 8l-2 2M1 13h2M21 13h2"/></symbol>
+  <symbol id="sunset" viewBox="0 0 24 24"><path d="M2 17h20M5 21h14M6 17a6 6 0 0 1 12 0M12 2v6M9 5l3 3 3-3M3 8l2 2M21 8l-2 2M1 13h2M21 13h2"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M15 8h3M15 12h3M15 16h3"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22s8-8 8-13a8 8 0 1 0-16 0c0 5 8 13 8 13Z"/><circle cx="12" cy="9" r="2.7"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="rise" viewBox="0 0 24 24"><path d="M4 17 18 3M8 3h10v10M3 21h18"/></symbol>
+  <symbol id="fall" viewBox="0 0 24 24"><path d="M4 3l14 14M8 17h10V7M3 21h18"/></symbol>
+</svg>
+
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a href="#sea" class="brand" aria-label="汐序，回到观潮台"><svg aria-hidden="true"><use href="#waves"/></svg>汐序</a>
+    <nav aria-label="主导航" id="nav">
+      <a href="#sea" aria-current="page">观潮台</a>
+      <a href="#log">观测簿 <span id="count">2</span></a>
+      <i aria-hidden="true"></i>
+    </nav>
+    <div class="tools">
+      <button id="inspect" aria-controls="bench" aria-expanded="false" aria-label="设计对照" title="设计对照">
+        <svg class="icon"><use href="#layers"/></svg><span>设计对照</span>
+      </button>
+      <button id="theme" role="switch" aria-checked="false" aria-label="深色外观" title="深色外观"><span><canvas aria-hidden="true"></canvas></span></button>
+    </div>
+  </div>
+</header>
+<aside id="bench" hidden aria-label="原型走查工具">
+  <div class="wrap tests">
+    <fieldset id="modes"><legend class="sr">版式</legend>
+      <label><input type="radio" name="mode" value="scene" checked>推荐版</label>
+      <label><input type="radio" name="mode" value="boxes">等权分块</label>
+    </fieldset>
+    <label><input type="checkbox" id="axes">对齐线</label>
+    <label><input type="checkbox" id="quiet">减少动效</label>
+    <label><input type="checkbox" id="fail">下次保存失败</label>
+    <button id="compare">昼夜对照</button>
+    <button id="reset">重置演示</button>
+  </div>
+</aside>
+
+<main>
+  <section id="sea" aria-label="观潮台">
+    <div class="panorama">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <div class="wrap identity">
+        <div class="place"><svg class="icon"><use href="#pin"/></svg><span id="region">北屿群岛</span></div>
+        <h1><button id="location" aria-haspopup="dialog"><span id="station">白礁灯塔</span><svg class="icon"><use href="#down"/></svg></button></h1>
+        <div class="daylight"><span><svg class="icon"><use href="#sunrise"/></svg>日出 <b id="dawn"></b></span><span><svg class="icon"><use href="#sunset"/></svg>日落 <b id="dusk"></b></span></div>
+      </div>
+    </div>
+    <section class="wrap almanac" aria-labelledby="tideTitle">
+      <h2 id="tideTitle" class="sr">全天潮位</h2>
+      <div class="readout">
+        <div class="meter">
+          <div id="clock" aria-hidden="true"></div>
+          <span id="height"><b id="metres"></b> m</span>
+          <span id="phase"></span>
+        </div>
+        <div class="calendar">
+          <button id="prev" class="target" aria-label="前一天"><svg class="icon"><use href="#back"/></svg></button>
+          <button id="day" aria-label="选择日期" aria-haspopup="dialog"></button>
+          <button id="nextDay" class="target" aria-label="后一天"><svg class="icon"><use href="#next"/></svg></button>
+        </div>
+        <button id="add" class="action" aria-haspopup="dialog"><svg class="icon"><use href="#plus"/></svg>记一笔</button>
+      </div>
+      <div class="graph" id="graph">
+        <div id="grid" aria-hidden="true"></div>
+        <div class="plot">
+          <svg id="line" preserveAspectRatio="none" viewBox="0 0 1440 160" aria-hidden="true">
+            <defs><linearGradient id="water" x1="0" x2="0" y1="0" y2="1">
+              <stop stop-color="var(--fill)" stop-opacity=".56"/><stop offset="1" stop-color="var(--fill)" stop-opacity=".04"/>
+            </linearGradient></defs>
+            <path fill="url(#water)" id="area"/>
+            <path fill="none" id="wave" stroke="var(--sea)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div id="marks" aria-hidden="true"></div>
+          <div id="needle" aria-hidden="true"><i></i></div>
+          <div id="ticks" aria-hidden="true"></div>
+          <input id="time" type="range" min="0" max="1435" step="5" value="1000" aria-label="观测时刻" aria-describedby="hint">
+        </div>
+      </div>
+      <div id="hint"><span>点按或拖动曲线查看潮位</span><span>UTC+8　模拟数据</span></div>
+      <section class="times">
+        <h2>满潮与低潮</h2>
+        <div id="turns"></div>
+      </section>
+    </section>
+  </section>
+
+  <section id="log" hidden class="wrap" aria-labelledby="logHeading">
+    <div class="log-head"><h1 id="logHeading" tabindex="-1">观测簿</h1><button id="toSea" class="action">去观潮台</button></div>
+    <div class="log-tools">
+      <label class="field"><svg class="icon"><use href="#search"/></svg><input id="query" type="search" placeholder="搜索地点或笔记" aria-label="搜索地点或笔记"></label>
+      <select id="stationFilter" aria-label="按地点筛选"><option value="">全部地点</option></select>
+      <button id="sort">时间从晚到早</button>
+    </div>
+    <div class="rows labels" aria-hidden="true"><span>时间</span><span>地点</span><span>潮位</span><span>笔记</span><span>操作</span></div>
+    <ul id="notes"></ul>
+    <div id="empty" hidden><p></p><button id="clear">清除筛选</button></div>
+    <p id="total" role="status"></p>
+  </section>
+</main>
+<footer class="wrap"><span>汐序　海岸观测手记</span><span>虚构站点，仅供演示。刷新后还原。</span></footer>
+<div id="axisOverlay" aria-hidden="true" hidden></div>
+<div id="notice" hidden><span role="status"></span><button id="undo">撤销删除</button><button id="hideNotice" class="target" aria-label="关闭提示"><svg class="icon"><use href="#cross"/></svg></button></div>
+
+<dialog id="picker" aria-labelledby="pickTitle">
+  <div class="dialog-head"><h2 id="pickTitle"></h2><button class="close target" aria-label="关闭"><svg class="icon"><use href="#cross"/></svg></button></div>
+  <div id="options"></div>
+</dialog>
+<dialog id="editor" aria-labelledby="noteHeading">
+  <form id="entry">
+    <div class="dialog-head"><h2 id="noteHeading">记录观测</h2><button class="close target" type="button" aria-label="关闭"><svg class="icon"><use href="#cross"/></svg></button></div>
+    <p id="summary"></p>
+    <label for="memo">笔记</label>
+    <textarea id="memo" rows="4" maxlength="180" placeholder="浪花越过礁石，灯塔刚刚亮起…" aria-describedby="length"></textarea>
+    <div class="small"><span id="length"></span><label><input id="simulate" type="checkbox">模拟一次保存失败</label></div>
+    <p role="alert" id="problem"></p>
+    <div class="actions"><button id="remove" type="button" hidden>删除</button><button class="close" type="button">取消</button>
+      <button id="save" class="action"><span></span><i aria-hidden="true"></i></button>
+    </div>
+  </form>
+</dialog>
+<dialog id="lightbox" aria-labelledby="skyHead">
+  <div class="dialog-head"><h2 id="skyHead">同一地点的昼夜</h2><button class="close target" aria-label="关闭"><svg class="icon"><use href="#cross"/></svg></button></div>
+  <div class="split">
+    <canvas id="night" aria-hidden="true"></canvas><canvas id="noon" aria-hidden="true"></canvas>
+    <i aria-hidden="true"></i>
+    <input type="range" value="50" min="0" max="100" aria-label="白昼占比">
+  </div>
+  <div class="small"><span>12:00　白昼</span><span>22:00　夜晚</span></div>
+</dialog>
+</body>
+</html>

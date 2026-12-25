@@ -21,3 +21,5 @@
 
 - 2026-12-22：Lead 已抓取三份参考资料原件并通过本机 Chrome 解码导出两段参考视频的关键帧与联系表到 `D:\Document\code\skills-hub\temp\skills-hub\dev\2026-12-22-ui-skills-optimization\`，现派发 `t1gh/task01.md` 由 `codex-6.3-astra-max` 执行首轮全面优化。
 - 2026-12-22：`t1gh` 交付 `report01.md` 后，Lead 完成全量文档与渲染帧独立复审，针对两个微动效组件实施 7 项复刻精度优化并补充 `ux-writing.md` 双语排查编号示例；全量浏览器专项（36/36）与仓库检查通过后将 `manifest.tsv` 标为 `done` 并回收临时终端 `t1gh`。
+
+2026-12-25 归档补记。文内旧目录保留派发时的位置，后续查阅[业务验收与来源](../../../dev/archive/changes/implemented/feature_2026-12-22-ui-design-motion-upgrade/evidence.md)。

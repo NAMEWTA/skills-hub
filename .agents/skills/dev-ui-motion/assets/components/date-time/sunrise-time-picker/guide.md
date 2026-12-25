@@ -13,7 +13,7 @@
 | shell | 昼夜弧形时间选择器 添加提醒 精确输入 时段换色 | rolling-digits arc-slider snap-switch light-sweep linked-values | 给 section.wake 内的 range 设置初始分钟值，再调用 const picker = mountWake(card)。用 --wake-width 控制卡宽。picker.replay() 演示一次，卸载调用 picker.destroy()。 |
 | rolling-digits | 数字滚动 数字翻滚 价格变化 计数器 odometer | - | 调用 rollDigits(node, '129.00', 0) 初始化，再调用 rollDigits(node, '135.00', 1, 155)。传总值变化方向和毫秒数，用 --digits-size 设字号。 |
 | glowing-orb | 日月光点 月牙 太阳 发光节点 光晕 呼吸 | - | 在有定位和 container-type: inline-size 的暗色容器内放入 .wake-point。给它设置 data-phase 为 night、morning、day 或 evening，--x 和 --y 传百分比，--slope 传切线角。父级加 is-active 放大。 |
-| arc-slider | 全天弧形滑块 刻度 拖动吸附 跟手 指针取消 | glowing-orb | 在深色、浅文字的行内容器中调用 mountArc(arc, onValue, () => 5)。回调接收分钟数、变化量、时段键和中文名。draw(435) 回填 07:15，commit(435) 模拟用户选择，destroy() 释放捕获和监听。 |
+| arc-slider | 全天弧形滑块 拖动时间 刻度 拖动吸附 跟手 指针取消 | glowing-orb | 在深色、浅文字的行内容器中调用 mountArc(arc, onValue, () => 5)。回调接收分钟数、变化量、时段键和中文名。draw(435) 回填 07:15，commit(435) 模拟用户选择，destroy() 释放捕获和监听。 |
 | snap-switch | 五分钟吸附 分钟步长 开关 | - | 调用 const snap = mountSnap(label)，把 snap.step 作为 mountArc 第三个参数。开为 5，关为 1；卸载调用 snap.destroy()。 |
 | light-sweep | 单次扫光 流光 分隔线 | - | 将 .wake-beam 放进裁切溢出的深色容器。父级添加 is-active 扫过一次，交互结束后移除。用 --wake-sweep 调时长。 |
 | linked-values | 快捷时间预览 多值联动 整点 提前 推后 | - | 调用 linkWakeValues(root, 140)。按钮 data-by 为分钟偏移或 hour，点击时取 Number(button.dataset.target)，每次变更后刷新预览。 |

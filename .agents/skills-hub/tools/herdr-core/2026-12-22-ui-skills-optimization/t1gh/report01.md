@@ -20,7 +20,7 @@
 
 ### 文件与取舍
 
-以下路径相对 `D:\Document\code\skills-hub`。完整出处、文件摘要、视频时点和取舍已写入 [Change 来源记录](../../../../../../.agents/skills-hub/dev/changes/2026-12-22-ui-design-motion-upgrade/source/references.md)。两个组件按画面重新绘制，未把下载的脚本、组件代码、图标包、截图或视频放入运行包。
+以下路径相对 `D:\Document\code\skills-hub`。完整出处、文件摘要、视频时点和取舍已写入 [Change 来源记录](../../../../dev/archive/changes/implemented/feature_2026-12-22-ui-design-motion-upgrade/source/references.md)。两个组件按画面重新绘制，未把下载的脚本、组件代码、图标包、截图或视频放入运行包。
 
 1. **界面文案与产品审查。** 在 `skills/dev/dev-ui-design/` 新增 `references/ux-writing.md`、`assets/ux-writing.example.json`。更新 `SKILL.md`、`agents/openai.yaml`、`assets/design.md`、`assets/ui-audit.md`、`references/visual-refinement.md`、`references/interaction-review.md`、`references/product-ui.md`。文案方法负责按时刻分配预算、正反例、术语与 6 种语气、复数、错误映射、朗读和长译文复查。产品与交互审查分别核对真实状态、授权范围、可逆性、焦点与失败恢复。Agent 界面分开呈现等待、工具调用、审批与执行结果。
 2. **工具选择。** 核对了固定提交 `63f63a8ae0d8cafcf26c31509aab0cf95c485395` 对应的本地方法、两份脚本、示例和 MIT 许可。资料目录缺少清单中的 `REPO_README.md`，四份指定研读文件齐全。英文词界和标签推断无法保证双语零误报，例如“申请”中的“请”和“登陆火星”。保留源码定位、页面核实与人工复验，未提供自动检查器。示例只记录 `terms`、`names`、`ignore`。未改编 MIT 代码，本任务未增加核心许可文件或改动安装器。
