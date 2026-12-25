@@ -1,17 +1,23 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>按压反馈</title>
-<link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>按压反馈</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-<main class="press-demo">
-<!-- @part feedback -->
-<button class="press-feedback" type="button" aria-pressed="false">收藏</button>
-<!-- @end -->
-</main>
+  <main class="press-stage">
+    <!-- @part feedback -->
+    <div class="press-wrap">
+      <button class="press-feedback" type="button" aria-pressed="false">收藏</button>
+    </div>
+    <!-- @end -->
+    <div class="press-tools">
+      <button type="button" data-replay>↻ 重播</button>
+      <button type="button" data-tempo aria-pressed="false">实用节奏</button>
+    </div>
+  </main>
 </body>
 </html>

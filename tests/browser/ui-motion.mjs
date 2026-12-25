@@ -7,6 +7,10 @@ import { execFileSync } from 'node:child_process';
 import { createInstaller, repositoryRoot } from '../../install.mjs';
 import { openEvidenceBrowser } from './visual-refinement.mjs';
 import { checkPrimitives } from './motion-primitives.mjs';
+import { everydayCells, halfCells, dashboardIds } from '../ui-motion-ids.mjs';
+import { prefix } from '../../skills/dev/dev-ui-motion/scripts/motion.mjs';
+import { checkHalfSecond } from './half-second-actions.mjs';
+import { checkDashboardMotion } from './dashboard-motion.mjs';
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'skills-hub-motion-'));
 const outputDir = process.env.UI_MOTION_OUTPUT || path.join(repositoryRoot,'temp/skills-hub/dev/ui-motion/browser');
@@ -20,14 +24,21 @@ try {
   const gallery = url('.agents/skills/dev-ui-motion/assets/gallery/index.html');
   for (const [dir,name] of [
     ['date-time/sunrise-time-picker','clock'],
-    ['sliders/scene-lighting-panel','lighting'],['feedback/everyday-actions','actions'],
+    ['sliders/scene-lighting-panel','lighting'],
     ['progress/matrix-upload','upload'],['feedback/shape-hop-404','missing'],
+    ['progress/rolling-logo-loader','loader'],
     ['visualization/pixel-water-tracker','water'],
     ['navigation/fluid-tab-bar','tabs'],['visualization/dither-weather','weather'],
     ['navigation/droplet-ripple-dock','droplet'],['switches/pixel-particle-switch','pixel']
   ]) {
     fs.cpSync(path.join(installed,'assets/components',dir),path.join(temp,name),{recursive:true});
   }
+  const entries = JSON.parse(fs.readFileSync(path.join(installed,'assets/gallery/catalog.js'),'utf8').trim().slice(prefix.length,-1));
+  for (const id of [...everydayCells, ...halfCells, ...dashboardIds, 'responsive-report-shell']) {
+    const entry = entries.find(e => e.id === id);
+    fs.cpSync(path.join(installed,'assets/components',entry.category,id),path.join(temp,id),{recursive:true});
+  }
+  const openItem = (id, params='?embed', width=590, height=393) => load(url(id+'/index.html')+params,width,height);
   evidence = await openEvidenceBrowser({siteRoot:temp,outputDir,summary});
   const {context,page,screenshot} = evidence;
   const checked = label => { summary.checks.push(label); console.log('PASS',label); };
@@ -79,13 +90,13 @@ try {
   await page.setViewportSize({width:1280,height:940});
   await page.goto(url('broken/gallery/index.html'));
   const brokenClock = page.locator('article').filter({hasText:clockTitle});
-  const brokenActions = page.locator('article').filter({hasText:'日常微交互 36 例'});
-  await frameOf(brokenActions).locator('.mx-board').waitFor({timeout:5000});
+  const brokenActions = page.locator('article').filter({hasText:'点赞爆发计数'});
+  await frameOf(brokenActions).locator('.mx').waitFor({timeout:5000});
   assert.equal(await brokenClock.locator('iframe.ready').count(),0);
   assert.equal(await brokenClock.locator('iframe').evaluate(el=>getComputedStyle(el).visibility),'hidden');
   assert(await brokenClock.locator('.standalone').isVisible());
   await brokenClock.locator('.placeholder').filter({hasText:'请点击 ↗ 独立打开'}).waitFor({timeout:5000});
-  await frameOf(brokenActions).locator('.mx-board').getByRole('button',{name:'点赞',exact:true}).click();
+  await frameOf(brokenActions).locator('.mx').getByRole('button',{name:'点赞',exact:true}).click();
   await page.goto('about:blank');
   checked('blocked CSP and failed component iframe keep visible focusable standalone link, show timeout hint and keep peers interactive');
 
@@ -99,20 +110,20 @@ try {
   assert.equal(await page.locator('#primitives').count(),0);
   assert.equal(await page.locator('select').count(),0);
   assert.equal(await page.locator('nav button').first().innerText(),'全部');
-  assert.equal(await page.locator('#list > article').count(),38);
+  assert.equal(await page.locator('#list > article').count(),entries.length);
   await page.evaluate(()=>scrollBy(0,document.querySelector('.preview').getBoundingClientRect().top-120));
   const clockCard = page.locator('article').filter({hasText:clockTitle});
   const lightingCard = page.locator('article').filter({hasText:'光感场景调灯面板'});
   const toggleCard = page.locator('article').filter({hasText:'像素粒子主题开关'});
-  const actionsCard = page.locator('article').filter({hasText:'日常微交互 36 例'});
+  const actionsCard = page.locator('article').filter({hasText:'点赞爆发计数'});
   const clockFrame = frameOf(clockCard);
   const actionsFrame = frameOf(actionsCard);
   await clockFrame.getByRole('slider').waitFor({timeout:5000});
-  await actionsFrame.locator('.mx-board').waitFor({timeout:5000});
+  await actionsFrame.locator('.mx').waitFor({timeout:5000});
   assert.match(await clockCard.locator('iframe.ready').getAttribute('src'),/\.\.\/components\/date-time\/sunrise-time-picker\/index\.html\?embed/);
-  for (const control of [clockFrame.locator('.wake'),actionsFrame.locator('.mx-board')]) {
+  for (const control of [clockFrame.locator('.wake'),actionsFrame.locator('.mx')]) {
     const bounds = await control.boundingBox();
-    assert(bounds.width>300 && bounds.width<620 && bounds.height>100);
+    assert(bounds.width>200 && bounds.width<620 && bounds.height>100);
   }
   await screenshot('gallery-narrow');
   const arc = await clockFrame.locator('.wake-arc').boundingBox();
@@ -138,12 +149,12 @@ try {
   assert(await clockCard.locator('.open').evaluate(el=>el===document.activeElement));
   assert.equal(await clockFrame.getByRole('slider').inputValue(),'721');
   await actionsCard.scrollIntoViewIfNeeded();
-  const like = scope => scope.locator('.mx-board').getByRole('button',{name:'点赞',exact:true});
+  const like = scope => scope.locator('.mx').getByRole('button',{name:'点赞',exact:true});
   await like(actionsFrame).click();
   assert.equal(await like(actionsFrame).getAttribute('aria-pressed'),'true');
   // B2: 卡片已有操作后重播再接管，应保留原实例并回到原状态后响应新按键。
   await actionsCard.locator('.info .replay').click();
-  await actionsFrame.locator('.mx-board[data-playing]').waitFor();
+  await actionsFrame.locator('.mx[data-playing]').waitFor();
   await like(actionsFrame).press('Space');
   assert.equal(await actionsFrame.locator('[data-playing]').count(),0);
   assert.equal(await like(actionsFrame).getAttribute('aria-pressed'),'false');
@@ -152,7 +163,7 @@ try {
   await actionsCard.locator('.open').click();
   assert.equal(await like(overlayFrame).getAttribute('aria-pressed'),'false');
   await overlay.locator('.tools .replay').click();
-  await overlayFrame.locator('.mx-board[data-playing]').waitFor();
+  await overlayFrame.locator('.mx[data-playing]').waitFor();
   await like(overlayFrame).press('Space');
   assert.equal(await like(overlayFrame).getAttribute('aria-pressed'),'true');
   assert.equal(await overlayFrame.locator('[data-playing]').count(),0);
@@ -163,6 +174,7 @@ try {
   for (const [title,control,attribute,initial,changed] of [
     ['404 图形跳跃换位','.sh-mark','aria-pressed','false','true'],
     ['点阵粒子上传进度','.mu-head button','aria-label','Upload','Cancel upload'],
+    ['门户滚动加载球','.rl-toggle','aria-pressed','false','true'],
     ['像素饮水记录卡','.pw-add','aria-disabled','false','true'],
     ['流体胶囊标签栏','.ft-tabs button:last-child','aria-current',null,'page'],
     ['抖色点阵天气卡','.dw-hours button:last-child','aria-pressed','false','true']
@@ -200,7 +212,7 @@ try {
     await cardFrame.locator('[data-playing]').waitFor();
     assert.equal(await card.locator('iframe').count(),1);
   }
-  checked('shape, upload, water, tabs and weather gallery iframe controls, separate details, live replay and Escape');
+  checked('shape, upload, loader, water, tabs and weather gallery iframe controls, separate details, live replay and Escape');
   await lightingCard.scrollIntoViewIfNeeded();
   const lightingFrame = frameOf(lightingCard);
   await lightingFrame.getByRole('switch').waitFor({timeout:5000});
@@ -234,7 +246,7 @@ try {
   assert.equal(await toggleFrame.getByRole('switch').getAttribute('aria-checked'),'true');
   checked('narrow offline gallery directly embeds standalone HTML without IntersectionObserver');
 
-  // 3) 桌面画廊、精确格号搜索、复制反馈、滚动隔离、轻退与移动横滑。
+  // 3) 桌面画廊、按用途精确搜索、复制反馈、滚动隔离、轻退与移动横滑。
   await load(gallery,1280,940);
   await clockFrame.getByRole('switch').waitFor({timeout:5000});
   await waitFrames();
@@ -295,7 +307,7 @@ try {
   await detail.waitFor({state:'hidden'});
   await page.locator('dialog iframe').waitFor({state:'detached'});
   await actionsCard.locator('.open').click();
-  await overlayFrame.locator('.mx-board').waitFor({timeout:5000});
+  await overlayFrame.locator('.mx').waitFor({timeout:5000});
   assert.equal(await folderCopy.innerText(),'复制');
   await folderCopy.click();
   await page.evaluate(()=>{ window.__deferred[1].resolve(); window.__deferred[0].reject(new Error('stale A')); });
@@ -352,31 +364,24 @@ try {
   await waitFrames();
 
   const queryBox = page.getByRole('searchbox');
-  for (const [query, hint] of [['第11格 点赞', /第 11 格是提交.*第 03 格是点赞/],
-    ['第3格 第11格', /一次只能查一格/], ['第99格', /没有第 99 格/],
-    ['点赞 提交', /缩短关键词/], ['减少动效', /运行中.*偏好/]]) {
+  const byId = id => page.locator('article').filter({has:page.locator('a[href*="/'+id+'/index.html"]')});
+  for (const query of ['点赞 提交','半秒第12格','第11格','needs']) {
     await queryBox.fill(query);
-    assert.equal(await queryBox.inputValue(), query);
     assert.equal(await page.locator('article').count(), 0);
-    assert.match(await page.locator('#empty p').innerText(), hint);
+    assert.match(await page.locator('#empty p').innerText(), /无匹配/);
   }
-  await queryBox.fill('6×6');
-  assert.match(await actionsCard.locator('small').innerText(), /整件/);
-  assert.doesNotMatch(await actionsCard.locator('.standalone').getAttribute('href'), /part=/);
-  await actionsCard.locator('.open').click();
-  assert.equal(await detail.locator('details[open]').count(), 0);
-  assert.match(await detail.locator('#guide').getAttribute('href'), /everyday-actions\/guide\.md$/);
-  await detail.locator('.close').click();
   for (const [query, card, id, part] of [
-    ['保存 重试', actionsCard, 'everyday-actions', 'submit-ring'],
-    ['第 03 格 点赞', actionsCard, 'everyday-actions', 'like-burst'],
+    ['验证码 粘贴', byId('otp-entry'), 'otp-entry', 'otp-entry'],
+    ['滚动加载球', page.locator('article').filter({hasText:'门户滚动加载球'}), 'rolling-logo-loader', 'rolling-logo'],
+    ['保存 重试', byId('submit-ring'), 'submit-ring', 'submit-ring'],
+    ['点赞 计数', actionsCard, 'like-burst', 'like-burst'],
     ['拖动 时间', clockCard, 'sunrise-time-picker', 'arc-slider']
   ]) {
     await queryBox.fill(query);
     await card.locator('iframe.ready').waitFor();
     const href = await card.locator('.standalone').getAttribute('href');
-    assert.equal(new URL(href, gallery).searchParams.get('part'), part);
-    assert.equal(new URL(await card.locator('iframe').getAttribute('src'), gallery).searchParams.get('part'), part);
+    assert.equal(new URL(href, gallery).searchParams.get('part'), id === part ? null : part);
+    assert.equal(new URL(await card.locator('iframe').getAttribute('src'), gallery).searchParams.get('part'), id === part ? null : part);
     await card.locator('.open').click();
     assert.equal(await detail.locator('.standalone').getAttribute('href'), href);
     await extractCopy.click();
@@ -388,28 +393,17 @@ try {
     assert.equal(copied, 'node scripts/motion.mjs extract ' + id + ' ' + part);
     await detail.locator('.close').click();
   }
-  checked('single-part queries, contradictory cells, whole-component guide and copied commands');
-
-  // S4: 验证第 12 格、第 28 格、第 11 格、图钉与键名 needs 不误选。
-  await page.getByRole('searchbox').fill('needs');
-  await page.locator('#empty').waitFor({state:'visible'});
-  await page.getByRole('searchbox').fill('第12格');
-  await actionsFrame.locator('[data-match] [data-mx="menu-cross"]').waitFor();
-  assert.match(await actionsCard.locator('.standalone').getAttribute('href'),/\?part=menu-cross$/);
-  await waitFrames();
-  await page.getByRole('searchbox').fill('第28格');
-  await actionsFrame.locator('[data-match] [data-mx="bell-notify"]').waitFor();
-  await waitFrames();
-  await page.getByRole('searchbox').fill('第11格');
-  await actionsFrame.locator('[data-match] [data-mx="submit-ring"]').waitFor();
-  await waitFrames();
-  await page.getByRole('searchbox').fill('图钉');
-  await actionsFrame.locator('[data-match] [data-mx="pin-lift"]').waitFor();
-  await waitFrames();
-  await actionsCard.locator('.open').click();
-  await overlayFrame.locator('[data-match] [data-mx="pin-lift"]').waitFor();
-  assert.match(await detail.locator('details[open] code').innerText(),/extract everyday-actions pin-lift/);
-  assert(await overlayFrame.locator('.mx-demo').evaluate(el=>el.scrollTop>0));
+  checked('direct component queries, named subparts and copied commands');
+  for (const [query,id] of [['菜单 叉','menu-cross'],['铃铛','bell-notify'],['提交 等待','submit-ring'],['图钉','pin-lift']]) {
+    await queryBox.fill(query);
+    const card = byId(id);
+    await frameOf(card).locator('[data-mx="'+id+'"]').waitFor();
+    assert.equal(await card.locator('.standalone').getAttribute('href'),'../components/'+(id==='bell-notify'?'feedback':id==='menu-cross'?'navigation':'buttons')+'/'+id+'/index.html');
+    await waitFrames();
+  }
+  await byId('pin-lift').locator('.open').click();
+  await overlayFrame.locator('[data-mx="pin-lift"]').waitFor();
+  assert.match(await detail.locator('details[open] code').innerText(),/extract pin-lift pin-lift/);
   await screenshot('actions-filter');
   await page.mouse.click(4,4);
   await detail.waitFor({state:'hidden'});
@@ -428,6 +422,7 @@ try {
   await clockFrame.getByRole('switch').waitFor({timeout:5000});
   await waitFrames();
   await page.locator('nav').getByText('开关与切换').click();
+  await waitFrames();
   await page.setViewportSize({width:360,height:780});
   await toggleFrame.getByRole('switch').waitFor({timeout:5000});
   await waitFrames();
@@ -439,6 +434,7 @@ try {
   }));
   await screenshot('gallery-mobile');
   await page.locator('nav button').first().click();
+  await waitFrames();
   for (const [term, selector] of [['像素粒子', '.pp-track'], ['液滴跃迁', '.dr-scene']]) {
     await page.getByRole('searchbox').fill(term);
     const card = page.locator('article').filter({hasText:term});
@@ -456,7 +452,29 @@ try {
     await detail.locator('.close').click();
     await waitFrames();
   }
-  checked('file gallery, exact cell search, copy race/fallback, resize scroll stability, sibling dismiss, scroll lock, light-dismiss, tempo and mobile');
+  await page.setViewportSize({ width: 320, height: 728 });
+  for (const { id, narrowHeight } of entries.filter(e => e.narrowHeight)) {
+    await queryBox.fill(id);
+    const card = byId(id);
+    for (const scope of [card, detail]) {
+      if (scope === detail) await card.locator('.open').click();
+      const preview = scope.locator('.preview');
+      await preview.locator('iframe.ready').waitFor();
+      assert(await preview.evaluate((el, h) => el.clientHeight >= h - 2 && el.offsetWidth <= el.parentElement.clientWidth, narrowHeight), id);
+      await frameOf(scope).locator('body').evaluate(() => document.fonts.ready);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id);
+      await frameOf(scope).locator('html').evaluate(async el => {
+        const transitions = el.getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition);
+        await Promise.allSettled(transitions.map(a => a.finished));
+      });
+      const fits = await frameOf(scope).locator('html').evaluate(el =>
+        el.scrollHeight <= innerHeight + 1 && el.scrollWidth <= innerWidth + 1);
+      assert(fits, id + ' overflows the narrow preview');
+    }
+    await detail.locator('.close').click();
+    await waitFrames();
+  }
+  checked('file gallery, component search, copy race/fallback, resize scroll stability, sibling dismiss, scroll lock, light-dismiss, tempo and mobile');
 
   // S5: 核对天气卡在 3:2 窄嵌入和 640px 边界下无额外纵向滚动条。
   for (const [w,h] of [[336,223],[588,391],[640,426],[641,427]]) {
@@ -489,6 +507,51 @@ try {
     await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+width/2,y:y+height/2}]});
     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   };
+  const loaderStage = page.locator('.rl-stage');
+  const loaderButton = page.getByRole('button',{name:'暂停动画'});
+  await traceClip('loader',1512,764,async()=>{
+    assert.equal(await page.getByRole('status').innerText(),'正在加载门户');
+    await screenshot('loader-running');
+  });
+  await load(url('loader/index.html'),320,640);
+  assert.equal((await page.locator('.rl-track').boundingBox()).width,272);
+  await loaderStage.evaluate(el=>{
+    for (const a of el.getAnimations({subtree:true})) a.currentTime=5100;
+  });
+  await page.locator('[data-replay]').click();
+  await page.waitForFunction(()=>document.querySelector('.rl-ball').getAnimations()[0].currentTime>100);
+  assert(await loaderStage.evaluate(el=>el.hasAttribute('data-playing')));
+  await page.setViewportSize({width:320,height:240});
+  await tap(loaderButton);
+  await page.locator('.rl-stage[data-paused]').waitFor();
+  const motionTimes = () => loaderStage.evaluate(async el=>{
+    const animations=el.getAnimations({subtree:true});
+    // CSS 暂停要等下一帧才生效，切速前后都读取已稳定的时间。
+    await Promise.all(animations.map(a=>a.ready));
+    return animations.map(a=>[a.effect.getComputedTiming().duration,a.effect.getComputedTiming().progress,a.playState]);
+  });
+  const original = await motionTimes();
+  assert.equal(original.length,3);
+  assert(original.every(([duration])=>duration===4800));
+  await page.locator('[data-tempo]').press('Enter');
+  for (const [duration,progress,state] of await motionTimes()) {
+    assert.equal(duration,7200);
+    assert.equal(state,'paused');
+    assert(Math.abs(progress-original[0][1])<.001);
+  }
+  await page.locator('[data-replay]').dblclick();
+  assert.equal(await loaderButton.getAttribute('aria-pressed'),'false');
+  await page.locator('.rl-stage[data-playing]').waitFor();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('[data-playing]').waitFor({state:'detached'});
+  assert.deepEqual(await motionTimes(),[]);
+  assert(await page.getByRole('status').isVisible());
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.documentElement.scrollHeight<=innerHeight));
+  await screenshot('loader-reduced');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  assert.equal((await motionTimes()).length,3);
+  checked('portal loader touch pause, phase-preserving tempo, rapid replay and live reduced motion');
+
   const upload = page.locator('.mu-card'), send = upload.getByRole('button');
   await traceClip('upload',1080,1080,async()=>{
     await page.waitForFunction(()=>Number(document.querySelector('.mu-grid').ariaValueNow)>=60);
@@ -743,7 +806,7 @@ try {
 
   // 只将 CLI 输出写进空白页，不借助独立页的启动逻辑。
   async function fragment(id,part,setup,instances=1) {
-    const [html,css,js] = extract(id,part);
+    const [html,css,js=''] = extract(id,part);
     fs.writeFileSync(path.join(temp,part+'.html'),`<!doctype html><meta charset="utf-8"><style>body{width:344px;margin:0}${css}</style>
       ${html.repeat(instances)}<script>${js}\n${setup}</script>`);
     await load(url(part+'.html'),360,740);
@@ -769,6 +832,44 @@ try {
       return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(Boolean);
     }),part);
   }
+  await fragment('rolling-logo-loader','rolling-logo','');
+  const ballFrames = await page.locator('.rl-ball').evaluate(ball=>{
+    const logo = ball.querySelector('.rl-logo');
+    const motions = ball.getAnimations({subtree:true});
+    for (const a of motions) a.pause();
+    return [0,300,1200,2400,2700,3600,4800].map(ms=>{
+      for (const a of motions) a.currentTime=ms;
+      const {x,y,width} = ball.getBoundingClientRect();
+      const style = getComputedStyle(logo);
+      return {x,y,width,turn:style.transform,ring:getComputedStyle(ball,'::before').transform,
+        diagonal:Math.hypot(parseFloat(style.width),parseFloat(style.height))};
+    });
+  });
+  const [center,out,right,mid,back,left,end] = ballFrames;
+  assert(Math.abs(center.width-320*.23)<.02);
+  assert(Math.abs(right.x-center.x-1.4*center.width)<.02 && Math.abs(center.x-left.x-1.4*center.width)<.02);
+  assert.equal(mid.x,center.x);
+  assert.equal(end.x,center.x);
+  assert.notEqual(out.turn,center.turn);
+  assert.notEqual(back.turn,out.turn);
+  for (const frame of ballFrames) {
+    assert.equal(frame.turn,frame.ring);
+    assert.equal(frame.y,center.y);
+    assert(frame.diagonal<frame.width-4);
+  }
+  await fragment('rolling-logo-loader','wave-field',"drawLoaderWaves(document.querySelector('.rl-waves'))");
+  assert.equal(await page.locator('.rl-waves path[d]').count(),4);
+  await fragment('rolling-logo-loader','portal-loader',`
+    const [one,two] = document.querySelectorAll('.rl-stage');
+    const a = mountPortalLoader(one), b = mountPortalLoader(two);
+    a.replay(); a.destroy(); b.pause(true);
+  `,2);
+  assert.deepEqual(await loaderStage.evaluateAll(stages=>stages.map(s=>s.getAnimations({subtree:true}).length)),[0,3]);
+  await page.evaluate(()=>mountPortalLoader(one).replay());
+  assert.deepEqual(await loaderStage.evaluateAll(stages=>stages.map(s=>s.hasAttribute('data-paused'))),[false,true]);
+  assert.equal(await page.locator('.rl-waves path[d]').count(),8);
+  checked('CSS-only loader keyframes, logo clearance, isolated wave field and independent loader remount');
+
   await fragment('pixel-particle-switch','pixel-theme-switch',`
     const nodes = [...document.querySelectorAll('.pp-track')];
     const a=mountPixelThemeSwitch(nodes[0]), b=mountPixelThemeSwitch(nodes[1]);
@@ -817,7 +918,13 @@ try {
     const digits = mountDotTemperature(document.querySelector('canvas'));
     digits.show(21); digits.show(100);
   `);
-  assert.equal(await digits.getAttribute('data-value'),'21');
+  assert.equal(await digits.getAttribute('data-value'),'100');
+  for (const n of [-99, -1, 0, 9, 199]) {
+    await page.evaluate(n=>digits.show(n),n);
+    assert.equal(await digits.getAttribute('data-value'),String(n));
+  }
+  await page.evaluate(()=>{digits.show(-100); digits.show(200); digits.show(1.5);});
+  assert.equal(await digits.getAttribute('data-value'),'199');
   await page.evaluate(()=>digits.destroy());
   await fragment('dither-weather','hourly-weather',`
     const nodes = [...document.querySelectorAll('.dw-card')], changes = [];
@@ -1098,16 +1205,11 @@ try {
     const output = execFileSync(process.execPath,['scripts/motion.mjs','extract',id,part],{cwd:installed,encoding:'utf8'});
     return [...output.matchAll(/```(?:html|css|js)\n([\s\S]*?)\n```/g)].map(m=>m[1]);
   }
-  const actions = url('actions/index.html');
   const tile = id => page.locator('[data-mx="'+id+'"]');
-  const playing = page.locator('.mx-board[data-playing]');
-  await load(actions+'?embed',1080,1350);
-  const ids = await page.locator('.mx-board [data-mx]').evaluateAll(nodes=>nodes.map(node=>node.dataset.mx));
-  assert.equal(new Set(ids).size,36);
-  assert.equal(await page.locator('.mx-board svg').count(),36);
+  const playing = page.locator('.mx[data-playing]');
   const endActions = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
   await session.send('Tracing.start',{categories:'devtools.timeline,disabled-by-default-devtools.timeline.frame,benchmark',transferMode:'ReportEvents'});
-  await page.goto(actions+'?embed&replay');
+  await openItem('like-burst','?embed&replay');
   await playing.waitFor();
   await screenshot('actions-start');
   await page.waitForTimeout(900);
@@ -1119,68 +1221,79 @@ try {
   fs.writeFileSync(path.join(outputDir,'actions-trace.json'),JSON.stringify({traceEvents:events}));
   events.length = 0;
   assert.equal(await like(page).getAttribute('aria-pressed'),'false');
-  assert.equal(await page.locator('.mx[data-state=idle]').count(),6);
+
   await like(page).click();
   await like(page).press('Space');
   assert.equal(await tile('like-burst').getByRole('status').textContent(),'128 人赞过');
+  await openItem('count-stepper');
   await tile('count-stepper').getByRole('button',{name:'增加数量'}).dblclick();
   assert.equal(await tile('count-stepper').getByRole('status').textContent(),'数量 5');
+  await openItem('check-mark');
   await page.getByRole('checkbox').press('Space');
   assert(await page.getByRole('checkbox').isChecked());
-  await tile('segment-glide').getByRole('button',{name:'网格'}).click();
-  assert.equal(await tile('segment-glide').locator('[aria-pressed=true]').getAttribute('aria-label'),'网格');
+  await openItem('page-dots');
   await tile('page-dots').getByRole('button',{name:'第 4 页'}).press('Enter');
   assert.equal(await tile('page-dots').locator('[aria-pressed=true]').getAttribute('aria-label'),'第 4 页');
+  await openItem('track-slider');
   await slider.press('End');
   assert.equal(await slider.inputValue(),'100');
-  checked('36 live controls, full replay without submissions, toggle, count, choice and range');
-  await load(actions+'?replay',360,780);
+  checked('28 live controls, full replay without submissions, toggle, count, choice and range');
+  await openItem('like-burst','?replay',360,780);
   await playing.waitFor();
   const heart = await like(page).boundingBox();
   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:heart.x+heart.width/2,y:heart.y+heart.height/2}]});
   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await tile('like-burst').locator('[aria-pressed=true]').waitFor();
   assert.equal(await playing.count(),0);
-  assert(await page.locator('.mx-demo').evaluate(el=>el.scrollWidth===el.clientWidth));
+  assert(await page.locator('.mx-stage').evaluate(el=>el.scrollWidth===el.clientWidth));
   await screenshot('actions-mobile');
-  const searchButton = tile('search-expand').getByRole('button');
-  await searchButton.press('Enter');
-  const query = tile('search-expand').getByRole('searchbox');
-  assert(await query.evaluate(node=>node===document.activeElement));
-  await query.fill('草稿');
-  await query.press('Escape');
-  assert(await searchButton.evaluate(node=>node===document.activeElement));
-  await searchButton.click();
-  assert.equal(await query.inputValue(),'草稿');
-  await page.locator('[data-speed]').click();
-  await page.locator('[data-replay]').click();
-  await playing.waitFor();
   await page.emulateMedia({reducedMotion:'reduce'});
-  await playing.waitFor({state:'detached'});
-  assert.equal(await query.inputValue(),'草稿');
+  await openItem('like-burst');
+  await like(page).click();
   assert.equal(await like(page).getAttribute('aria-pressed'),'true');
   await like(page).press('Space');
   assert.equal(await tile('like-burst').locator('svg text').first().textContent(),'128');
-  checked('touch takeover, narrow layout, search draft, Escape focus and reduced motion during playback');
+  checked('touch takeover, narrow layout, and reduced motion');
 
   // 从隔离安装逐个提取。独立页面没有画廊脚本或其他片段可供回退。
-  for (const id of ids) {
-    const [markup,style,source] = extract('everyday-actions',id);
+  for (const id of everydayCells) {
+    const [markup,style,source] = extract(id,id);
+    const mount = source.match(/function (mount\w+)\(host,/)[1];
     assert.equal(markup.match(/data-mx=/g).length,1);
     fs.writeFileSync(path.join(temp,id+'.html'),`<!doctype html><meta charset="utf-8"><style>${style}</style>${markup}
       <script>${source}
         const host = document.querySelector('.mx');
         const calls = [];
         const options = {run:signal=>new Promise((ok,fail)=>calls.push({signal,ok,fail}))};
-        let ui = mountMoment(host,options);
+        const mount = ${mount};
+        let ui = mount(host,options);
       </script>`);
     await page.goto(url(id+'.html'));
     assert.equal(await tile(id).locator('svg').count(),1,id);
-    await tile(id).locator('button,input').first().press(id==='track-slider'?'ArrowRight':'Space');
-    await page.evaluate(()=>{ ui.destroy(); ui = mountMoment(host,options); });
+    if (id==='dash-ring') await page.evaluate(()=>ui.setBusy(true));
+    else await tile(id).locator('button,input').first().press(id==='track-slider'?'ArrowRight':'Space');
+    await page.evaluate(()=>{ ui.destroy(); ui = mount(host,options); });
     assert.equal(await tile(id).locator('svg').count(),1,id);
   }
-  checked('all 36 extracted fragments mount independently and support destroy and remount');
+  await page.goto(url('cart-drop.html'));
+  await page.evaluate(async()=>{
+    ui.destroy();
+    ui = mount(host, { count:3, run:async()=>({count:12}) });
+    await ui.start();
+  });
+  assert.equal(await page.locator('svg text').textContent(),'12');
+  await page.goto(url('bell-notify.html'));
+  await page.evaluate(()=>ui.set(4));
+  assert.equal(await page.locator('svg text').textContent(),'4');
+  await page.evaluate(()=>ui.set(0));
+  assert.equal(await page.locator('svg text').getAttribute('opacity'),'0');
+  await page.goto(url('path-trace.html'));
+  await page.evaluate(()=>{
+    ui.destroy();
+    ui = mount(host,{ path:'M0 -24L20 12H-20Z', length:32 });
+  });
+  assert.equal(await page.locator('svg path').last().getAttribute('stroke-dasharray'),'32 68');
+  checked('all 28 extracted fragments mount independently and support destroy and remount');
   await page.goto(url('submit-ring.html'));
   const submit = tile('submit-ring'), save = submit.getByRole('button');
   await save.dblclick();
@@ -1198,14 +1311,17 @@ try {
   await page.evaluate(()=>calls[2].ok());
   assert.equal(await submit.getAttribute('data-state'),'done');
   await save.click();
-  await page.evaluate(()=>{ ui.destroy(); ui = mountMoment(host,options); calls[3].ok(); });
+  await page.evaluate(()=>{ ui.destroy(); ui = mount(host,options); calls[3].ok(); });
   assert.equal(await submit.getAttribute('data-state'),'idle');
   await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.evaluate(()=>{ ui.destroy(); ui = mount(host,{run:()=>undefined}); });
+  await save.click();
+  assert.equal(await submit.getAttribute('data-state'),'error');
   checked('submission double-click, rejection, retry, cancellation and late completion after remount');
 
   {
     // 将同一片段放进宿主表单。原生 dialog 负责焦点，按 Esc 取消尚在进行的请求。
-    const [buttonHTML, buttonCSS, buttonJS] = extract('everyday-actions','submit-ring');
+    const [buttonHTML, buttonCSS, buttonJS] = extract('submit-ring','submit-ring');
     fs.writeFileSync(path.join(temp,'draft.html'),`<!doctype html><meta charset="utf-8">
       <style>${buttonCSS}</style><button id="edit">编辑</button>${buttonHTML}
       <dialog><textarea aria-label="笔记" autofocus></textarea>${buttonHTML}<button id="cancel">取消</button></dialog>
@@ -1213,7 +1329,7 @@ try {
         const modal = document.querySelector('dialog');
         const tasks = [];
         const [outside, inside] = [...document.querySelectorAll('.mx')].map(node =>
-          mountMoment(node, {run:signal=>new Promise(resolve=>tasks.push({signal,resolve}))}));
+          mountSubmitRing(node, {run:signal=>new Promise(resolve=>tasks.push({signal,resolve}))}));
         document.querySelector('#edit').onclick = () => modal.showModal();
         document.querySelector('#cancel').onclick = () => modal.close();
         modal.onclose = () => inside.cancel();
@@ -1321,7 +1437,9 @@ try {
   assert.equal(await slider.first().inputValue(),'125');
   assert.equal(await slider.last().inputValue(),'1439');
   checked('combined excerpts, duplicate instances, destroy and remount');
+  await checkHalfSecond({page,openItem,halfCells,load,url,gallery,fragment,checked,screenshot,tap,session,traceClip});
   await checkPrimitives({page,load,url,temp,installed,extract,checked,screenshot,tap,session,events,summary});
+  await checkDashboardMotion({page,openItem,dashboardIds,load,url,temp,installed,extract,checked,screenshot});
   assert.deepEqual(summary.network,{externalRequests:[],failedRequests:[],badResponses:[],consoleErrors:[],pageErrors:[]});
   checked('no external network requests or script errors');
 } finally {

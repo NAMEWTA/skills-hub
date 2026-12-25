@@ -1,12 +1,59 @@
 /* @part feedback */
-.press-feedback { transition: transform var(--press-duration,150ms) ease-out }
-.press-feedback[aria-pressed=true] { background: #23232c; color: white }
+.press-wrap {
+  display: inline-grid;
+  place-items: center;
+}
+.press-feedback {
+  appearance: none;
+  border: 1px solid var(--press-border, #d8d9e0);
+  border-radius: 99px;
+  padding: 10px 22px;
+  background: var(--press-bg, #ffffff);
+  color: var(--press-ink, #1b1c22);
+  font: 600 14px/1.2 system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 2px 6px #0f11160d;
+  transition:
+    transform var(--press-duration, 160ms) cubic-bezier(.22, 1, .36, 1),
+    background-color var(--press-duration, 160ms) ease-out,
+    border-color var(--press-duration, 160ms) ease-out,
+    color var(--press-duration, 160ms) ease-out;
+}
+.press-feedback:hover { border-color: #b7bac6; background: #fafafd }
+.press-feedback[aria-pressed=true] { background: var(--press-active-bg, #1c1d24); border-color: transparent; color: #fff }
 .press-feedback:active { transform: scale(.96) }
+.press-feedback:focus-visible { outline: 2px solid var(--press-focus, #4c3ed8); outline-offset: 2px }
 @media (prefers-reduced-motion: reduce) {
-  .press-feedback:active { transform: none }
-  .press-feedback { transition: none }
+  .press-feedback, .press-feedback:active { transition: none; transform: none }
+}
+@media (forced-colors: active) {
+  .press-feedback { border: 2px solid ButtonBorder }
+  .press-feedback[aria-pressed=true] { background: Highlight; color: HighlightText }
 }
 /* @end */
 
-body { margin: 0 }
-.press-demo { display: grid; place-items: center; min-height: 100cqh; background: #f6f6f8 }
+html, body { margin: 0; height: 100%; background: #f3f4f7 }
+.press-stage {
+  position: relative;
+  min-height: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: radial-gradient(circle at 50% 38%, #fafbfd 0%, #f1f2f6 100%);
+}
+.press-tools { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px }
+.press-tools[hidden] { display: none }
+.press-tools button {
+  font: 500 12px/1.2 system-ui, sans-serif;
+  background: #ffffffeb;
+  color: #262830;
+  border: 1px solid #dfe1e8;
+  border-radius: 99px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.press-tools button:hover { border-color: #b7bac6 }
+.press-tools button[aria-pressed=true] { background: #1c1d24; border-color: #1c1d24; color: #fff }

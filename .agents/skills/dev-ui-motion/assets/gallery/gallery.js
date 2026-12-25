@@ -15,7 +15,7 @@ function el(tag, text) {
 
 function frameUrl(entry, part = '') {
   const params = new URLSearchParams('embed');
-  if (part) params.set('part', part);
+  if (part && entry.parts.length > 1) params.set('part', part);
   return source(entry) + '?' + params;
 }
 
@@ -29,6 +29,11 @@ function clearFrame(box) {
     frames.delete(box);
   }
   box.querySelector('.placeholder').textContent = '预览加载中…';
+}
+
+function setPreviewSize(box, entry) {
+  if (entry.narrowHeight) box.style.setProperty('--narrow-height', entry.narrowHeight + 'px');
+  else box.style.removeProperty('--narrow-height');
 }
 
 function mountFrame(box, entry, part = '') {
@@ -217,23 +222,33 @@ function openDetail(entry, part, filtered) {
   by('#about').textContent = entry.summary;
   by('#adapt').textContent = entry.adapt;
   by('#folder').textContent = folder(entry);
-  const href = source(entry) + (part ? '?part=' + encodeURIComponent(part) : '');
+  const scopedPart = entry.parts.length > 1 ? part : '';
+  const href = source(entry) + (scopedPart ? '?part=' + encodeURIComponent(scopedPart) : '');
   by('.tools .standalone').href = href;
-  const parts = [...entry.parts].sort((a, b) => Number(b.id === part) - Number(a.id === part));
+  const parts = [...entry.parts].sort((a, b) => Number(b.id === scopedPart) - Number(a.id === scopedPart));
   by('#parts').replaceChildren(...parts.map((p, index) => {
     const item = el('details');
     item.append(el('summary', p.label), el('p', p.usage));
     if (p.needs.length) item.append(el('p', '包含依赖 · ' + p.needs.join('、')));
     item.append(commandRow('node scripts/motion.mjs extract ' + entry.id + ' ' + p.id, p.label.split(' ')[0]));
-    item.open = part ? p.id === part : !filtered && index === 0;
+    item.open = entry.parts.length === 1 || (scopedPart ? p.id === scopedPart : !filtered && index === 0);
     return item;
   }));
+  setPreviewSize(dialogPreview, entry);
   dialogPreview.style.aspectRatio = entry.ratio;
   updateTempoButton();
   if (!dialog.open) dialog.showModal();
-  mountFrame(dialogPreview, entry, part);
+  mountFrame(dialogPreview, entry, scopedPart);
   dialog.scrollTop = by('aside').scrollTop = 0;
 }
+
+// “全部”首屏交错展示不同用途，分类和搜索仍沿用各自的顺序。
+const featured = ['sunrise-time-picker', 'like-burst', 'claim-burst', 'dot-matrix-chart',
+  'droplet-ripple-dock', 'drag-reorder', 'pixel-particle-switch', 'scrub-sparkline-table'];
+const browse = [
+  ...featured.map(id => motionCatalog.find(e => e.id === id)).filter(Boolean),
+  ...motionCatalog.filter(e => !featured.includes(e.id))
+];
 
 function render() {
   for (const box of previews.keys()) clearFrame(box);
@@ -243,14 +258,16 @@ function render() {
     button.setAttribute('aria-pressed', String(button.dataset.group === group));
   }
   const filtered = !!search.value.trim();
-  const scope = group ? motionCatalog.filter(e => group === e.group) : motionCatalog;
+  const scope = group ? motionCatalog.filter(e => group === e.group) : filtered ? motionCatalog : browse;
   const { hits, message } = globalThis.searchMotionCatalog(scope, search.value);
   for (const { entry, parts } of hits) {
     const card = by('#card').content.firstElementChild.cloneNode(true);
     const view = card.querySelector('.preview');
-    const match = parts[0]?.id || '';
+    setPreviewSize(view, entry);
+    const multiPart = entry.parts.length > 1;
+    const match = multiPart ? (parts[0]?.id || '') : '';
     const href = source(entry) + (match ? '?part=' + encodeURIComponent(match) : '');
-    card.querySelector('small').textContent = entry.group + (filtered
+    card.querySelector('small').textContent = entry.group + (filtered && multiPart
       ? ' · ' + (match ? '片段 ' + parts[0].label.split(' ')[0] : '整件') : '');
     card.querySelector('h2').textContent = entry.title;
     const replay = card.querySelector('.replay');
@@ -263,7 +280,7 @@ function render() {
     open.setAttribute('aria-label', '查看 ' + entry.title + ' 详情');
     open.addEventListener('click', () => openDetail(entry, match, filtered));
     const tags = entry.parts.filter(p => p.id !== 'shell');
-    if (tags.length > 1) {
+    if (multiPart && tags.length > 1) {
       const box = card.querySelector('.tags');
       box.hidden = false;
       tags.sort((a, b) => Number(b.id === match) - Number(a.id === match));
@@ -336,6 +353,12 @@ by('#empty button').addEventListener('click', () => {
   search.focus();
 });
 search.addEventListener('input', render);
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !dialog.open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {
+    e.preventDefault();
+    search.focus();
+  }
+});
 document.addEventListener('pointerdown', () => dismissCards());
 addEventListener('scroll', scheduleUpdate, { passive: true });
 addEventListener('resize', () => { scheduleUpdate(); scrollActiveCategory(); });

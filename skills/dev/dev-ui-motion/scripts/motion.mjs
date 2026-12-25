@@ -64,12 +64,14 @@ function main([command, ...args]) {
     if (!hits.length) console.log('“' + query + '”' + message);
     return;
   }
-  if (command !== 'extract' || args.length !== 2) throw Error('用法 node scripts/motion.mjs search 关键词 或 extract 组件名 片段名');
+  if (command !== 'extract' || ![1, 2].includes(args.length)) throw Error('用法 node scripts/motion.mjs search 关键词 或 extract 组件名 [片段名]');
   const entry = entries.find(e => e.id === args[0]);
   if (!entry || !slug.test(entry.category) || !slug.test(entry.id)) throw Error('未知组件 ' + args[0]);
-  const wanted = resolveParts(entry, args[1]);
+  const partId = args[1] ?? (entry.parts.length === 1 ? entry.parts[0].id : null);
+  if (!partId) throw Error('请选择片段 ' + entry.parts.map(p => p.id).join('、'));
+  const wanted = resolveParts(entry, partId);
   const dir = path.join(root, 'assets/components', entry.category, entry.id);
-  const output = [entry.title + ' · ' + args[1], entry.adapt];
+  const output = [entry.title + ' · ' + partId, entry.adapt];
   for (const part of entry.parts.filter(p => wanted.has(p.id))) output.push(part.id + ' — ' + part.usage);
   const found = new Set();
   for (const file of codeFiles) {

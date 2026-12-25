@@ -2,27 +2,34 @@
 
 ## 复用具体组件
 
-在安装了 [dev-ui-motion](../../skills/dev/dev-ui-motion/SKILL.md) 的项目，先查[分类](../../skills/dev/dev-ui-motion/references/catalog.md)和[局部效果](../../skills/dev/dev-ui-motion/references/effects.md)。用浏览器打开 `.agents/skills/dev-ui-motion/assets/gallery/index.html`，可按分类浏览、搜索、直接操作、重播并一键复制提取命令。每个组件都是独立的 HTML、CSS、JS 参考实现，可迁入 React、Vue 或原生项目。整页设计仍按项目规范判断，已安装库保持只读。
+在安装了 [dev-ui-motion](../../skills/dev/dev-ui-motion/SKILL.md) 的项目，先查[分类](../../skills/dev/dev-ui-motion/references/catalog.md)和[局部效果](../../skills/dev/dev-ui-motion/references/effects.md)。用浏览器打开 `.agents/skills/dev-ui-motion/assets/gallery/index.html`，可按分类浏览、搜索、直接操作、重播并一键复制提取命令。库中每个微交互、控件与可视化图表都是独立目录的纯 HTML、CSS、JS 参考实现，可直接复刻并迁入 React、Vue、Svelte 或原生项目。整页设计仍按项目规范判断，已安装库保持只读。
 
 要做灯光控制，先试玩[光感场景调灯面板](../../skills/dev/dev-ui-motion/assets/components/sliders/scene-lighting-panel/index.html)。在 `dev-ui-motion` 目录运行 `node scripts/motion.mjs search "色温"`，用 `node scripts/motion.mjs extract scene-lighting-panel kelvin-arc` 单独取出弧形色温条。五路联动和单路推子的接法见[调灯面板指南](../../skills/dev/dev-ui-motion/assets/components/sliders/scene-lighting-panel/guide.md)。
 
-用[日常微交互 36 例](../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/index.html)比较反馈。画廊搜索“图钉”会定位到第 34 格。在技能根目录运行 `node scripts/motion.mjs search "点赞"` 比较爱心计数和拇指加一，用 `node scripts/motion.mjs extract everyday-actions submit-ring` 提取第 11 格的提交按钮。[接入说明](../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/guide.md)包括真实请求、失败重试和取消。试玩使用本地模拟。
-
-用 `node scripts/motion.mjs search "保存 重试"` 与画廊对照。两处都应选中 `submit-ring`。搜“第11格 点赞”会提示第 11 格是提交，第 03 格是点赞。只命中整件时从详情看接入指南，自行选取片段。格号、别名与整件的区别见[检索范围](../../skills/dev/dev-ui-motion/references/integration.md#看清命中的范围)。把独立示例放回表单时，按[宿主交互](../../skills/dev/dev-ui-motion/references/integration.md#放回宿主交互)检查一次操作只发起一次请求。
+按触发动作和预期结果搜索。运行 `node scripts/motion.mjs search "提交 等待"` 可找到[提交收缩等待环](../../skills/dev/dev-ui-motion/assets/components/buttons/submit-ring/guide.md)，搜“点赞”可比较[点赞爆发计数](../../skills/dev/dev-ui-motion/assets/components/buttons/like-burst/guide.md)和[赞同拇指加一](../../skills/dev/dev-ui-motion/assets/components/buttons/thumb-plus/guide.md)，搜“撒花”“验证码”“拖拽排序”“骨架屏”“年付”“日期区间”或“导出 轻提示”均可直达对应独立目录。按[反馈时机](../../skills/dev/dev-ui-motion/references/integration.md#按反馈时机选组件)选择动作，按[框架迁移与宿主交互](../../skills/dev/dev-ui-motion/references/integration.md#框架接入与原生挂载)接入事件、主题变量与清理。
 
 在画廊搜索下列关键词，可按动效单独取用代码。在 `dev-ui-motion` 目录运行表中命令。
 
 | 试玩与搜索 | 提取命令 | 接入时验证 |
 | --- | --- | --- |
 | [点阵上传](../../skills/dev/dev-ui-motion/assets/components/progress/matrix-upload/index.html) | `node scripts/motion.mjs extract matrix-upload dot-progress` | [传输进度达到 100% 后等待成功确认](../../skills/dev/dev-ui-motion/assets/components/progress/matrix-upload/guide.md) |
+| [门户滚动加载球](../../skills/dev/dev-ui-motion/assets/components/progress/rolling-logo-loader/index.html) | `node scripts/motion.mjs extract rolling-logo-loader rolling-logo` | [等待时同步滚动标志与外圈，整层提取 portal-loader](../../skills/dev/dev-ui-motion/assets/components/progress/rolling-logo-loader/guide.md) |
 | [404 换位](../../skills/dev/dev-ui-motion/assets/components/feedback/shape-hop-404/index.html) | `node scripts/motion.mjs extract shape-hop-404 shape-hop` | [悬停、锁定与展开](../../skills/dev/dev-ui-motion/assets/components/feedback/shape-hop-404/guide.md) |
 | [像素饮水](../../skills/dev/dev-ui-motion/assets/components/visualization/pixel-water-tracker/index.html) | `node scripts/motion.mjs extract pixel-water-tracker fish-jump` | [加杯、达标和中途撤销](../../skills/dev/dev-ui-motion/assets/components/visualization/pixel-water-tracker/guide.md) |
 | [流体标签栏](../../skills/dev/dev-ui-motion/assets/components/navigation/fluid-tab-bar/index.html) | `node scripts/motion.mjs extract fluid-tab-bar liquid-pill` | [跨过中间项时只选中目标页](../../skills/dev/dev-ui-motion/assets/components/navigation/fluid-tab-bar/guide.md) |
 | [点阵天气](../../skills/dev/dev-ui-motion/assets/components/visualization/dither-weather/index.html) | `node scripts/motion.mjs extract dither-weather weather-scene` | [切换时段、摄氏和华氏读数](../../skills/dev/dev-ui-motion/assets/components/visualization/dither-weather/guide.md) |
 | [像素粒子主题开关](../../skills/dev/dev-ui-motion/assets/components/switches/pixel-particle-switch/index.html) | `node scripts/motion.mjs extract pixel-particle-switch particle-glyph` | [拖动时粒子与背光同步，取消后回到原主题](../../skills/dev/dev-ui-motion/assets/components/switches/pixel-particle-switch/guide.md) |
 | [液滴跃迁玻璃导航栏](../../skills/dev/dev-ui-motion/assets/components/navigation/droplet-ripple-dock/index.html) | `node scripts/motion.mjs extract droplet-ripple-dock droplet-arc` | [半途改向，检查当前页和落点一致](../../skills/dev/dev-ui-motion/assets/components/navigation/droplet-ripple-dock/guide.md) |
+| [点阵矩阵柱状图](../../skills/dev/dev-ui-motion/assets/components/visualization/dot-matrix-chart/index.html) | `node scripts/motion.mjs extract dot-matrix-chart dot-matrix-chart` | [波浪生长、指标切换、列擦洗与明暗主题同步](../../skills/dev/dev-ui-motion/assets/components/visualization/dot-matrix-chart/guide.md) |
+| [斜纹阈值柱状图](../../skills/dev/dev-ui-motion/assets/components/visualization/hatched-threshold-chart/index.html) | `node scripts/motion.mjs extract hatched-threshold-chart hatched-threshold-chart` | [拖动橙色阈值线实时淡入翻转斜纹与达标渐变](../../skills/dev/dev-ui-motion/assets/components/visualization/hatched-threshold-chart/guide.md) |
+| [六瓣状态分布](../../skills/dev/dev-ui-motion/assets/components/visualization/petal-funnel/index.html) | `node scripts/motion.mjs extract petal-funnel petal-funnel` | [柔和圆角花瓣外扩与状态占比读数](../../skills/dev/dev-ui-motion/assets/components/visualization/petal-funnel/guide.md) |
+| [砖纹归因堆叠柱图](../../skills/dev/dev-ui-motion/assets/components/visualization/brick-attribution-bars/index.html) | `node scripts/motion.mjs extract brick-attribution-bars brick-attribution-bars` | [图示筛选菜单、跨行淡退与影响列表联动](../../skills/dev/dev-ui-motion/assets/components/visualization/brick-attribution-bars/guide.md) |
+| [3D 气泡象限矩阵](../../skills/dev/dev-ui-motion/assets/components/visualization/bubble-quadrant-chart/index.html) | `node scripts/motion.mjs extract bubble-quadrant-chart bubble-quadrant-chart` | [虚线光环跟随与浮层数值平滑插值](../../skills/dev/dev-ui-motion/assets/components/visualization/bubble-quadrant-chart/guide.md) |
+| [行内擦洗折线联动表](../../skills/dev/dev-ui-motion/assets/components/visualization/scrub-sparkline-table/index.html) | `node scripts/motion.mjs extract scrub-sparkline-table scrub-sparkline-table` | [行内折线擦洗实时改写排名、关键词与分段条](../../skills/dev/dev-ui-motion/assets/components/visualization/scrub-sparkline-table/guide.md) |
+| [双向镜像现金流柱图](../../skills/dev/dev-ui-motion/assets/components/visualization/mirror-cashflow-chart/index.html) | `node scripts/motion.mjs extract mirror-cashflow-chart mirror-cashflow-chart` | [零轴上下流入流出镜像生长与净额读数](../../skills/dev/dev-ui-motion/assets/components/visualization/mirror-cashflow-chart/guide.md) |
+| [三端容器响应报表台](../../skills/dev/dev-ui-motion/assets/components/cards/responsive-report-shell/index.html) | `node scripts/motion.mjs extract responsive-report-shell adaptive-report-table` | [单容器拖拽于多列表、精简表与移动卡片间连续重排](../../skills/dev/dev-ui-motion/assets/components/cards/responsive-report-shell/guide.md) |
 
-用 `node scripts/motion.mjs search "像素粒子 拖动"` 或 `node scripts/motion.mjs search "液滴 玻璃导航"` 查找整件。提取整套时把表中最后一个参数分别换成 `pixel-theme-switch` 或 `droplet-dock`。按[复刻技法](../../skills/dev/dev-ui-motion/references/motion-techniques.md)对照中间帧，按[宿主选型与集成](../../skills/dev/dev-ui-motion/references/integration.md)接入实际状态。
+用 `node scripts/motion.mjs search "像素粒子 拖动"` 或 `node scripts/motion.mjs search "液滴 玻璃导航"` 查找整件。提取整套时把表中最后一个参数分别换成 `pixel-theme-switch` 或 `droplet-dock`。仪表盘与图表动效设计方法见[仪表盘微动效指南](../../skills/dev/dev-ui-motion/references/dashboard-motion.md)，按[复刻技法](../../skills/dev/dev-ui-motion/references/motion-techniques.md)对照中间帧，按[宿主选型与集成](../../skills/dev/dev-ui-motion/references/integration.md)接入实际状态。
 
 在本仓收录新素材或升级已有组件时用 [skills-hub-ui-motion](../../.agents/skills/skills-hub-ui-motion/SKILL.md)。用安装器按名称更新所选项目，安装时不需要生成索引。见[验证指南](../maintenance/validation.md)。
 

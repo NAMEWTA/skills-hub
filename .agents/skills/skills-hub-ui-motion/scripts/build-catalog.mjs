@@ -46,6 +46,11 @@ function describe(folder, category, id) {
     tags: field('检索｜'), ratio: field('画幅｜'), adapt: field('适配｜'), parts: []
   };
   if (!/^[1-9]\d*\/[1-9]\d*$/.test(entry.ratio)) throw Error('画幅无效 ' + id);
+  if (/^窄屏高度｜/m.test(guide)) {
+    const height = field('窄屏高度｜');
+    if (!/^[1-9]\d*$/.test(height) || !Number.isSafeInteger(Number(height))) throw Error(id + ' 窄屏高度须为正整数');
+    entry.narrowHeight = Number(height);
+  }
   const seen = new Set(), sources = {};
   for (const file of codeFiles) {
     const code = read(path.join(folder, file));
@@ -77,7 +82,10 @@ function describe(folder, category, id) {
     entry.parts.push({ id: part, label, needs: deps === '-' ? [] : deps.split(/\s+/), usage });
   }
   if (!entry.parts.length || seen.size) throw Error(id + ' 未登记片段 ' + [...seen].join(' '));
-  for (const part of entry.parts) resolveParts(entry, part.id);
+  const bundles = entry.parts.map(part => resolveParts(entry, part.id));
+  if (!bundles.some(parts => parts.size === entry.parts.length)) {
+    throw Error(id + ' 缺少可完整提取的整件。请拆分独立示例，或为联动组件登记整件与实际依赖');
+  }
   return entry;
 }
 

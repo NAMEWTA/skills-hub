@@ -7,29 +7,35 @@ import { createInstaller, repositoryRoot } from '../install.mjs';
 import { root, sync } from '../.agents/skills/skills-hub-ui-motion/scripts/build-catalog.mjs';
 import { temporary, snapshot } from './helpers.mjs';
 import { prefix } from '../skills/dev/dev-ui-motion/scripts/motion.mjs';
+import { retired, everydayCells, halfCells, dashboardIds } from './ui-motion-ids.mjs';
 
 const adaptedIds = [
   'accordion', 'animated-background', 'animated-group', 'animated-number', 'border-trail',
-  'carousel', 'dialog', 'disclosure', 'dock', 'glow-effect', 'image-comparison',
+  'carousel', 'dialog', 'disclosure', 'dock', 'image-comparison',
   'in-view', 'infinite-slider', 'magnetic', 'morphing-dialog', 'morphing-popover',
-  'progressive-blur', 'scroll-progress', 'sliding-number', 'spinning-text', 'spotlight',
-  'text-effect', 'text-roll', 'text-scramble',
+  'progressive-blur', 'scroll-progress', 'flow-counter', 'spotlight',
+  'text-effect', 'text-roll',
   'tilt', 'toolbar-dynamic', 'toolbar-expandable', 'transition-panel'
-];
-
-const everydayCells = [
-  'orbit-pair', 'stretch-switch', 'like-burst', 'play-pause', 'check-mark', 'dash-ring',
-  'send-arrow', 'segment-glide', 'bookmark-fill', 'search-expand', 'submit-ring', 'menu-cross',
-  'copy-roll', 'track-slider', 'sun-moon', 'wire-cube', 'cart-drop', 'follow-tick',
-  'pendulum', 'download-ring', 'twist-lines', 'favorite-star', 'dot-ring', 'mute-wave',
-  'count-stepper', 'page-dots', 'star-trace', 'bell-notify', 'refresh-turn', 'hinge-lock',
-  'dot-grid', 'add-check', 'constellation', 'pin-lift', 'thumb-plus', 'square-trace'
 ];
 
 test('组件库只保留纯原生 HTML/CSS/JS 组件与精简画廊，无外部源码和重复预览副本', () => {
   const read = name => fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   const entries = JSON.parse(read('gallery/catalog.js').trim().slice(prefix.length, -1));
-  assert.equal(entries.length, 38);
+  assert.equal(entries.length, 105);
+  const singles = new Set([...everydayCells, ...halfCells, ...dashboardIds]);
+  assert.equal(singles.size, 70);
+  assert.equal(entries.flatMap(e=>e.parts).length,136);
+  assert.equal(entries.filter(e=>e.parts.length===1).length,94);
+  for (const [id, replacement] of Object.entries(retired)) {
+    assert(!entries.some(e=>e.id===id),id);
+    if (replacement) assert(entries.some(e=>e.id===replacement),replacement);
+  }
+  for (const id of singles) {
+    const entry = entries.find(e => e.id === id);
+    assert.deepEqual(entry?.parts.map(p => p.id), [id], id);
+    assert.deepEqual(entry.parts[0].needs, [], id);
+    assert.equal(globalThis.searchMotionCatalog(entries, id).hits[0]?.entry.id, id);
+  }
   assert.equal(fs.existsSync(path.join(root, 'assets/sources')), false);
   assert.equal(fs.existsSync(path.join(root, 'assets/shared')), false);
   assert.equal(fs.existsSync(path.join(root, 'references/primitives.md')), false);
@@ -82,34 +88,23 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   assert.match(run(['search', 'SLIDER']), /sunrise-time-picker/);
   assert.match(run(['search', '灯光面板 场景']), /scene-lighting-panel/);
   assert.match(run(['search', '液面']), /liquid-level/);
+  assert.match(run(['search', '展开搜索框']), /toolbar-dynamic/);
   const heart = run(['search', '点赞 计数联动']);
   assert.match(heart, /like-burst/);
   assert.doesNotMatch(heart, /thumb-plus/);
-  // 遍历全部 36 格，确认第 12、28 等格号只命中唯一目标组件与片段。
-  for (let i = 0; i < everydayCells.length; i++) {
-    const out = run(['search', `第${i + 1}格`]);
-    const guides = out.match(/assets\/components\/[^\n]+/g) ?? [];
-    assert.deepEqual(guides, ['assets/components/feedback/everyday-actions/guide.md'], `第${i + 1}格`);
-    const parts = out.split(/\r?\n/).filter(l => l.startsWith('  ')).map(l => l.trim().split(/\s+/)[0]);
-    assert.deepEqual(parts, [everydayCells[i]], `第${i + 1}格`);
-  }
-  assert.match(run(['search', '第 11 格']), /submit-ring/);
-  for (const query of ['第 03 格 点赞', '第3格点赞', '第03格 第3格 点赞']) {
-    assert.match(run(['search', query]), /like-burst/);
-  }
-  const conflict = run(['search', '第11格 点赞']);
-  assert.match(conflict, /无匹配.*第 11 格.*提交.*第 03 格.*点赞/);
-  assert.doesNotMatch(conflict, /submit-ring|guide\.md/);
-  for (const query of ['点赞 提交', '第3格 第11格', '第99格', '第11格 无此动作']) {
+  assert.match(run(['search', '验证码 粘贴']), /inputs\/otp-entry\/guide/);
+  assert.match(run(['search', '撒花 领取']), /feedback\/claim-burst\/guide/);
+  for (const query of ['点赞 提交', '第3格 第11格', '半秒第12格', '6×6']) {
     assert.match(run(['search', query]), /无匹配/);
   }
+  const reward = run(['extract', 'claim-burst']);
+  assert.equal(reward, run(['extract', 'claim-burst', 'claim-burst']));
+  assert.match(reward, /function mountClaimBurst/);
+  assert.doesNotMatch(reward, /demoRun|data-replay|submit-morph|halfRing|mountDemo|postMessage/);
+  run(['extract', 'sunrise-time-picker'], false);
   assert.match(run(['search', '保存 重试']), /submit-ring/);
   assert.match(run(['search', '提交 失败']), /submit-ring/);
   assert.match(run(['search', '拖动 时间']), /arc-slider/);
-  const whole = run(['search', '6×6']);
-  assert.match(whole, /整件.*everyday-actions/);
-  assert.doesNotMatch(whole, /orbit-pair/);
-  assert.match(run(['search', '减少动效']), /运行中.*偏好/);
   assert.match(run(['search', '像素']), /pixel-water-tracker/);
   run(['search', '  '], false);
   const imported = spawnSync(process.execPath, ['--input-type=module', '-'], {
@@ -124,6 +119,16 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   assert.match(run(['search', '文件上传 进度条']), /matrix-upload/);
   assert.match(run(['search', '点阵上传']), /matrix-upload/);
   assert.match(run(['search', '点阵打勾']), /matrix-check/);
+  assert.match(run(['search', '正在加载门户']), /整件.*rolling-logo-loader/);
+  assert.match(run(['search', 'Logo 同步旋转']), /  rolling-logo /);
+  assert.match(run(['search', '底部波浪']), /wave-field/);
+  assert.match(run(['search', '滚动加载球 上传速度']), /无匹配/);
+  const ball = run(['extract', 'rolling-logo-loader', 'rolling-logo']);
+  assert.match(ball, /role="status"[\s\S]*@keyframes rl-turn/);
+  assert.doesNotMatch(ball, /rl-waves|script\.js|rl-tools/);
+  const loader = run(['extract', 'rolling-logo-loader', 'portal-loader']);
+  assert.match(loader, /rl-ball[\s\S]*function drawLoaderWaves[\s\S]*function mountPortalLoader/);
+  assert.doesNotMatch(loader, /mountDemo|postMessage|data-replay/);
   assert.match(run(['search', '404 换位']), /shape-hop-404/);
   assert.match(run(['search', '悬停 方阵']), /shape-hop/);
   assert.match(run(['search', '饮水 达标']), /pixel-water-tracker/);
@@ -134,12 +139,13 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   assert.match(run(['search', '半调圆点']), /halftone-glow/);
   assert.match(run(['search', '像素粒子 拖动']), /pixel-particle-switch/);
   assert.match(run(['search', '微涡旋']), /particle-glyph/);
+  const catalog = JSON.parse(fs.readFileSync(path.join(cwd, 'assets/gallery/catalog.js'), 'utf8')
+    .trim().slice(prefix.length, -1));
   for (const [id, parts] of [
     ['droplet-ripple-dock', ['icon-ripple-bg', 'halftone-glow', 'droplet-arc', 'droplet-dock']],
     ['pixel-particle-switch', ['squircle-track', 'particle-glyph', 'pixel-theme-switch']]
   ]) {
-    const entry = JSON.parse(fs.readFileSync(path.join(cwd, 'assets/gallery/catalog.js'), 'utf8')
-      .trim().slice(prefix.length, -1)).find(e => e.id === id);
+    const entry = catalog.find(e => e.id === id);
     assert.deepEqual(entry.parts.map(p => p.id), parts);
     for (const part of parts) {
       const out = run(['extract', id, part]);
@@ -156,7 +162,8 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   assert.match(run(['search', '点阵天气']), /dither-weather/);
   assert.match(run(['search', '彩虹 日落']), /weather-scene/);
   assert.match(run(['search', '摄氏 华氏']), /dot-temperature/);
-  assert.match(run(['search', '字符解码']), /text-scramble/);
+  assert.match(run(['search', '星形路径']), /path-trace/);
+  for (const id of Object.keys(retired)) run(['extract', id], false);
   assert.match(run(['search', '拖动对比']), /image-comparison/);
   assert.match(run(['search', 'TextRoll']), /text-roll/);
   for (const id of adaptedIds) {
@@ -184,12 +191,12 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   const lighting = run(['extract', 'scene-lighting-panel', 'scene-switch']);
   assert.equal(lighting.match(/function mountLightRange/g).length, 1);
   assert.equal(lighting.match(/type="range"/g).length, 6);
-  const like = run(['extract', 'everyday-actions', 'like-burst']);
-  assert.equal(like.match(/function mountMoment/g).length, 1);
+  const like = run(['extract', 'like-burst']);
+  assert.equal(like.match(/function mountLikeBurst/g).length, 1);
   assert.match(like, /function mxNumber/);
   assert.doesNotMatch(like, /mxTask|mxTracks|submit-ring|mountDemo|@part/);
-  const submit = run(['extract', 'everyday-actions', 'submit-ring']);
-  assert.match(submit, /await options.run/);
+  const submit = run(['extract', 'submit-ring']);
+  assert.match(submit, /await pending/);
   assert.doesNotMatch(submit, /mxToggle|mxNumber|simulate|mxTracks/);
   const dots = run(['extract', 'matrix-upload', 'dot-progress']);
   assert.match(dots, /function drawMatrixCheck/);
@@ -211,6 +218,35 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   assert.match(weather, /function mountWeatherScene/);
   assert.doesNotMatch(run(['extract', 'dither-weather', 'weather-scene']), /mountDotTemperature|mountDemo|forecast/);
   assert.doesNotMatch(run(['extract', 'dither-weather', 'dot-temperature']), /mountWeatherScene|mountDemo|forecast/);
+  for (const [query, id] of [
+    ['点阵柱图', 'dot-matrix-chart'], ['指标微卡', 'kpi-balance-dots'], ['收入频谱', 'kpi-income-bars'], ['预算光点', 'kpi-budget-meter'],
+    ['斜纹阈值 可拖动', 'hatched-threshold-chart'], ['六瓣状态分布', 'petal-funnel'],
+    ['砖纹归因', 'brick-attribution-bars'], ['3D 气泡 象限', 'bubble-quadrant-chart'],
+    ['同心多环', 'concentric-intent-arcs'], ['行内擦洗 折线', 'scrub-sparkline-table'],
+    ['韦恩重叠', 'venn-overlap-chart'], ['双向镜像 现金流', 'mirror-cashflow-chart'],
+    ['容器查询 表格转卡片', 'adaptive-report-table']
+  ]) assert.match(run(['search', query]), new RegExp(id), query);
+
+  const singleScripts = [];
+  for (const [id, parts] of [
+    ...[...everydayCells, ...halfCells, ...dashboardIds].map(id => [id, [id]]),
+    ['responsive-report-shell', ['filter-chip-bar', 'adaptive-report-table', 'device-drag-frame', 'responsive-report']]
+  ]) {
+    const entry = catalog.find(e => e.id === id);
+    assert.deepEqual(entry.parts.map(p => p.id), parts, id);
+    for (const part of parts) {
+      const out = run(['extract', id, part]);
+      const files = [...out.matchAll(/### ([\w.]+)\r?\n```\w+\r?\n([\s\S]*?)\r?\n```/g)];
+      assert.deepEqual(files.map(m => m[1]), ['index.html', 'style.css', 'script.js'], id + '/' + part);
+      assert.doesNotMatch(out, /@part|@end|postMessage|mountDemo|data-replay/, id + '/' + part);
+      assert.doesNotThrow(() => new Function(files[2][2]), id + '/' + part);
+      if (parts.length === 1) singleScripts.push(files[2][2]);
+    }
+  }
+  const mixed = singleScripts.join('\n');
+  const mounts = [...mixed.matchAll(/^function (mount\w+)\(/gm)].map(m => m[1]);
+  assert.equal(new Set(mounts).size, singleScripts.length);
+  assert.doesNotThrow(() => new Function(mixed));
   run(['extract', '../', 'part'], false);
   run(['extract', 'sunrise-time-picker', 'lost'], false);
   assert.deepEqual(snapshot(cwd), before);
@@ -249,6 +285,15 @@ test('新条目生成、移动、头部引用检查、过期索引、重复名�
   sync(base, true);
   const guide = path.join(tile, 'guide.md');
   const original = fs.readFileSync(guide, 'utf8');
+  fs.writeFileSync(guide, original + '\n窄屏高度｜-10\n');
+  assert.throws(() => sync(base), /窄屏高度须为正整数/);
+  fs.writeFileSync(guide, original + '\n窄屏高度｜325\n');
+  sync(base, true);
+  assert.match(fs.readFileSync(path.join(base, 'assets/gallery/catalog.js'), 'utf8'), /"narrowHeight":\s*325/);
+  fs.writeFileSync(guide, original + '\n| unrelated | 第二个示例 | - | 单独挂载 |\n');
+  fs.writeFileSync(script, '/* @part unrelated */\nfunction mountOther() {}\n/* @end */\n' + source);
+  assert.throws(() => sync(base), /拆分独立示例/);
+  fs.writeFileSync(script, source);
   fs.writeFileSync(guide, original.replace('反馈', '效果'));
   assert.throws(() => sync(base), /索引未同步/);
   fs.writeFileSync(guide, original.replace('| - |', '| missing |'));

@@ -9,14 +9,15 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
   const items = entries.filter(e =>
     fs.readFileSync(path.join(installed,'assets/components',e.category,e.id,'script.js'),'utf8')
       .includes('Copyright (c) 2024 ibelick'));
-  assert.equal(items.length,28);
-  const root = id=>'.mp-'+id;
+  assert.equal(items.length,25);
+  const standalone = items.filter(e => e.id !== 'flow-counter');
+  const root = id => id === 'flow-counter' ? '.hs:not([data-preview])' : '.mp-'+id;
   const open = async (id,params = '?embed')=>{
     const item = items.find(e=>e.id===id);
     await load(url('.agents/skills/dev-ui-motion/assets/components/'+item.category+'/'+id+'/index.html')+params,360,296);
   };
 
-  // 在统一画廊中按搜索定位 28 个独立组件，直接通过 iframe 操作、原地重播/切节奏、跨帧收起和两级 Escape。
+  // 在统一画廊中按搜索定位 25 个独立组件，直接通过 iframe 操作、原地重播/切节奏、跨帧收起和两级 Escape。
   await page.emulateMedia({reducedMotion:'no-preference'});
   await load(url('.agents/skills/dev-ui-motion/assets/gallery/index.html'),1120,860);
   await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
@@ -56,8 +57,32 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
     }
     await modal.locator('.tools .tempo').click();
     assert.equal(await page.locator('dialog iframe').count(),1);
-    await modalFrame.locator(`${selector}[style*="--mp-rate: 1.55"]`).waitFor({timeout:2000});
-    assert.equal(await detail.evaluate(el=>el.style.getPropertyValue('--mp-rate')),'1.55',id);
+    if (id === 'flow-counter') {
+      await modalFrame.locator('.hs[data-slow]').first().waitFor();
+    } else if (id === 'toolbar-dynamic') {
+      await detail.locator('[aria-expanded]').click();
+      await detail.locator('input').fill('搜索草稿');
+      await page.locator('dialog .tools .tempo').click();
+      await modalFrame.locator(`${selector}[style*="--mp-rate: 1;"]`).waitFor();
+      assert(await detail.locator('input').isVisible());
+      assert.equal(await detail.locator('input').inputValue(), '搜索草稿');
+    } else if (id === 'border-trail') {
+      await detail.locator('button').focus();
+      // 父页通过 postMessage 切速，等浏览器提交新的播放速率后再核对。
+      const light = detail.locator('i');
+      await modalFrame.locator('.mp-border-trail').evaluate(async el => {
+        const start = performance.now();
+        while (performance.now() - start < 1500) {
+          const animation = el.querySelector('i').getAnimations()[0];
+          if (animation && Math.abs(animation.playbackRate - 1 / 1.55) < .001) return;
+          await new Promise(requestAnimationFrame);
+        }
+      });
+      assert.equal(await light.evaluate(el=>el.getAnimations()[0]?.playbackRate),1 / 1.55);
+    } else {
+      await modalFrame.locator(`${selector}[style*="--mp-rate: 1.55"]`).waitFor({timeout:2000});
+      assert.equal(await detail.evaluate(el=>el.style.getPropertyValue('--mp-rate')),'1.55',id);
+    }
     if (id==='image-comparison') assert.equal(await detail.locator('input').inputValue(),'100');
     if (id==='morphing-popover') assert.equal(await detail.locator('textarea').inputValue(),'modal-memo');
     // S3 + S7: 非模态浮层点父页时自动收起并保留草稿；两级 Escape 依次关闭内层和外层弹窗并恢复焦点。
@@ -88,17 +113,17 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
   await cards.first().frameLocator('iframe.ready').first().locator('.mp-border-trail').waitFor();
   await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
   await screenshot('atomic-gallery');
-  checked('28 adapted components in unified iframe gallery: live tempo/state, cross-frame dismiss, double Escape, focus return');
+  checked('25 adapted components in unified iframe gallery: live tempo/state, cross-frame dismiss, double Escape, focus return');
 
   // 每个独立页都用真实控件检查一次状态变化，不能只看页面挂载成功。
   const clicks = {
     accordion:['section:nth-child(2) button','aria-expanded'],
     'animated-background':['button:last-child'], 'animated-group':['[data-mode=flip]'],
-    'border-trail':['button'], disclosure:['button','aria-expanded'],
-    dock:['button:last-child'], 'glow-effect':['[data-mode=pulse]'], 'infinite-slider':['button'],
-    magnetic:['button'], 'spinning-text':['.hold'], spotlight:['button'],
+    disclosure:['button','aria-expanded'],
+    dock:['button:last-child'],
+    magnetic:['button'], spotlight:['button'],
     'text-effect':['[data-by=line]'], 'toolbar-expandable':['button:nth-child(3)','aria-expanded'],
-    'transition-panel':['button:last-child']
+    'transition-panel':['header button:last-of-type']
   };
   for (const [id,[selector,attribute='aria-pressed']] of Object.entries(clicks)) {
     await open(id);
@@ -106,34 +131,22 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
     if (id==='magnetic') await tap(target);
     else await target.click();
     assert.equal(await target.getAttribute(attribute),'true',id);
-    if (id==='spinning-text') {
-      const ring = page.locator('.ring');
-      const position = async el=>{
-        const animation = el.getAnimations()[0];
-        await animation.ready;
-        return {state:animation.playState,angle:animation.effect.getComputedTiming().progress};
-      };
-      const before = await ring.evaluate(position);
-      assert.equal(before.state,'paused');
-      await page.locator('.turn').click();
-      const after = await ring.evaluate(position);
-      assert.equal(after.state,'paused');
-      const delta = Math.abs(before.angle-after.angle);
-      assert(Math.min(delta,1-delta)<.001);
-      await target.click();
-      await page.emulateMedia({reducedMotion:'reduce'});
-      await page.waitForFunction(()=>!document.querySelector('.ring').getAnimations().length);
-      await page.emulateMedia({reducedMotion:'no-preference'});
-      await page.waitForFunction(()=>document.querySelector('.ring').getAnimations().some(a=>
-        a.playState==='running' && a.effect.getTiming().direction==='reverse' && a.currentTime>100));
-    }
-    if (id==='glow-effect') {
-      for (const mode of ['breathe','colorShift','flowHorizontal','static','rotate']) {
-        await page.locator('[data-mode='+mode+']').click();
-        assert.equal(await page.locator('[data-mode][aria-pressed=true]').getAttribute('data-mode'),mode);
-      }
+    if (id==='transition-panel') {
+      await target.press('ArrowRight');
+      assert.equal(await page.locator('.mp-transition-panel header button').first().getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('.mp-transition-panel section:not([inert])').count(),1);
     }
   }
+  await open('border-trail');
+  const trigger = page.locator('.mp-border-trail button');
+  await trigger.click();
+  assert.equal(await trigger.getAttribute('aria-busy'),'true');
+  assert.equal(await trigger.locator('i').evaluate(el=>el.getAnimations().length),1);
+  await open('infinite-slider');
+  const scrollButton = page.locator('.mp-infinite-slider button');
+  assert.equal(await scrollButton.getAttribute('aria-pressed'),'true');
+  await scrollButton.click();
+  assert.equal(await scrollButton.getAttribute('aria-pressed'),'false');
   await open('carousel');
   const box = await page.locator('.viewport').boundingBox();
   await page.mouse.move(box.x+box.width*.75,box.y+box.height/2);
@@ -143,7 +156,7 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
   assert.equal(await page.locator('.dot[aria-current=true]').getAttribute('aria-label'),'第 2 幅');
   await page.locator('.viewport').press('ArrowRight');
   assert(await page.locator('.arrows button:last-child').isDisabled());
-  for (const [id,value] of [['image-comparison','100'],['progressive-blur','1.5'],['sliding-number','120']]) {
+  for (const [id,value] of [['image-comparison','100'],['progressive-blur','1.5']]) {
     await open(id);
     await page.locator('input').press('End');
     assert.equal(await page.locator('input').inputValue(),value);
@@ -153,7 +166,6 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
       assert(Math.abs(Number(await page.locator('input').inputValue())-50)<3);
     }
     if (id==='progressive-blur') assert.equal(await page.locator('i').last().evaluate(el=>el.style.backdropFilter),'blur(10.5px)');
-    if (id==='sliding-number') assert.equal(await page.locator('output').getAttribute('aria-label'),'120.0');
   }
   await open('animated-number');
   await page.locator('.mp-animated-number button').last().click();
@@ -165,14 +177,6 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
   await open('scroll-progress');
   await page.locator('article').press('End');
   await page.waitForFunction(()=>document.querySelector('output').value==='100%');
-  await open('toolbar-dynamic');
-  await page.locator('[aria-expanded]').click();
-  await page.keyboard.type('draft');
-  await page.keyboard.press('Escape');
-  await page.locator('[aria-expanded]').press('Enter');
-  assert.equal(await page.locator('input').inputValue(),'draft');
-  await page.mouse.click(3,3);
-  assert(await page.locator('input').isHidden());
   for (const id of ['dialog','morphing-dialog','morphing-popover']) {
     await open(id);
     await page.locator('.launch').press('Enter');
@@ -183,20 +187,44 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
     if (id==='morphing-popover') assert.equal(await page.locator('textarea').inputValue(),'memo');
     await page.locator('.close').click();
   }
-  await open('text-scramble');
-  await page.locator('.mp-text-scramble button').click();
-  await page.waitForFunction(()=>document.querySelector('.mp-text-scramble button').textContent==='Signal found');
+  await open('toolbar-dynamic', '');
+  const launch = page.locator('[aria-expanded]');
+  const query = page.locator('input');
+  await launch.press('Enter');
+  assert(await query.evaluate(el=>el.matches(':focus')));
+  await query.fill('草稿');
+  await query.dispatchEvent('compositionstart');
+  await query.press('Escape');
+  assert(await query.isVisible());
+  assert.equal(await query.inputValue(),'草稿');
+  await query.dispatchEvent('compositionend');
+  await query.press('Escape');
+  assert(await launch.evaluate(el=>el.matches(':focus')));
+  await launch.click();
+  assert.equal(await query.inputValue(),'草稿');
+  await query.press('Tab');
+  assert(await query.isHidden());
+  assert(await page.locator('.mp-tools button').first().evaluate(el=>el.matches(':focus')));
+  await launch.click();
+  await page.mouse.click(3,3);
+  assert(await query.isHidden());
+  await launch.click();
+  await page.getByRole('button',{name:'返回'}).click();
+  assert(await launch.evaluate(el=>el.matches(':focus')));
+  await page.getByRole('button',{name:'重播'}).click();
+  assert(await query.isVisible());
+  assert.equal(await query.inputValue(),'草稿');
   await open('text-roll');
   await page.locator('.mp-text-roll button').press('Enter');
   assert(await page.evaluate(()=>document.getAnimations().length>=2));
   await open('tilt');
   await page.locator('.mp-tilt button').hover({position:{x:12,y:12}});
   assert.match(await page.locator('.paper').evaluate(el=>el.style.transform),/rotateX\(-/);
-  checked('standalone pointer, keyboard, touch, native scrolling, all glow modes, focus and drafts');
+  checked('standalone pointer, keyboard, touch, native scrolling, edge highlight, focus and drafts');
 
   // 用 CLI 三段输出建空页面。两个相同实例共享样式，分别挂载、销毁和重挂。
   await page.emulateMedia({reducedMotion:'reduce'});
-  for (const {id} of items) {
+  for (const {id} of standalone) {
     const [html,css,js] = extract(id,id);
     const mount = js.match(/function (mount\w+)\(node,/)[1];
     const file = 'extracted-'+id+'.html';
@@ -214,9 +242,24 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
     assert(await page.evaluate(()=>window.testReady),id+' failed to mount twice');
     assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length),0,id);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id);
+    if (id === 'toolbar-dynamic') {
+      await page.evaluate(() => {
+        demos[0].destroy();
+        window.queries = [];
+        demos[0] = mountToolbarDynamic(elements[0], {onChange: value => queries.push(value)});
+        demos[0].setOpen(true);
+      });
+      await session.send('Input.imeSetComposition', {text:'wan', selectionStart:3, selectionEnd:3});
+      assert.deepEqual(await page.evaluate(()=>queries), []);
+      await session.send('Input.insertText', {text:'晚'});
+      assert.deepEqual(await page.evaluate(()=>queries), ['晚']);
+      await page.locator('input').first().dispatchEvent('input');
+      await session.send('Input.insertText', {text:'霞'});
+      assert.deepEqual(await page.evaluate(()=>queries), ['晚','晚霞']);
+    }
     await page.evaluate(()=>demos[0].destroy());
   }
-  checked('all 28 CLI fragments run in duplicate, replay, reduced motion, destroy and remount without page assets');
+  checked('24 standalone CLI fragments run in duplicate, replay, reduced motion, destroy and remount without page assets');
   await page.emulateMedia({reducedMotion:'no-preference'});
   events.length = 0;
   const end = new Promise(resolve=>session.once('Tracing.tracingComplete',resolve));
