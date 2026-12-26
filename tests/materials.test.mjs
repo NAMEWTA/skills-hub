@@ -32,6 +32,15 @@ function symlink(t, target, alias) {
   try { fs.symlinkSync(target, alias, fs.statSync(target).isDirectory() ? (process.platform === 'win32' ? 'junction' : 'dir') : 'file'); return true; }
   catch (error) { if (['EPERM', 'EACCES', 'ENOSYS'].includes(error.code)) { t.skip('symlink creation unavailable'); return false; } throw error; }
 }
+scenario('method notes stay outside the import catalog and cannot mask a tree', f => {
+  const notes = path.join(f.root, 'materials/methods.md');
+  write(notes, '# 维护者笔记\n');
+  assert.deepEqual(f.failures(), []);
+  assert.deepEqual(readMaterials(f.root).projects.map(p => p.project), ['sample']);
+  fs.unlinkSync(notes);
+  write(path.join(notes, 'untracked.md'), 'not a source unit');
+  assert.match(f.failures().join('\n'), /unregistered entry methods\.md/);
+});
 scenario('two-level reader, queries and root alias work without real materials', (f, t) => {
   assert.deepEqual(f.failures(), []);
   const model = readMaterials(f.root);

@@ -57,7 +57,7 @@ with pdfplumber.open(input_path) as pdf, pd.ExcelWriter(output_xlsx) as writer:
             writer, sheet_name="检查说明", index=False, header=False)
 ```
 
-需要调参时将 `vertical_strategy`、`horizontal_strategy` 改为 `text`，调整 `text_tolerance`、`intersection_tolerance`；不要以提高识别数量代替正确性。后续计算、格式与公式统一交给 `offices-xlsx` 类别。
+需要调参时将 `vertical_strategy`、`horizontal_strategy` 改为 `text`，调整 `text_tolerance`、`intersection_tolerance`；不要以提高识别数量代替正确性。后续计算、格式与公式可按需交给已安装的 `offices-xlsx`。
 
 ## 渲染和图片提取
 
@@ -99,6 +99,6 @@ finally:
 
 ## 扫描件与长文档
 
-先逐页标记是否有可用文字；扫描识别任务使用统一 `offices-ocr` 技能，在本技能中按用户要求选择页、渲染并提供原页码映射。简单识别可对单页图片调用 `pytesseract.image_to_string(image, lang="chi_sim+eng")`，前提是部署已准备对应语言数据。不要在内存中一次创建整篇 PDF 的所有图片。
+先逐页标记是否有可用文字；有 `offices-ocr` 时可交接识别，在本技能中按用户要求选择页、渲染并提供原页码映射。简单识别可对单页图片调用 `pytesseract.image_to_string(image, lang="chi_sim+eng")`，前提是部署已准备对应语言数据。不要在内存中一次创建整篇 PDF 的所有图片。
 
 长文档批处理应逐文件捕获异常并记录状态；某份失败不等于整批成功。核对原文页数、已读页数、已导出表格数量及失败列表。临时渲染结果定期释放，缓存已验证结果，避免重复渲染未修改页面。

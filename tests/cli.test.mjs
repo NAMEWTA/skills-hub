@@ -387,3 +387,23 @@ test('tools 搜索、选择树、最终预览与安装一致', async t => {
   assert.deepEqual(fs.readdirSync(path.join(project, '.agents/skills')).sort(), names);
   assert.deepEqual(fs.readdirSync(path.join(project,'.agents/skills-hub/tools')), ['AGENTS.md']);
 });
+
+test('从技术专项分组选择单项时，交互预览只列出共享资料，不安装依赖', async t => {
+  const project = temporary(t);
+  const ctx = context([]);
+  ctx.choose = async ({skills}) => {
+    const tree = createSkillTree(skills);
+    tree.toggle('@domain:tech');
+    assert.deepEqual(tree.names().sort(), skills.filter(skill => skill.domain === 'tech').map(skill => skill.name).sort());
+    tree.toggle('@domain:tech');
+    tree.toggle('tech-ios');
+    assert.deepEqual(tree.names(), ['tech-ios']);
+    return tree.names();
+  };
+  assert.equal(await interactive({ project, argv: ['--dry-run'], ...ctx }), 0);
+  const preview = ctx.ui.notes.join('\n');
+  assert.match(preview, /无。所选技能不创建业务资料目录/);
+  assert.match(preview, /\.agents\/skills-hub\/version\.json/);
+  assert.doesNotMatch(preview, /\.agents\/skills-hub\/(?:tech|dev)\//);
+  assert.deepEqual(snapshot(project), {});
+});

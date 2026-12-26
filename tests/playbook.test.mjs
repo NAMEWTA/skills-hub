@@ -22,8 +22,9 @@ function project(t) {
     fs.writeFileSync(file, data);
     return file;
   }
-  const sample = fs.readFileSync(path.join(pkg, 'assets/playbook.md'), 'utf8');
-  const index = fs.readFileSync(path.join(pkg, 'assets/index.md'), 'utf8');
+  const sample = '# 整理交接\n\n核对原记录，写下恢复第一步。\n';
+  const index = fs.readFileSync(path.join(pkg, 'assets/index.md'), 'utf8').trimEnd()
+    + '\n| handoff | 整理交接 | 按指定资料交接 | handoff.md | 启用 |\n';
   const dir = path.join(root, library);
   const file = write(path.join(dir, 'handoff.md'), sample);
   const nav = write(path.join(dir, 'AGENTS.md'), index);
@@ -362,40 +363,86 @@ test('旧输出不授予读取、执行或写入权，路径字段无需在新�
   assert.deepEqual(snapshot(), before);
 });
 
-test('两份场景示例按步骤引用 dev 和 ops，单装报告缺口，实装后能解析', t => {
-  const { run, pkg, root } = project(t);
+test('自动化循环按原阶段恢复，重复预检只读，版本变更区分当前约束和后续交付', t => {
+  const { run, pkg, root, write, dir, nav, index } = project(t);
+  const body = fs.readFileSync(path.join(pkg, 'assets/examples/automation.md'), 'utf8');
+  const file = write(path.join(dir, 'develop.md'), body);
+  write(nav, index + '\n| develop | 自动化循环 | 每次唤醒只选一项 | develop.md | 启用 |\n');
+  const select = (...args) => run('--select', 'develop', '--section', '选择任务', ...args);
+  const first = select();
+  assert.equal(first.code, 0, JSON.stringify(first.errors));
+  assert.equal(first.summary.executed, false);
+  assert.deepEqual(first.conditional.map(ref => ref.name), ['dev-program', 'dev-issue-triage']);
+  const saved = write('上一轮预检.json', JSON.stringify(first));
+  const compare = () => select('--compare', saved);
+  const before = fs.readdirSync(root, { recursive: true });
+  for (let i = 0; i < 2; i++) {
+    const replay = compare();
+    assert.equal(replay.comparison.status, 'match');
+    assert.equal(replay.summary.executed, false);
+  }
+  assert.deepEqual(fs.readdirSync(root, { recursive: true }), before);
+  write(file, body.replace('## 交接并退出\n', '## 交接并退出\n\n补充制品核验。\n'));
+  const later = compare();
+  assert.equal(later.code, 0);
+  assert.equal(later.comparison.outsideScope[0].kind, 'playbook');
+  write(file, body.replace('## 全局约束\n', '## 全局约束\n\n本轮仅允许本地验证。\n'));
+  const changed = compare();
+  assert.equal(changed.code, 2);
+  assert.deepEqual(changed.comparison.modified.map(ref => ref.kind), ['playbook']);
+  assert.equal(changed.summary.executed, false);
+  write(nav, fs.readFileSync(nav, 'utf8').replace('develop.md | 启用', 'develop.md | 停用'));
+  assert.equal(select().disabled, true);
+});
+
+test('四种循环单装即可按整份和阶段预检，不登记项目剧本、只报告按需选用的 Dev 能力', t => {
+  const { run, pkg, root, dir } = project(t);
   const examples = path.join(pkg, 'assets/examples');
-  assert.deepEqual(fs.readdirSync(examples).sort(), ['debug.md', 'issue-to-delivery.md']);
-  const check = id => run('--file', path.join(examples, id + '.md'));
-  const ids = ['issue-to-delivery', 'debug'];
-  for (const id of ids) {
-    const result = check(id);
-    assert.equal(result.code, 2);
-    assert.ok(result.missing.some(ref => ref.name.startsWith('dev-')));
-    assert.ok(result.conditional.some(ref => ref.name === 'ops-deploy'));
-  }
-  const skills = path.join(root, '.agents/skills');
-  assert.deepEqual(fs.readdirSync(skills), ['tools-playbook']);
-  const preview = (id, stage) => run('--file', path.join(examples, id + '.md'), '--section', stage);
-  const debug = preview('debug', '调查');
-  assert.deepEqual(debug.missing.map(ref => ref.name), ['dev-debug']);
-  assert.deepEqual(debug.conditional.map(ref => ref.name), ['ops-diagnose']);
-  assert.equal(debug.summary.executed, false);
-  const delivery = preview('issue-to-delivery', '交付');
-  assert.deepEqual(delivery.conditional.map(ref => ref.name), ['dev-pr', 'ops-deploy', 'dev-merge-conflict']);
-  assert.equal(delivery.summary.requiredMissing, 0);
-  for (const domain of ['dev', 'ops']) {
-    const dir = path.resolve(source, '..', '..', domain);
-    for (const name of fs.readdirSync(dir).filter(name => name.startsWith(domain + '-'))) {
-      fs.cpSync(path.join(dir, name), path.join(skills, name), { recursive: true });
+  const stages = {
+    development: '审查与验证', experience: '验证防护', maintenance: '复核现行知识', automation: '选择任务',
+  };
+  assert.deepEqual(fs.readdirSync(examples).sort(), Object.keys(stages).sort().map(id => id + '.md'));
+  assert.deepEqual(fs.readdirSync(path.join(root, '.agents/skills')), ['tools-playbook']);
+  const before = fs.readdirSync(dir);
+  for (const [id, section] of Object.entries(stages)) {
+    const file = path.join(examples, id + '.md');
+    for (const args of [[], ['--section', section]]) {
+      const result = run('--file', file, ...args);
+      assert.equal(result.code, 0, JSON.stringify(result));
+      assert.equal(result.id, id);
+      assert.equal(result.summary.executed, false);
+      assert.deepEqual(result.skills, []);
+      assert.ok(result.conditional.length > 0);
+      assert.ok(result.conditional.every(ref => ref.kind === 'skill' && ref.name.startsWith('dev-')));
+      assert.deepEqual(result.missing, []);
+      assert.deepEqual(result.documents, []);
+      assert.ok(result.pending.every(item => item.reason === '结合本次输入核实本行条件'));
     }
+    assert.equal(run('--select', id).code, 1);
   }
-  for (const id of ids) {
-    const result = check(id);
-    assert.equal(result.code, 0, JSON.stringify(result));
-    assert.equal(result.id, id);
+  assert.deepEqual(fs.readdirSync(dir), before);
+  const dev = path.resolve(source, '../../dev');
+  for (const name of fs.readdirSync(dev)) {
+    if (name.startsWith('dev-')) fs.cpSync(path.join(dev, name), path.join(pkg, '..', name), { recursive: true });
+  }
+  for (const id of Object.keys(stages)) {
+    const result = run('--file', path.join(examples, id + '.md'));
+    assert.equal(result.code, 0);
     assert.deepEqual(result.conditional, []);
-    assert.ok(result.skills.some(ref => ref.name === 'dev-debug'));
-    assert.ok(result.skills.some(ref => ref.name === 'ops-deploy'));
+    assert.ok(result.skills.length > 0 && result.skills.every(ref => ref.path && ref.conditional));
   }
+});
+
+test('用户可在项目副本绑定实际方法，单装示例不继承项目依赖', t => {
+  const { run, pkg, dir, nav, index, write } = project(t);
+  const file = path.join(pkg, 'assets/examples/development.md');
+  const body = fs.readFileSync(file, 'utf8');
+  write(path.join(dir, 'local.md'), body + '\n## 项目验收\n使用技能 `local-check`。\n');
+  write(nav, index + '\n| local | 开发循环 | 验收支付改动 | local.md | 启用 |\n');
+  const check = () => run('--select', 'local', '--section', '项目验收');
+  assert.deepEqual(check().missing.map(ref => ref.name), ['local-check']);
+  assert.equal(run('--file', file).code, 0);
+  write('.agents/skills/local-check/SKILL.md', '---\nname: local-check\n---\n# 项目验收\n');
+  assert.equal(check().code, 0);
+  assert.deepEqual(check().skills.map(ref => ref.name), ['local-check']);
 });

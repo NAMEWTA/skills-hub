@@ -6,7 +6,7 @@ skills-hub 是技能源码、来源对照和安装工具的仓库。安装器把
 
 | 位置 | 职责 | 是否进入目标项目 |
 | --- | --- | --- |
-| `skills/<domain>/<domain>-xxx/` | 按 home、dev、ops、system、tools、offices、learning 等领域整合的中文方法 | 选中后完整安装 |
+| `skills/<domain>/<domain>-xxx/` | 按 home、dev、tech、ops、system、tools、offices、learning 等领域整合的中文方法 | 选中后完整安装 |
 | `upstream-skills/zh-<原名>/` | 保留独立结构与工具语义的上游中文运行包 | 选中后完整安装 |
 | `materials/<source>/upstream/`、`zh/` | 固定来源快照与同路径中文对照 | 不安装；维护检查按明确入口使用 |
 | `materials/manifest.tsv` 与各来源 `manifest.tsv` | 来源身份、逐文件映射和运行核对依据 | 不安装 |
@@ -22,6 +22,8 @@ skills-hub 是技能源码、来源对照和安装工具的仓库。安装器把
 ## 两类运行包共用安装接口
 
 领域表示长期协作的方法体系。例如 dev 的规格、计划、实施和验证之间有明确交接，ops 的资产、调查、恢复和历史共享运行记录。每份完整方法有一个负责技能，其他技能按名称调用它。
+
+[tech](../usage/tech.md) 提供按技术栈选装的方法。平台和运行时验证结果随使用者当前开发任务保存。技术专项不持有项目记录、运行根或安装依赖，单装只初始化共享入口和版本。
 
 [offices](../usage/offices.md) 按任务分工。跨格式操作传递文件和页码映射，文档输出位置由任务指定。选中 `offices-poster` 时安装器初始化 offices 导航，海报系列知识和正式成品按期次保存在该系列下，试稿留在项目临时目录。
 

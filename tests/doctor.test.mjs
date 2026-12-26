@@ -57,7 +57,8 @@ test('doctor 同版本混装、合并、引用、隐藏文件、只读与重跑'
 test('doctor 补齐学习领域入口，迁移其他领域时保留个人文章里的路径示例', t => {
   const { run, put, get } = fixture(t);
   const navigation = fs.readFileSync(path.join(repositoryRoot, 'scripts/persistence/skills-hub.md'), 'utf8');
-  put('.agents/skills-hub/AGENTS.md', navigation.replace('每日认知拓展与目标学习', '个人方法与每日认知拓展').replace('./learning/', './personal/'));
+  // 旧模板按发布字节识别，不能用现行导航换词来模拟历史。
+  put('.agents/skills-hub/AGENTS.md', fs.readFileSync(path.join(repositoryRoot, 'tests/fixtures/skills-hub-entry-v0.1.78.md')));
   const dir = '.agents/skills-hub/learning/learning-daily-insight/';
   const example = '文中的旧路径示例 .agents/dev/notes/a.md';
   const records = ['AGENTS.md', '2026-12-19-路径/article.md', '2026-12-19-路径/qa-01-追问.md', '2026-12-19-路径/feedback.md'];
@@ -160,4 +161,13 @@ test('doctor 识别 120000 占位文本，权限不足时恢复且重跑不追�
   assert.equal(get('.agents/skills-hub/ops/demo/env.md'),'fixture');
   assert.equal(get('.agents/skills-hub/home/local.json'),'{}');
   assert.doesNotMatch(get('.gitignore'),/^\/temp\/dev\//m);
+});
+
+test('doctor 保留含人工补充的导航，不能只按学习入口或技术专项关键字替换', t => {
+  const { run, put, get } = fixture(t);
+  const old = fs.readFileSync(path.join(repositoryRoot, 'tests/fixtures/skills-hub-entry-v0.1.78.md'), 'utf8');
+  const custom = old + '\n技术专项由项目组自己维护。\n';
+  put('.agents/skills-hub/AGENTS.md', custom);
+  assert.ok(run().待处理.includes('保留人工导航，请核对 .agents/skills-hub/AGENTS.md'));
+  assert.equal(get('.agents/skills-hub/AGENTS.md'), custom);
 });

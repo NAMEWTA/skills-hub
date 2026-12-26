@@ -10,7 +10,7 @@ Core 提供默认启动命令及文件协作模板。短任务可直接用终端
 
 ## 验收记录与附件
 
-`reportNN.md` 记录派发回执。Lead 核对实际结果后写 `evidences/` 下与业务票据同名的 `.md`，不预建占位。返工用新派发编号，复验仍写原报告。整个 Change 完成后才写根 `evidence.md`。
+`reportNN.md` 记录派发回执。Lead 核对实际结果，按票据标识交回业务负责人。返工用新派发编号，原负责人在所属领域更新验收结论。派发回执只保留任务标识、返回状态和本域附件指针，不链接外域资料。
 
 有附件时，Lead 在派发单指定 worker 可写及 Lead 可读的位置。各 worktree 共用协调项目中的记录根。以下示例中 Core 终端地址是 `build/t7`，历史 TUI 主题采用编码后的 pane 目录名。
 
@@ -51,4 +51,4 @@ node /path/to/skills-hub/install.mjs install --skill tools-herdr-core
 
 ## 来源与许可
 
-方法来源、贡献者归属和许可统一见[第三方声明](../../THIRD_PARTY_NOTICES.md)。
+方法参考归[材料区](../../materials/methods.md)，贡献者归属和许可见[第三方声明](../../THIRD_PARTY_NOTICES.md)。

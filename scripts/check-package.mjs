@@ -124,6 +124,31 @@ function verifySkillLink(project, name, skipped) {
   return true;
 }
 
+// Test the published CLI in a fresh project per selection. A populated workspace
+// hides dependencies on a sibling's files or initialization.
+function checkStandaloneInstallations(cli, temporary, root) {
+  const standalone = catalog(root).filter(item => ['system', 'offices', 'tech'].includes(item.domain));
+  for (const { name, domain, source } of standalone) {
+    const project = mkdtempSync(join(temporary, 'single-'));
+    const skipped = skippedSkillLinks(runNode(cli, ['install', '--skill', name], project));
+    verifySkillLink(project, name, skipped);
+    const skills = join(project, '.agents/skills');
+    const hub = join(project, '.agents/skills-hub');
+    const records = ['AGENTS.md', 'version.json'];
+    if (domain === 'system' || name === 'offices-poster') records.push(domain);
+    if (readdirSync(skills).join() !== name || readdirSync(hub).sort().join() !== records.sort().join() ||
+        existsSync(join(project, 'temp')) || existsSync(join(project, '.gitignore')) !== (records.length > 2)) {
+      throw new Error(name + ' 单装引入额外技能或资料目录');
+    }
+    for (const file of regularFiles(source)) {
+      if (!readFileSync(join(source, file)).equals(readFileSync(join(skills, name, file)))) {
+        throw new Error('单装资源不同：' + name + '/' + file);
+      }
+    }
+  }
+  if (standalone.length) console.log('已逐包实装 ' + standalone.length + ' 个 system、offices、tech 技能。');
+}
+
 function checkTools(cli, temporary, root) {
   const packages = catalog(root);
   const tools = packages.filter(item => item.domain === 'tools').map(item => item.name).sort();
@@ -138,6 +163,9 @@ function checkTools(cli, temporary, root) {
     const skipped = skippedSkillLinks(runNode(cli, ['install', ...args], project));
     const directory = join(project, '.agents/skills');
     if (readdirSync(directory).sort().join() !== [...choice].sort().join()) throw new Error('tools 实装范围与选择不符');
+    if (choice.length === 1 && readdirSync(join(project, '.agents/skills-hub')).sort().join() !== 'AGENTS.md,tools,version.json') {
+      throw new Error(choice[0] + ' 单装引入外域目录');
+    }
     if (readdirSync(join(project, '.agents/skills-hub/tools')).join() !== 'AGENTS.md') throw new Error('tools 初始化越界');
     for (const name of choice) {
       verifySkillLink(project, name, skipped);
@@ -145,6 +173,21 @@ function checkTools(cli, temporary, root) {
       for (const file of regularFiles(source)) {
         if (!readFileSync(join(source, file)).equals(readFileSync(join(directory, name, file)))) {
           throw new Error('单装资源不同：' + name + '/' + file);
+        }
+      }
+    }
+    if (choice.length === 1 && choice[0] === 'tools-playbook') {
+      const pack = join(directory, choice[0]);
+      const examples = join(pack, 'assets/examples');
+      const expectedFiles = ['automation.md', 'development.md', 'experience.md', 'maintenance.md'];
+      if (readdirSync(examples).sort().join() !== expectedFiles.join()) throw new Error('随包剧本清单不符');
+      for (const example of expectedFiles) {
+        const check = runNode(join(pack, 'scripts/check-playbook.mjs'),
+          ['--project', project, '--file', join(examples, example)], project);
+        const result = JSON.parse(check.stdout);
+        if (result.skills.length || !result.conditional.length || result.conditional.some(ref => ref.kind !== 'skill' || !ref.name.startsWith('dev-')) ||
+            result.documents.length || result.summary.executed) {
+          throw new Error('单装示例只允许按需使用 Dev，预检只读：' + example);
         }
       }
     }
@@ -194,7 +237,19 @@ export function checkPackage(root = ROOT) {
       `], prefix);
     }
     runNode(cli, ['list'], temporary);
+    checkStandaloneInstallations(cli, temporary, root);
     checkTools(cli, temporary, root);
+    if (catalog(root).some(item => item.domain === 'tech')) {
+      const project = mkdtempSync(join(temporary, 'tech-'));
+      const selection = ['tech-ios', 'tech-go'];
+      const skipped = skippedSkillLinks(runNode(cli, ['install', '--skill', ...selection], project));
+      for (const name of selection) verifySkillLink(project, name, skipped);
+      if (readdirSync(join(project, '.agents/skills')).sort().join() !== [...selection].sort().join() ||
+          readdirSync(join(project, '.agents/skills-hub')).sort().join() !== 'AGENTS.md,version.json' ||
+          existsSync(join(project, '.gitignore')) || existsSync(join(project, 'temp'))) {
+        throw new Error('技术专项的安装范围或共享入口不符合预期');
+      }
+    }
     runNode(cli, ['install', '--all', '--dry-run'], prefix);
     if (existsSync(join(prefix, '.agents'))) throw new Error('安装预览不应创建项目目录');
     if (existsSync(join(prefix, '.claude'))) throw new Error('安装预览不应创建技能链接目录');
@@ -222,13 +277,8 @@ export function checkPackage(root = ROOT) {
       names.push(name);
       skills += 1;
     }
-    if (names.includes('tools-playbook')) {
-      const pack = join(prefix, '.agents/skills/tools-playbook');
-      for (const example of ['issue-to-delivery', 'debug']) {
-        const check = runNode(join(pack, 'scripts/check-playbook.mjs'),
-          ['--project', prefix, '--file', join(pack, 'assets/examples', example + '.md')], prefix);
-        if (JSON.parse(check.stdout).conditional.length) throw new Error('全装后示例仍有未解析引用：' + example);
-      }
+    if (names.includes('dev-archive') && names.includes('dev-postmortem')) {
+      runNode(join(prefix, '.agents/skills/dev-archive/scripts/check-knowledge.mjs'), ['--root', prefix], prefix);
     }
     for (const relative of regularFiles(join(root, 'licenses'))) {
       if (!readFileSync(join(root, 'licenses', relative)).equals(readFileSync(join(installed, 'licenses', relative)))) {

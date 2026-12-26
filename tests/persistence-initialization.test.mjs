@@ -45,6 +45,9 @@ function run(root, ...args) {
 function success(result) { assert.equal(result.status, 0, result.stdout + result.stderr); return result; }
 
 for (const [label, args, expected] of [
+  ['one technical skill', ['--skill', 'tech-ios'], []],
+  ['technical domain', ['--domain', 'tech'], []],
+  ['technical and dev skills', ['--skill', 'tech-android', 'dev-postmortem'], [...dev, '.gitignore']],
   ['one dev skill', ['--skill', 'dev-intake'], [...dev, '.gitignore']],
   ['dev domain', ['--domain', 'dev'], [...dev, '.gitignore']],
   ['system only', ['--skill', 'system-inspect'], [system, '.gitignore'].sort()],
@@ -74,7 +77,7 @@ for (const [label, args, expected] of [
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, hub[1]))), {
     version: JSON.parse(fs.readFileSync(path.join(repositoryRoot, 'package.json'))).version,
   });
-  for (const domain of ['dev', 'ops', 'system', 'home', 'tools', 'offices', 'learning']) {
+  for (const domain of ['dev', 'ops', 'system', 'home', 'tools', 'offices', 'learning', 'tech']) {
     assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub', domain)),
       expected.includes('.agents/skills-hub/' + domain + '/AGENTS.md'));
   }
@@ -95,6 +98,7 @@ for (const [label, args, expected] of [
     assert.ok(Array.from(content.replace(/\s/gu, '')).length <= (file === home ? 1600 : 400), file);
     if (file === home) {
       assert.ok(content.split('\n').length <= 80);
+      assert.doesNotMatch(content, /tools-doctor|home-doctor/);
       assert.match(content, /home-project-changelog.*\.\/website\/changelogs\/<repo-id>\.json/u);
     }
   }
@@ -590,6 +594,10 @@ test('filling missing records for unchanged skills holds both installer locks', 
 test('generated navigation paths resolve relative to each AGENTS.md, including deep archives', t => {
   const root = project(t);
   success(run(root, 'install', '--skill', 'dev-intake', 'system-inspect', 'home-setup', 'offices-poster', 'learning-daily-insight'));
+  for (const [domain, foreign] of [['dev', 'system'], ['system', 'dev']]) {
+    const entry = fs.readFileSync(path.join(root, '.agents/skills-hub', domain, 'AGENTS.md'), 'utf8');
+    assert.ok(!entry.includes('../' + foreign + '/'), domain + ' 不应引用 ' + foreign + ' 导航');
+  }
   for (const [directory, relative, target] of [
     ['', './dev/AGENTS.md', 'dev/AGENTS.md'],
     ['', './home/AGENTS.md', 'home/AGENTS.md'],
@@ -601,7 +609,6 @@ test('generated navigation paths resolve relative to each AGENTS.md, including d
     ['learning', './learning-daily-insight/AGENTS.md', 'learning/learning-daily-insight/AGENTS.md'],
     ['learning', './learning-tutor/AGENTS.md', 'learning/learning-tutor/AGENTS.md'],
     ['dev', './changes/AGENTS.md', 'dev/changes/AGENTS.md'],
-    ['dev', '../system/AGENTS.md', 'system/AGENTS.md'],
     ['dev', './notes/AGENTS.md', 'dev/notes/AGENTS.md'],
     ['dev/context', '../notes/context/', 'dev/notes/context'],
     ['dev/notes', '../archive/AGENTS.md', 'dev/archive/AGENTS.md'],
@@ -615,7 +622,6 @@ test('generated navigation paths resolve relative to each AGENTS.md, including d
     ['dev/project', '../changes/', 'dev/changes'],
     ['dev/archive/changes/implemented', '../../../notes/', 'dev/notes'],
     ['dev/archive/changes/rejected', '../../../notes/', 'dev/notes'],
-    ['system', '../dev/', 'dev'],
     ['home', './repos.json', 'home/repos.json'],
     ['home', './local.json', 'home/local.json'],
     ['home', './context/preferences.md', 'home/context/preferences.md'],
@@ -647,4 +653,28 @@ test('initialization ownership is the installer, not an installed skill', t => {
   assert.equal(fs.existsSync(path.join(root, '.agents/skills/dev-setup/scripts/init-persistence.mjs')), false);
   assert.equal(fs.existsSync(path.join(root, '.agents/skills/dev-setup/assets/persistence')), false);
   assert.deepEqual(planPersistence([{ domain: 'future' }], root), []);
+});
+
+test('技术专项仅装所选包，重装不覆盖项目事故索引，doctor 预览不写入', t => {
+  const root = project(t);
+  const install = (...names) => success(run(root, 'install', '--skill', ...names));
+  install('tech-ios', 'tech-web');
+  const installed = () => fs.readdirSync(path.join(root, '.agents/skills')).sort();
+  assert.deepEqual(installed(), ['tech-ios', 'tech-web']);
+  assert.deepEqual(records(root), [...hub].sort());
+  const before = snapshot(root);
+  success(run(root, 'doctor', '--dry-run'));
+  assert.deepEqual(snapshot(root), before);
+  install('dev-recall', 'tools-doctor');
+  const notes = path.join(root, '.agents/skills-hub/dev/notes/errors');
+  fs.mkdirSync(notes, { recursive: true });
+  fs.writeFileSync(path.join(notes, 'AGENTS.md'), '# 项目故障\n- [入库](import.md)\n');
+  fs.writeFileSync(path.join(notes, 'import.md'), '# 入库\n保留事务约束。');
+  const original = snapshot(notes);
+  install('tech-ios', 'dev-recall');
+  assert.deepEqual(snapshot(notes), original);
+  assert.deepEqual(installed(), ['dev-recall', 'tech-ios', 'tech-web', 'tools-doctor']);
+  for (const parent of ['.agents', '.agents/skills-hub', 'temp/skills-hub']) {
+    assert.equal(fs.existsSync(path.join(root, parent, 'tech')), false);
+  }
 });

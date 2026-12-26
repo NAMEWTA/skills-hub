@@ -12,7 +12,7 @@
 | G6 [emilkowalski/skills](https://github.com/emilkowalski/skills/blob/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/emil-design-eng/SKILL.md) `skills/emil-design-eng/SKILL.md` | 选择动画前判断必要性、频率、目的、速度与缓动。 | 键盘跨时段可换字，指针持续拖动直接更新。新输入从当前进度接手。 | 不照搬作者回复格式、推荐数值、个人措辞或特定技术栈。 |
 | G7 [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/b3e87f8afed9e67261a0b35991abff1385977e13/README.md) `README.md` | 按产品用途检索风格方向和紧凑控件策略。 | 先问内容要阅读还是比较，再决定图文和密度。 | 行业映射是发散参考，不能自动覆盖项目基线。未运行其工具。 |
 | G8 [google-labs-code/design.md](https://github.com/google-labs-code/design.md/blob/326ec860e51fce0241ce4d750df0fe880a374759/README.md) `README.md` | 将可读取的值与角色、使用理由配对。 | 设计记录从角色追到选择器、真实使用处和例外。 | 沿用已有 token 源和记录，避免同一值并存两处。 |
-| G9 [ibelick/motion-primitives](https://github.com/ibelick/motion-primitives/blob/120f64f6ca60348e251f929e9c81f11ccbe45eda/README.md) `README.md` | 以可组合组件承载具体动效。 | 现有库已含移植项，优先使用本地版本。对照图与导航按行为重新接入。 | 与[本仓既有归属](../../../../../../../../THIRD_PARTY_NOTICES.md#ui-设计交互与动效)核对提交一致，不重复引入 TSX。 |
+| G9 [ibelick/motion-primitives](https://github.com/ibelick/motion-primitives/blob/120f64f6ca60348e251f929e9c81f11ccbe45eda/README.md) `README.md` | 以可组合组件承载具体动效。 | 现有库已含移植项，优先使用本地版本。对照图与导航按行为重新接入。 | 与[本仓既有归属](../../../../../../../../materials/methods.md#ui-设计交互与动效)核对提交一致，不重复引入 TSX。 |
 | G10 [barvian/number-flow](https://github.com/barvian/number-flow/blob/c5906cf35c86583e756a6b91e043291c10b416e0/README.md) `README.md` | 把数字变化当作可复用部件。 | 保留真实业务值和单位，单列变化时只动变化位。 | 本例使用本仓滚字。复杂地区格式交还宿主。 |
 | G11 [emilkowalski/sonner](https://github.com/emilkowalski/sonner/blob/0d32cb4cdab9bba16d373bd2b73450c1ae4a321b/README.md) `README.md` | 集中放置通知并由事件触发。 | 对照提示的放置和触发时机，保存后以新行和计数为证。 | 未采用 React 运行时。可撤销操作需留有真实对象。 |
 | G12 [shadcn-ui/ui](https://github.com/shadcn-ui/ui/blob/3f0c4acdb926c227e3d39f500802815f8de261c3/README.md) `README.md` | 组件源可以按产品定制。 | 先查宿主已有按钮与对话框，再移植内部反馈。 | 不把示例默认主题、卡片外框或依赖引进所有项目。 |
@@ -20,7 +20,7 @@
 
 ## 怎样判断是否值得采用
 
-1. 先看当前项目是否已有同一任务。[第三方记录](../../../../../../../../THIRD_PARTY_NOTICES.md#ui-设计交互与动效)已包含多份早期调研、布局和中文文案方法。再次看到同名项目不说明本地存在差距。G3 是本次直接查到的版本，不能当作本仓经 Elaya 内嵌的物料版本。
+1. 先看当前项目是否已有同一任务。[第三方记录](../../../../../../../../materials/methods.md#ui-设计交互与动效)已包含多份早期调研、布局和中文文案方法。再次看到同名项目不说明本地存在差距。G3 是本次直接查到的版本，不能当作本仓经 Elaya 内嵌的物料版本。
 2. 反向查有分歧的地方。G1 的主题表达、G4 的情境判断、G5 的技术审查可以同时使用。G7 适合寻找候选，已有品牌与用户指定的极简任务优先遵守仓库现行决定。G9 至 G13 仅在任务需要该能力时进入选型。
 3. 只有目录信息或不可读的条目不进入固定版本表。例如网页可检索到旧的 `ibelick/ui-skills/skills/baseline-ui`，本轮按所解析提交读取旧路径返回 404，保留[现有站点](https://www.ui-skills.com/)作为线索。没有据此写成已核对的技能内容。
 

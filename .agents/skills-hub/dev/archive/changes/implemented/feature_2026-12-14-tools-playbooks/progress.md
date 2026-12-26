@@ -4,7 +4,7 @@
 
 ## 随包示例调整
 
-根据用户后续要求，示例目录只保留 [Issue 交付](../../../../../../../skills/tools/tools-playbook/assets/examples/issue-to-delivery.md)和[缺陷排查](../../../../../../../skills/tools/tools-playbook/assets/examples/debug.md)，按此顺序导航。两份剧本假定已装 dev 和 ops，具体方法在步骤内引用。确认后开发与月报继续作为隔离验收场景。单装仍可自行编写剧本。见[分流验证](evidences/08-debug-issue.md)和[分发验证](evidences/10-package-scenarios.md)。
+按当时需求，示例目录只保留 Issue 交付和缺陷排查。两份文件现已退役，当前选项见[四种循环](../../../../../../../docs/usage/tools.md#四种循环)。两份剧本假定已装 dev 和 ops，具体方法在步骤内引用。确认后开发与月报继续作为隔离验收场景。单装仍可自行编写剧本。见[分流验证](evidences/08-debug-issue.md)和[分发验证](evidences/10-package-scenarios.md)。
 
 ## 上一轮场景剧本改版
 

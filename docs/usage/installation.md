@@ -189,6 +189,19 @@ CLI 的 `--skill` 使用完整 `zh-` 安装名；交互搜索可输入原名。�
 
 预检使用 `lstat` 和 `readlink`，已有本体时核对真实路径。需要处理自己的同名入口时，先明确其来源并另行保留或移动，再重试。普通安装不迁移旧 Claude 技能，不创建 `CLAUDE.md`、`GEMINI.md`、settings 或 hooks，也不改变项目已存在的这些文件。
 
+## 技术专项按项目选装
+
+在目标项目根使用当前源码的安装器。例如同时安装 iOS 与 Go 专项，或者给已有技术栈补上开发剧本。
+
+```sh
+node /path/to/skills-hub/install.mjs list --domain tech
+node /path/to/skills-hub/install.mjs install --skill tech-ios tech-go --dry-run
+node /path/to/skills-hub/install.mjs install --skill tech-ios tech-go
+node /path/to/skills-hub/install.mjs install --domain dev --skill tools-playbook
+```
+
+整组用 `install --domain tech`。参见[选择技术专项](tech.md)与[自动开发示例](tools.md#用外部定时器唤醒一次开发)。单选技术专项不会连带安装其他包，也不初始化项目知识或单独的运行目录。普通安装仍维护共享入口和版本，已有备份与项目资料仍按原规则保护。
+
 ## 独立 home 领域
 
 选择 `home-website` 同时安装 `home-project-changelog` 和 `home-route`，供站点激活时补采所选仓库的 Git 数据。单独选择 `home-project-changelog` 可以只维护分仓 JSON。首次网站名称默认 HomeRepo，也可直接指定。更新技能后在目标 Home 重新激活网站，检查定制模板、已保存日志和贡献覆盖。[配置项目卡片与账号归并](../../skills/home/home-website/references/contributors.md) · [网站操作](../../skills/home/home-website/references/website.md)

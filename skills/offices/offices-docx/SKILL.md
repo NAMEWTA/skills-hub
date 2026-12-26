@@ -37,6 +37,6 @@ description: "处理 Word 文档和模板，包括 DOCX、DOTX 的创建、读�
 
 ## 跨类别任务
 
-需要扫描识别或结构化切块时，读取已安装的 `offices-ocr` 并切换到 `offices-ocr` 执行环境。
-需要 PDF 页级拆分、合并或渲染验收时，读取 `offices-pdf` 并切换到 `offices-pdf`。
+需要扫描识别或结构化切块时，有 `offices-ocr` 时可按需交接，未安装时交回已渲染的页面与识别缺口。
+需要 PDF 页级拆分、合并或渲染验收时，按需选用已安装的 `offices-pdf`，或用已验证的本地 PDF 工具。
 这些是显式的类别协作，不依赖兄弟目录中的脚本。

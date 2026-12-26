@@ -23,7 +23,7 @@ export const targets = [
   ['learning', 'learning', 'learning'],
 ];
 
-// 其他文档技能只交付文件。确认页和安装计划必须使用同一选择。
+// 技术专项、非海报文档技能与独立上游包只共用根入口和版本。确认页和安装计划必须使用同一选择。
 export function persistenceDomains(skills) {
   return new Set(skills.filter(({ domain, name }) =>
     domain === 'offices' ? name === 'offices-poster' : targets.some(([owner]) => owner === domain)
@@ -187,7 +187,7 @@ function ensureIgnoreRules(previous, rules, domains) {
 // Home 已有入口由用户维护。计划只检查路径，缺少文件时才读取模板。
 export function planPersistence(skills, project, fsOps = fs, version, { owners, needsBackup, doctor, runGit = git } = {}) {
   const domains = persistenceDomains(skills);
-  if (!domains.size && !skills.some(({ domain }) => domain === 'upstream-skills' || domain === 'offices')) return [];
+  if (!domains.size && !skills.some(({ domain }) => ['upstream-skills', 'offices', 'tech'].includes(domain))) return [];
   // doctor 逐文件合并普通资料，工作树和备份仍由安装事务移动。
   for (const domain of doctor?.domains ?? []) domains.add(domain);
   const { moves, existing, pending } = doctor

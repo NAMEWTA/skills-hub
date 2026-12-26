@@ -35,7 +35,7 @@ Python 3.10 及以上；Node 版本遵循根 `package.json` 的 `engines`。统�
 | `pdf2image`、Pillow、Poppler | 逐页渲染、裁图、坐标验证 |
 | `reportlab`、`matplotlib`、`numpy` | 正文、图表、公式、流程图 |
 | `pypdfium2` | PDFium 渲染与文字读取 |
-| `pytesseract`、Tesseract 及语言数据 | 简单扫描文字读取；完整识别交给 `offices-ocr` |
+| `pytesseract`、Tesseract 及语言数据 | 简单扫描文字读取；完整识别可按需交给已安装的 `offices-ocr` |
 | `pdf-lib`、`pdfjs-dist` | JavaScript 创建、修改和浏览器渲染 |
 | Playwright、匹配版本的 Chromium、浏览器系统库 | HTML 封面转 PDF |
 | `qpdf`、`pdftk`、ImageMagick | 可选高级处理工具；仅使用已安装的工具 |

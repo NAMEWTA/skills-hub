@@ -13,7 +13,7 @@ description: 在 NAMEWTA/skills-hub 仓库执行补丁发布。用户要求 comm
 
 1. 核对当前分支、工作区、暂存内容和远端 main。执行 `git fetch origin --tags`，查 `gh run list -w release.yml`、`gh release list`、`npm view @namewta/skills-hub version --registry=https://registry.npmjs.org/`。从当前包版本增一个补丁版本（例如 `0.1.24` → `0.1.25`）；若版本或远端状态冲突，先查清，不强推或移动标签。
 2. 用 `npm version patch --no-git-tag-version --ignore-scripts` 更新包与锁文件；将用户可见变化归入 `CHANGELOG.md` 的新版本。按发布契约在最终文件上执行检查，区分通过、失败和缺少前提。
-3. 提交授权范围内的文件，确认 `HEAD` 是发布提交。用 `git tag -a v<VERSION> -m 'Release <VERSION>'` 创建附注标签，再用 `git push --atomic origin HEAD:refs/heads/main refs/tags/v<VERSION>` 同步提交和标签。以上命令先把 `<VERSION>` 替换为实际版本号。用 `git ls-remote origin refs/heads/main 'refs/tags/v<VERSION>*'` 核对远端 `main` 和标签解引用后的提交一致。已有正确标签时复用；已有同名异址标签时停止。
+3. 若本轮涉及安装边界或随包示例，对照实际制品验证单装缺件、明确组合、导航落点和升级保留。分开记录 Windows 链接限制与其他平台实跑结果。提交授权范围内的文件，确认 `HEAD` 是发布提交。用 `git tag -a v<VERSION> -m 'Release <VERSION>'` 创建附注标签，再用 `git push --atomic origin HEAD:refs/heads/main refs/tags/v<VERSION>` 同步提交和标签。以上命令先把 `<VERSION>` 替换为实际版本号。用 `git ls-remote origin refs/heads/main 'refs/tags/v<VERSION>*'` 核对远端 `main` 和标签解引用后的提交一致。已有正确标签时复用；已有同名异址标签时停止。
 
 ## 跟踪与验收
 

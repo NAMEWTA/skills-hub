@@ -14,4 +14,4 @@ description: 仅在 skills-hub 源仓维护 dev-ui-motion。收到“把这段�
 1. 确认用户挑选的具体效果，按[参考解析](references/reference-analysis.md)记录观察、补足项与拆解清单。读源包现有索引并按[分类与查重](references/classification.md)决定拆分粒度、语义目录及原地改进或新增。
 2. 按[组件契约](references/component-standard.md)从[条目模板](assets/component-template/guide.md)和[页面骨架](assets/component-template/index.html)建立独立目录。按[还原与调校](references/reconstruction.md)实现独立示例。优先合成层动画，空闲时停帧，移除无关选择器、注册表和未用的辅助函数。
 3. 用[生成器](scripts/build-catalog.mjs)更新索引。按[验收方法](references/quality-review.md)运行[只读检查](scripts/check-catalog.mjs)，在画廊、独立页和空白宿主页验证操作与提取结果。检查结果和用户确认分别记录。
-4. 同步受影响的开发入口、用法、来源记录和本仓安装副本。交付可点击的本地预览、可搜索的组件/片段名、修改位置、已验证行为和未解决差异。提交或发布遵循本次授权。
+4. 同步受影响的开发入口、用法、材料区追踪记录和本仓安装副本。合并或归档时核对历史回顾页的动态资源基址、原始确认范围和被替代的组件名。交付可点击的本地预览、可搜索的组件/片段名、修改位置、已验证行为和未解决差异。提交或发布遵循本次授权。

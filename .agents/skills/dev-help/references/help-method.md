@@ -85,6 +85,7 @@
 | 去除技术文档中的 AI 痕迹 | `dev-writing`（`$dev-writing`） |
 | 去掉产品界面的 AI 味，判断首屏任务、分组、操作主次和用词，按视频改进工作台 | [`$dev-ui-design`](capabilities.md) 的整屏判断与细节精修 |
 | 中文回车选词时误发送，或切换标签后按钮位置跳动 | [`$dev-ui-design`](capabilities.md) 的交互审查与布局复验 |
+| 删除弹窗只问“确定吗”，中英按钮、错误提示或 Agent 审批看不懂 | [`$dev-ui-design`](capabilities.md) 的界面文案与操作后果审查 |
 | 把随机码和生成按钮排在一行，调整信息密度、缺位和窄屏换行 | [`$dev-ui-design`](capabilities.md) 的布局审查 |
 | 按标准写文档、RFC、README、PR 描述或提交信息 | [`$dev-writing`](capabilities.md) |
 | 审计 CLI 与库 API 文档路径、示例、导出和旧链接 | [`$dev-writing`](capabilities.md) 的库文档站方法 |
@@ -92,7 +93,7 @@
 | 给代理脚本化操作应用并证明行为的方法 | `dev-verify`（`$dev-verify`） |
 | 多次重跑后，找回并确认原失败的可比基线 | [`$dev-verify`](capabilities.md) 的证据规则 |
 | 查看非模态浮层和复合控件的可见键盘焦点 | [`$dev-ui-design`](capabilities.md) 的交互审查 |
-| 找开关、时间滑块或数字滚动的现成源码 | [`$dev-ui-motion`](capabilities.md) |
+| 找像素粒子开关、液滴导航、时间滑块或数字滚动的现成源码 | [`$dev-ui-motion`](capabilities.md) |
 | 从真实父项拆子票，或只问哪张可认领 | 拆票用 [`$dev-plan`](capabilities.md)，只读查询用 [`$dev-issue`](capabilities.md) |
 | 让验证技能及其功能图重新符合应用 | `dev-verify`（`$dev-verify`） |
 | 形式化验证竞态、不变量及测试难以触达的属性 | [`$dev-formal-verify`](capabilities.md) |
@@ -105,7 +106,6 @@
 | 编写或修改项目技能，包括触发、方法与场景检查 | [`$dev-skill-authoring`](capabilities.md) |
 | 将自己的工作习惯变成个人模式技能 | [`$dev-personalize`](capabilities.md) |
 | 创建 PR、跟进 CI/审查或合并已验证改动 | [`$dev-pr`](capabilities.md) |
-| 将指定版本发布到指定环境 | [`$ops-deploy`](capabilities.md) |
 | 同步本票接口变化或归档多项任务 | `$dev-archive` 在实施中只维护知识与逐层索引。归档时复用或调用项目反思，每项独立核实结果与证据 |
 | 从完成任务中提炼经验 | `dev-reflect`（完整反思方法）；项目知识归 `$dev-archive`，个人方式归 `$dev-personalize`，结构约束归 `$dev-guardrails` |
 | 用户纠正或 Agent 主动发现错误，想知道如何更早防住同类问题 | `dev-guardrails` 的 Shift Left 防错方法 |
@@ -118,7 +118,7 @@
 
 - “把我的意思说详细些”要看说给谁听。给自己核对理解用 `$dev-restate`，给接手人查来源和缺口用 `$dev-intake`，要发给执行者的提示词用 `$dev-sharpen`。未定产品取舍由 `$dev-grill` 逐轮访谈，正式规格由 `$dev-spec` 写入 `spec.md`。
 - 按预期产物区分 Issue 相关请求：完整正文的撰写与维护、增量评论由 `$dev-issue` 负责，来源、目标与缺口整理用 `$dev-intake`，分类、查重与分流用 `$dev-issue-triage`。要求复现或修复时才交 `$dev-debug` 或满足报告流程前提的 `$dev-issue-fix`；材料来自 Issue 不决定路线。
-- 独立 PR 交付使用 `$dev-pr`，独立环境部署使用 `$ops-deploy`；通用项目技能直接使用 `$dev-skill-authoring`。
+- 独立 PR 交付使用 `$dev-pr`，独立环境部署由实际发布方接续；通用项目技能直接使用 `$dev-skill-authoring`。
 - `$dev-formal-verify` 按属性选择工具并维护验证。TLA+ 模型和配置、可信 Lean 文件与目标定理按需交 `$dev-statechart`。JavaScript 有限状态模型沿用检查器报告，普通流程由当前学习或设计任务直接画图。应用验证生成 `dev-verify-<app>`，形式属性验证生成 `dev-formal-verify-<area>`。
 - `$dev-learn` 解释当前机制与修改入口，教学中按需要补充已有历史依据；独立追查历史决定由 `$dev-why` 负责。
 - `$dev-parallel` 给每个执行者同一简报并融合优点；`$dev-parallel` 划分切片或竞速，返回一份报告。

@@ -53,4 +53,4 @@ node /path/to/skills-hub/install.mjs install --skill offices-pdf
 
 ## 更新
 
-中文写作的选材和取舍见[方法来源](../../THIRD_PARTY_NOTICES.md#中文写作与编辑)。其他六个技能从[十一个上游清单](../../materials/README.md#办公文档来源)追溯原始文件和运行映射，许可见[第三方声明](../../THIRD_PARTY_NOTICES.md#办公文档技能)。使用者更新后按任务检查输入、输出和渲染结果。
+中文写作的选材和取舍见[方法来源](../../materials/methods.md#中文写作与编辑)。其他六个技能从[十一个上游清单](../../materials/README.md#办公文档来源)追溯原始文件和运行映射，许可见[第三方声明](../../THIRD_PARTY_NOTICES.md#办公文档技能)。使用者更新后按任务检查输入、输出和渲染结果。

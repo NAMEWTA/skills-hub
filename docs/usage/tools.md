@@ -41,8 +41,29 @@ node .agents/skills/tools-gitea/scripts/gitea.mjs --help
 ## 把工作方式保存下来
 
 1. 单装 `tools-playbook`，告诉 Agent “把先确认规格再开发的流程保存为剧本，交付只到本地验证”。它先查项目约定、已有技能、文档、代码和测试。没有专用技能也可以用项目已有的方法。保存时不实施、不发送，也不自动设定时任务。
-2. 打开返回的文件。剧本存放在 `.agents/skills-hub/tools/playbooks/`，文件名给出 ID，一级标题给出名称。同目录 `AGENTS.md` 记录场景、位置和状态。随包示例依次为[从 Issue 到交付](../../skills/tools/tools-playbook/assets/examples/issue-to-delivery.md)和[定位并验证缺陷](../../skills/tools/tools-playbook/assets/examples/debug.md)，以已安装 dev 和 ops 技能为前提。
+2. 打开返回的文件。剧本存放在 `.agents/skills-hub/tools/playbooks/`，文件名给出 ID，一级标题给出名称。同目录 `AGENTS.md` 记录场景、位置和状态。随包示例和项目定义分开存放，不自动登记、启用或覆盖用户的剧本。
 3. 需要执行时说“按这个剧本处理需求”，附上任务和名称、ID 或明确路径。执行到某一步时再打开它点名的技能和规则。停在确认点后，新会话提供原任务位置和答复即可接续。Agent 会核对当时的步骤原句、规则版本和实际结果。
+
+## 四种循环
+
+单装即可查看和预检全部四份。由使用者决定选哪份、何时用、采用哪些步骤和允许做什么。这四份示例按用户指定的开发场景直接写出可选 `dev-*` 名称。只有 `tools-playbook` 时，预检会列出尚缺的能力。选装对应技能后按步骤解析，仍以项目授权为准。只交接输入、结果与回执，不读取 Dev 持久化目录。项目里已有的剧本和在途记录不随示例更新而删除。
+
+| 示例 | 适用输入 | 本轮结束时应能核对 |
+| --- | --- | --- |
+| [开发循环](../../skills/tools/tools-playbook/assets/examples/development.md) | 已选需求、故障或补丁 | 实际版本、正常与异常行为、未验证范围和交付状态 |
+| [经验循环](../../skills/tools/tools-playbook/assets/examples/experience.md) | 具体事故或险情 | 根因证据、能拦截复发又不误伤合法行为的保护、换个说法也能找到的记录 |
+| [维护循环](../../skills/tools/tools-playbook/assets/examples/maintenance.md) | 待复核主题、变化或失效引用 | 现行结论、版本例外、替代关系和下次复核条件 |
+| [自动化循环](../../skills/tools/tools-playbook/assets/examples/automation.md) | 一次手动、定时或事件唤醒 | 原任务、执行范围、在途结果、剩余事项与恢复第一步 |
+
+例如开发中由 `dev-recall` 查旧问题、`dev-verify` 验收，经验中由 `dev-postmortem` 复盘，维护中由 `dev-reflect` 复核，自动化中由 `dev-program` 接续批次、`dev-issue-triage` 选题。每一步是否采用由使用者决定。没有对应能力时先核对项目内的等效方法，缺少必需前提就保留待决点。
+
+用明确文件路径选择随包示例。需要组合时，把选中的动作和返回条件写到项目定义中，不在剧本内部启动另一份剧本。旧任务按当时保存的原文和已有回执接续，无法还原时先说明缺口，不按文件名猜替代项。
+
+## 用外部定时器唤醒一次开发
+
+仅在用户选择外部触发时，由调用方提供工作目录、触发、串行或原子认领、超时与资源限额。安装、预检和执行一次均不会建立调度。可先在隔离环境做[唤醒演练](../../skills/tools/tools-playbook/references/authoring.md#设计可重复唤醒的剧本)。
+
+自动化示例优先接续获准的任务。允许自动取单且无可推进的旧任务时，才从指定来源选一个可开发的 Issue。仅允许接续时跳过取单。重复投递和未知结果按[执行与恢复](../../skills/tools/tools-playbook/references/execution.md#核对本次唤醒)查证。调度结束只代表调用退出，交付要查实际产物和回执。
 
 ## 在多个场景复用规则
 
@@ -57,18 +78,17 @@ node .agents/skills/tools-gitea/scripts/gitea.mjs --help
 
 ## 只读核对
 
-在已安装 dev 和 ops 技能的项目根，用 Node.js 22.14 或以上版本检查这两份示例。只装剧本技能时会列出具体缺口，不会自动安装其他技能。
+在项目根用 Node.js 22.14 或以上版本运行。整份检查用 `--file`，只查某个阶段可追加 `--section` 和准确标题。下面最后一行演示选节。
 
 ```sh
-node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/issue-to-delivery.md
-node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/debug.md
+node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/development.md
+node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/experience.md
+node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/maintenance.md
+node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/automation.md
+node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/automation.md --section 选择任务
 ```
 
-已登记时可将 `--file` 及其参数换成 `--select` 和稳定 ID。先查整份，再按实际请求缩小范围。例如“只调查这三个问题”可以只查调试示例的调查节。
-
-```sh
-node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/debug.md --section 调查
-```
+已登记的项目剧本可用 `--select` 和项目 ID。自然语言分支在 `pending` 提示结合本次输入核对，和缺失的技能引用分开显示。
 
 把共用前提放在首节前。明确链接 `common/verify.md#调查` 只检查相关规则，链接整份文件会检查所有阶段。命令写“使用 `git-lfs`”，技能写“使用技能 `invoice-check`”。按[只读检查](../../skills/tools/tools-playbook/references/authoring.md#只读检查)看引用数、不同入口、缺口、条件和来源行。退出 0 表示已检查项通过，1 表示结构、路径、定位或参数错误，2 表示需核对必需依赖、停用或版本变化。
 

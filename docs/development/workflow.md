@@ -20,6 +20,12 @@
 
 用户纠正或 Agent 主动发现错误时，当前负责人从第一次发现就按 [Shift Left 防错方法](../../skills/dev/dev-guardrails/references/recurring-corrections.md)查明哪里出错、哪里本可更早阻止。沿用 `dev-debug` 的诊断，按授权处理并验证。已有保护足够时简述依据。只读审查或验证只交回发现和建议。复盘时由 `dev-reflect` 核对已有结果和遗漏。
 
+## 先找旧故障，再确定本次验收
+
+拿到完整规格也要按[用户动作与失效条件](../../skills/dev/dev-recall/references/regressions.md)核实当前项目里已有的保护。以“增加导入入口”为例，先查旧名、事务边界和遇错会留下什么。规格注明整批失败时哪些写入必须为零，以及允许部分成功的其他入口。实现和审查沿同一影响关系核实真实消费者，验证时检查数据和通知。仅修改无关文案可以略过。
+
+共用状态或迁移需要[确定谁能改状态](../../skills/dev/dev-architecture/references/state-ownership.md)。多端差异按[同一行为场景](../../skills/dev/dev-review/references/platform-contracts.md)核对，各端所需的[技术专项](../usage/tech.md)可独立选择。性能比较先证明[工作完整且可比](../../skills/dev/dev-benchmark/references/measurement-checklist.md#完整输出与代价)。有新发现时，用[事故复盘](../../skills/dev/dev-postmortem/SKILL.md)把证据留在原任务，让下一次改动能按症状查到项目里的现行规则。
+
 ## 多个已有 Change 一起交付
 
 用 `dev-program` 加上成员清单或已有批次文档。只要编排时交付顺序和 Goal 文本；在 Goal 中要求实施时，按当前产物直接推进到约定终点。单份规格内的切片继续使用 `dev-plan`。见[批次入口与示例](../../skills/dev/dev-program/SKILL.md)。
@@ -80,6 +86,8 @@
 
 ## Issue 自动化怎样接入
 
+需要现成的自动开发流程时，见[用外部定时器唤醒一次开发](../usage/tools.md#用外部定时器唤醒一次开发)。先接续已有授权的工作，再按指定来源选择一个可开发 Issue。缺产品决定就保留原问题，独立工作继续。每次恢复只核销有证据完成、明确取消或替代的事项，沿用[连续交接](../../skills/dev/dev-handoff/references/handoff-method.md#连续交接)中的检查。
+
 Issue、聊天或日志只是输入来源，先按预期产出选择技能。把想法、Bug、性能或重构诉求写成可认领 Issue，更新正文或追加评论用 `dev-issue`。整理成需求简报用 `dev-intake`，报告分类、查重与分流用 `dev-issue-triage`。要求复现、定位和修复功能缺陷用 `dev-debug`，要求测量与优化性能用 `dev-benchmark`。只要完整 Issue 时，缺陷或性能描述决定需要补充的证据，不自动触发代码修复。
 
 手动撰写 Issue 不要求初始化监控或配置后台任务。`dev-issue` 核对实际目标仓库、已有正文、评论和相关实现，复用来源与决定；按当前授权发布并回读。只要求草稿时交付草稿。单条手工材料也能分诊，配置适配器不是区分 intake、triage 与 Issue 撰写的依据。
@@ -111,6 +119,7 @@ Issue、聊天或日志只是输入来源，先按预期产出选择技能。把
 | 尚未决定布局或逻辑，需要比较可运行候选 | `dev-prototype`（探索分支） |
 | 从想法持续推进到上线，或接续后阶段不明的任务 | `dev-workflow` |
 | 找回近期工作、某个功能的背景或核对指定旧计划的实际结果 | `dev-recall` |
+| 复盘项目事故、回归或为什么现有测试漏了故障 | `dev-postmortem` |
 | 用会话证据改进工作方法 | `dev-reflect` |
 | 找到当前项目的本地会话文件 | `dev-session-history` |
 | 保存上下文、准备交接、接续具体旧任务或明确暂停 | `dev-handoff` |

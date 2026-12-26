@@ -72,7 +72,8 @@ export function check(root = repositoryRoot, { output = console.log, gitReposito
   const materials = resolveMaterialPath(root, 'materials', 'directory');
   const expectedProjects = new Set(model.projects.map(p => p.project));
   for (const entry of fs.readdirSync(materials, { withFileTypes: true })) {
-    if (!expectedProjects.has(entry.name) && !['README.md', 'manifest.tsv'].includes(entry.name)) failures.push(`materials: unregistered entry ${entry.name}`);
+    const metadata = entry.isFile() && ['README.md', 'methods.md', 'manifest.tsv'].includes(entry.name);
+    if (!expectedProjects.has(entry.name) && !metadata) failures.push(`materials: unregistered entry ${entry.name}`);
     if (entry.isSymbolicLink()) failures.push(`materials/${entry.name}: symlink forbidden`);
   }
   let checked = 0, last = performance.now();

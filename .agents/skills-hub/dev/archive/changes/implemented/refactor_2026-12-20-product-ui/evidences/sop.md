@@ -1,6 +1,6 @@
 # 设计步骤与操作布局复验
 
-2026-12-20，按[任务](../tasks/sop.md)和[用户示例](../source/inline-layout.md)核对。编写依据与采用范围见[第三方声明](../../../../../../../../THIRD_PARTY_NOTICES.md#设计与审查依据)。
+2026-12-20，按[任务](../tasks/sop.md)和[用户示例](../source/inline-layout.md)核对。编写依据与采用范围见[第三方声明](../../../../../../../../materials/methods.md#设计与审查依据)。
 
 ## 取舍
 

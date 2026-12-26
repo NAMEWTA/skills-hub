@@ -51,4 +51,4 @@ SSH、systemd、Compose、Ansible、Rundeck 和观测平台按实际后端能力
 
 变更方法时更新唯一负责包和调用者的输入、产物、返回条件，再核对安装、记录、真实工具和自然请求中受影响的行为，见[ops 验证](validation.md)。运行关系模型、记录工具和项目交付边界都是本仓库的明确契约。
 
-来源范围、署名、完整采用与必要改造、工具参考及许可统一见[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。当前来源版本从[材料父清单](../../materials/manifest.tsv)读取，子清单只登记真实采用关系。原件及中文对照不作为运维执行入口，也不随技能安装；不能把保留的参考文件计为已实现方法。
+工具与方法参考归[材料区](../../materials/methods.md)。分发范围、署名、改造说明和许可见[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。当前来源版本从[材料父清单](../../materials/manifest.tsv)读取，子清单只登记真实采用关系。原件及中文对照不作为运维执行入口，也不随技能安装；不能把保留的参考文件计为已实现方法。

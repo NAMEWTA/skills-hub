@@ -56,3 +56,35 @@ test('runtime resources reject old literal, Windows and split roots', () => {
     assert.equal(persistenceIssues('file.mjs', line).length, 1, line);
   }
 });
+
+test('技术专项只能按安装名引用，不能派生独立的持久化目录', () => {
+  for (const line of ['.agents/tech/log', '.agents/skills-hub/tech/notes', 'temp/skills-hub/tech/log', 'temp\\tech\\logs']) {
+    assert.equal(persistenceIssues('file.md', line).length, 1, line);
+  }
+  assert.deepEqual(persistenceIssues('file.md', '.agents/skills/tech-ios/SKILL.md'), []);
+});
+
+test('领域之间可交接技能名与结果，不能指定对方的记录或附件路径', () => {
+  const example = 'skills/tools/tools-playbook/assets/examples/development.md';
+  assert.deepEqual(persistenceIssues(example, '按需调用 dev-verify，接收验证结果。'), []);
+  for (const line of [
+    '.agents/skills-hub/dev/changes/active', 'temp\\skills-hub\\ops\\runs',
+    "path.join(root, '.agents', 'skills-hub', 'dev', 'notes')", '../../system/logs',
+    '.agents/skills-hub/tools/playbooks/ 和 temp/skills-hub/home/report',
+  ]) {
+    const issues = persistenceIssues(example, '# Example\n' + line);
+    assert.equal(issues.length, 1, line);
+    assert.match(issues[0], /development\.md:2: tools 不得引用/);
+  }
+  assert.deepEqual(persistenceIssues('skills/dev/dev-workflow/SKILL.md', 'temp/skills-hub/dev/test + ../dev/notes'), []);
+});
+
+test('按受管导航落点检查所属领域，普通工具和保护脚本不能借此跨域', () => {
+  const content = '.agents/skills-hub/dev/changes/';
+  const doctor = 'skills/tools/tools-doctor/';
+  assert.deepEqual(persistenceIssues(doctor + 'assets/navigation/dev/changes.md', content), []);
+  for (const file of ['assets/navigation/system.md', 'references/home.md', 'scripts/paths.mjs', 'scripts/home.mjs']) {
+    assert.equal(persistenceIssues(doctor + file, content).length, 1, file);
+  }
+  assert.equal(persistenceIssues('skills/home/home-setup/scripts/git.mjs', "read('.agents/skills-hub/ops/runs')").length, 1);
+});

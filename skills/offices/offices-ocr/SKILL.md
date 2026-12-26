@@ -18,7 +18,7 @@ description: "识别扫描 PDF、图片和截图中的文字，解析复杂文�
 | 明确选择 GLM 云识别文字、表格、公式 | GLM 云端路径 | [GLM 云识别](references/cloud-glm.md) |
 | 检查安装、模型、语言、运行目录 | 部署与能力核对 | [运行与安装](references/runtime.md) |
 
-普通 PDF 拆分、合并、裁剪使用 `offices-pdf`；Word、Excel、PPT 的编辑和制作分别使用
+以下能力按需选装，缺少时先交回可用解析结果与剩余工作。普通 PDF 页操作可用 `offices-pdf`，Word、Excel、PPT 编辑可分别用
 `offices-docx`、`offices-xlsx`、`offices-pptx`。这些文件需要统一结构解析时，再进入本技能。
 
 ## 执行顺序

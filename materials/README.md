@@ -1,8 +1,12 @@
 # 来源快照、中文对照与运行映射
 
-`materials/` 保存维护用的来源快照、适用中文对照和逐文件运行映射。它不参与技能发现、安装或 npm 分发，也不作为任务指令加载。来源版本以[父清单](manifest.tsv)为准；第三方署名、引用与许可统一见[第三方声明](../THIRD_PARTY_NOTICES.md)。
+`materials/` 保存维护用的来源快照、适用中文对照和逐文件运行映射。它不参与技能发现、安装或 npm 分发，也不作为任务指令加载。来源版本以[父清单](manifest.tsv)为准；分发署名与许可统一见[第三方声明](../THIRD_PARTY_NOTICES.md)。
 
 本仓维护者可直接调用 [`$skills-hub-upstream`](../.agents/skills/skills-hub-upstream/SKILL.md)。它按组准备并验证材料，应用可独立更新的部分，查证最新实践并审查两个运行根，交付含 TSV 意见表和三份计划的新 Change。审核后说“开始实施”接续原轮，也可只选部分意见。查询以前的正式评审可在仓库根运行 `node .agents/skills/skills-hub-upstream/scripts/review.mjs history`。查到的方案和实际验收分别回读，开发工具时的演练另查归档。单独维护来源时沿用下方同步命令。
+
+## 方法学习与跟踪
+
+只学习实践与工程方法时，按[工程实践与方法参考](methods.md)中的问题找上次核实的条件和取舍。先和本仓现有方法比较，再决定是否采用。只在此材料区更新方法出处和跟踪记录。该文件不参加材料同步、安装或分发。登记材料仍按下方清单维护。
 
 ## 来源单元
 
@@ -42,7 +46,7 @@
 
 ## 办公文档来源
 
-六个含导入内容的运行包直接关联上表末尾的十一个上游目录。另有本仓自编的 `offices-human`，只做方法研究，不导入上游文件，依据见[中文写作参考](../THIRD_PARTY_NOTICES.md#中文写作与编辑)。查找运行文件的来源时，在子清单的 `runtime_paths` 中搜索仓库相对路径。例如 [MiniMax PDF 清单](minimax-pdf/manifest.tsv) 把 `scripts/render_body.py` 映射到 `skills/offices/offices-pdf/scripts/design/render_body.py`。上游未采用的文件仍保留原件，运行路径留空。本地编写的分页和识别工具没有对应的上游文件。
+六个含导入内容的运行包直接关联上表末尾的十一个上游目录。另有本仓自编的 `offices-human`，只做方法研究，不导入上游文件，依据见[中文写作参考](methods.md#中文写作与编辑)。查找运行文件的来源时，在子清单的 `runtime_paths` 中搜索仓库相对路径。例如 [MiniMax PDF 清单](minimax-pdf/manifest.tsv) 把 `scripts/render_body.py` 映射到 `skills/offices/offices-pdf/scripts/design/render_body.py`。上游未采用的文件仍保留原件，运行路径留空。本地编写的分页和识别工具没有对应的上游文件。
 
 [第三方声明](../THIRD_PARTY_NOTICES.md#办公文档技能)列出各组件和项目根目录的许可文本。同步时还要核对 MiniMax、Docling、DesignSkills 和 GLM-skills 对应提交的仓库根 `LICENSE`，这些文件在所选目录之外。初次整合依据见[导入记录](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-14-offices/evidence.md)。本批中文对照含机器翻译初稿，未逐句复核。核对命令、示例和限制时以 `upstream/` 的原文为准。
 

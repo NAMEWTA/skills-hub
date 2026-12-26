@@ -1,6 +1,6 @@
 # Change 收尾与归档链接
 
-按 2026-12-20 本地实现核对。这里记录 skills-hub 的协作关系。完整步骤由 [dev-archive 的收尾方法](../../../../../skills/dev/dev-archive/references/change-closure.md)维护。
+2026-12-26 核对本地实现与归档结果。这里记录 skills-hub 的协作关系。完整步骤由 [dev-archive 的收尾方法](../../../../../skills/dev/dev-archive/references/change-closure.md)维护。
 
 ## 回看历史规划
 
@@ -8,7 +8,11 @@
 
 先读原计划中要解决的问题，再按意见号查同名票据报告与总验收，最后对照当前清单和实际调用方。计划里承诺的工作、仅在副本通过的检查、已在正式树采用的版本和公开制品分别取证。只接续同一未完成事项。新任务可沿用仍成立的判断，执行权限由当前授权决定。
 
+对照外部实践时读[实战学习与独立判断](../../../../skills/skills-hub-upstream/references/practice.md)。比较相同条件下本仓和候选做法的结果，允许维持原状。跟踪记录归[材料区](../../../../../materials/methods.md)，与登记材料同步分开。
+
 ## 从交付到归档
+
+改动既有行为时，用 [dev-recall](../../../../../skills/dev/dev-recall/references/regressions.md) 把相关旧错误和实际保护带回同一票。事故因果归 [dev-postmortem](../../../../../skills/dev/dev-postmortem/SKILL.md)，工作方法归 dev-reflect。分类入口和长期正文由 dev-archive 原位维护。核对[现役知识链接](../../../../../skills/dev/dev-archive/references/knowledge-links.md)与[隔离用例](../../../../../tests/knowledge-links.test.mjs)，另查链接对象是否仍是当前负责实现。
 
 [dev-build](../../../../../skills/dev/dev-build/SKILL.md) 将实际结果交回原票。[dev-review](../../../../../skills/dev/dev-review/SKILL.md) 和 [dev-verify](../../../../../skills/dev/dev-verify/SKILL.md) 分别检查最终对象、影响到的直接调用方和真实行为。根验收只在整个 Change 达到约定终点时建立。只需维护知识时回原任务。
 
@@ -27,6 +31,8 @@
 从原文档所在目录解析旧链接，记录真实目标。按移动关系计算该目标的新位置，再从新文档位置重算相对引用。即使同名文件能打开，也要比较实际对象。外部入链、原型与证据一同回读，源快照与固定提交引用保留。
 
 [check-closure.mjs](../../../../../skills/dev/dev-archive/scripts/check-closure.mjs) 的 `--ref` 依次接文档、相对链接和预期对象。文档及预期对象相对项目根。移动前后各查一次。两端都有或均无须停下核对。仅有目标时，先对照身份与内容，再补未完成的修链，不重复搬移、加前缀或计入反思。写前重读他人更新。
+
+批量归档时按原目录解析相对引用，先记录来源位置和预期目标，再计算新地址。核对材料区的反向引用、离线 HTML 和脚本拼接的资源基址。正文里的历史时间、未确认项和当时的交付状态保留原意。新版本的公开状态另查发布台账。收尾后活动区保留导航，不能移走整个目录。
 
 ## 核实边界
 

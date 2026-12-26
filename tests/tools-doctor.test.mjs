@@ -82,3 +82,14 @@ test('缺少随包的领域子入口，不能把未核对的项目报告成健�
   assert.match(result.stderr, /dev/);
   assert.equal(inspect('tools').status, 0);
 });
+
+test('技术专项不要求领域导航，混装时仍检查开发入口', t => {
+  const { inspect } = project(t);
+  for (const [args, count] of [[['tech'], 1], [['dev', 'tech'], 10]]) {
+    const result = inspect(...args);
+    assert.equal(result.status, 0, result.stderr);
+    const { navigation } = JSON.parse(result.stdout);
+    assert.equal(navigation.length, count);
+    assert.equal(navigation.some(n => n.directory === 'tech'), false);
+  }
+});

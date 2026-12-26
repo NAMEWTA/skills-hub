@@ -2,6 +2,10 @@
 
 改产品界面、调整片段检索、维护离线画廊或复核视觉证据时读本页。[使用方法](../../../../../docs/development/ui-design.md)面向使用者，本页说明源仓的取舍与验证位置。
 
+## 已归档的拆分与取舍
+
+[拆分复验](../../archive/changes/implemented/refactor_2026-12-25-motion-review/evidence.md)与[精简记录](../../archive/changes/implemented/refactor_2026-12-25-motion-curation/evidence.md)对应不同阶段。v0.1.89 发布时为 16 类、105 个组件和 136 个片段，当前数量以生成器和检查结果为准。[离线回顾](../../archive/changes/implemented/refactor_2026-12-25-motion-curation/review.html)从当前源码加载，复现旧版要检出对应版本。移动文件时同时核对脚本里的动态资源基址。保留原验收中的未确认项，版本与制品见[发布核验](../../deploy/npm/releases/2026-12-25-0.1.89.md)。
+
 ## 先找负责这次决定的入口
 
 | 需要决定什么 | 维护位置 | 怎样避免影响相邻任务 |

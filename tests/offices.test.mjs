@@ -12,7 +12,7 @@ test('offices installs runtime resources and tracks imported and original skills
   const skills = select(catalog(repositoryRoot), ['offices']);
   const upstream = {
     'offices-docx': ['anthropic-docx'],
-    'offices-human': [], // Locally authored. Method references are in THIRD_PARTY_NOTICES.md.
+    'offices-human': [], // Locally authored. Method references are in materials/methods.md.
     'offices-ocr': ['docling', 'glm-ocr'],
     'offices-pdf': ['anthropic-pdf', 'minimax-pdf', 'openai-pdf'],
     'offices-poster': ['designskills-infographic', 'designskills-poster-design'],

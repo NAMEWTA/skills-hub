@@ -282,10 +282,12 @@ export function duplicateResourceIssues(skills) {
   return developmentDuplicates(skills, regularFiles);
 }
 
+const developmentSkill = ({ domain }) => domain === 'dev' || domain === 'tech';
+
 function developmentDuplicates(skills, filesFor) {
   const seen = new Map();
   const failures = [];
-  for (const skill of skills.filter(item => item.domain === 'dev')) {
+  for (const skill of skills.filter(developmentSkill)) {
     for (const filename of filesFor(skill.source)) {
       if (!/\.(?:md|mjs|js)$/.test(filename) || path.basename(filename) === 'SKILL.md') continue;
       const content = readUtf8(filename).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim();
@@ -312,7 +314,7 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
   }
   const originalOfficeResource = officeResourceCheck(root);
   const repositoryFiles = filesUnder(root, { repository: true });
-  const devFiles = new Map(skills.filter(skill => skill.domain === 'dev')
+  const devFiles = new Map(skills.filter(developmentSkill)
     .map(skill => [skill.source, regularFiles(skill.source)]));
   failures.push(...scriptFormatIssues(root, originalOfficeResource, repositoryFiles),
     ...developmentDuplicates(skills, source => devFiles.get(source)));

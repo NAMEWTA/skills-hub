@@ -81,4 +81,12 @@
 | 2026-12-22-ui-design-motion-upgrade | feature | 新增界面文案、术语示例、液滴导航与像素主题开关，回核派发验收。[交付证据](changes/implemented/feature_2026-12-22-ui-design-motion-upgrade/evidence.md) |
 | 2026-12-23-daily-insight | feature | 每日认知拓展根据学习记录选题查重，附来源和三道理解题，用实际作答调整后续难度。[交付证据](changes/implemented/feature_2026-12-23-daily-insight/evidence.md) |
 | 2026-12-23-sunrise-time-picker | feature | 升级全天时间选择、分钟吸附、快捷预览与昼夜反馈。[交付证据](changes/implemented/feature_2026-12-23-sunrise-time-picker/evidence.md) |
+| 2026-12-25-dashboard-ui-motion | feature | 仪表盘组件拆分、数值和操作验证。[交付证据](changes/implemented/feature_2026-12-25-dashboard-ui-motion/evidence.md) |
+| 2026-12-25-halfxai-motion | feature | 半秒动效逐项拆解与可访问性核对。[交付证据](changes/implemented/feature_2026-12-25-halfxai-motion/evidence.md) |
+| 2026-12-25-motion-curation | refactor | 合并重复组件，回顾页及其资源与取舍证据一并保存。[交付证据](changes/implemented/refactor_2026-12-25-motion-curation/evidence.md) |
+| 2026-12-25-motion-review | refactor | 微动效分类、独立性与宿主复验，保留视觉确认边界。[交付证据](changes/implemented/refactor_2026-12-25-motion-review/evidence.md) |
+| 2026-12-25-rolling-logo-loader | feature | 滚动标志加载交互与独立预览。[交付证据](changes/implemented/feature_2026-12-25-rolling-logo-loader/evidence.md) |
 | 2026-12-25-ui-craft | feature | 完成两个 UI 技能重构，加入内容构图与像素诊断，统一片段检索，验证宿主交互。[交付证据](changes/implemented/feature_2026-12-25-ui-craft/evidence.md) |
+| 2026-12-26-development-memory | feature | 开发前检索、项目事故复盘、技术专项选装、自动开发剧本与源仓增量复核。[交付证据](changes/implemented/feature_2026-12-26-development-memory/evidence.md) |
+| 2026-12-26-playbook-cycles | refactor | 随包只保留四种独立循环，按工程问题判断实践取舍，方法追踪归材料区。[交付与验证边界](changes/implemented/refactor_2026-12-26-playbook-cycles/evidence.md) |
+| 2026-12-26-domain-boundaries | refactor | 明确领域资料归属、单装前提与四份示例授权，归档动效变更并复盘项目。[验收结果](changes/implemented/refactor_2026-12-26-domain-boundaries/evidence.md) |

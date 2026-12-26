@@ -123,7 +123,7 @@ export function checkTree(root, { full = false } = {}) {
     ['原件、中文底稿和运行映射', ['scripts/validate-materials.mjs']],
   ];
   if (full) commands.push(
-    ['隔离回归检查', ['--test', ...testFiles(root)]],
+    ['隔离回归检查', ['--test', ...(process.platform === 'win32' ? ['--test-concurrency=3'] : []), ...testFiles(root)]],
     ['有限状态示例及真实故障注入', ['skills/dev/dev-formal-verify/scripts/demo.mjs']],
   );
   for (const [label, args] of commands) {

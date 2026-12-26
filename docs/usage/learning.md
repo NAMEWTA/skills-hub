@@ -59,7 +59,7 @@ node .agents/skills/learning-tutor/scripts/journal.mjs status
 node .agents/skills/learning-tutor/scripts/journal.mjs status exam
 ```
 
-索引缺失且原件齐全时可用 `node .agents/skills/learning-tutor/scripts/journal.mjs rebuild` 重建。不要手改两层自动索引。详见[记录格式与异常处理](../../skills/learning/learning-tutor/references/persistence.md)及[研究与取舍](../../THIRD_PARTY_NOTICES.md#目标学习与长期复习)。
+索引缺失且原件齐全时可用 `node .agents/skills/learning-tutor/scripts/journal.mjs rebuild` 重建。不要手改两层自动索引。详见[记录格式与异常处理](../../skills/learning/learning-tutor/references/persistence.md)及[研究与取舍](../../materials/methods.md#目标学习与长期复习)。
 
 ## 自由探索怎样开始
 

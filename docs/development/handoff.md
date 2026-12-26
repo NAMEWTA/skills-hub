@@ -92,4 +92,4 @@ npx @namewta/skills-hub@latest install --skill dev-workflow dev-handoff
 
 ## 来源与许可
 
-采用的方法来源、贡献者归属和许可统一见[第三方声明](../../THIRD_PARTY_NOTICES.md)。
+方法参考归[材料区](../../materials/methods.md)，贡献者归属和许可见[第三方声明](../../THIRD_PARTY_NOTICES.md)。

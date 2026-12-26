@@ -41,7 +41,7 @@
 | E16 | [Mac首轮实际失败](https://github.com/NAMEWTA/skills-hub/actions/runs/45567944978/job/139047243255)：469通过/3失败。安装夹具真实路径修复经Linux真链接反例复现（旧2/2失败→新4/4通过），完整安装73/73；五个Home CLI真链接入口修复后，独立复制包、help/只读/错误退出和导入回归纳入Home68/68专项，均无skip。见[Mac回归](runtime-evidence.md#macos真实失败与回归)。最终平台复验另归T10。 |
 | E17 | 最终 PR head `0cf764de44954ba309266b4e9c40f9782880fd7b` 已合并为 `c157ee38c54d524b11eddc31603697ac45343590`。[main CI](https://github.com/NAMEWTA/skills-hub/actions/runs/45574387098)和[正式发布 run](https://github.com/NAMEWTA/skills-hub/actions/runs/45574387211)全部成功；发布验证 Linux、macOS 26 Intel 均 481/481，Windows 481 项中 477 通过、4 平台跳过、0 失败，三平台各 33 回放与 63 技能/1092 文件真实包通过。Linux 官方 Claude SDK 0.3.332 / CLI 2.1.332 发现 63、读取 121、零用户回合。最终 PR 首轮 Windows CounterAction 120 秒超时及同 SHA 单 job 重跑成功保留在 T10；没有放宽门禁。v0.1.30 Release ID 457828372 于 2026-11-25T08:25:56Z 公开，标签指向合并 SHA，GitHub latest 同版本；发布器实际严格核验 npm 精确版 name/version/SRI 后公开 Release，未另存独立 npm raw metadata 或 latest 值。完整来源、job、摘要与取证边界见 [T10](evidences/T10-delivery.md)、[整体验收](evidence.md)和 [发布回执](../../../../deploy/npm/releases/0.1.30.md)。 |
 
-E06–E08 的三个 Home 回执均已实际读取。本轮原生 Agent 工具是实际运行环境；没有将其改称 hc、Claude 或独立 Codex CLI。独立 `codex 0.172.0-alpha.2` 的 app-server 初始化遇只读文件系统，未成功启动。`system-herdr-core` 未被此次组合选择，其协议依据为未修改的[现有技能](../../../../../../../skills/system/system-herdr-core/SKILL.md)，属于条件分支。
+E06–E08 的三个 Home 回执均已实际读取。本轮原生 Agent 工具是实际运行环境；没有将其改称 hc、Claude 或独立 Codex CLI。独立 `codex 0.172.0-alpha.2` 的 app-server 初始化遇只读文件系统，未成功启动。`system-herdr-core` 未被此次组合选择，其协议依据为未修改的[现有技能](https://github.com/NAMEWTA/skills-hub/blob/d8fbc3e0eb5b12ac4dc7a5fd67c217ec1be2e912/skills/system/system-herdr-core/SKILL.md)，属于条件分支。
 
 ## A01–A07 范围与各仓自治
 
@@ -65,7 +65,7 @@ E06–E08 的三个 Home 回执均已实际读取。本轮原生 Agent 工具是
 | A11 | `home-workflow/references/delegation.md` 的完整身份与短名规则 | 方法/静态；实际运行；条件不适用 | E06/E08 使用相同 `home-integration` 主题名而分属 A/B 根；原生 Agent 完整任务路径不同 | 本次同名主题隔离有实证。不同 Core 同短地址、同 Core 终端唯一性与接续未运行，因未选择 Core。 |
 | A12 | workflow 仅管理直接负责人；项目内修订回到项目 owner | 方法/静态；实际运行 | E07 查询交给原 A 负责人，E08 由 B 负责人验收自己的实现子 Agent | 本次直接负责人边界通过。Home 未越级重启或清理后代。 |
 | A13 | `home-setup/references/configuration.md` 的选择顺序与作用范围 | 方法/静态；实际运行 | E05 不设长期 CLI 默认；E06/E08 各自当地规则；delegation 明确下层自治 | 方法与本次原生组合通过。异种 CLI 组合未演练，不作该兼容声明。 |
-| A14 | `home-doctor/scripts/doctor.mjs` 所需本地入口检查；workflow 缺项分支 | 方法/静态；自动化 | [doctor 测试](../../../../../../../tests/home-doctor.test.mjs)的所需本体缺失、链接父目录/文件拒绝；E02 | 自动化通过。未选工具不报故障；明确缺包不从别仓借用或自动安装。 |
+| A14 | `home-doctor/scripts/doctor.mjs` 所需本地入口检查；workflow 缺项分支 | 方法/静态；自动化 | [doctor 测试](https://github.com/NAMEWTA/skills-hub/blob/d8fbc3e0eb5b12ac4dc7a5fd67c217ec1be2e912/tests/home-doctor.test.mjs)的所需本体缺失、链接父目录/文件拒绝；E02 | 自动化通过。未选工具不报故障；明确缺包不从别仓借用或自动安装。 |
 | A15 | `home-workflow/references/coordination.md`、delegation 的接续分支 | 方法/静态 ；实际运行 | E07 为同一 A 负责人继续查询；E14 独立新上下文重读；E15 两层实际中断后同身份接续 | 本次原生方法的两层中断后同id接续通过（E15）。Home/项目分别读本层checkpoint；独立厂商CLI或Core恢复没有被冒称验证。 |
 | A16 | delegation 的直接交付验收与异常分支 | 方法/静态；实际运行；条件不适用 | E06/E08 负责人独立 58/34 项验收；E06 保留上层目录缺失及修复过程 | 真实独立交付验收与等待中断/查回有证据（E06/E08/E15），没有把running/idle当业务完成。空shell、厂商CLI输入等待等未选分支保留方法边界。 |
 | A17 | workflow、integrate、history 的资料 owner 边界 | 实际运行 | E06–E08 三份 Home 摘要仅引用项目 task/report、测试与知识原件 | 本次分层归档通过。A/B 技术原件仍在项目，Home 未建立项目知识镜像。 |
@@ -114,7 +114,7 @@ E06–E08 的三个 Home 回执均已实际读取。本轮原生 Agent 工具是
 | A45 | 各入口缺包分支、doctor 所需技能检查；安装器不自动补依赖 | 方法/静态；自动化 | E02/E04 单选准确集合；doctor 必需本体缺失、未选工具不报错测试 | 方法与安装检查通过。没有把缺失兄弟技能说成已执行。 |
 | A46 | workflow 的本层直接任务与项目自治方法 | 实际运行 | E05–E08：Home→A/B，A→provider_implementation，B→consumer_impl；当地记录与独立验收 | 本次真实多级组合通过。不是图示或伪造 fixture 回执。 |
 | A47 | workflow/knowledge 的当地查询；integrate 的真实执行者 | 实际运行 | E07 的随机知识标识查询与 E08 的真实 HTTP 组合 | 两项必要真实场景均通过。本例未验证独立厂商 CLI。 |
-| A48 | 来源清单、许可、Home 文档、安装提示与分层证据报告 | 方法/静态；自动化；实际运行 | E01/E02；[Home 来源](../../../../../../../docs/home/sources.md)、[第三方声明](../../../../../../../THIRD_PARTY_NOTICES.md)、runtime-evidence | 来源、文档及运行边界已对齐（E12–E17）；最终三平台、PR 合并和正式发布完成，精确源码、制品与公开取证边界见 T10 和根 evidence。 |
+| A48 | 来源清单、许可、Home 文档、安装提示与分层证据报告 | 方法/静态；自动化；实际运行 | E01/E02；[Home 来源](../../../../../../../materials/methods.md#home-来源与适配)、[第三方声明](../../../../../../../THIRD_PARTY_NOTICES.md)、runtime-evidence | 来源、文档及运行边界已对齐（E12–E17）；最终三平台、PR 合并和正式发布完成，精确源码、制品与公开取证边界见 T10 和根 evidence。 |
 
 ## A49–A66 用户配置、知识与历史运营
 

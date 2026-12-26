@@ -647,13 +647,15 @@ Conflicting Claude entries are never replaced.
 --domain offices selects Chinese writing, Word, OCR, PDF, poster, PowerPoint and Excel skills.
 Use --skill offices-human for Chinese writing alone. Only the other office skills need extra runtime dependencies.
 Selecting offices-poster initializes offices navigation. Series records are created only when used.
+--domain tech selects optional platform and runtime skills without a separate data directory.
+Use --skill tech-ios tech-go to install just these two technical skills.
 --domain learning selects learning-daily-insight for discovery and learning-tutor for goal-directed study.
 Only selected dev, system, ops and home domains move to .agents/skills-hub/ and temp/skills-hub/ when safe.
 --domain tools selects Gitea, Herdr Core, playbooks, tools-doctor and the user-invoked tools-prompt-audit.
 Install --skill tools-doctor separately to diagnose conflicts. Use doctor --home PATH for Home checks without upgrading.
 It initializes navigation for selected domains and preserves existing Home AGENTS.md files and business records.
 .agents/skills-hub/version.json records the installer version after a successful project install.
-Any selected or existing domain adds /temp/skills-hub/ to .gitignore when missing.
+Any selected or existing data domain adds /temp/skills-hub/ to .gitignore when missing.
 Dev moves registered checkouts to temp/skills-hub/worktree/ and backups go to temp/skills-hub/backups/.
 --worktree-owner PATH  Authorize a specific external main checkout for Git worktree moves.
 Home protects /.agents/skills-hub/home/local.json.

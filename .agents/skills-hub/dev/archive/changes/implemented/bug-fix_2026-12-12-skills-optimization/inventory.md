@@ -56,7 +56,7 @@
 | [`docs/development/workflow.md`](../../../../../../../docs/development/workflow.md) | 保留 | 保留“开发流程与衔接”的现行说明，未发现需要随本批改变的约定。 |
 | [`docs/home/method-ownership.md`](../../../../../../../docs/home/method-ownership.md) | 保留 | 保留“Home 方法归属”的现行说明，未发现需要随本批改变的约定。 |
 | [`docs/home/overview.md`](../../../../../../../docs/home/overview.md) | 保留 | 保留“使用个人 Home”的现行说明，未发现需要随本批改变的约定。 |
-| [`docs/home/sources.md`](../../../../../../../docs/home/sources.md) | 保留 | 保留“Home 来源与适配”的现行说明，未发现需要随本批改变的约定。 |
+| [`docs/home/sources.md`](../../../../../../../materials/methods.md#home-来源与适配) | 保留 | 保留“Home 来源与适配”的现行说明，未发现需要随本批改变的约定。 |
 | [`docs/home/validation.md`](../../../../../../../docs/home/validation.md) | 保留 | 保留“Home 验证”的现行说明，未发现需要随本批改变的约定。 |
 | [`docs/maintenance/development-constraints.md`](../../../../../../../docs/maintenance/development-constraints.md) | 保留 | 保留“技能维护与上游同步约束”的现行说明，未发现需要随本批改变的约定。 |
 | [`docs/maintenance/release.md`](../../../../../../../docs/maintenance/release.md) | 保留 | 保留现行发布入口与制品核验，见 [D3](decisions.md#d3)。 |
@@ -675,8 +675,8 @@
 
 | 文件 | 建议 | 理由 |
 | --- | --- | --- |
-| [`skills/home/home-doctor/SKILL.md`](../../../../../../../skills/home/home-doctor/SKILL.md) | 保留 | 保留“Home 结构诊断”的触发范围及按任务进入具体方法的入口。 |
-| [`skills/home/home-doctor/references/diagnosis.md`](../../../../../../../skills/home/home-doctor/references/diagnosis.md) | 保留 | 保留“诊断与修复路由”的专项判断依据，由对应任务按需读取。 |
+| [`skills/home/home-doctor/SKILL.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/home/home-doctor/SKILL.md) | 保留 | 保留“Home 结构诊断”的触发范围及按任务进入具体方法的入口。 |
+| [`skills/home/home-doctor/references/diagnosis.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/home/home-doctor/references/diagnosis.md) | 保留 | 保留“诊断与修复路由”的专项判断依据，由对应任务按需读取。 |
 
 ### home-history
 
@@ -983,19 +983,19 @@
 
 | 文件 | 建议 | 理由 |
 | --- | --- | --- |
-| [`skills/system/system-herdr-core/SKILL.md`](../../../../../../../skills/system/system-herdr-core/SKILL.md) | 保留 | 完整单文件为已记录的设计，权限默认值另见 [D1](decisions.md#d1)。 |
-| [`skills/system/system-herdr-core/assets/report.md`](../../../../../../../skills/system/system-herdr-core/assets/report.md) | 保留 | 保留“派发回执”的示例或输出结构，供相应流程直接使用。 |
-| [`skills/system/system-herdr-core/assets/task.md`](../../../../../../../skills/system/system-herdr-core/assets/task.md) | 保留 | 保留“task01.md 任务名称”的示例或输出结构，供相应流程直接使用。 |
-| [`skills/system/system-herdr-core/assets/topic.md`](../../../../../../../skills/system/system-herdr-core/assets/topic.md) | 保留 | 保留“主题”的示例或输出结构，供相应流程直接使用。 |
+| [`skills/system/system-herdr-core/SKILL.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/system/system-herdr-core/SKILL.md) | 保留 | 完整单文件为已记录的设计，权限默认值另见 [D1](decisions.md#d1)。 |
+| [`skills/system/system-herdr-core/assets/report.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/system/system-herdr-core/assets/report.md) | 保留 | 保留“派发回执”的示例或输出结构，供相应流程直接使用。 |
+| [`skills/system/system-herdr-core/assets/task.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/system/system-herdr-core/assets/task.md) | 保留 | 保留“task01.md 任务名称”的示例或输出结构，供相应流程直接使用。 |
+| [`skills/system/system-herdr-core/assets/topic.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/system/system-herdr-core/assets/topic.md) | 保留 | 保留“主题”的示例或输出结构，供相应流程直接使用。 |
 
 ### system-herdr
 
 | 文件 | 建议 | 理由 |
 | --- | --- | --- |
-| [`skills/system/system-herdr/SKILL.md`](../../../../../../../skills/system/system-herdr/SKILL.md) | 保留 | 保留协调与启动契约，权限改动须和 Core 一并处理，见 [D1](decisions.md#d1)。 |
-| [`skills/system/system-herdr/assets/report.md`](../../../../../../../skills/system/system-herdr/assets/report.md) | 保留 | 保留“派发回执”的示例或输出结构，供相应流程直接使用。 |
-| [`skills/system/system-herdr/assets/task.md`](../../../../../../../skills/system/system-herdr/assets/task.md) | 保留 | 保留“task01.md：任务名称”的示例或输出结构，供相应流程直接使用。 |
-| [`skills/system/system-herdr/assets/topic.md`](../../../../../../../skills/system/system-herdr/assets/topic.md) | 保留 | 保留“主题”的示例或输出结构，供相应流程直接使用。 |
+| [`skills/system/system-herdr/SKILL.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/system/system-herdr/SKILL.md) | 保留 | 保留协调与启动契约，权限改动须和 Core 一并处理，见 [D1](decisions.md#d1)。 |
+| [`skills/system/system-herdr/assets/report.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/system/system-herdr/assets/report.md) | 保留 | 保留“派发回执”的示例或输出结构，供相应流程直接使用。 |
+| [`skills/system/system-herdr/assets/task.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/system/system-herdr/assets/task.md) | 保留 | 保留“task01.md：任务名称”的示例或输出结构，供相应流程直接使用。 |
+| [`skills/system/system-herdr/assets/topic.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/system/system-herdr/assets/topic.md) | 保留 | 保留“主题”的示例或输出结构，供相应流程直接使用。 |
 
 ### system-inspect
 

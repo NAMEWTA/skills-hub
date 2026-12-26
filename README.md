@@ -69,6 +69,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | --- | --- | --- |
 | `home` | Home 初始化、项目登记、团队派遣、任务跟踪、知识、历史、项目 Git 变更、产品卡片、贡献榜与个人热力图 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md)、[home-project-changelog](skills/home/home-project-changelog/SKILL.md)、[home-website](skills/home/home-website/SKILL.md) |
 | `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-help](skills/dev/dev-help/SKILL.md)、[dev-workflow](skills/dev/dev-workflow/SKILL.md) |
+| `tech` | 按项目选装移动端、桌面端、Web、语言、数据库、实时通信和智能体技术专项 | [选装地图](docs/usage/tech.md#选装地图)、[安装示例](docs/usage/installation.md#技术专项按项目选装) |
 | `tools` | 项目指令审计、统一诊断、Gitea、终端协作与剧本 | [tools-prompt-audit](docs/usage/tools.md#主动维护项目指令)、[tools-gitea](docs/usage/tools.md#操作-gitea)、[tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
 | `offices` | 中文报告与文章写作、去 AI 味、海报、Word、PDF、PPT、Excel 和扫描件识别 | [offices-human](skills/offices/offices-human/SKILL.md)、[选择技能与准备环境](docs/usage/offices.md) |
 | `learning` | 从已有知识出发探索陌生领域，用文末三题自测。也可围绕学习背景逐问解惑，按知识点回看和复习 | [每日认知拓展](skills/learning/learning-daily-insight/SKILL.md)、[目标学习](skills/learning/learning-tutor/SKILL.md)、[用法与旧档升级](docs/usage/learning.md) |
@@ -84,9 +85,13 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 要反复使用一套工作方式，可[安装 tools](docs/usage/installation.md#安装工具与修复旧项目)，让 `tools-playbook` 根据项目已有的技能、文档和代码[编写场景剧本](docs/usage/tools.md)，在步骤中引用共用规则。比如先说“把先确认规格再开发保存成剧本”，下次再说“按这个剧本处理需求”。运行 `$tools-doctor` 可[一键升级已有项目](docs/usage/installation.md#自动升级已有项目)，迁移资料并清理旧位置。仅诊断时明确说“只检查”。
 
-剧本保存在 `.agents/skills-hub/tools/playbooks/`。可参考[从 Issue 到交付](skills/tools/tools-playbook/assets/examples/issue-to-delivery.md)和[定位并验证缺陷](skills/tools/tools-playbook/assets/examples/debug.md)。编写剧本不会执行步骤或创建定时任务。
+项目剧本保存在 `.agents/skills-hub/tools/playbooks/`。随包仅提供[开发、经验、维护和自动化四种循环](docs/usage/tools.md#四种循环)，均可单独选用。四份示例按需点名 `dev-*`，单装即可预检。由你决定组合、交付终点和唤醒方式。安装和编写不会执行步骤或创建定时任务。
 
 ### 开发任务
+
+技能只在同域内互引持久化路径。`offices`、`system`、`tech`、`tools` 的每个包都可独立选装。跨域任务通过输入和回执交接，见[领域边界](docs/maintenance/skill-authoring.md#通用方法与领域边界)。
+
+动手前按[动作、别名和症状](skills/dev/dev-recall/references/regressions.md)找项目旧故障。发生回归时，[dev-postmortem](skills/dev/dev-postmortem/SKILL.md) 核对原因和反例，[dev-archive](skills/dev/dev-archive/SKILL.md) 维护现行主题与检索入口。技术专项可以单装，例如只选 `tech-ios` 和 `tech-go`。所用证据留在项目里，详见[从事故到下一次改动](docs/reference/knowledge.md#从一次事故到下一次改动)。
 
 开发任务可以从 `dev-workflow` 开始，也可以直接选择当前需要的方法。多个已有 Change 要统一推进时，用 [dev-program](skills/dev/dev-program/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
 
@@ -183,6 +188,7 @@ Home 了解各项目基本背景和管理关系。涉及项目内部知识、代
 | 构建、运营和管理个人 Home | [Home 说明](docs/home/overview.md)、[方法归属](docs/home/method-ownership.md) |
 | 维护服务器和项目运行关系 | [运维说明](docs/operations/overview.md) |
 | 用 Herdr Core 启动 agent、派发任务和收取结果 | [Herdr 协作](docs/usage/herdr-coordination.md) |
+| 维护者跟踪实战项目、比较方法与判断取舍 | [实战项目学习与更新](.agents/skills/skills-hub-upstream/references/practice.md) |
 | 使用和更新独立中文技能 | [上游独立技能](docs/usage/upstream-skills.md) |
 | 理解技能归属和资源组织 | [开发方法归属](docs/development/method-ownership.md)、[资源组织](docs/reference/resources.md) |
 | 维护项目知识和记录位置 | [领域持久化](docs/reference/persistence-roots.md)、[知识与记忆](docs/reference/knowledge.md) |

@@ -39,11 +39,11 @@
 | `.agents/skills-hub/ops/projects/` | 项目运维知识、`<项目>/<环境>/runbook.md` 和既有权威资料引用 |
 | `.agents/skills-hub/ops/runs/` | 运维和部署的原始事实、步骤、摘要与可重建 `INDEX.md` |
 
-其他领域按 `.agents/skills-hub/<domain>/` 扩展。`upstream-skills` 只表示安装分组，不建立对应业务目录，也不强制独立上游技能改用 dev 的记录方式。
+需要长期记录的其他领域按 `.agents/skills-hub/<domain>/` 扩展。`tech` 专项本身不持有记录。项目事故复用 `dev/notes/errors/` 或项目已有位置，过程证据沿用原任务所在领域。`upstream-skills` 只表示安装分组，不建立对应业务目录，也不强制独立上游技能改用 dev 的记录方式。
 
 Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作](../usage/herdr-coordination.md)
 
-跨领域引用已有事实，避免复制第二份现行知识。开发资料不放进系统或运维记录，系统主机记录不嵌入 dev。
+只有同领域的技能可相互引用本域持久化与运行路径。`offices`、`system`、`tech`、`tools` 逐项选装，同域路径可见也不保证同伴技能、记录或脚本存在。跨域只传递用户授权的输入、结果和回执。用户指定组合可点名，仍禁止直接引用外域路径。详见[编写与验证边界](../maintenance/skill-authoring.md#通用方法与领域边界)。
 
 环境记录保存真实检查所得的事实；采样原件仍留 `temp/skills-hub/dev/`，已有协调器维护预留时只记录引用。开发任务有适用记录就复用，缺失或过期时按当前执行环境核对，不以创建文件为前置。团队配置仅按用户明确请求创建，未指定名称时按主题生成，不预建默认团队或改写根项目指令。其他开发技能沿用本次任务上下文。
 
@@ -80,6 +80,7 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 | 任意 home 技能 | `.agents/skills-hub/home/AGENTS.md`；根 `.gitignore` 的 `/.agents/skills-hub/home/local.json` |
 | `offices-poster`，含 `--domain offices` 和 `--all` | `.agents/skills-hub/offices/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项。安装不预建系列目录和记录，重装保留全部系列资料 |
 | 任意 learning 技能 | `.agents/skills-hub/learning/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项，安装和重装不写专属目录 |
+| [技术专项](../usage/tech.md)，含 `--domain tech` | 只共用项目入口和版本。新项目单装不建业务域、运行目录或忽略项，混装按其他所选领域处理 |
 | 仅其他文档技能或独立上游技能 | 保留项目入口和版本记录，无领域导航。文档交付到任务指定位置 |
 
 安装器导航模板归 `scripts/persistence/`。dev、system、ops、tools、offices、learning 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 由项目维护。已有业务记录随旧目录整体移动，不改正文。

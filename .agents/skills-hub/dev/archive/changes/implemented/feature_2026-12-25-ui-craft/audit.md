@@ -26,7 +26,7 @@ node skills/dev/dev-ui-motion/scripts/motion.mjs extract pixel-particle-switch p
 | --- | --- | --- |
 | 第11格 点赞 | 终端输出 `submit-ring`，画廊加载 `part=submit-ring` 并显示提交。 | 格号和动作矛盾。禁止自动推荐提交，告知第 03 格是点赞。 |
 | 第03格 点赞 | 两端均指向 `like-burst`。 | 保留正确匹配，以及“第 03 格”的空格写法。 |
-| 保存 重试 | 两端均无结果。换“提交 失败”终端能命中第 11 格。[原指南](../../../../../../../skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/guide.md)已写明提交拒绝后可重试。 | 在这个片段补已核实的保存语境。不能全局把保存、收藏、下载都当成提交。 |
+| 保存 重试 | 两端均无结果。换“提交 失败”终端能命中第 11 格。[原指南](https://github.com/NAMEWTA/skills-hub/blob/c1beb5f2819f4c7cd7e9280f36c99ca5c1b420f7/skills/dev/dev-ui-motion/assets/components/feedback/everyday-actions/guide.md)已写明提交拒绝后可重试。 | 在这个片段补已核实的保存语境。不能全局把保存、收藏、下载都当成提交。 |
 | 减少动效 | 两端均无结果。 | 这是运行条件。只输入条件时给筛选建议和复验入口，不能把所有有媒体查询的例子都报成通过。 |
 | 提取滚字和粒子 | 两条命令都输出 HTML、样式和真实脚本。 | 保留 `@part`、嵌套去重与依赖展开。本次主原型已使用这两段。 |
 
@@ -51,7 +51,7 @@ node skills/dev/dev-ui-motion/scripts/motion.mjs extract pixel-particle-switch p
 
 [12 月 20 日的用户原话](../refactor_2026-12-20-product-ui/source/request.md)与[对应规格](../refactor_2026-12-20-product-ui/spec.md)已选定单套无衬线、三档字号、常规字重和中性表面。[极简预设](../../../../../../../skills/dev/dev-ui-design/references/minimal-style.md)本就给品牌、编辑内容和主视觉留出例外。新方向保留这项选择。观潮台的站名视作封面题字，时钟视作读数图形，均为演示取舍。观测簿仍按任务组织。不能把宋体、夕阳、像素风换成所有产品的新默认。
 
-[12 月 21 日的产品设计交付](../feature_2026-12-21-product-design-references/evidence.md)、[12 月 22 日的文案与动效来源](../feature_2026-12-22-ui-design-motion-upgrade/source/references.md)和[现行来源说明](../../../../../../../THIRD_PARTY_NOTICES.md#ui-设计交互与动效)分别提供整屏、动效和许可背景。旧记录的数量属于各自版本。当前 [catalog.js](../../../../../../../skills/dev/dev-ui-motion/assets/gallery/catalog.js) 有 15 类、38 件、106 个可提取片段，按下列命令复算。
+[12 月 21 日的产品设计交付](../feature_2026-12-21-product-design-references/evidence.md)、[12 月 22 日的文案与动效来源](../feature_2026-12-22-ui-design-motion-upgrade/source/references.md)和[现行来源说明](../../../../../../../materials/methods.md#ui-设计交互与动效)分别提供整屏、动效和许可背景。旧记录的数量属于各自版本。当前 [catalog.js](../../../../../../../skills/dev/dev-ui-motion/assets/gallery/catalog.js) 有 15 类、38 件、106 个可提取片段，按下列命令复算。
 
 ```powershell
 node -e "const a=JSON.parse(require('fs').readFileSync('skills/dev/dev-ui-motion/assets/gallery/catalog.js','utf8').trim().replace(/^const motionCatalog = /,'').slice(0,-1));console.log(new Set(a.map(e=>e.group)).size,a.length,a.flatMap(e=>e.parts).length)"

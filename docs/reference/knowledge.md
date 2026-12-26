@@ -38,6 +38,24 @@
 
 旧目录和重复资料按[迁移规范](persistence-roots.md#从早期-agentswtadev-迁移)逐项处理冲突、保留有效内容并修复导航；安装器会[按所选领域安全移动旧目录](../usage/installation.md#项目版本与目录迁移)，不改写业务正文。
 
+## 从一次事故到下一次改动
+
+| 发生时机 | 在原记录中做什么 |
+| --- | --- |
+| 收到新功能或故障报告 | 用 [dev-recall](../../skills/dev/dev-recall/references/regressions.md) 按动作、别名、模块、端和症状核对旧规则。把仍成立的保护写入现有影响关系 |
+| 发现失效 | 调查首次偏离，核对原输入、修复前后和合法对照。由 [dev-postmortem](../../skills/dev/dev-postmortem/SKILL.md) 合并同一事件的不同报告，保留失败尝试和证据缺口 |
+| 取得可重复结论 | [dev-guardrails](../../skills/dev/dev-guardrails/SKILL.md) 选择更早的保护。由 [dev-archive](../../skills/dev/dev-archive/references/knowledge.md) 原位更新错误主题、现行契约和本层索引。相同症状不同根因要能按条件分开 |
+| 修改入口或升级依赖 | 重读受影响的调用方、测试和当前支持版本。确认哪些约束仍有效、哪里有例外或后继，仅更新实际核过的部分 |
+| 改名、归并、退役、重装后 | 从另一个请求查回主题，核对保护确实会运行。用[只读工具](../../skills/dev/dev-archive/references/knowledge-links.md)检查受影响的链接和索引，再核对含义 |
+
+在装有 `dev-archive` 且已有错误主题的项目根，可以运行以下命令。去掉 `--scope errors` 可查全部现役开发知识。
+
+```sh
+node .agents/skills/dev-archive/scripts/check-knowledge.mjs --root . --scope errors
+```
+
+不要把事故全文放到常驻指令里。每个项目保存自己的事实、错误、验收和专用技能。技术专项只提供方法。维护者想把一种做法推广到其他项目时，另在源仓走[实战学习与独立判断](../../.agents/skills/skills-hub-upstream/references/practice.md)。普通项目开发没有跨仓修改通用技能的步骤。
+
 ## 从问题找到正文
 
 从 `.agents/skills-hub/AGENTS.md` 进入 dev，读 `notes/AGENTS.md` 及匹配分类的 `AGENTS.md`，再打开命中的主题。例如果要改统一导出，从 `subsystems/AGENTS.md` 按模块名或 barrel 找到入口和调用方。遇到 EPERM 从 `errors/AGENTS.md` 进入错误主题。缺页、绕回或同名错指都要停下来核对，不能凭文件名推断。

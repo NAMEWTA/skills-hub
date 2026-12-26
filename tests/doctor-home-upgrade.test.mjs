@@ -245,6 +245,7 @@ test('可取得发布标签时逐包核对历史摘要，并用最新旧版真�
     const result = upgrade();
     assert.deepEqual(result.待处理,[]);
     assert.ok(!exists(old) && exists(script));
+    // An upgrade preserves the old Home text and migrates only its explicit diagnostic command.
     assert.match(read(navigation),/tools-doctor 只检查 Home/);
     assert.ok(result.备份.some(dir => fs.existsSync(file(dir + '/' + old + '/SKILL.md'))));
   }

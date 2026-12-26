@@ -5,9 +5,11 @@
 - [学习领域](../../../../../docs/usage/learning.md)分开每日认知拓展和有背景的连续问答，运行包可各自单装。新文章检查来源链接和三题格式，旧文不补写。真实作答归原文反馈。目标学习按知识点回看，仅凭讲解不能登记表现。重装只管导航，记录由对应工具维护。旧阅读档案须保留原位，手动复制后才升级索引标记。核对[文章](../../../../../tests/learning-daily-insight.test.mjs)、[目标档案](../../../../../tests/learning-tutor.test.mjs)和[修复](../../../../../tests/doctor.test.mjs)回归。
 - [交互安装进度与取消](../../../../../docs/usage/installation.md#交互选择)由主线程显示，单个 Worker 串行执行，等待确认时不持锁。同步 API 仍供非交互入口和 doctor 使用。核对[终端回归](../../../../../tests/interactive-progress.test.mjs)和[事务回归](../../../../../tests/install-progress.test.mjs)。
 
-- 归档、项目反思、同名错链、中断后重试或回归失效，读[Change 收尾](change-closure.md)。
+- 判断领域路径、逐包选装或例外点名时，先核对[领域边界](../../../../../docs/maintenance/skill-authoring.md#通用方法与领域边界)和[依赖反例](../errors/verification-and-build.md#单装与跨域路径混淆)。
+- 单装[技术专项](../../../../../docs/usage/tech.md)只初始化共享入口和版本，安装预览与真实落盘须一致。核对[混装及重装](../../../../../tests/persistence-initialization.test.mjs)和[诊断范围](../../../../../tests/tools-doctor.test.mjs)。
+- 开发前查旧故障、复盘、归档、项目反思、同名错链、中断后重试或回归失效，读[Change 收尾](change-closure.md)。
 - Home 网站、项目登记、分仓日志、公开投影、增量刷新与回退，读[网站与日志](home-website.md)。
 - 用户主动审计项目指令、Gitea、工具安装、剧本与共享规则、Home 诊断、doctor 迁移和 Herdr 交接，读[工具与迁移](tools.md)。
 - 海报与按选择初始化的系列知识，读[安装与资料归属](../../../../../docs/reference/persistence-roots.md#安装时初始化)和[海报知识](../../../../../skills/offices/offices-poster/references/knowledge.md)。单装其他文档技能不初始化系列。安装器、交互预览、doctor 和分发检查都需核对。[安装回归](../../../../../tests/persistence-initialization.test.mjs) · [真实导出](../../../../../tests/offices-poster.test.mjs)
-- 中文正文写作与文件处理的分工见[用法](../../../../../docs/usage/offices.md#中文写作与编辑)。`offices-human` 是自编技能，[来源回归](../../../../../tests/offices.test.mjs)中的空数组表示没有导入文件。选材见[写作参考](../../../../../THIRD_PARTY_NOTICES.md#中文写作与编辑)。
+- 中文正文写作与文件处理的分工见[用法](../../../../../docs/usage/offices.md#中文写作与编辑)。`offices-human` 是自编技能，[来源回归](../../../../../tests/offices.test.mjs)中的空数组表示没有导入文件。选材见[写作参考](../../../../../materials/methods.md#中文写作与编辑)。
 - offices 原生脚本的摘要、执行位和多来源追溯，读[办公文档来源](../../../../../materials/README.md#办公文档来源)。

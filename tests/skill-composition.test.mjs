@@ -54,3 +54,10 @@ test('全部迁移记录指向保留的完整资源', () => {
     assert.equal(fs.existsSync(path.join(repositoryRoot, removed)), false, removed);
   }
 });
+
+test('Dev 与技术专项共用同一份完整方法时必须指定唯一归属', t => {
+  const root = temporary(t);
+  const sources = ['dev','tech'].map(domain => ({ domain, source: path.join(root, domain) }));
+  for (const {source} of sources) write(path.join(source, 'references/shared.md'), '完整步骤与判断标准。'.repeat(40));
+  assert.equal(duplicateResourceIssues(sources).length, 1);
+});
