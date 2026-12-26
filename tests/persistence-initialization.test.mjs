@@ -658,9 +658,9 @@ test('initialization ownership is the installer, not an installed skill', t => {
 test('技术专项仅装所选包，重装不覆盖项目事故索引，doctor 预览不写入', t => {
   const root = project(t);
   const install = (...names) => success(run(root, 'install', '--skill', ...names));
-  install('tech-ios', 'tech-web');
+  install('tech-ios', 'tech-react');
   const installed = () => fs.readdirSync(path.join(root, '.agents/skills')).sort();
-  assert.deepEqual(installed(), ['tech-ios', 'tech-web']);
+  assert.deepEqual(installed(), ['tech-ios', 'tech-react']);
   assert.deepEqual(records(root), [...hub].sort());
   const before = snapshot(root);
   success(run(root, 'doctor', '--dry-run'));
@@ -673,7 +673,7 @@ test('技术专项仅装所选包，重装不覆盖项目事故索引，doctor �
   const original = snapshot(notes);
   install('tech-ios', 'dev-recall');
   assert.deepEqual(snapshot(notes), original);
-  assert.deepEqual(installed(), ['dev-recall', 'tech-ios', 'tech-web', 'tools-doctor']);
+  assert.deepEqual(installed(), ['dev-recall', 'tech-ios', 'tech-react', 'tools-doctor']);
   for (const parent of ['.agents', '.agents/skills-hub', 'temp/skills-hub']) {
     assert.equal(fs.existsSync(path.join(root, parent, 'tech')), false);
   }

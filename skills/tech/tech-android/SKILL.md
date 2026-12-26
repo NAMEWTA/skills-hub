@@ -1,27 +1,26 @@
 ---
 name: tech-android
-description: 开发和验证 Android 原生界面、Jetpack Compose 列表、流式更新、生命周期与旧 API 兼容。用于低版本闪退、仅 R8 包失败、重组过多、掉帧或更新中断。区分 JVM 单测、设备测试和正式包证据。
+description: 开发和排查 Android 原生界面、Jetpack Compose 状态与快照并发、HWUI/Skia 渲染、Window 掉帧、大图内存、长文本/Diff 卡顿及 ART Baseline/Startup Profile 性能。用于低版本闪退、仅 R8 包失败、后台线程状态崩溃、弹层掉 60Hz、重组风暴或更新后变慢。区分 JVM 单测、设备测试与正式优化包证据。
 ---
 
-# Android 版本兼容与逐帧行为
+# Android 兼容、Compose 渲染与 ART 性能
 
-从 Gradle 模块、构建变体、合并后的 manifest 和设备信息确认执行路径。记录 minSdk、compileSdk、targetSdk、实际 API、ABI、开关、是否压缩及安装来源。检查旧版保留的开关，默认关闭的路径也可能在升级后开启。先按出现问题的变体复现，再用便于诊断的构建缩小范围。
+从 Gradle 模块、构建变体、合并后的 manifest 与设备信息确认执行路径，记录 `minSdk`、`compileSdk`、`targetSdk`、实测 API 级别、ABI、是否启用 R8/资源压缩及安装来源（商店包还是侧载/自更新 APK）。先在出问题的变体复现，再用带 `-dontobfuscate` 的 release/perf 副本缩小范围。
 
-查已有崩溃记录与设备测试时，将系统类名、最低 API、升级前设置和构建变体一起对照。以前修过创建时的版本判断，还要搜索同一类型在字段、缓存和其他页面里的用法。
+## 按症状读取专项参考
 
-## 老设备无法进入页面
+| 遇到的现象 | 读取参考 | 优先取得的证据 |
+| --- | --- | --- |
+| 后台预读触发 `Reading a state that was created after the snapshot` 闪退、流式输出写到一半停止、每次刷新或切页全屏重组、覆盖底层页面吃 CPU、每步更新画两帧 | [Compose 状态与快照并发](references/compose-state-and-concurrency.md) | `CompositionObserver` 失效图、后台线程栈与重组计数 |
+| Android 9–12 开启可选特性 `NoClassDefFoundError`、弹层/菜单把全应用拖到 60Hz、调字号对弹层无效、超长行 `Constraints` 崩溃、400KB 日志或 Diff 卡死、CJK 行高不齐或玻璃串层 | [渲染、Window、布局与文本](references/rendering-windows-and-text.md) | R8 字节码反汇编、API 版本表、Perfetto `RenderRateFps` 与设备帧时间 |
+| 打开大照片 `Canvas` 100MB 崩溃或竖图躺倒、翻图/缩略图内存暴涨、冷启首帧被 `WebView` 拖慢、自更新后全部解释运行且代码页分散 | [媒体内存、ART 编译与性能取证](references/media-art-and-profiling.md) | `simpleperf` 采样、PSS 内存、编译状态（`verify` vs `speed-profile`）与 A/B 帧日志 |
 
-- 由异常首个应用栈帧向上追到页面入口。压缩包用同一构建的映射还原。检查高版本系统类首次被解析的位置，包括字段、返回类型、泛型擦除后的强制转换、静态初始化及内联后的调用。
-- 例如旧系统不提供某个图形类。`remember` 内部按版本返回空值，外面仍可能有对该类的 `check-cast`。用产物反汇编与 SDK 的 API 版本表核对。让旧路径在使用前分流，或把新类封在仅受支持路径才加载的实现里，公共状态持有项目自己的稳定类型。
-- 用最低支持版本、能力引入前后的设备分别开关该效果。旧设备应保留基本操作，新设备继续绘制效果。对仅限制部分版本的新功能，合法的受保护引用应可通过检查。若新增字节码检查，保留这两类样本，复验压缩后的安装包。
+## 排查与改动原则
 
-## 列表、动画与流式文本
-
-1. 追踪数据源、生命周期收集、状态写入、重组、布局和绘制。测一次输入带来多少行重组，区分同值重复写入、派生整表和绘制本身。稳定的行身份贯穿占位、回执与刷新，同一屏内要唯一。插入首行后展开状态不能移到相邻行。
-2. 列表滚出、切页、旋转和进程重建分别验收。`remember` 只在对应组合存活时复用。将需要恢复的最小标识交给可恢复状态或持久层，避免把整张图片和全文塞进保存状态。检查效果的 key、取消路径与重新订阅次数。
-3. 对高频变化只让需要它的绘制或布局阶段读取。按稳定片段复用已完成内容，末段改写要能使受影响的表格、代码块或链接失效。验证输入在动画最后一次消费之后、下一帧之前到达时，显示任务能继续。逐轮对照已收与已显示的字数、末尾内容和最终排版。漏字的快样本直接作废。
-4. 用同一份长数据交替跑新旧路径，分别报告开头、末段、最慢帧、主线程与渲染线程。截图先固定字体、缩放、异步图标和主题。若 CPU 下降来自移到别的线程，报告总量和电量代价。
+1. **高版本系统类不出现在公共返回类型**：即便分支里返回 `null`，Kotlin 泛型擦除后的 `checkcast` 也会在旧 API 上触发类解析崩溃；连同字段、缓存和 R8 输出一起核对。
+2. **后台线程触碰 Compose 相关逻辑必须进已提交快照**：无论是业务 `object` 单例里的 `mutableStateOf`，还是 Compose 内部延迟初始化的 `EmojiCompatStatus.fontLoaded`，后台首触都会让并发主线程组合崩溃。
+3. **验证环境与正式包一致**：`am instrument` 会在部分场景禁用 AOT `base.odex`，模拟器常默认关闭动画缩放（`animator_duration_scale = 0`），固定顺序跑 1 轮基准易被宿主机负载欺骗。性能结论必须基于交替多轮 A/B 与真实优化构建。
 
 ## 可重跑的验证
 
-用 `adb devices -l` 选择获准的测试设备，`adb -s "$SERIAL" shell getprop ro.build.version.sdk` 核对 API。按工程 wrapper 的 `tasks --all` 确认模块和变体。典型项目可运行 `./gradlew :app:testDebugUnitTest` 与 `./gradlew :app:connectedDebugAndroidTest`，后者先确认连接的都是测试设备，Windows 使用 `gradlew.bat`。JVM 可证身份或状态机，输入、真实绘制与系统类加载要跑设备路径，发布兼容另测与正式版一致的优化配置。交回失败时序、对照设备、实际执行层和未覆盖的变体。
+用 `adb devices -l` 选定获准测试设备，用 `adb -s "$SERIAL" shell getprop ro.build.version.sdk` 核对 API。按工程 wrapper 的 `tasks --all` 确认模块与变体；常规项目可执行 `./gradlew :app:testDebugUnitTest`（JVM 逻辑与字节码扫描）与 `./gradlew :app:connectedDebugAndroidTest`（真机/模拟器，Windows 用 `gradlew.bat`）。交回失败时序、对照设备 API、构建变体与未覆盖的环境。本技能不新建独立技术资料目录。

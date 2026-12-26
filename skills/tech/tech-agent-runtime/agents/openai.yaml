@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Agent 运行时专项"
+  short_description: "排查 Agent 上下文压缩、工具循环与输出预算、子代理生命周期、崩溃恢复、审批范围与沙箱安全"
+  default_prompt: "使用 $tech-agent-runtime 核对任务持久化状态、压缩线协议、工具与子代理生命周期或审批恢复边界，定位运行时缺陷并验证修复。"

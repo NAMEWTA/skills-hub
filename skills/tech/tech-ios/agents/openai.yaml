@@ -1,0 +1,4 @@
+interface:
+  display_name: "iOS / SwiftUI 与 UIKit 专项"
+  short_description: "排查 SwiftUI/UIKit 列表懒加载、观察失效、键盘与弹窗异常、Core Animation 性能、渲染进程内存及 Swift 并发崩溃"
+  default_prompt: "使用 $tech-ios 对照目标设备与系统版本，排查当前 iOS 页面的布局、状态观察、渲染性能或并发问题，并给出可复验的修复与验证边界。"

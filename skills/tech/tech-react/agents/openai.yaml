@@ -1,0 +1,4 @@
+interface:
+  display_name: "React 与浏览器前端专项"
+  short_description: "排查 React Hooks/缓存竞态、流式 Markdown 与虚拟列表滚动抖动、主线程饱和及 CSS 层叠/DOM 交互陷阱"
+  default_prompt: "使用 $tech-react 结合实际渲染器与事件时序，排查当前 React/DOM/CSS 的状态、流式渲染、虚拟滚动或交互问题，并给出可复验修复。"

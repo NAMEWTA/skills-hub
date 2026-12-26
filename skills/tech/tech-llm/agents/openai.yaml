@@ -1,0 +1,4 @@
+interface:
+  display_name: "大模型协议与 SDK 专项"
+  short_description: "排查大模型提供商兼容、JSON Schema、AI SDK 升级、流式解析、多模态图片、本地推理截断及 MCP/OAuth 接入"
+  default_prompt: "使用 $tech-llm 抓取实际发出的模型请求与流式响应样本，排查当前提供商兼容、Schema、SDK 升级、多模态或 MCP 接入问题。"

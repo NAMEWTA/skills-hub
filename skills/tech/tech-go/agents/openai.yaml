@@ -1,0 +1,4 @@
+interface:
+  display_name: "Go 服务与运行时专项"
+  short_description: "排查 Go goroutine/context 取消、database/sql 连接池死锁、内存/GC 与缓存陷阱、及 Linux 原生库信号栈冲突"
+  default_prompt: "使用 $tech-go 核对模块环境与并发/内存证据，排查当前 Go 服务的死锁、内存驻留、GC、原生互操作或迁移兼容问题。"
