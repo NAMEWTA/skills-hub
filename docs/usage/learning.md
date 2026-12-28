@@ -1,6 +1,6 @@
-# 学习与长期复习
+# 学习、纵横学习网与长期复习
 
-想换个领域，选[每日认知拓展](../../skills/learning/learning-daily-insight/SKILL.md)。想学会一件事，选[目标学习](../../skills/learning/learning-tutor/SKILL.md)。两项都能单装，各有自己的索引和资料，不依赖其他领域。
+想换个陌生领域开拓视野，选[每日认知拓展](../../skills/learning/learning-daily-insight/SKILL.md)。想随问随学，或从 0 到 1 系统掌握一个代码项目、开源仓库与复杂领域，选[主题学习与学习网](../../skills/learning/learning-tutor/SKILL.md)。两项都能单装，各有自己的索引和资料，不依赖其他领域。
 
 ## 安装
 
@@ -38,28 +38,39 @@ npx @namewta/skills-hub@latest install --skill learning-tutor
 
 问过什么、老师讲过什么、自己能做什么分别保留。只提问不产生能力等级、复习日期和结业结论。独立水平需要两次不同的独立检查，其中有跨日无提示回忆。要求精通还要能迁移并教给别人。需要验收时才做综合任务。通过的范围只包括实际检查过的能力。想查盲区可以说“对照这本教材的目录，区分问过、能独立做和还没涉及的内容”。
 
+## 从 0 到 1 纵横学透项目或复杂主题
+
+当你明确提出“从 0 到 1 彻底掌握这个项目”“按顶层架构横向纵向带我学透这个仓库，边学边输出关联 Markdown 学习网”或“帮我系统掌握大语言模型推理优化”时，技能按需开启**纵横学习网**：
+
+1. **先定范围骨架与 L0 全景**：在首份背景中声明活动范围项（唯一 `L0` 根节点及初步主干分支），并先产出脱离聊天可独立阅读的 `L0` 顶层全景文档（定位、设计初衷、非目标、边界取舍、全局架构与事实基线），未展开的分支保留为骨架，绝不一次倾倒几十篇空壳摘要。
+2. **沿纵横双轴逐切片推进**：横向铺开模块职责、端到端业务流与数据流、横切规则和替代对照；纵向从 `L0` 全景 → `L1` 架构与主链路 → `L2` 机制与微观源码实现 → `L3` Why & How 与反例边界逐层深挖。每次发布完整节点稿后，工具自动生成父子导航、横向出链与反向入链。
+3. **随时插问、按需练测与三轴分开**：研读途中可随时插问具体原理（用 `- 关联节点` 挂回当前节点），或要求出一道未见题检验理解；文档覆盖深度、版本适用性与学习者真实掌握度三轴分开回放，发题可带 `- 题号` 与 `- 提示` 防止同题重复计分。
+4. **随代码或资料更新持续跟进**：项目继续提交后，先运行只读 `drift` 按每个节点的独立基线与文件/目录锚点找出直接命中、联动候选与目录新增缺口，再逐项核实 `不变`、`迁址`、`改义` 或 `待查`。仅当 `改义` 改变原有判断标准时才通过 `- 重测` 划开新旧版本，保留历史原答，不记为失误。
+
 ## 更换会话与恢复资料
 
-回到同一个项目，说“继续国考，上次那个分母为什么要变？”按背景和知识点找到原题。复习在用户回来时进行，没有后台提醒。下表以 `.agents/skills-hub/learning/learning-tutor/` 为起点，展示先定背景、再提问、再主动练习的存档顺序。
+回到同一个项目，说“继续国考，上次那个分母为什么要变？”或“继续这个项目的学习网，接下来深挖并发扣减”即可恢复现场。复习和漂移检查都在用户回来时触发，没有后台提醒。下表以 `.agents/skills-hub/learning/learning-tutor/` 为起点，展示一个目标内不可变原件与可选活页学习网的协同结构：
 
 | 路径 | 内容 |
 | --- | --- |
-| `AGENTS.md` | 所有学习背景的入口 |
-| `exam/AGENTS.md` | 最近提问、按知识点串联的原问和解答、待答题和历史文档。有作答或明确的能力计划时再显示能力表 |
-| `exam/000001-2026-12-21-背景.md` | 学习方向、已说明的偏好。可以同时包含首问和解释 |
-| `exam/000002-2026-12-21-问答.md` | 你提出的基期问题、实际讲解和例子 |
-| `exam/000003-2026-12-21-问答.md` | 你追问的分母含义和这次新增的解释 |
-| `exam/000004-2026-12-21-练习.md` | 你要求试做的题目，尚未作答 |
-| `exam/000005-2026-12-22-练习.md` | 交回的真实答案、提示情况和反馈。能判断时才记表现 |
+| `AGENTS.md` | 所有学习主题的入口 |
+| `order-study/AGENTS.md` | 范围树、学习网覆盖与待复核、最近提问、知识点、待答题、能力表和历次原件 |
+| `order-study/000001-2026-12-28-背景.md` | 学习方向、范围项骨架，可封装首份 `L0` 节点快照 |
+| `order-study/000002-2026-12-28-研读.md` | 纵横切片研读原件，封装本次发布或修订的完整节点稿 |
+| `order-study/000003-2026-12-28-问答.md` | 学习途中的具体追问与解答（可挂靠对应节点） |
+| `order-study/000004-2026-12-29-练习.md` | 真实发题、交回原答、题号与提示依据和表现反馈 |
+| `order-study/000005-2026-12-30-演进复核.md` | 代码或资料换版后的只读排查结论、迁址/改义处置与受影响能力重测 |
+| `order-study/nodes/<节点ID>.md` | 可选活页学习网：由原件自动投影，带上下左右互链、反链、事实基线与完整正文 |
 
-原来从计划开始的档案仍可接着问，保留原文即可。演示用的虚构成绩请放在单独的项目，避免混入个人记录。迁移项目时完整保留目标目录和引用的作品，安装后先确认目的目录没有同名记录。以下两条命令只读。
+轻问答目标若未声明范围项，不会创建 `nodes/` 目录，行为与原来一致。演示用的虚构成绩请放在单独的项目，避免混入个人记录。以下前三条命令严格只读：
 
 ```sh
-node .agents/skills/learning-tutor/scripts/journal.mjs status
-node .agents/skills/learning-tutor/scripts/journal.mjs status exam
+node .agents/skills/learning-tutor/scripts/journal.mjs status [目标ID]
+node .agents/skills/learning-tutor/scripts/journal.mjs map <目标ID> [--check]
+node .agents/skills/learning-tutor/scripts/journal.mjs drift <目标ID> [--repo 别名=本地仓库路径] [--to 别名=提交]
 ```
 
-索引缺失且原件齐全时可用 `node .agents/skills/learning-tutor/scripts/journal.mjs rebuild` 重建。不要手改两层自动索引。详见[记录格式与异常处理](../../skills/learning/learning-tutor/references/persistence.md)及[研究与取舍](../../materials/methods.md#目标学习与长期复习)。
+索引或 `nodes/` 活页缺失且原件齐全时可用 `node .agents/skills/learning-tutor/scripts/journal.mjs rebuild` 确定性重建，无需重读源码或联网。不要手改两层 `AGENTS.md` 或 `nodes/*.md`。详见[纵横学习网](../../skills/learning/learning-tutor/references/network.md)、[演进与复核](../../skills/learning/learning-tutor/references/evolution.md)、[记录与恢复](../../skills/learning/learning-tutor/references/persistence.md)及[研究与取舍](../../materials/methods.md#目标学习与长期复习)。
 
 ## 自由探索怎样开始
 

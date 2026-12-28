@@ -1,4 +1,4 @@
 interface:
-  display_name: "随问随学"
-  short_description: "围绕学习目标解答当下疑问，从具体题目追到原理，按真实互动积累笔记和练习证据"
-  default_prompt: "使用 $learning-tutor，结合我的学习背景，先解答我这次的问题。把实际问答整理成笔记，我想练习时再出题。"
+  display_name: "主题学习与学习网"
+  short_description: "随问随学，或从 0 到 1 按顶层视角纵横渐进学习项目与复杂主题，沉淀互链 Markdown 学习网并随版本演进增量跟进"
+  default_prompt: "使用 $learning-tutor，围绕我的学习主题先回应当前请求；如我要求从 0 到 1 系统掌握一个项目或领域，则从顶层架构出发纵横渐进织成可演进的 Markdown 学习网。"

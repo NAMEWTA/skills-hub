@@ -60,7 +60,15 @@
 
 [learning-tutor](../skills/learning/learning-tutor/SKILL.md) 的诊断与辅导循环以 Jane Street 的 [Socratic Tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor) 为基准。原件及逐项中文对照见[清单](janestreet-tutor/manifest.tsv)，版本见[父清单](manifest.tsv)，适用 [MIT 许可](../licenses/janestreet-agent-skills-MIT.txt)。下表为 2026-12-21 查阅的补充资料。只取方法与边界，未引入其代码或服务依赖。
 
-本次对照 Speculo 的[问答练习与主动探究](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/learning/learning-q-question/SKILL.md)及[从表面问题探究机制](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/learning/references/inquiry.md)，采用按意图区分解惑与带练、追查隐含条件、用反例验证解释的做法。对应[清单](speculo/manifest.tsv)和[许可](../licenses/Speculo-MIT.txt)。在已知学习背景下先回应短问，用户要系统训练时才启用分项规划与诊断。按知识点索引实际问答、保留待答和原答字段属于本地适配。
+本次对照 Speculo 的[问答练习与主动探究](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/learning/learning-q-question/SKILL.md)、[从表面问题探究机制](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/learning/references/inquiry.md)、[目标式学习](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/learning/learning-g-goal/SKILL.md)及[主题整合与知识综合](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/learning/learning-c-consolidate/SKILL.md)，采用按意图区分解惑与带练、单一目标范围清单、主路径与失败路径追踪、按版本综合解释、保留冲突与原件不覆盖，以及变更时仅重审受影响节点的做法。对应[清单](speculo/manifest.tsv)和[许可](../licenses/Speculo-MIT.txt)。
+
+2026-12-28 围绕“从 0 到 1 纵横掌握代码项目或复杂主题、构建可随版本持续演进的互链 Markdown 学习网”补充对照下列公开实践与文章（查阅日期 2026-12-28），只提炼设计原则与取舍边界，未引入外部依赖、源码或托管服务：
+
+| 对照实践（2026-12-28 查阅） | 来源做法与本仓本地设计边界 |
+| --- | --- |
+| 编译型 Markdown 知识网：Andrej Karpathy LLM Wiki 思路及仓库原生 Markdown Wiki 实践（[GitHub Gist / 社区实践整理](https://github.com/trending)、[Obsidian Markdown 知识网实践](https://obsidian.md)） | 来源采用“原始资料 / LLM 维护的互链 Markdown Wiki / 架构规范与巡检”三层分离。本仓本地设计把节点稿快照以校验标记封装在六位序号原件中作为唯一事实源，并由零依赖 Node.js 脚本投影生成 `nodes/<id>.md`、自动反链与双层 `AGENTS.md`，使无 Git 环境也能确定性重建与追溯历史修订。 |
+| 宏观→中观→微观代码库导读：Meta Muse Code 分层导读实践（[Meta AI](https://ai.meta.com)）、[Anthropic Claude Code 最佳实践](https://code.claude.com/docs/en/best-practices)、[OpenAI Codex 项目指令](https://developers.openai.com/codex/guides/agents-md/)、[Google Gemini CLI 上下文](https://geminicli.com/docs/cli/gemini-md/)与 [xAI Grok Build 项目规则](https://docs.grok.com/build/features/project-rules) | 来源强调先映射顶层结构与入口，再沿关键执行路径追踪业务/数据流，最后局部深挖复杂度热点并沉淀持久文档。本仓本地设计将其抽象为跨代码与学科通用的 L0～L3 纵向四层 + 横向视角双轴，先立骨架地图再按需逐切片深挖，避免一次性生成数十篇未读摘要。 |
+| 代码库图谱与变更漂移感知：[Understand-Anything](https://github.com/Lum1104/Understand-Anything)、[DeepWiki-Open](https://github.com/AsyncFuncAI/deepwiki-open) 与 [Git diff 手册](https://git-scm.com/docs/git-diff) | 来源用依赖图、引导式导读与增量 diff 应对文档漂移。本仓舍弃一次性全库生成站点、黑盒向量库、Web 仪表盘和自动覆盖旧笔记的做法；本地设计为每个节点按来源独立声明完整提交 SHA 与 `file`/`dir` 锚点，用只读 `--no-optional-locks` 的 `git diff --name-status -z -M` 与反向 `依赖`/`先修`/父节点传播计算待核查候选，须经导师核实不变、迁址或改义后再落盘，且仅对受改义影响的能力触发不计失误的 `重测`。 |
 
 #### 学习研究怎样影响教学
 

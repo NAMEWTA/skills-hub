@@ -171,3 +171,23 @@ test('doctor 保留含人工补充的导航，不能只按学习入口或技术�
   assert.ok(run().待处理.includes('保留人工导航，请核对 .agents/skills-hub/AGENTS.md'));
   assert.equal(get('.agents/skills-hub/AGENTS.md'), custom);
 });
+
+
+test('doctor 识别已发布的旧版 learning.md 并安全更新，同时保护人工自写学习导航', t => {
+  const { run, put, get } = fixture(t);
+  const latest = fs.readFileSync(path.join(repositoryRoot, 'scripts/persistence/learning.md'), 'utf8');
+  const v0191 = [
+    '# 学习方法', '',
+    '每项学习技能在本目录下用完整安装名保存资料，按各自规则首次使用时创建。重装保留各技能的资料。运行草稿和日志放在项目根 `temp/skills-hub/learning/<安装名>/`。', '',
+    '每日认知拓展从 `./learning-daily-insight/AGENTS.md` 读取文章索引、追问记录、学习线索和反馈。首次保存文章后才有索引。按需进入对应的日期与主题目录阅读正文与追问文档。', '',
+    '目标学习从 `./learning-tutor/AGENTS.md` 选择学习背景，进入对应目录的 `AGENTS.md` 按知识点找问题、解答和待答题。优先接当前疑问，按需查看计划、实际作答与复习。恢复以原件为准。只回看时不改记录。', '',
+  ].join('\n');
+  put('.agents/skills-hub/learning/AGENTS.md', v0191);
+  assert.deepEqual(run().待处理.filter(x => !x.includes('Claude')), []);
+  assert.equal(get('.agents/skills-hub/learning/AGENTS.md'), latest);
+
+  const custom = v0191 + '\n我的个人学习备注。\n';
+  put('.agents/skills-hub/learning/AGENTS.md', custom);
+  assert.ok(run().待处理.includes('保留人工导航，请核对 .agents/skills-hub/learning/AGENTS.md'));
+  assert.equal(get('.agents/skills-hub/learning/AGENTS.md'), custom);
+});

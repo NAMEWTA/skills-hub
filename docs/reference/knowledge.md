@@ -12,7 +12,7 @@
 
 [每日认知拓展](../usage/learning.md)的文章、追问文档、学习线索与读后反馈归 `.agents/skills-hub/learning/learning-daily-insight/`。历史索引用于查重，分享过不代表已经掌握。判断能否独立运用时回到原文对应的 `feedback.md`，区分实际作答、已给的提示和独立实践。全局偏好和开发知识仍分别由 Home 与 dev 维护。
 
-[目标学习](../usage/learning.md)的背景、真实问答和按需开展的练习与评估按目标保存在 `.agents/skills-hub/learning/learning-tutor/<目标ID>/`。按知识点回看问题与解答。讲过什么与能独立完成什么分别记录。索引和复习安排从原件的标注字段重新生成。
+[主题学习与纵横学习网](../usage/learning.md)的原件（背景、问答、研读、练习、演进复核与评估）按目标保存在 `.agents/skills-hub/learning/learning-tutor/<目标ID>/`。系统学习时由原件封装的节点快照自动投影互链活页 `nodes/<节点ID>.md` 与双层 `AGENTS.md`。文档覆盖深度、版本适用性与学习者掌握度分开记录，索引、活页与复习安排均可从原件确定性重建。
 
 | 类型 | 位置 | 更新方式 |
 | --- | --- | --- |

@@ -72,7 +72,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | `tech` | 按项目选装移动端、桌面端、Web、语言、数据库、实时通信和智能体技术专项 | [选装地图](docs/usage/tech.md#选装地图)、[安装示例](docs/usage/installation.md#技术专项按项目选装) |
 | `tools` | 项目指令审计、统一诊断、Gitea、终端协作与剧本 | [tools-prompt-audit](docs/usage/tools.md#主动维护项目指令)、[tools-gitea](docs/usage/tools.md#操作-gitea)、[tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
 | `offices` | 中文报告与文章写作、去 AI 味、海报、Word、PDF、PPT、Excel 和扫描件识别 | [offices-human](skills/offices/offices-human/SKILL.md)、[选择技能与准备环境](docs/usage/offices.md) |
-| `learning` | 从已有知识出发探索陌生领域，用文末三题自测。也可围绕学习背景逐问解惑，按知识点回看和复习 | [每日认知拓展](skills/learning/learning-daily-insight/SKILL.md)、[目标学习](skills/learning/learning-tutor/SKILL.md)、[用法与旧档升级](docs/usage/learning.md) |
+| `learning` | 从已有知识出发探索陌生领域，用文末三题自测；或围绕主题随问随学、从 0 到 1 纵横织成可演进的 Markdown 学习网 | [每日认知拓展](skills/learning/learning-daily-insight/SKILL.md)、[主题学习与学习网](skills/learning/learning-tutor/SKILL.md)、[用法与旧档升级](docs/usage/learning.md) |
 | `system` | 主机检查、磁盘清理、Clash 订阅与整机出口、地区设置 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
 | `upstream-skills` | 保持独立结构的一对一中文技能 | 下表中的 `zh-*` 技能 |
