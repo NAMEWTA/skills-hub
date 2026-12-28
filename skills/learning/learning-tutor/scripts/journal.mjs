@@ -23,9 +23,26 @@ const usage = [
   'journal.mjs rebuild',
 ].join('\n');
 
-function isWithin(base, target) {
-  const rel = path.relative(base, target);
-  return rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel);
+// macOS 临时目录可经 /var 进入，子进程 cwd 却在 /private/var。
+// 只解析到项目根。根以下保留原路径段，交给 check 逐级检查，读取也用同一相对路径。
+function projectDraft(file) {
+  if (!path.isAbsolute(file) && !/^[a-zA-Z]:/.test(file)) return file;
+  const cwd = process.cwd();
+  const resolved = path.resolve(file);
+  const rel = path.relative(cwd, resolved);
+  if (rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel)) return rel;
+  const root = path.parse(resolved).root;
+  const parts = resolved.slice(root.length).split(path.sep);
+  const project = fs.realpathSync.native(cwd);
+  let prefix = root;
+  for (let i = 0; i < parts.length - 1; i++) {
+    prefix = path.join(prefix, parts[i]);
+    if (!fs.existsSync(prefix)) break;
+    if (path.relative(project, fs.realpathSync.native(prefix)) === '') {
+      return parts.slice(i + 1).join(path.sep);
+    }
+  }
+  throw Error('草稿或记录路径必须位于当前项目内 ' + file);
 }
 
 // 从 base 开始逐段检查，拒绝任何符号链接、目录联接或硬链接文件。
@@ -53,12 +70,6 @@ function checkSegmentPath(baseDir, relativePosix, { dir = false, mustExist = fal
 function check(file, dir = false) {
   const cwd = process.cwd();
   const normalized = file.replaceAll('\\', '/');
-  if (path.isAbsolute(file) || /^[a-zA-Z]:/.test(file)) {
-    const resolved = path.resolve(file);
-    if (!isWithin(cwd, resolved)) throw Error('草稿或记录路径必须位于当前项目内 ' + file);
-    const rel = path.relative(cwd, resolved).split(path.sep).join('/');
-    return checkSegmentPath(cwd, rel, { dir });
-  }
   // 仅允许规范化前导当前目录标记 ./，路径中间仍禁止 . 或 .. 段。
   const trimmed = normalized.replace(/^(?:\.\/)+/, '');
   return checkSegmentPath(cwd, trimmed, { dir });
@@ -210,7 +221,8 @@ function parseFlags(args, { allowNodes = false, allowCheck = false, allowDrift =
 
 function loadNodeDrafts(nodePaths) {
   const drafts = [];
-  for (const file of nodePaths) {
+  for (const input of nodePaths) {
+    const file = projectDraft(input);
     if (!check(file) || !file.endsWith('.md')) throw Error('节点稿需要项目内普通 Markdown 文件：' + file);
     const raw = fs.readFileSync(file, 'utf8');
     const parsed = parseNode(raw);
@@ -306,6 +318,7 @@ function writeSingle(action, id, count, draft, nodePaths) {
   const rootLines = loadRootIndexForWrite(action, id);
   const rows = action === 'save' ? read(id) : [];
   if (String(rows.length) !== count) throw Error('记录数已变化，请先运行 status 核对');
+  draft = projectDraft(draft);
   if (!check(draft) || !draft.endsWith('.md')) throw Error('需要项目内普通 Markdown 草稿文件');
   const targetIndex = targetDir + '/AGENTS.md';
   let existingNodes = new Map();

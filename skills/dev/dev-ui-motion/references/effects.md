@@ -77,6 +77,7 @@
 - 悬浮聚焦气泡提示 气泡提示 Tooltip 悬停提示 · `hint-bubble` · [悬浮聚焦气泡提示](../assets/components/overlays/hint-bubble/guide.md)
 - 共享元素详情弹窗 MorphingDialog · `morphing-dialog` · [共享元素详情弹窗](../assets/components/overlays/morphing-dialog/guide.md)
 - 按钮展开编辑浮层 MorphingPopover · `morphing-popover` · [按钮展开编辑浮层](../assets/components/overlays/morphing-popover/guide.md)
+- Agent 加载圈 终端与 Python 图标虚化切换 tool spinner · `agent-activity-ring` · [Agent 工具加载圈](../assets/components/progress/agent-activity-ring/guide.md)
 - 四点错峰弹跳加载 弹跳加载 Bounce 加载动效 · `bounce-loader` · [四点错峰弹跳加载](../assets/components/progress/bounce-loader/guide.md)
 - 伸缩等待环 ring spinner loader · `dash-ring` · [伸缩等待环](../assets/components/progress/dash-ring/guide.md)
 - 九点对角波纹 grid matrix loader · `dot-grid` · [九点对角波纹](../assets/components/progress/dot-grid/guide.md)

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agent 工具加载圈</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="activity-demo">
+    <section aria-label="Agent 任务">
+      <div class="activity-context">
+        <h1>正在进行</h1>
+        <div class="activity-row">
+          <span class="activity-task">整理本周的代码变更并生成发布报告</span>
+          <svg class="activity-badge" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#c64829"/>
+            <path fill="#ffedce" d="M5 18c0-5 4-9 9-9h5l5-4v5c2 1 3 4 3 7 0 5-4 8-9 8H6l3-4H3l5-4Z"/>
+            <path stroke="#59261e" stroke-width="2.5" stroke-linecap="round" d="M16 15v3m5-3v3"/>
+          </svg>
+          <!-- @part agent-activity-ring -->
+          <span class="agent-ring" role="status" aria-atomic="true">
+            <svg class="ar-orbit" viewBox="0 0 40 40" aria-hidden="true">
+              <g fill="none">
+                <circle cx="20" cy="20" r="18.5"/>
+                <circle cx="20" cy="20" r="18.5" pathLength="100" stroke-dasharray="23 77" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <svg class="ar-icon ar-terminal" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 4 8 8-8 8m11 0h8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg class="ar-icon ar-python" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#377db4" fill-rule="evenodd" d="M12 1c4 0 5.5.9 5.5 3.6V8a3.5 3.5 0 0 1-3.5 3.5h-4A4.5 4.5 0 0 0 5.5 16v1.5H4C1.9 17.5 1 15.4 1 12s1-5.5 3.5-5.5H12v-1H6.5v-1C6.5 2 8 1 12 1ZM8.5 3.7a1 1 0 1 0 2 0 1 1 0 1 0-2 0"/>
+              <path fill="#ffda47" fill-rule="evenodd" transform="rotate(180 12 12)" d="M12 1c4 0 5.5.9 5.5 3.6V8a3.5 3.5 0 0 1-3.5 3.5h-4A4.5 4.5 0 0 0 5.5 16v1.5H4C1.9 17.5 1 15.4 1 12s1-5.5 3.5-5.5H12v-1H6.5v-1C6.5 2 8 1 12 1ZM8.5 3.7a1 1 0 1 0 2 0 1 1 0 1 0-2 0"/>
+            </svg>
+            <span class="ar-status"></span>
+          </span>
+          <!-- @end -->
+        </div>
+      </div>
+      <div class="activity-choices" role="group" aria-label="模拟工具状态">
+        <button type="button" data-state="waiting">等待</button>
+        <button type="button" data-state="terminal">终端</button>
+        <button type="button" data-state="python">Python</button>
+      </div>
+    </section>
+    <div class="activity-tools">
+      <button type="button" data-replay>↻ 重播</button>
+      <button type="button" data-tempo aria-pressed="false">实用节奏</button>
+    </div>
+  </main>
+</body>
+</html>

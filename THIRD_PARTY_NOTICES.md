@@ -47,6 +47,7 @@ Skills Hub 将操作说明翻译并整合到六个 offices 入口和任务参考
 - `tools-gitea` 将 Speculo 的仓库操作改编为 Gitea 工具。Ting'an Wang，[MIT 许可](licenses/Speculo-skills-hub-MIT.txt)。
 - `tools-herdr-core` 调整终端协作的启动和接续方式。运维技能将调查和回放流程适配到本地运行记录。相关 Apache 2.0 许可与通知见上表。
 - `dev-ui-motion` 使用了经调整的图标路径，保留 [Lucide 与 Feather 许可](licenses/lucide-1.37.0-LICENSE.txt)。部分组件从 Motion Primitives 改编为独立 HTML、CSS 和 JavaScript。Copyright (c) 2024 ibelick，[MIT 许可](licenses/motion-primitives-MIT.txt)。
+- 2026-12-29 参考 MiaoMint（@MiaoMint_）发布的 [Agent 加载圈视频](https://x.com/MiaoMint_/status/2136977594662973774/video/1)，独立实现扩圈、图标交接和收回，未分发原片、截图或外部代码。示例中的 Python 图形标识仅用于指示正在运行的工具，Python 商标归 Python Software Foundation。
 
 ## 独立中文上游技能
 

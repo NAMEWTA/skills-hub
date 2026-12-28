@@ -244,6 +244,8 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 2026-12-25 对照 half（@halfxai）发布的[半秒动效帖与视频](https://x.com/halfxai/status/2136105369546207293)，核对正文指向的 interior、NumberFlow、react-rewards、SpinKit、lucide-animated、Meteocons、Micron、Magic UI、SmoothUI 和 tailwindcss-motion。按[十项版本、逐格时间点与取舍](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-25-halfxai-motion/source/half-second.md)独立编写并拆分为 24 个独立原子组件（按语义归入 `feedback`、`buttons`、`inputs`、`switches`、`date-time`、`lists`、`overlays`、`progress`、`typography`、`icons`、`visualization` 与 `gestures`），补入真实输入、异步取消、键盘、高对比度与减少动效。原片、音轨、署名图形、项目示例、图标和第三方代码均未随包分发。
 
+2026-12-29 查阅用户指定的 [MiaoMint（@MiaoMint_）发布的 Agent 加载圈短片](https://x.com/MiaoMint_/status/2136977594662973774/video/1)。对照[帧序与取舍](../.agents/skills-hub/dev/changes/2026-12-29-agent-activity-ring/source/video.md)，将任务忙碌和工具切换拆为两层。图标换入时沿用同一旋转动画，推近镜头只在演示回放中出现。分发包不含原视频、截图或发布者代码。
+
 #### 设计与审查依据
 
 2026-12-22 查阅 Batuhan Karasakal 的 [ux-writing](https://github.com/batuhankarasakal/Skills/tree/63f63a8ae0d8cafcf26c31509aab0cf95c485395/skills/ux-writing)（[MIT](https://github.com/batuhankarasakal/Skills/blob/63f63a8ae0d8cafcf26c31509aab0cf95c485395/LICENSE)，Copyright (c) 2026 Batuhan Karasakal）。参考按界面时刻组织文案、英文长度预算、术语表、语气、复数和页面复核方法。中文说明、双语用词示例与项目审计流程由本仓编写，未复制或改写来源工具代码。见[文件摘要与取舍](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-22-ui-design-motion-upgrade/source/references.md)。

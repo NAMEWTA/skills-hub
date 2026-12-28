@@ -22,6 +22,8 @@ description: 为具体 UI 控件、微交互、数据可视化与响应布局检
 ```sh
 node scripts/motion.mjs search "提交 等待"
 node scripts/motion.mjs extract submit-ring
+node scripts/motion.mjs search "Agent 加载圈"
+node scripts/motion.mjs extract agent-activity-ring
 node scripts/motion.mjs search "验证码 粘贴"
 node scripts/motion.mjs extract otp-entry
 node scripts/motion.mjs extract like-burst

@@ -2,6 +2,11 @@
 
 ## 未发布
 
+## 0.1.93 — 2026-12-29
+
+- `dev-ui-motion` 新增 [Agent 工具加载圈](skills/dev/dev-ui-motion/assets/components/progress/agent-activity-ring/guide.md)。任务等待时小圈旋转，调用终端或 Python 时扩圈显示工具，切换图标不重启外圈。支持离线试玩、特写回放和单独提取。
+- 修复 macOS 上经临时目录别名传入项目内草稿时，`learning-tutor` 误报越界的问题。仍逐段拒绝项目内链接和项目外草稿。此版包含未单独发布到 npm 的 0.1.92 学习网功能。
+
 ## 0.1.92 — 2026-12-28
 
 - `learning-tutor` 新增纵横学习网，支持按知识节点跟踪学习进度、安排复习并检查资料变化。`tools-doctor` 同步更新学习资料导航。

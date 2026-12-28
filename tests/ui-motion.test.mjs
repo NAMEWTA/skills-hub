@@ -21,11 +21,11 @@ const adaptedIds = [
 test('组件库只保留纯原生 HTML/CSS/JS 组件与精简画廊，无外部源码和重复预览副本', () => {
   const read = name => fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   const entries = JSON.parse(read('gallery/catalog.js').trim().slice(prefix.length, -1));
-  assert.equal(entries.length, 105);
+  assert.equal(entries.length, 106);
   const singles = new Set([...everydayCells, ...halfCells, ...dashboardIds]);
   assert.equal(singles.size, 70);
-  assert.equal(entries.flatMap(e=>e.parts).length,136);
-  assert.equal(entries.filter(e=>e.parts.length===1).length,94);
+  assert.equal(entries.flatMap(e=>e.parts).length,137);
+  assert.equal(entries.filter(e=>e.parts.length===1).length,95);
   for (const [id, replacement] of Object.entries(retired)) {
     assert(!entries.some(e=>e.id===id),id);
     if (replacement) assert(entries.some(e=>e.id===replacement),replacement);
@@ -87,6 +87,12 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   assert.match(run(['search', '数字滚动']), /rolling-digits/);
   assert.match(run(['search', 'SLIDER']), /sunrise-time-picker/);
   assert.match(run(['search', '灯光面板 场景']), /scene-lighting-panel/);
+  for (const term of ['Agent 加载圈', '终端 Python', '工具调用 等待', 'tool spinner']) {
+    assert.match(run(['search', term]), /progress\/agent-activity-ring\/guide/);
+  }
+  const ring = run(['extract', 'agent-activity-ring']);
+  assert.match(ring, /function mountAgentActivityRing/);
+  assert.doesNotMatch(ring, /activity-context|activity-badge|data-replay|mountDemo|setTimeout|postMessage/);
   assert.match(run(['search', '液面']), /liquid-level/);
   assert.match(run(['search', '展开搜索框']), /toolbar-dynamic/);
   const heart = run(['search', '点赞 计数联动']);

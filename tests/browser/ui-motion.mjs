@@ -34,7 +34,7 @@ try {
     fs.cpSync(path.join(installed,'assets/components',dir),path.join(temp,name),{recursive:true});
   }
   const entries = JSON.parse(fs.readFileSync(path.join(installed,'assets/gallery/catalog.js'),'utf8').trim().slice(prefix.length,-1));
-  for (const id of [...everydayCells, ...halfCells, ...dashboardIds, 'responsive-report-shell']) {
+  for (const id of [...everydayCells, ...halfCells, ...dashboardIds, 'responsive-report-shell', 'agent-activity-ring']) {
     const entry = entries.find(e => e.id === id);
     fs.cpSync(path.join(installed,'assets/components',entry.category,id),path.join(temp,id),{recursive:true});
   }
@@ -453,6 +453,21 @@ try {
     await waitFrames();
   }
   await page.setViewportSize({ width: 320, height: 728 });
+  await queryBox.fill('Agent 加载圈');
+  const activityCard = byId('agent-activity-ring');
+  for (const scope of [activityCard, detail]) {
+    if (scope === detail) await activityCard.locator('.open').click();
+    const frame = frameOf(scope);
+    await frame.locator('.agent-ring').waitFor();
+    assert(await frame.locator('html').evaluate(el => el.scrollWidth <= innerWidth && el.scrollHeight <= innerHeight + 1));
+    await scope.locator('.replay').first().click();
+    await frame.locator('.agent-ring[data-activity="terminal"]').waitFor();
+    await frame.getByRole('button',{name:'Python'}).press('Space');
+    assert.equal((await frame.getByRole('status').textContent()).trim(), '正在运行 Python');
+    assert.equal(await frame.locator('.activity-context').evaluate(n => n.getAnimations().length), 0);
+  }
+  await detail.locator('.close').click();
+  await waitFrames();
   for (const { id, narrowHeight } of entries.filter(e => e.narrowHeight)) {
     await queryBox.fill(id);
     const card = byId(id);
@@ -507,6 +522,19 @@ try {
     await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+width/2,y:y+height/2}]});
     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   };
+  for (const [width,height] of [[590,393],[430,287]]) {
+    await openItem('agent-activity-ring','?embed&replay',width,height);
+    const ring = page.locator('.agent-ring');
+    await page.locator('[data-activity="terminal"]').waitFor();
+    await tap(page.getByRole('button',{name:'Python'}));
+    await page.locator('[data-activity="python"]').waitFor();
+    assert.equal(await page.locator('.activity-context').evaluate(n => n.getAnimations().length),0);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth && document.body.scrollHeight<=innerHeight+1));
+    await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'});
+    await page.waitForFunction(()=>!document.querySelector('.agent-ring').getAnimations({subtree:true}).length);
+    assert.equal(await ring.locator('.ar-python').evaluate(n=>getComputedStyle(n).opacity),'1');
+    await page.emulateMedia({reducedMotion:'no-preference',forcedColors:'none'});
+  }
   const loaderStage = page.locator('.rl-stage');
   const loaderButton = page.getByRole('button',{name:'暂停动画'});
   await traceClip('loader',1512,764,async()=>{
@@ -811,6 +839,30 @@ try {
       ${html.repeat(instances)}<script>${js}\n${setup}</script>`);
     await load(url(part+'.html'),360,740);
   }
+  await fragment('agent-activity-ring','agent-activity-ring',`
+    const [one,two] = document.querySelectorAll('.agent-ring');
+    const first = mountAgentActivityRing(one), second = mountAgentActivityRing(two,{state:'python'});
+  `,2);
+  assert.deepEqual(await page.evaluate(()=>{
+    const orbit = one.querySelector('.ar-orbit');
+    const spin = orbit.getAnimations()[0];
+    const width = one.offsetWidth;
+    first.set('terminal');
+    first.set('python');
+    first.set('python');
+    first.setTempo(true);
+    first.set('waiting');
+    const kept = orbit.getAnimations()[0] === spin;
+    first.set('idle');
+    const stopped = !orbit.getAnimations().length && one.offsetWidth === width;
+    first.set('terminal');
+    first.destroy();
+    first.set('python');
+    const clean = !one.getAnimations({subtree:true}).length && !one.hasAttribute('data-activity');
+    mountAgentActivityRing(one,{state:'terminal',labels:{terminal:'构建中'}});
+    return [kept,stopped,clean,one.textContent.trim(),two.textContent.trim()];
+  }),[true,true,true,'构建中','正在运行 Python']);
+  checked('agent ring gallery, touch and keyboard takeover, continuous spin, reduced motion, idle and remount');
   for (const [id, part, setup] of [
     ['pixel-particle-switch','particle-glyph','const g = mountParticleGlyph(node); g.draw(.46); g.destroy(); mountParticleGlyph(node).draw(1);'],
     ['pixel-particle-switch','squircle-track','mountSquircleTrack(node).draw(.42);'],

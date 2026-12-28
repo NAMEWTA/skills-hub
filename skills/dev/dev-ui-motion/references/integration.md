@@ -9,6 +9,7 @@
 | 查询示例 | 命中组件或片段 | 迁移要点 |
 | --- | --- | --- |
 | `保存 重试` / `提交 失败` | `buttons/submit-ring` | 保留外层按钮尺寸与焦点，接入真实 Promise `run(signal)`，拒绝后原位重试。 |
+| `Agent 加载圈` / `工具调用 等待` | [Agent 工具加载圈](../assets/components/progress/agent-activity-ring/guide.md) | 用任务决定是否旋转，用当前调用决定中心图标。工具结束而任务还在执行时，收回小圈继续转。 |
 | `点赞 计数` / `赞同 加一` | `buttons/like-burst` / `buttons/thumb-plus` | 用真实业务点赞状态与计数替换样例 `base`，高频购物车数量改用 `inputs/count-stepper`。 |
 | `验证码 粘贴` / `显示密码` | `inputs/otp-entry` / `inputs/reveal-password` | 保持单输入框处理选区与粘贴，切明文保留选区且失焦自动掩码。 |
 | `撒花 领取` / `导出 轻提示` | `feedback/claim-burst` / `feedback/export-action-toast` | 真实接口成功后才触发庆祝粒子或 Toast，高频日常操作克制撒花。 |

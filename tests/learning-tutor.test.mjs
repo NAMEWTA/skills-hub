@@ -101,6 +101,22 @@ test('拒绝旧计数、重复、非法输入、提前结业、手改索引和�
   assert.deepEqual(snapshot(root), edited);
 });
 
+test('绝对草稿路径可经项目上层别名，项目内的链接和项目外草稿仍被拒绝', t => {
+  const { cwd, root, run, draft } = project(t);
+  const alias = path.join(temporary(t), 'alias');
+  fs.symlinkSync(path.dirname(cwd), alias, 'junction');
+  const projectAlias = path.join(alias, path.basename(cwd));
+  const file = draft(plan);
+  const aliasDraft = path.join(projectAlias, path.relative(cwd, file));
+  assert.match(run(['start', 'exam', aliasDraft]), /000001-/);
+  const before = snapshot(root);
+  fs.symlinkSync(path.dirname(file), path.join(cwd, 'linked'), 'junction');
+  assert.match(run(['start', 'bad', path.join(projectAlias, 'linked', 'draft.md')], true), /链接/);
+  const outside = write(path.join(temporary(t), 'draft.md'), plan);
+  assert.match(run(['start', 'bad', outside], true), /当前项目内/);
+  assert.deepEqual(snapshot(root), before);
+});
+
 test('不跟随目标目录链接，断号不重建', t => {
   const { root, run, draft, cwd } = project(t);
   const first = run(['start', 'java', draft(plan)]);

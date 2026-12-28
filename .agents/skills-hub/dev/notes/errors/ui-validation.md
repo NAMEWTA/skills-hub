@@ -24,6 +24,12 @@
 
 先找同一状态的参照端点，记录 CSS 尺寸、截图实际覆盖、缩放和 DPR。滚动条保留区、描边与子像素取整均可能造成轮廓和热区边界不同。用 `elementFromPoint` 核对归属，再比较焦点和临近控件。固定逻辑格的像素画可以故意保留低分辨率，读数仍按文字验。背景跨明暗时在临界点前后取样，单测正午和午夜会漏掉过渡问题。[测量条件与限制](../../archive/changes/implemented/feature_2026-12-25-ui-craft/evidences/03-pixels.md)
 
+## 卸载后还有一次过渡
+
+[工具加载圈](../../../../../skills/dev/dev-ui-motion/assets/components/progress/agent-activity-ring/style.css)在等待态收小了 SVG 组。销毁时即使已取消旋转并隐藏内容，移除状态属性仍会使缩放回到默认值。原先禁用过渡的通配选择器优先级低于带 `g` 的选择器，因而启动了看不见的过渡。
+
+从等待态切入工具后立即销毁，对根节点查询 `getAnimations({subtree:true})`，确认后代没有残留动画。检查空闲和销毁样式能覆盖活动样式，再在原节点重新挂载。仅看亮弧本身或等待过渡结束会漏过这个问题。见[提取与重挂回归](../../../../../tests/browser/ui-motion.mjs)。
+
 ## 浏览器断言通过后仍有请求中止
 
 离线画廊在 Ubuntu 上可能通过 44 组操作，最后因汇总的失败请求退出。v0.1.89 的主分支运行与 v0.1.90 的[标签运行](https://github.com/NAMEWTA/skills-hub/actions/runs/51896246737)都记录了 `claim-burst/script.js` 的 `net::ERR_ABORTED`。v0.1.90 [同提交的主分支运行](https://github.com/NAMEWTA/skills-hub/actions/runs/51896247654)通过三个平台的验证。两个入口都按实际运行记录，不合并成一次全绿。

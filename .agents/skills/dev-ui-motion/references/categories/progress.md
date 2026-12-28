@@ -1,6 +1,14 @@
 <!-- 由组件 guide.md 生成，请勿手改 -->
 # 加载与进度
 
+## [Agent 工具加载圈](../../assets/components/progress/agent-activity-ring/guide.md)
+
+等待时只转小圈。调用终端时圆环扩开，改用 Python 时中心图标虚化交接，外圈继续转。工具退出后收回小圈。
+
+Agent 智能体 工具调用 任务状态 侧边栏 会话列表 行内等待 加载圈 加载环 终端 命令行 Python 旋转 扩圈 图标切换 模糊过渡 loading spinner tool call activity ring terminal
+
+[打开演示](../../assets/components/progress/agent-activity-ring/index.html) · `agent-activity-ring`
+
 ## [四点错峰弹跳加载](../../assets/components/progress/bounce-loader/guide.md)
 
 四颗配色圆点以负延迟错峰弹跳，纯 CSS 合成层驱动零帧循环开销，适合未知时长的轻量等待。
