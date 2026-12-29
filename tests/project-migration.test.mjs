@@ -26,18 +26,18 @@ test('安装前只认项目本地版本，部分更新和同版重装不误报',
   assert.deepEqual(snapshot(root), before);
   assert.equal(install(root, 'dev-intake').status, 0);
   fs.writeFileSync(file, '{"version":"0.0.1"}');
-  const upgrade = install(root, 'dev-help');
+  const upgrade = install(root, 'dev-workflow');
   assert.ok(upgrade.stdout.includes('项目已安装 0.0.1 → 本次安装 ' + version), upgrade.stdout);
   assert.match(upgrade.stdout, /未选/);
   const stamp = fs.statSync(file, { bigint: true }).mtimeNs;
-  assert.ok(install(root, 'dev-help').stdout.includes('项目已安装 ' + version));
+  assert.ok(install(root, 'dev-workflow').stdout.includes('项目已安装 ' + version));
   assert.equal(fs.statSync(file, { bigint: true }).mtimeNs, stamp);
   fs.writeFileSync(file, '{"version":"not-semver"}');
-  assert.match(install(root, 'dev-help').stdout, /版本未知.*version\.json/s);
+  assert.match(install(root, 'dev-workflow').stdout, /版本未知.*version\.json/s);
   assert.deepEqual(JSON.parse(fs.readFileSync(file)), { version });
   for (const invalid of ['{', '{"version":"1.0.0","mine":true}']) {
     fs.writeFileSync(file, invalid);
-    const result = install(root, 'dev-help');
+    const result = install(root, 'dev-workflow');
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /version\.json/);
     assert.equal(fs.readFileSync(file, 'utf8'), invalid);

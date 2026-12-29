@@ -21,7 +21,7 @@ description: 对具有可信分诊结果和真实 UI 控制适配器的报告，
 
 读取 [控制适配器契约](references/control-adapter.md)、包外项目配置及完整功能图。实际能力必须覆盖启动、映射功能与状态、真实交互、只读检查、截图、录像和清理。缺失能力如实标为受阻；不要用注入状态、源码推断或单元测试冒充 UI 复现。
 
-从 `dev-issue-setup`（配置模板） 和 [功能映射模板](assets/feature-map.md) 创建项目副本，统一保存在 `.agents/skills-hub/dev/project/issue-automation/`；已有配置按真实路径读取，不因目录调整擅自搬迁。模板中的示例动作必须替换成真实可用且已经验证的操作。
+配置自动化时从 `dev-issue-setup`（配置模板）和 [功能映射模板](assets/feature-map.md) 创建项目副本，统一保存在 `.agents/skills-hub/dev/project/issue-automation/`；已有配置按真实路径读取，不因目录调整擅自搬迁。模板中的示例动作必须替换成真实可用且已经验证的操作。
 
 ## 执行证据闭环
 

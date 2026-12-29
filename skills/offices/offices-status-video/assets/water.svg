@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500" width="1600" height="500">
+<title>暖雨的形成示意</title>
+<defs>
+  <linearGradient id="air" x2="0" y2="1"><stop stop-color="#bddfe6"/><stop offset="1" stop-color="#faf0d3"/></linearGradient>
+  <linearGradient id="water" x2="0" y2="1"><stop stop-color="#31a4b8"/><stop offset="1" stop-color="#09617e"/></linearGradient>
+  <path id="drop" d="M0 -21 Q-25 13 0 14 Q25 13 0 -21Z" fill="#186497"/>
+  <path id="cloud" d="M-156 22 a54 54 0 0 1 52 -70 a81 81 0 0 1 148 -28 a61 61 0 0 1 95 35 a53 53 0 0 1 8 105 H-109 q-44 0 -47 -42"/>
+  <path id="lift" d="M0 55 C-29 18 26 -10 0 -61 M-16 -40 L0 -61 L24 -47"/>
+  <clipPath id="frame"><rect width="1600" height="500" rx="32"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+  <rect width="1600" height="500" fill="url(#air)"/>
+  <circle cx="157" cy="136" r="115" fill="#fff2a0" opacity=".55"/>
+  <circle cx="157" cy="136" r="81" fill="#ffba3f"/>
+  <path d="M0 357L100 280L201 341L300 390L790 368L1040 242L1160 338L1440 122L1600 240V500H0Z" fill="#80ae9a"/>
+  <path d="M1356 191L1440 122L1528 187L1469 172L1452 193L1415 171Z" fill="#fffdf0"/>
+  <path d="M645 428Q947 270 1120 354T1600 251V500H645Z" fill="#387864"/>
+  <path d="M0 378Q396 356 850 384Q1150 417 1600 349V500H0Z" fill="url(#water)"/>
+  <path d="M0 388Q237 398 394 381T821 402M42 428H275M323 451H464M256 412H367M612 434H870M470 398H547M991 462H1160" stroke="#b1e8dd" stroke-linecap="round" stroke-width="7" fill="none"/>
+  <path d="M895 500Q1040 391 1354 377T1600 304V500Z" fill="#195453"/>
+  <path d="M1467 348L1494 277L1522 348ZM1510 350L1546 239L1582 350ZM1400 375L1419 312L1444 375Z" fill="#103a43"/>
+  <g fill="none" stroke="#09617e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#lift" x="400" y="286"/><use href="#lift" x="306" y="295"/><use href="#lift" x="495" y="277"/>
+    <path d="M360 174Q485 50 650 96" stroke-dasharray="14 20"/><path d="M630 68L661 99L622 115"/>
+  </g>
+  <use href="#cloud" x="1197" y="127" fill="#728ea8"/>
+  <use href="#cloud" x="1089" y="150" fill="#9eb7c9"/>
+  <use href="#cloud" x="830" y="157" fill="#fffdf5"/>
+  <g fill="#82b6c9">
+    <circle cx="820" cy="167" r="10"/><circle cx="854" cy="185" r="11"/><circle cx="851" cy="141" r="7"/>
+    <circle cx="882" cy="153" r="16"/><circle cx="902" cy="184" r="11"/><circle cx="909" cy="127" r="8"/>
+  </g>
+  <g transform="skewX(-9)">
+    <use href="#drop" x="1158" y="254"/><use href="#drop" x="1216" y="302"/>
+    <use href="#drop" x="1275" y="266"/><use href="#drop" x="1311" y="311"/>
+    <use href="#drop" x="1388" y="240"/><use href="#drop" x="1357" y="280"/>
+    <use href="#drop" x="1166" y="329"/>
+  </g>
+</g>
+</svg>

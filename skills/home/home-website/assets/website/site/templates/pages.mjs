@@ -119,8 +119,7 @@ export function detail(root, project, stats, projects = []) {
     </section>
     <section id="changes">
       ${sectionHeading('变更日志',root+logPath(project),'按区间浏览日志')}
-      <div class="stat-summary">${statStrip(stats, '记录区间提交', {headCommits:project.headCommits})}
-        <p class="metric-scope">按区间首尾统计文本增删，包含配置和文档。</p></div>
+      ${statSummary('project-statistics','项目累计',stats,null,{headCommits:project.headCommits})}
       ${rangeLedger(root, [project], windows, {showProject:false})}
     </section>`;
 }

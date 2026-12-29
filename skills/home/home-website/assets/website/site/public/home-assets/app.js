@@ -116,6 +116,44 @@
     const fields = [['repo', project], ['window', range], ['category', category], ['q', input]].filter(([, field]) => field);
     const number = value => value == null ? '未核实' : value.toLocaleString('zh-CN');
     const lineMetrics = ['linesAdded', 'linesDeleted'];
+    const summary = one('#site-statistics') ?? one('#changes .stat-summary');
+    const title = summary?.querySelector('h2');
+    const note = summary?.querySelector('.metric-scope');
+    const originalTitle = title?.textContent, originalNote = note?.textContent;
+    const cells = [...(summary?.querySelectorAll('[data-stat]') ?? [])]
+      .map(cell => ({cell, key:cell.dataset.stat, value:cell.querySelector('dd')}));
+
+    function totals() {
+      return {commits:0, linesAdded:0, linesDeleted:0, added:0};
+    }
+    function addMetrics(target, source) {
+      for (const key of Object.keys(target)) {
+        const a = target[key], b = source[key];
+        target[key] = a == null || b == null || !Number.isSafeInteger(a + b) ? null : a + b;
+      }
+    }
+    function addCounts(target, counts) {
+      for (const [kind, count] of counts) target.set(kind, (target.get(kind) ?? 0) + count);
+    }
+    function taskCount(counts) {
+      return [...counts.values()].reduce((sum, count) => sum + count, 0);
+    }
+    function updateSummary(counts, metrics, hasQuery) {
+      const labels = [project, range, category].filter(field => field?.value)
+        .map(field => field.selectedOptions[0].textContent);
+      if (hasQuery) labels.push('关键词筛选');
+      if (title) title.textContent = labels.join(' · ') || originalTitle;
+      if (note) note.textContent = category.value || hasQuery
+        ? '类别和关键词只筛选任务。提交和代码行按所选项目与区间统计。' : originalNote;
+      const values = {changes:taskCount(counts), commits:metrics.commits, added:metrics.added,
+        'lines-added':metrics.linesAdded, 'lines-deleted':metrics.linesDeleted};
+      for (const {cell,key,value} of cells) {
+        if (!value || (!Object.hasOwn(values,key) && !cell.dataset.kind)) continue;
+        // Legacy logs may only have an aggregate for new features, not a flag on each task.
+        if (key === 'added') cell.hidden = hasQuery || !counts.get('功能') || metrics.added == null;
+        value.textContent = number(cell.dataset.kind ? counts.get(cell.dataset.kind) ?? 0 : values[key]);
+      }
+    }
     function statFields(container) {
       return {
         metrics: new Map([...container.querySelectorAll('[data-metric]')].map(element => [element.dataset.metric, element])),
@@ -164,7 +202,7 @@
     }
 
     function updateStats(stats, counts, values) {
-      stats.metrics.get('changes').textContent = number([...counts.values()].reduce((total, count) => total + count, 0));
+      stats.metrics.get('changes').textContent = number(taskCount(counts));
       for (const key of lineMetrics) stats.metrics.get(key).textContent = number(values[key]);
       for (const element of stats.categories) element.textContent = number(counts.get(element.dataset.categoryCount) ?? 0);
     }
@@ -175,13 +213,16 @@
       if (filtering && !savedOpen) savedOpen = new Map(windows.flatMap(entry =>
         entry.groups.map(({group}) => [group, group.open])));
       const projects = new Set();
-      let visibleWindows = 0, tasks = 0;
+      let visibleWindows = 0;
+      const selected = totals(), selectedCounts = new Map();
       for (const entry of windows) {
-        let groups = 0, entries = 0;
-        const totals = Object.fromEntries(lineMetrics.map(key => [key, 0]));
+        let groups = 0;
+        const windowMetrics = totals();
         const windowCounts = new Map();
         for (const group of entry.groups) {
           const matchesScope = (!project?.value || project.value === group.id) && (!range.value || range.value === entry.key);
+          // Each project interval contributes Git totals once, even when a task filter hides its rows.
+          if (matchesScope) addMetrics(windowMetrics, group.metrics);
           const visible = group.rows.filter(item => {
             item.row.hidden = !matchesScope || (category.value !== '' && category.value !== item.category)
               || !tokens.every(token => item.text.includes(token) || group.projectText.includes(token));
@@ -197,27 +238,24 @@
           const counts = new Map();
           for (const item of visible) {
             if (!item.task) continue;
-            entries++;
             counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-            windowCounts.set(item.category, (windowCounts.get(item.category) ?? 0) + 1);
           }
+          addCounts(windowCounts, counts);
           updateStats(group.stats, counts, group.metrics);
-          for (const key of lineMetrics) {
-            const sum = totals[key] + group.metrics[key];
-            totals[key] = totals[key] == null || group.metrics[key] == null || !Number.isSafeInteger(sum) ? null : sum;
-          }
         }
+        addMetrics(selected, windowMetrics);
         entry.section.hidden = groups === 0;
         entry.updateToggle();
         if (!groups) continue;
         visibleWindows++;
-        tasks += entries;
-        if (entry.stats) updateStats(entry.stats, windowCounts, totals);
+        addCounts(selectedCounts, windowCounts);
+        if (entry.stats) updateStats(entry.stats, windowCounts, windowMetrics);
       }
+      updateSummary(selectedCounts, selected, tokens.length > 0);
       if (!filtering) savedOpen = null;
       reset.hidden = !filtering;
       const projectCount = project ? ` · ${projects.size} 个项目` : '';
-      one('#timeline-count').textContent = `${visibleWindows} 个区间${projectCount} · ${number(tasks)} 项任务`;
+      one('#timeline-count').textContent = `${visibleWindows} 个区间${projectCount} · ${number(taskCount(selectedCounts))} 项任务`;
       one('#timeline-empty').hidden = visibleWindows > 0;
     }
 

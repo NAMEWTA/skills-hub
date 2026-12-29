@@ -13,7 +13,7 @@ description: 编写或审查技术文档、RFC、README、操作指南、PR 描�
 
 教程帮助学习者完成可见产物；操作指南解决具体任务；参考资料描述真实接口；解释回答有边界的“为什么”。一份文档有一个主要目的，需要其他模式时拆成有明确本地引用的相邻文档。
 
-面向 Agent 编写指令时读取[Agent 文档方法](references/agent-writing.md)；编写技能时继续读取[技能结构与调用方式](references/skill-format.md)。这两份补充保留指令分层与触发设计，不重复运行技术写作主流程。
+面向 Agent 写指令时读取[Agent 文档方法](references/agent-writing.md)。编写或整改技能的结构、触发与发现条件由 `dev-skill-authoring` 负责。仅润色文字时保留已有调用、权限与适用范围。
 
 编写、重组或审计库文档站时，读[库文档站](references/library-docs.md)，按公开接口、真实示例与已发布链接验证读者路径。
 

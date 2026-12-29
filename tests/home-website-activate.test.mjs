@@ -151,4 +151,23 @@ test('website activation requests full-history evidence once and requests only n
   assert.deepEqual(published.ranges.flatMap(range => range.entries.map(({text}) => text)).sort(),
     ['创建数据集', '更换数据集名称', '阻止空名称'].sort());
   assert.equal(published.stats.commits, 3);
+
+  // A separately maintained renderer can retire the rankings without losing Git range checks.
+  write(path.join(website,'site.config.json'),JSON.stringify({managedTemplates:false}));
+  const removed = path.join(website,'contributors.json');
+  fs.unlinkSync(removed);
+  write(path.join(website,'scripts/site.mjs'),`
+    console.log(JSON.stringify(process.argv[2] === 'sources'
+      ? {eligible:[{id:'datasets',status:'saved'}],needsGeneration:[],collectContributions:false}
+      : {status:'unchanged'}));
+  `);
+  const lock = JSON.parse(fs.readFileSync(path.join(website,'package-lock.json'),'utf8'));
+  write(path.join(website,'node_modules/vitepress/package.json'),JSON.stringify(lock.packages['node_modules/vitepress']));
+  const recheck = run('home-website', 'activate.mjs', '--home', home);
+  assert.equal(recheck.status,'unchanged');
+  assert.deepEqual(recheck.checked,['datasets']);
+  assert.deepEqual(recheck.contributions,[]);
+  assert.deepEqual(recheck.templateConflicts,[]);
+  assert.equal(fs.existsSync(removed),false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(projectLog,'utf8')),updated);
 });

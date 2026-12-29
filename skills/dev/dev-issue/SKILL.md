@@ -1,20 +1,20 @@
 ---
 name: dev-issue
-description: 将想法、新功能、Bug、性能优化或重构需求写成可认领的完整 GitHub Issue，或补全已有 Issue、追加有证据的评论。用于“提 Issue”“完善工单”“在该 Issue 下补充方案”；按授权发布、更新或交付草稿。仅分类分流用 dev-issue-triage，拆分本地票据和依赖计划用 dev-plan，直接修复用 dev-debug 或 dev-build。
+description: 将想法、新功能、Bug、性能优化或重构需求写成可认领的完整 GitHub Issue，或补全已有 Issue、追加有证据的评论。处理明确授权的 GitHub 标签、状态与关闭操作。用于“提 Issue”“完善工单”“在该 Issue 下补充方案”；按授权发布、更新或交付草稿。仅分类分流用 dev-issue-triage，拆分本地票据和依赖计划用 dev-plan，直接修复用 dev-debug 或 dev-build。
 ---
 
 # 编写与维护 Issue
 
 让没有参加前序讨论的开发者从 Issue 知道为什么做、交付什么、依据是什么、怎样实施和验证。输入可以只有一句话，也可以是现有规格、Issue、截图、日志或 PR；先用已有资料和代码补足事实，再处理真实缺口。
 
-完成条件是交付完整正文与就绪结论；用户要求远程写入时，还需完成相应操作并回读核对。草稿、待调查事项、已发布结果分别如实说明。发布 Issue 不代表完成开发。
+只要改变状态时先核对目标和最新回执，执行指定的最小变更并回读，不重写正文。撰写时交付完整正文与就绪结论；用户要求远程写入时，还需完成相应操作并回读核对。草稿、待调查事项、已发布结果分别如实说明。发布 Issue 不代表完成开发。
 
 ## 读取当前分支的方法
 
 | 当前任务 | 开始前读取 | 可填写的模板 |
 | --- | --- | --- |
 | 从想法编写新 Issue，或补全已有正文 | [编写方法与质量检查](references/authoring.md) | [Issue 正文](assets/issue.md) |
-| 创建、更新、评论，或准备这些操作的草稿 | [GitHub 操作方法](references/github-operations.md) | 评论使用[增量评论](assets/comment.md) |
+| 创建、更新、评论、按指定角色贴标或关闭，或准备这些操作的草稿 | [GitHub 操作方法](references/github-operations.md) | 评论使用[增量评论](assets/comment.md) |
 | 查询父项下下一张可认领的子 Issue | [查询可认领项](references/github-operations.md#查询父项下的可认领项) | 保留父项顺序，交付只读结果 |
 
 只评论时先读原 Issue 与讨论，再按需要查阅编写方法中的类型规则。模板按实际规模裁剪，保留所有影响实施和验收的内容；无需填满无关栏目。

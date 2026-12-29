@@ -1,0 +1,4 @@
+interface:
+  display_name: "恢复工作背景与旧故障证据"
+  short_description: "接手前查证旧决定、失败尝试、当前约束和回归入口"
+  default_prompt: "使用 $dev-recall 从获准的资料找回这项工作的决定、失败教训和当前约束，标明证据与缺口。"

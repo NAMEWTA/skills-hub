@@ -28,8 +28,8 @@ function groupDetails(root, key, {project, periods}, showProject, label) {
     if (period.note || period.baseline || !tasks.length) tasks.push({period,index:-1});
     return tasks;
   });
-  const {linesAdded, linesDeleted} = stats;
-  return `<details class="ledger-group tone-${project.color}" data-ledger-repo="${esc(project.id)}" data-repo-name="${esc(project.name)}" data-totals="${esc(JSON.stringify({linesAdded, linesDeleted}))}">
+  const {commits, linesAdded, linesDeleted, added} = stats;
+  return `<details class="ledger-group tone-${project.color}" data-ledger-repo="${esc(project.id)}" data-repo-name="${esc(project.name)}" data-totals="${esc(JSON.stringify({commits, linesAdded, linesDeleted, added}))}">
     <summary class="${showProject ? 'ledger-group-head' : 'window-head'} ledger-disclosure" id="${esc(id)}">
       <span class="ledger-heading">${showProject ? `<i></i>${esc(project.name)}` : esc(label)}</span>
       ${ledgerStats(stats)}

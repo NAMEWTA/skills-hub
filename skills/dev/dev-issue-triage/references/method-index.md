@@ -7,6 +7,8 @@
 - `dev-issue-setup`（来源适配与触发配置）
 - [问题报告分诊](triage-method.md)
 
+- [跟踪角色与待补信息](tracker-roles.md)
+
 ## 产物模板
 
 - [分流映射示例](../assets/routing.md)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "演示与汇报视频"
+  short_description: "从主题、课本、代码或项目素材制作带字幕的宣讲、宣传、教学与汇报视频"
+  default_prompt: "使用 $offices-status-video 根据我指定的主题、观众和用途安排分镜，制作演示视频并检查成片、字幕与节奏。"

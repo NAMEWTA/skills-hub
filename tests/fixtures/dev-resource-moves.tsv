@@ -2,7 +2,7 @@ previous_path	owner_path
 skills/dev/dev-architecture/references/decision-format.md	skills/dev/dev-archive/references/decision-format.md
 skills/dev/dev-architecture/references/glossary-format.md	skills/dev/dev-archive/references/glossary-format.md
 skills/dev/dev-archive/references/agent-writing.md	skills/dev/dev-writing/references/agent-writing.md
-skills/dev/dev-archive/references/skill-format.md	skills/dev/dev-writing/references/skill-format.md
+skills/dev/dev-archive/references/skill-format.md	skills/dev/dev-skill-authoring/references/skill-format.md
 skills/dev/dev-benchmark/assets/decision-log.tsv	skills/dev/dev-workflow/assets/decision-log.tsv
 skills/dev/dev-benchmark/assets/decision-trail.md	skills/dev/dev-workflow/assets/decision-trail.md
 skills/dev/dev-benchmark/references/context-budget.md	skills/dev/dev-guardrails/references/context-budget.md
@@ -178,7 +178,7 @@ skills/dev/dev-grill/references/logic-prototype.md	skills/dev/dev-prototype/refe
 skills/dev/dev-grill/references/prototype-method.md	skills/dev/dev-prototype/references/prototype-method.md
 skills/dev/dev-grill/references/research-method.md	skills/dev/dev-plan/references/research-method.md
 skills/dev/dev-grill/references/ui-prototype.md	skills/dev/dev-prototype/references/ui-prototype.md
-skills/dev/dev-guardrails/references/guide-principles.md	skills/dev/dev-help/references/guide-principles.md
+skills/dev/dev-guardrails/references/guide-principles.md	skills/dev/dev-workflow/references/help/guide-principles.md
 skills/dev/dev-guardrails/references/measurement-checklist.md	skills/dev/dev-benchmark/references/measurement-checklist.md
 skills/dev/dev-help/references/context/personal/assets/action-contract.md	skills/dev/dev-build/assets/action-contract.md
 skills/dev/dev-help/references/context/personal/assets/personal-mode.md	skills/dev/dev-personalize/assets/personal-mode.md
@@ -232,7 +232,7 @@ skills/dev/dev-help/references/principles/domain-structure.md	skills/dev/dev-gua
 skills/dev/dev-help/references/principles/experience-first.md	skills/dev/dev-guardrails/references/experience-first.md
 skills/dev/dev-help/references/principles/explain-numbers.md	skills/dev/dev-guardrails/references/explain-numbers.md
 skills/dev/dev-help/references/principles/foundations.md	skills/dev/dev-guardrails/references/foundations.md
-skills/dev/dev-help/references/principles/guide-principles.md	skills/dev/dev-help/references/guide-principles.md
+skills/dev/dev-help/references/principles/guide-principles.md	skills/dev/dev-workflow/references/help/guide-principles.md
 skills/dev/dev-help/references/principles/idempotence.md	skills/dev/dev-guardrails/references/idempotence.md
 skills/dev/dev-help/references/principles/measurement-checklist.md	skills/dev/dev-benchmark/references/measurement-checklist.md
 skills/dev/dev-help/references/principles/migrate-callers.md	skills/dev/dev-guardrails/references/migrate-callers.md
@@ -321,7 +321,7 @@ skills/dev/dev-help/references/workflow/references/review-triage.md	skills/dev/d
 skills/dev/dev-help/references/workflow/references/runtime-forensics.md	skills/dev/dev-benchmark/references/runtime-forensics.md
 skills/dev/dev-help/references/workflow/references/safe-pause.md	skills/dev/dev-handoff/references/safe-pause.md
 skills/dev/dev-help/references/workflow/references/session-resume.md	skills/dev/dev-handoff/references/session-resume.md
-skills/dev/dev-help/references/workflow/references/skill-mechanics.md	skills/dev/dev-writing/references/skill-format.md
+skills/dev/dev-help/references/workflow/references/skill-mechanics.md	skills/dev/dev-skill-authoring/references/skill-format.md
 skills/dev/dev-help/references/workflow/references/source-analytics.md	skills/dev/dev-why/references/source-analytics.md
 skills/dev/dev-help/references/workflow/references/source-code-history.md	skills/dev/dev-why/references/source-code-history.md
 skills/dev/dev-help/references/workflow/references/source-conversations.md	skills/dev/dev-why/references/source-conversations.md
@@ -454,7 +454,7 @@ skills/dev/dev-learn/references/evidence-confidence.md	skills/dev/dev-why/refere
 skills/dev/dev-learn/references/execution-support.md	skills/dev/dev-workflow/references/execution-support.md
 skills/dev/dev-learn/references/glossary-format.md	skills/dev/dev-archive/references/glossary-format.md
 skills/dev/dev-learn/references/goal-restatement.md	skills/dev/dev-restate/references/goal-restatement.md
-skills/dev/dev-learn/references/guide-understand.md	skills/dev/dev-help/references/guide-understanding.md
+skills/dev/dev-learn/references/guide-understand.md	skills/dev/dev-workflow/references/help/guide-understanding.md
 skills/dev/dev-learn/references/incident-investigation.md	skills/dev/dev-why/references/incident-investigation.md
 skills/dev/dev-learn/references/investigation-synthesis.md	skills/dev/dev-why/references/investigation-synthesis.md
 skills/dev/dev-learn/references/investigator-brief.md	skills/dev/dev-why/references/investigator-brief.md
@@ -483,7 +483,7 @@ skills/dev/dev-personalize/references/behavior-tests.md	skills/dev/dev-guardrail
 skills/dev/dev-personalize/references/clear-writing.md	skills/dev/dev-writing/references/clear-writing.md
 skills/dev/dev-personalize/references/divergent-review.md	skills/dev/dev-reflect/references/reflection-method.md
 skills/dev/dev-personalize/references/eval.md	skills/dev/dev-review/references/eval.md
-skills/dev/dev-personalize/references/evolve-workflow.md	skills/dev/dev-help/references/guide-personal.md
+skills/dev/dev-personalize/references/evolve-workflow.md	skills/dev/dev-workflow/references/help/guide-personal.md
 skills/dev/dev-personalize/references/feature-map-example.md	skills/dev/dev-verify/references/feature-map-example.md
 skills/dev/dev-personalize/references/feature-map-index.md	skills/dev/dev-verify/references/feature-map-index.md
 skills/dev/dev-personalize/references/feature-search-example.md	skills/dev/dev-verify/references/feature-search-example.md
@@ -552,8 +552,8 @@ skills/dev/dev-setup/references/decision-trail.md	skills/dev/dev-workflow/refere
 skills/dev/dev-setup/references/feature-map-example.md	skills/dev/dev-verify/references/feature-map-example.md
 skills/dev/dev-setup/references/feature-map-index.md	skills/dev/dev-verify/references/feature-map-index.md
 skills/dev/dev-setup/references/feature-search-example.md	skills/dev/dev-verify/references/feature-search-example.md
-skills/dev/dev-setup/references/getting-started.md	skills/dev/dev-help/references/guide-setup.md
-skills/dev/dev-setup/references/host-adapter.md	skills/dev/dev-help/references/harness-adapter.md
+skills/dev/dev-setup/references/getting-started.md	skills/dev/dev-workflow/references/help/guide-setup.md
+skills/dev/dev-setup/references/host-adapter.md	skills/dev/dev-workflow/references/help/harness-adapter.md
 skills/dev/dev-setup/references/parallel-coverage.md	skills/dev/dev-parallel/references/parallel-coverage.md
 skills/dev/dev-setup/references/plain-restatement.md	skills/dev/dev-learn/references/plain-restatement.md
 skills/dev/dev-setup/references/program-coordination.md	skills/dev/dev-parallel/references/program-coordination.md
@@ -564,7 +564,7 @@ skills/dev/dev-setup/references/safe-pause.md	skills/dev/dev-handoff/references/
 skills/dev/dev-setup/references/session-resume.md	skills/dev/dev-handoff/references/session-resume.md
 skills/dev/dev-setup/references/status-report.md	skills/dev/dev-status/references/status-report.md
 skills/dev/dev-setup/references/technical-writing.md	skills/dev/dev-writing/references/technical-writing.md
-skills/dev/dev-setup/references/unattended-work.md	skills/dev/dev-help/references/guide-autonomous.md
+skills/dev/dev-setup/references/unattended-work.md	skills/dev/dev-workflow/references/help/guide-autonomous.md
 skills/dev/dev-setup/references/verifiable-units.md	skills/dev/dev-guardrails/references/verifiable-units.md
 skills/dev/dev-setup/references/verification-authoring.md	skills/dev/dev-verify/references/verification-authoring.md
 skills/dev/dev-setup/references/verification-maintenance.md	skills/dev/dev-verify/references/verification-maintenance.md
@@ -606,7 +606,7 @@ skills/dev/dev-tdd/references/comment-reviewer.md	skills/dev/dev-guardrails/refe
 skills/dev/dev-tdd/references/dependency-design.md	skills/dev/dev-architecture/references/dependency-design.md
 skills/dev/dev-tdd/references/execution-support.md	skills/dev/dev-workflow/references/execution-support.md
 skills/dev/dev-tdd/references/feature-delivery.md	skills/dev/dev-build/references/feature-delivery.md
-skills/dev/dev-tdd/references/guide-build-and-clean.md	skills/dev/dev-help/references/guide-building.md
+skills/dev/dev-tdd/references/guide-build-and-clean.md	skills/dev/dev-workflow/references/help/guide-building.md
 skills/dev/dev-tdd/references/hillclimb.md	skills/dev/dev-benchmark/references/hillclimb.md
 skills/dev/dev-tdd/references/measurement-checklist.md	skills/dev/dev-benchmark/references/measurement-checklist.md
 skills/dev/dev-tdd/references/module-design.md	skills/dev/dev-architecture/references/module-design.md
@@ -664,7 +664,7 @@ skills/dev/dev-verify/references/structural-learning.md	skills/dev/dev-guardrail
 skills/dev/dev-verify/references/technical-writing.md	skills/dev/dev-writing/references/technical-writing.md
 skills/dev/dev-verify/references/tla-guide.md	skills/dev/dev-formal-verify/references/tla-guide.md
 skills/dev/dev-verify/references/tool-choice.md	skills/dev/dev-formal-verify/references/tool-choice.md
-skills/dev/dev-verify/references/verification-and-delivery.md	skills/dev/dev-help/references/guide-verification.md
+skills/dev/dev-verify/references/verification-and-delivery.md	skills/dev/dev-workflow/references/help/guide-verification.md
 skills/dev/dev-verify/references/verified-landing.md	skills/dev/dev-pr/references/verified-landing.md
 skills/dev/dev-verify/scripts/backends/cfg.mjs	skills/dev/dev-statechart/scripts/backends/cfg.mjs
 skills/dev/dev-verify/scripts/backends/mermaid.mjs	skills/dev/dev-statechart/scripts/backends/mermaid.mjs
@@ -752,7 +752,7 @@ skills/dev/dev-workflow/references/principles/domain-structure.md	skills/dev/dev
 skills/dev/dev-workflow/references/principles/experience-first.md	skills/dev/dev-guardrails/references/experience-first.md
 skills/dev/dev-workflow/references/principles/explain-numbers.md	skills/dev/dev-guardrails/references/explain-numbers.md
 skills/dev/dev-workflow/references/principles/foundations.md	skills/dev/dev-guardrails/references/foundations.md
-skills/dev/dev-workflow/references/principles/guide-principles.md	skills/dev/dev-help/references/guide-principles.md
+skills/dev/dev-workflow/references/principles/guide-principles.md	skills/dev/dev-workflow/references/help/guide-principles.md
 skills/dev/dev-workflow/references/principles/idempotence.md	skills/dev/dev-guardrails/references/idempotence.md
 skills/dev/dev-workflow/references/principles/measurement-checklist.md	skills/dev/dev-benchmark/references/measurement-checklist.md
 skills/dev/dev-workflow/references/principles/migrate-callers.md	skills/dev/dev-guardrails/references/migrate-callers.md
@@ -779,7 +779,7 @@ skills/dev/dev-workflow/references/reflection-method.md	skills/dev/dev-reflect/r
 skills/dev/dev-workflow/references/reflection-synthesis.md	skills/dev/dev-reflect/references/reflection-method.md
 skills/dev/dev-workflow/references/review-triage.md	skills/dev/dev-review/references/review-triage.md
 skills/dev/dev-workflow/references/runtime-forensics.md	skills/dev/dev-benchmark/references/runtime-forensics.md
-skills/dev/dev-workflow/references/skill-mechanics.md	skills/dev/dev-writing/references/skill-format.md
+skills/dev/dev-workflow/references/skill-mechanics.md	skills/dev/dev-skill-authoring/references/skill-format.md
 skills/dev/dev-workflow/references/source-analytics.md	skills/dev/dev-why/references/source-analytics.md
 skills/dev/dev-workflow/references/source-code-history.md	skills/dev/dev-why/references/source-code-history.md
 skills/dev/dev-workflow/references/source-conversations.md	skills/dev/dev-why/references/source-conversations.md
@@ -822,8 +822,8 @@ skills/dev/dev-archive/references/review-tooling.md	skills/dev/dev-reflect/refer
 skills/dev/dev-archive/references/parallel-retrospective.md	skills/dev/dev-reflect/references/reflection-method.md
 skills/dev/dev-learn/references/context-recall.md	skills/dev/dev-recall/references/context-recall.md
 skills/dev/dev-archive/references/session-retrospective.md	skills/dev/dev-reflect/references/reflection-method.md
-skills/dev/dev-status/references/status-video.md	skills/dev/dev-status-video/references/status-video.md
-skills/dev/dev-status/assets/storyboard.md	skills/dev/dev-status-video/assets/storyboard.md
+skills/dev/dev-status/references/status-video.md	skills/offices/offices-status-video/references/status-video.md
+skills/dev/dev-status/assets/storyboard.md	skills/offices/offices-status-video/assets/storyboard.md
 skills/dev/dev-personalize/references/authoring-a-skill.md	skills/dev/dev-skill-authoring/references/authoring-a-skill.md
 skills/dev/dev-personalize/references/skill-authoring.md	skills/dev/dev-skill-authoring/references/skill-authoring.md
 skills/dev/dev-deploy/references/autonomous-queue.md	skills/dev/dev-pr/references/autonomous-queue.md
@@ -840,3 +840,25 @@ skills/dev/dev-deploy/scripts/local-tools/watch-pr/policy.mjs	skills/dev/dev-pr/
 skills/dev/dev-deploy/scripts/local-tools/watch-pr/render.mjs	skills/dev/dev-pr/scripts/local-tools/watch-pr/render.mjs
 skills/dev/dev-deploy/scripts/local-tools/watch-pr/types.mjs	skills/dev/dev-pr/scripts/local-tools/watch-pr/types.mjs
 skills/dev/dev-deploy/scripts/local-tools/watch-pr/watch-pr.mjs	skills/dev/dev-pr/scripts/local-tools/watch-pr/watch-pr.mjs
+skills/dev/dev-help/references/capabilities.md	skills/dev/dev-workflow/references/help/capabilities.md
+skills/dev/dev-help/references/guide-autonomous.md	skills/dev/dev-workflow/references/help/guide-autonomous.md
+skills/dev/dev-help/references/guide-building.md	skills/dev/dev-workflow/references/help/guide-building.md
+skills/dev/dev-help/references/guide-design.md	skills/dev/dev-workflow/references/help/guide-design.md
+skills/dev/dev-help/references/guide-index.md	skills/dev/dev-workflow/references/help/guide-index.md
+skills/dev/dev-help/references/guide-personal.md	skills/dev/dev-workflow/references/help/guide-personal.md
+skills/dev/dev-help/references/guide-principles.md	skills/dev/dev-workflow/references/help/guide-principles.md
+skills/dev/dev-help/references/guide-recipes.md	skills/dev/dev-workflow/references/help/guide-recipes.md
+skills/dev/dev-help/references/guide-routing.md	skills/dev/dev-workflow/references/help/guide-routing.md
+skills/dev/dev-help/references/guide-setup.md	skills/dev/dev-workflow/references/help/guide-setup.md
+skills/dev/dev-help/references/guide-understanding.md	skills/dev/dev-workflow/references/help/guide-understanding.md
+skills/dev/dev-help/references/guide-verification.md	skills/dev/dev-workflow/references/help/guide-verification.md
+skills/dev/dev-help/references/harness-adapter.md	skills/dev/dev-workflow/references/help/harness-adapter.md
+skills/dev/dev-help/references/help-method.md	skills/dev/dev-workflow/references/help/help-method.md
+skills/dev/dev-help/references/prompting.md	skills/dev/dev-workflow/references/help/prompting.md
+skills/dev/dev-help/references/recipes.md	skills/dev/dev-workflow/references/help/recipes.md
+skills/dev/dev-status-video/assets/storyboard.md	skills/offices/offices-status-video/assets/storyboard.md
+skills/dev/dev-status-video/references/status-video.md	skills/offices/offices-status-video/references/status-video.md
+skills/dev/dev-program/assets/program.md	skills/dev/dev-goal/assets/program.md
+skills/dev/dev-program/references/batch.md	skills/dev/dev-goal/references/batch.md
+skills/dev/dev-program/references/invitation-example.md	skills/dev/dev-goal/references/invitation-example.md
+skills/dev/dev-writing/references/skill-format.md	skills/dev/dev-skill-authoring/references/skill-format.md

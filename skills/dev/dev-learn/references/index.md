@@ -24,7 +24,7 @@
 - `dev-why`（证据与可信度）。
 - `dev-workflow`（本地执行支持）。
 - `dev-restate`（用自己的话说明用户目标）。
-- `dev-help`（修改代码之前先理解它）。
+- `dev-workflow`（修改代码之前先理解它）。
 - `dev-why`（事故与复盘背景）。
 - `dev-why`（综合者提示词模板）。
 - [调查](investigation.md)。

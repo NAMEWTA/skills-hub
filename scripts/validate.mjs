@@ -124,7 +124,11 @@ export function runtimeIssues(text, { allowServicePrefixes = false, clashOverrid
   const source = attribution.match(provenance);
   if (source) failures.push(`source attribution/name belongs outside skills: ${source[0]}`);
   const tarballs = npmLockfile ? npmTarballs(text) : new Set();
-  for (const url of new Set(unescapeHtml(text).match(webUrl) ?? [])) {
+  // SVG 根命名空间标识元素类型。仅忽略声明本身，同一 URI 用作链接时仍需检查。
+  const urlText = officeGuide === 'offices-status-video/assets/water.svg'
+    ? text.replace(/^<svg\s+xmlns="http:\/\/www\.w3\.org\/2000\/svg"(?=\s|>)/, '<svg')
+    : text;
+  for (const url of new Set(unescapeHtml(urlText).match(webUrl) ?? [])) {
     if (/^offices-(?:docx|pptx|xlsx)\/(?:scripts\/(?:office\/schemas|templates)|templates)\/.+\.(?:xsd|xml|rels)$/.test(officeGuide)) {
       if (/^http:\/\/(?:schemas\.microsoft\.com|schemas\.openxmlformats\.org|www\.w3\.org|purl\.org|dublincore\.org)\//.test(url)) continue;
       if (officeGuide.endsWith('/mce/mc.xsd') && url === 'https://github.com/plutext/docx4j/blob/master/xsd/mce/markup-compatibility-2006-MINIMAL.xsd') continue;

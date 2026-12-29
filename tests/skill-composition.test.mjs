@@ -27,7 +27,8 @@ test('整个开发领域没有重复方法和内嵌执行包', () => {
   assert.deepEqual(duplicateResourceIssues(catalog()), []);
   const root = path.join(repositoryRoot, 'skills/dev');
   const paths = fs.readdirSync(root, { recursive: true }).filter(p => fs.statSync(path.join(root, p)).isFile());
-  assert.equal(fs.existsSync(path.join(root, 'dev-help/references/workflow')), false);
+  for (const name of ['dev-help','dev-program','dev-status-video']) assert.equal(fs.existsSync(path.join(root, name)), false);
+  assert.ok(fs.existsSync(path.join(root, 'dev-workflow/references/help/guide-index.md')));
   for (const [name, owner] of Object.entries({
     'tdd-method.md': 'dev-tdd', 'bug-repair.md': 'dev-debug',
     'feature-delivery.md': 'dev-build', 'adversarial-review.md': 'dev-review',
@@ -35,14 +36,17 @@ test('整个开发领域没有重复方法和内嵌执行包', () => {
     'source-adapter.md': 'dev-issue-setup', 'autonomous-execution.md': 'dev-workflow',
     'worktree-cleanup.md': 'dev-worktree', 'program-coordination.md': 'dev-parallel',
     'autonomous-queue.md': 'dev-pr', 'autopilot-stack.md': 'dev-pr',
-    'status-video.md': 'dev-status-video',
     'authoring-a-skill.md': 'dev-skill-authoring', 'skill-authoring.md': 'dev-skill-authoring',
     'handoff-method.md': 'dev-handoff', 'session-resume.md': 'dev-handoff',
     'safe-pause.md': 'dev-handoff',
     'prototype-method.md': 'dev-prototype', 'ui-prototype.md': 'dev-prototype',
     'logic-prototype.md': 'dev-prototype', 'prototype.md': 'dev-prototype',
   })) assert.deepEqual(paths.filter(p => p.endsWith(path.join('references', name))), [path.join(owner, 'references', name)]);
-  assert.deepEqual(paths.filter(p => path.basename(p) === 'storyboard.md'), [path.join('dev-status-video', 'assets', 'storyboard.md')]);
+  const office = path.join(repositoryRoot, 'skills/offices/offices-status-video');
+  for (const file of ['references/status-video.md', 'assets/storyboard.md']) {
+    assert.ok(fs.existsSync(path.join(office, file)));
+    assert.equal(paths.some(p => path.basename(p) === path.basename(file)), false);
+  }
 });
 
 test('全部迁移记录指向保留的完整资源', () => {

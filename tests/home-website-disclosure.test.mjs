@@ -38,6 +38,9 @@ test('execution and project summaries expose all metrics before any task is open
   assert.match(header, /data-metric="linesDeleted">10/u);
   const groups = [...window.matchAll(/<details([^>]*)>\s*<summary[^>]*>(.*?)<\/summary>(.*?)<\/details>/gsu)];
   assert.equal(groups.length, 2);
+  assert.deepEqual(groups.map(([, attrs]) => JSON.parse(attrs.match(/data-totals="([^"]+)"/u)[1].replaceAll('&quot;', '"'))),
+    projects.map(({stats:{commits,linesAdded,linesDeleted,added}}) => ({commits,linesAdded,linesDeleted,added})));
+  assert.match(html, /data-stat="added"><dt>功能中新增<\/dt><dd>0<\/dd>/u);
   for (const [, , summary] of groups) assert.deepEqual(metricOrder(summary),expectedOrder);
   assert.ok(groups.every(([, attrs]) => !/\bopen\b/u.test(attrs)));
   assert.deepEqual(groups.map(([, , summary]) => counts(summary).map(([, value]) => value)), [[0,1,0,0,0],[1,0,0,0,0]]);
@@ -50,6 +53,8 @@ test('execution and project summaries expose all metrics before any task is open
 test('project and raw-data pages expose collection ranges, JSON, and task anchors', () => {
   const [alpha] = projects;
   const html = detail(prefix, alpha, alpha.stats);
+  assert.match(html, /id="project-statistics-title">项目累计/u);
+  assert.match(html, /data-stat="head-commits"><dt>仓库累计提交<\/dt><dd>42<\/dd>/u);
   assert.match(html, /<details[^>]*>\s*<summary class="window-head ledger-disclosure"[^>]*>\s*<span class="ledger-heading">2026-08-01 至 2026-11-09<\/span>/u);
   assert.doesNotMatch(html, /data-metric="commits"/u);
   assert.doesNotMatch(html, /data-window-toggle/u);

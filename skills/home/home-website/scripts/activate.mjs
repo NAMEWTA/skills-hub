@@ -73,7 +73,8 @@ export async function activate(home, title) {
   if (routed.length) {
     const {readRegistry,readLocalPaths,routeRepo,routeSubmodule} = await sibling('home-route','route.mjs');
     const {freeze,snapshot} = await sibling('home-project-changelog','changelog.mjs');
-    const {collectContributions} = await sibling('home-project-changelog','contributions.mjs');
+    const collectContributions = selection.collectContributions === false ? null
+      : (await sibling('home-project-changelog','contributions.mjs')).collectContributions;
     const registry = readRegistry(root), localPaths = readLocalPaths(root,registry);
     const byId = new Map(registry.repos.map(repo=>[repo.id,repo]));
     let work;
@@ -85,7 +86,7 @@ export async function activate(home, title) {
           : routeRepo(root,byId.get(id),{localPaths,branchOnly:true});
         const plan = snapshot(root,freeze(root,route,{collectionAt}));
         if (plan.status === 'no-changes') {
-          contributions.push(collectContributions(root,route));
+          if (collectContributions) contributions.push(collectContributions(root,route));
           checked.push(id);
           continue;
         }

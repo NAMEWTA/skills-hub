@@ -12,7 +12,7 @@
 
 ## 日常入口与完整方法
 
-先在目标项目安装所需 dev 技能，具体选择、更新及领域导航见[安装契约](../usage/installation.md)。需要环境信息时，直接复用 `.agents/skills-hub/dev/context/environment.md` 或已有权威位置中仍适用的内容；缺失或过期的条件按实际执行主机与本次任务核对。跨阶段任务用 `dev-workflow` 加目标和验收；已有明确阶段时直接选择对应入口，例如按已有规格与有效体验基线实施用 `dev-build`，把完整文档转成可交互 HTML 让用户确认用 `dev-prototype`。`dev-help` 包含完整使用指南、场景配方和能力选择，但不内嵌执行包。方法归属与安装协作见[方法归属](method-ownership.md)。
+先在目标项目安装所需 dev 技能，具体选择、更新及领域导航见[安装契约](../usage/installation.md)。需要环境信息时，直接复用 `.agents/skills-hub/dev/context/environment.md` 或已有权威位置中仍适用的内容；缺失或过期的条件按实际执行主机与本次任务核对。跨阶段任务用 `dev-workflow` 加目标和验收；已有明确阶段时直接选择对应入口，例如按已有规格与有效体验基线实施用 `dev-build`，把完整文档转成可交互 HTML 让用户确认用 `dev-prototype`。`dev-workflow` 包含完整使用指南、场景配方和能力选择，但不内嵌执行包。方法归属与安装协作见[方法归属](method-ownership.md)。
 
 总入口按[协作路由](../../skills/dev/dev-workflow/references/method-handoffs.md)协调完整流程，方法按职责分布在对应技能中，包括调查、缺陷、性能优化、单指标迭代、运行与轨迹取证、新功能、重构、原型、视觉对齐、技能编写、盲测评估、PR 跟进、验证落地、自主运行、跨日协调、独立 PR 队列、堆叠 PR 队列、任务接手、安全暂停、多阶段计划、工作树清理和创建 PR。保存交接、任务接手与明确暂停由 `dev-handoff` 维护，也可独立使用。采用哪一条取决于用户目标，步骤与原则按需读入；没有复杂状态引擎或准入网关。
 
@@ -28,7 +28,7 @@
 
 ## 多个已有 Change 一起交付
 
-用 `dev-program` 加上成员清单或已有批次文档。只要编排时交付顺序和 Goal 文本；在 Goal 中要求实施时，按当前产物直接推进到约定终点。单份规格内的切片继续使用 `dev-plan`。见[批次入口与示例](../../skills/dev/dev-program/SKILL.md)。
+用 `dev-goal` 加上成员清单或已有批次文档。只要编排时交付顺序和 Goal 文本；在 Goal 中要求实施时，按当前产物直接推进到约定终点。单份规格内的切片继续使用 `dev-plan`。见[批次入口与示例](../../skills/dev/dev-goal/SKILL.md)。
 
 ## 一次需求怎样推进
 
@@ -133,7 +133,7 @@ Issue、聊天或日志只是输入来源，先按预期产出选择技能。把
 | 把 AI 上一条解释讲通俗 | `dev-learn` |
 | 功能不正确 / 性能指标需要改善 | `dev-debug` / `dev-benchmark` |
 | 项目知识收尾 / 个人方式 / 结构防错 | `dev-archive` / `dev-personalize` / `dev-guardrails` |
-| 书面进展简报 / 明确要求的进展视频 / 构建可操作的状态应用 | `dev-status` / `dev-status-video` / `dev-build` |
+| 书面进展简报 / 明确要求的进展视频 / 构建可操作的状态应用 | `dev-status` / `offices-status-video` / `dev-build` |
 | 普通流程图 / TLA+ 结果图或 Lean 证明图 / 属性检查与模型维护 | 当前学习或设计任务 / `dev-statechart` / `dev-formal-verify` |
 
 完整任务复用同一规格、基线和记录。通用决策审计由 workflow 的决策证据方法负责，性能技能只负责其测量范围。提取规范、审计 UI、制定设计和授权修复可独立使用 [dev-ui-design](ui-design.md)。完整确认原型直接使用已有规范与真实组件。

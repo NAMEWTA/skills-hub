@@ -77,6 +77,14 @@ const persistenceTemplates = new Map([
   ['scripts/site.mjs','6623ad736062aad6d0d2205b0077ebe0b1408470f210e836deac31faf2f1bb38'],
 ]);
 
+// Untouched v0.1.95 files. Upgrade the browser code and the markup it reads together.
+const timelineTemplates = new Map([
+  ['site/public/home-assets/app.js','0b4c9df4a4cd05347d108248c46477c32cb64959f663d1dd53f5b66d632ccc18'],
+  ['site/templates/layout.mjs','e787d2ebe382dedb069358cfc19f6db3b138c27ed666fed80cdbfd633c9ec71e'],
+  ['site/templates/ledger.mjs','37311c0bede3af47a41a2f1bbb9733488f85c567142e13ed1f1c6432c70f2165'],
+  ['site/templates/pages.mjs','791af41ee38555b7202c2465bbf746f8fe6fb0c232207429862c65268eb3e89a'],
+]);
+
 const normalized = bytes => bytes.toString('utf8').replace(/\r\n/gu,'\n');
 
 function updatePristine(target, before, expected, mode) {
@@ -111,6 +119,14 @@ function initialize(home, title) {
     ensureDirectory(website);
   }
   const created = [], updated = [], existing = [], conflicts = [];
+  // A standalone site can own its rendering and intentionally omit default pages.
+  const config = path.join(website,'site.config.json');
+  if (info(config)?.isFile() && JSON.parse(fs.readFileSync(config,'utf8'))?.managedTemplates === false) {
+    if (!info(path.join(website,'scripts'))?.isDirectory() || !info(path.join(website,'scripts','site.mjs'))?.isFile()) {
+      throw Error('独立站点缺少 scripts/site.mjs，请先恢复网站工程。');
+    }
+    return {status:'existing',website,created,updated,existing,conflicts,managedTemplates:false};
+  }
   function copy(from, to, relative='') {
     for (const entry of fs.readdirSync(from,{withFileTypes:true})) {
       const name = entry.name === 'gitignore.tmpl' ? '.gitignore' : entry.name;
@@ -137,7 +153,7 @@ function initialize(home, title) {
           if (label === 'contributors.json' || expected.equals(before)
             || !label.endsWith('.png') && normalized(expected) === normalized(before)) {
             existing.push(label);
-          } else if ([previousTemplates, dashboardTemplates, monthlyTemplates, intervalTemplates, portalTemplates, persistenceTemplates].map(templates => templates.get(label))
+          } else if ([previousTemplates, dashboardTemplates, monthlyTemplates, intervalTemplates, portalTemplates, persistenceTemplates, timelineTemplates].map(templates => templates.get(label))
             .concat(comparisonTemplates.get(label) ?? []).includes(createHash('sha256').update(normalized(before)).digest('hex'))) {
             updatePristine(target,before,expected,current.mode);
             updated.push(label);

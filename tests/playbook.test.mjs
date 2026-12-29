@@ -372,7 +372,7 @@ test('自动化循环按原阶段恢复，重复预检只读，版本变更区�
   const first = select();
   assert.equal(first.code, 0, JSON.stringify(first.errors));
   assert.equal(first.summary.executed, false);
-  assert.deepEqual(first.conditional.map(ref => ref.name), ['dev-program', 'dev-issue-triage']);
+  assert.deepEqual(first.conditional.map(ref => ref.name), ['dev-goal', 'dev-issue-triage']);
   const saved = write('上一轮预检.json', JSON.stringify(first));
   const compare = () => select('--compare', saved);
   const before = fs.readdirSync(root, { recursive: true });

@@ -191,3 +191,42 @@ test('doctor 识别已发布的旧版 learning.md 并安全更新，同时保护
   assert.ok(run().待处理.includes('保留人工导航，请核对 .agents/skills-hub/learning/AGENTS.md'));
   assert.equal(get('.agents/skills-hub/learning/AGENTS.md'), custom);
 });
+
+test('文字进展单装不连带视频，定制的旧视频包保留待核实', t => {
+  const {run,put,file}=fixture(t);
+  put('.agents/skills/dev-status/SKILL.md','---\nname: dev-status\n---\n文字回顾');
+  const before=run('--dry-run');
+  assert.ok(before.技能.includes('dev-status'));
+  assert.ok(!before.技能.some(n=>n.endsWith('status-video')));
+  put('.agents/skills/dev-status-video/SKILL.md','用户的自定义制作流程');
+  const result=run('--dry-run');
+  assert.ok(result.待处理.some(s=>s.includes('dev-status-video')));
+  assert.ok(!result.技能.includes('offices-status-video'));
+  assert.ok(fs.existsSync(file('.agents/skills/dev-status-video/SKILL.md')));
+});
+
+test('v0.1.95 的帮助、目标和视频只迁到三个现行入口，保留批次内容', t => {
+  const {put,run,file,get}=fixture(t);
+  const tag='v0.1.95';
+  const git=(...args)=>execFileSync('git',args,{cwd:repositoryRoot,windowsHide:true});
+  const names=['dev-help','dev-program','dev-status-video'];
+  let paths;
+  try { paths=git('ls-tree','-r','--name-only',tag,...names.map(n=>'skills/dev/'+n)).toString().trim().split('\n'); }
+  catch { return t.skip('本地无发布标签'); }
+  for (const p of paths) put('.agents/skills/'+p.slice('skills/dev/'.length),git('show',tag+':'+p));
+  put('README.md','[指南](.agents/skills/dev-help/references/guide-index.md)');
+  const batch='.agents/skills-hub/dev/changes/sample/program.md';
+  put(batch,'等待接口，已有反例');
+  const planned=run('--dry-run');
+  for (const n of ['dev-workflow','dev-goal','offices-status-video']) assert.ok(planned.技能.includes(n),n);
+  const data=run();
+  assert.equal(get(batch),'等待接口，已有反例');
+  for (const n of names) {
+    const next={'dev-help':'dev-workflow','dev-program':'dev-goal','dev-status-video':'offices-status-video'}[n];
+    assert.ok(fs.existsSync(file('.agents/skills/'+next+'/SKILL.md')));
+    const linked=fs.existsSync(file('.claude/skills/'+next+'/SKILL.md'));
+    assert.equal(fs.existsSync(file('.agents/skills/'+n)),!linked);
+    if (!linked) assert.ok(data.待处理.some(s=>s.includes('Claude') || s.includes(n)));
+  }
+  assert.match(get('README.md'),/dev-workflow\/references\/help\/guide-index/);
+});

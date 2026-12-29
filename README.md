@@ -68,7 +68,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | 分组 | 用途 | 常用入口 |
 | --- | --- | --- |
 | `home` | Home 初始化、项目登记、团队派遣、任务跟踪、知识、历史、项目 Git 变更、产品卡片、贡献榜与个人热力图 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md)、[home-project-changelog](skills/home/home-project-changelog/SKILL.md)、[home-website](skills/home/home-website/SKILL.md) |
-| `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-help](skills/dev/dev-help/SKILL.md)、[dev-workflow](skills/dev/dev-workflow/SKILL.md) |
+| `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-workflow](skills/dev/dev-workflow/SKILL.md) |
 | `tech` | 按项目选装移动端、桌面端、Web、语言、数据库、实时通信和智能体技术专项 | [选装地图](docs/usage/tech.md#选装地图)、[安装示例](docs/usage/installation.md#技术专项按项目选装) |
 | `tools` | 项目指令审计、统一诊断、Gitea、终端协作与剧本 | [tools-prompt-audit](docs/usage/tools.md#主动维护项目指令)、[tools-gitea](docs/usage/tools.md#操作-gitea)、[tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
 | `offices` | 中文报告与文章写作、去 AI 味、海报、Word、PDF、PPT、Excel 和扫描件识别 | [offices-human](skills/offices/offices-human/SKILL.md)、[选择技能与准备环境](docs/usage/offices.md) |
@@ -93,7 +93,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 动手前按[动作、别名和症状](skills/dev/dev-recall/references/regressions.md)找项目旧故障。发生回归时，[dev-postmortem](skills/dev/dev-postmortem/SKILL.md) 核对原因和反例，[dev-archive](skills/dev/dev-archive/SKILL.md) 维护现行主题与检索入口。技术专项可以单装，例如只选 `tech-ios` 和 `tech-go`。所用证据留在项目里，详见[从事故到下一次改动](docs/reference/knowledge.md#从一次事故到下一次改动)。
 
-开发任务可以从 `dev-workflow` 开始，也可以直接选择当前需要的方法。多个已有 Change 要统一推进时，用 [dev-program](skills/dev/dev-program/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
+开发任务可以从 `dev-workflow` 开始，也可以直接选择当前需要的方法。多个已有 Change 要统一推进时，用 [dev-goal](skills/dev/dev-goal/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
 
 容易混淆的开发入口按希望获得的结果选择：
 
@@ -112,7 +112,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | 编写或修改项目技能 | `dev-skill-authoring` |
 | 查找、试玩和移植 UI 组件或局部微动效 | [dev-ui-motion](docs/development/ui-design.md#复用具体组件) · [离线画廊](skills/dev/dev-ui-motion/assets/gallery/index.html) |
 | 从授权记录提炼稳定工作偏好 | `dev-personalize` |
-| 书面汇报进展 / 明确要求制作进展视频 | `dev-status` / `dev-status-video` |
+| 书面汇报进展 / 明确要求制作进展视频 | `dev-status` / `offices-status-video` |
 
 这些入口按需调用。当前负责人沿用同一份权威行为契约、决定记录和有效证据，已有充分结果直接继续；可视化原型仍独立作为体验依据。完整边界见[开发流程](docs/development/workflow.md)。
 

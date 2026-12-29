@@ -100,8 +100,9 @@ export function projectMetrics(project, className, stats = project.stats) {
 }
 
 export function categoryBreakdown(stats) {
+  const showAdded = stats.added != null && stats.byCategory?.['功能'] > 0;
   return `<dl aria-label="任务分类" class="mix-legend">${categories.map(category => `<div data-kind="${category}" data-stat="${category}"><dt>${category}</dt><dd>${formatCount(stats.byCategory?.[category])}</dd></div>`).join('')}
-    ${stats.added != null && stats.byCategory?.['功能'] > 0 ? `<div><dt>功能中新增</dt><dd>${formatCount(stats.added)}</dd></div>` : ''}</dl>`;
+    <div data-stat="added"${showAdded ? '' : ' hidden'}><dt>功能中新增</dt><dd>${formatCount(stats.added)}</dd></div></dl>`;
 }
 
 export function statStrip(stats, commitLabel = '记录区间提交', {headCommits} = {}) {
@@ -116,8 +117,8 @@ export function statStrip(stats, commitLabel = '记录区间提交', {headCommit
     `<div data-stat="${key}"><dt>${label}</dt><dd>${formatCount(value)}</dd></div>`).join('')}</dl>${categoryBreakdown(stats)}`;
 }
 
-export function statSummary(id, title, stats, scope) {
-  return `<section class="stat-summary" id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${title}</h2>${scope ? `<p>${scope}</p>` : ''}${statStrip(stats)}<p class="metric-scope">代码行按各区间首尾的 Git 文本差异统计，含配置和文档。</p></section>`;
+export function statSummary(id, title, stats, scope, options) {
+  return `<section class="stat-summary" id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${title}</h2>${scope ? `<p>${scope}</p>` : ''}${statStrip(stats, '记录区间提交', options)}<p class="metric-scope">代码行按各区间首尾的 Git 文本差异统计，含配置和文档。</p></section>`;
 }
 
 export function intervalCount(period) {

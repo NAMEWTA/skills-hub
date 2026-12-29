@@ -44,7 +44,7 @@ jobs:
         run: npm run check:statechart
       - name: Install and verify the actual npm tarball
         run: npm run check:package
-      - name: Browser-check the installed UI refinement examples
+      - name: Browser-check the Home timeline and installed UI examples
         if: runner.os == 'Linux'
         env:
           UI_BROWSER_PREFIX: ${{ runner.temp }}/skills-hub-ui-browser
@@ -52,6 +52,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y fonts-noto-cjk
           npm install --prefix "$UI_BROWSER_PREFIX" --ignore-scripts --no-audit --no-fund playwright@1.57.0
+          node tests/browser/home-website.mjs
           node tests/browser/visual-refinement.mjs
           node tests/browser/ui-motion.mjs
       - name: Upload UI browser evidence for visual review

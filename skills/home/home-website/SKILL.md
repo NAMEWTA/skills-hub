@@ -1,6 +1,6 @@
 ---
 name: home-website
-description: 创建、刷新、预览或部署 Home 多项目展示站。设计项目卡片和产品介绍，保留按采集区间浏览的变更日志，展示提交、全站与单项目贡献榜。支持合并贡献者账号、按日期查看个人提交热力图。激活时通过 home-project-changelog 补采 Git 日志与贡献明细。
+description: 创建、刷新、预览或部署 Home 多项目展示站。按采集区间浏览变更日志，排查切换区间后任务数或五类统计不变的问题。配置项目卡片、产品介绍、提交、贡献榜、账号归并与个人热力图。激活时通过 home-project-changelog 补采 Git 日志与已启用的贡献明细。
 ---
 
 # Home 项目展示站
@@ -14,6 +14,7 @@ description: 创建、刷新、预览或部署 Home 多项目展示站。设计�
 | 只核对排行或热力图 | 先查已有页面和公开 JSON。需要确认覆盖时只运行 `node .agents/skills-hub/home/website/scripts/site.mjs audit`，不改映射、不刷新。 |
 | 已授权归并账号 | 按[采集与归并](references/contributors.md#采集与归并)在本机用 `identities` 核实归属，确认后更新 `contributors.json`，运行 `audit` 和 `refresh`。 |
 | 日志或展示项更新 | 已有日志的文字、名称、图片或展示时区变更后运行 `node .agents/skills-hub/home/website/scripts/site.mjs refresh`。`publishCommits` 或 `excludePaths` 改变，或明细与日志节点不一致时，重新激活并核对贡献覆盖。 |
+| 指定最新区间、任务或分类数字没变 | 按[核对筛选统计](references/website.md#核对筛选统计)确认起止日期、项目与采集批次，逐层比对分仓日志、公开 JSON 和筛选后的页面。 |
 | 浏览已构建的网站 | 双击 `dist/index.html`，或运行 `npm --prefix .agents/skills-hub/home/website run preview` 打开输出的 HTTP 地址。 |
 | 上次构建中断或启动失败 | 按[修复本地刷新](references/website.md#修复本地刷新)核对进程并恢复。 |
 | 发布到指定目标 | 部署已验证的 `dist/`，按托管目标回读线上版本。 |
@@ -26,4 +27,4 @@ description: 创建、刷新、预览或部署 Home 多项目展示站。设计�
 
 同一提交只计一次。贡献者只比较提交次数与新增行数，按 Git 提交者时间分日。明细、身份规则和待归并清单留在 Home。默认隐藏 Git 消息和提交标识，只发布核对过的 `dist/`。
 
-交付时说明构建状态、制品位置或浏览地址、未纳入的项目、待归并数量和统计覆盖范围。
+更新日志、统计或模板后，在跨项目页和单项目页[核对筛选统计](references/website.md#核对筛选统计)。发布后在实际地址复验。交付时说明构建状态、制品位置或浏览地址、未纳入的项目、核对的区间和任务分类结果。启用贡献统计时说明覆盖范围与待归并数量。

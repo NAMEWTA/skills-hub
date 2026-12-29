@@ -17,6 +17,7 @@ test('offices installs runtime resources and tracks imported and original skills
     'offices-pdf': ['anthropic-pdf', 'minimax-pdf', 'openai-pdf'],
     'offices-poster': ['designskills-infographic', 'designskills-poster-design'],
     'offices-pptx': ['anthropic-pptx'],
+    'offices-status-video': [], // 自编入口，进展短片参考资料另有映射。
     'offices-xlsx': ['anthropic-xlsx', 'minimax-xlsx'],
   };
   assert.deepEqual(skills.map(s => s.name).sort(), Object.keys(upstream));
@@ -57,4 +58,14 @@ test('only the GLM guide accepts the fixed OCR endpoint, never a documentation l
   assert.ok(runtimeIssues(endpoint).length);
   assert.ok(runtimeIssues(endpoint + '/other', options).length);
   assert.ok(runtimeIssues('[服务](' + endpoint + ')', options).length);
+});
+
+test('视频示例只豁免 SVG 根声明，不放行链接或其他资源', () => {
+  const officeGuide = 'offices-status-video/assets/water.svg';
+  const ns = 'http://www.w3.org/2000/svg';
+  const start = '<svg xmlns="' + ns + '">';
+  assert.deepEqual(runtimeIssues(start + '</svg>', {officeGuide}), []);
+  assert.ok(runtimeIssues(start + '<a href="' + ns + '"/></svg>', {officeGuide}).length);
+  assert.ok(runtimeIssues(start + '<image href="https://www.w3.org/resource.png"/></svg>', {officeGuide}).length);
+  assert.ok(runtimeIssues(start + '</svg>', {officeGuide:'offices-status-video/SKILL.md'}).length);
 });

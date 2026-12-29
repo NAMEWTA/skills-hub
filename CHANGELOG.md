@@ -2,6 +2,8 @@
 
 ## 未发布
 
+- 修复 `home-website` 切换区间后顶部仍显示累计任务数和五类统计的问题。跨项目页与项目详情同步更新汇总和明细，保留独立站点已关闭的贡献采集设置。
+
 ## 0.1.95 — 2026-12-29
 
 - `dev-ui-motion` 新增[双月日期范围选择器](skills/dev/dev-ui-motion/assets/components/date-time/date-range-picker/guide.md)。支持单日与跨月选择、手输、快捷范围、禁选日和键盘导航。选取时预览天数和区间色带，窄屏自动切换单月。
