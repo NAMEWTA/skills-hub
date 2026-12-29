@@ -7,6 +7,45 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('../skills/tools/tools-prompt-audit/scripts/inspect.mjs', import.meta.url));
+const report = path.join(path.dirname(script), 'report.mjs');
+const reports = '.agents/skills-hub/tools/prompt-audit';
+const template = fs.readFileSync(path.join(path.dirname(script), '../assets/report.md'), 'utf8');
+const plan = `# 项目指令审计与维护方案
+
+## 结论与范围
+根目录检查发现一处过时命令，拟修改 A1。
+
+## 指令、文档与技能
+仅有 AGENTS.md，无自编技能。命令适用于整个项目。
+
+## 命令与调用方
+package.json 定义 test，未定义 test:old。只核到定义。
+
+## 历史补丁与模型复查
+没有历史报告，无法归因于模型变化。
+
+## CI、钩子与拒绝规则
+项目未配置自动检查，无远端证据。
+
+## 拟实施清单
+A1 修改 AGENTS.md 第 1 行。
+
+~~~diff
+- npm run test:old
++ npm test
+~~~
+
+~~~md
+以下是文档片段。
+
+## 实施记录
+~~~
+
+## 验证与恢复
+确认后在根目录对比两条命令，若新命令未覆盖原测试则恢复原行。
+
+## 保留项与缺口
+远端保护状态未知。DO_NOT_PRINT`;
 const installer = fileURLToPath(new URL('../install.mjs', import.meta.url));
 
 function snapshot(directory) {
@@ -32,8 +71,8 @@ function fixture(t) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.symlinkSync(path.join(root, target), path.join(root, name), process.platform === 'win32' ? 'junction' : 'dir');
   }
-  function run(args, cwd = root) {
-    return spawnSync(process.execPath, args, { cwd, encoding: 'utf8', windowsHide: true });
+  function run(args, cwd = root, input) {
+    return spawnSync(process.execPath, args, { cwd, input, encoding: 'utf8', windowsHide: true });
   }
   function inspect(args = [], { status = 0, cwd, cli = script, flags = [] } = {}) {
     const before = snapshot(temp);
@@ -111,7 +150,7 @@ test('自编和安装同文技能分列，别名只计原件，不跟随链接�
   link('loop', '.');
   link('broken', 'missing');
   fs.linkSync(path.join(root, '..', 'outside/DO_NOT_PRINT.md'), path.join(root, 'hard.md'));
-  for (const dir of ['materials', 'node_modules', 'upstream-skills', '.agents/skills-hub/dev/changes', 'archive',
+  for (const dir of ['materials', 'node_modules', 'upstream-skills', '.agents/skills-hub/dev/notes', reports, 'archive',
     'history', '.claude/sessions', 'credentials', 'temp/skills-hub']) write(dir + '/DO_NOT_PRINT.md');
   write('secrets.md', 'DO_NOT_PRINT');
   write('.env', 'DO_NOT_PRINT');
@@ -133,6 +172,7 @@ test('自编和安装同文技能分列，别名只计原件，不跟随链接�
   assert.deepEqual(view.get('.agents/skills/demo/SKILL.md').aliases, ['.claude/skills/demo/SKILL.md']);
   assert.deepEqual(view.get('.agents/skills/demo/references/example.md').aliases, ['.claude/skills/demo/references/example.md']);
   inspect(['--scope', 'upstream-skills'], { status: 1 });
+  inspect(['--scope', reports + '/DO_NOT_PRINT.md'], { status: 1 });
   assert.equal(view.get('secrets.md'), undefined);
   assert.deepEqual(view.get('.githooks/pre-commit').hints, ['metadata-only']);
 });
@@ -191,4 +231,72 @@ test('单独安装 tools-prompt-audit 即可在临时项目执行只读盘点', 
   const skipped = process.platform === 'win32' && result.stderr.includes('EPERM');
   assert.equal(fs.existsSync(path.join(root, alias)), !skipped);
   assert.deepEqual(view.get('.agents/skills/tools-prompt-audit/SKILL.md').aliases, skipped ? [] : [alias]);
+  assert.equal(fs.existsSync(path.join(root, reports)), false);
+});
+
+test('单装后只保存本轮报告，复核区分方案与实施记录，重装和新审计保留历史', t => {
+  const { root, run, write, inspect } = fixture(t);
+  write('AGENTS.md', 'npm run test:old');
+  write('package.json', '{"scripts":{"test":"node dangerous.cjs"}}');
+  write('dangerous.cjs', "require('node:fs').writeFileSync('unexpected', 'ran')");
+  const install = [installer, 'install', '--skill', 'tools-prompt-audit'];
+  assert.equal(run(install).status, 0);
+  const cli = '.agents/skills/tools-prompt-audit/scripts/report.mjs';
+  const saved = run([cli, 'save'], root, plan.replaceAll('\n', '\r\n'));
+  assert.equal(saved.status, 0, saved.stderr);
+  const relative = saved.stdout.trim();
+  assert.equal(path.posix.dirname(relative), reports);
+  assert.match(path.basename(relative), /^\d{8}T\d{9}Z-[a-f0-9]{16}\.md$/);
+  const file = path.join(root, relative);
+  const check = [cli, 'check', path.basename(relative)];
+  assert.equal(fs.readFileSync(file, 'utf8'), plan + '\n\n## 实施记录\n\n报告生成时尚未实施改动。\n');
+  assert.equal(run(check).status, 0);
+  assert.equal(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), 'npm run test:old');
+  assert.equal(fs.existsSync(path.join(root, 'unexpected')), false);
+  assert.equal(inspect().get(relative), undefined);
+  fs.appendFileSync(file, '\nA1 验证未通过，已恢复。\n');
+  const prior = fs.readFileSync(file);
+  assert.equal(run(check).status, 0);
+  const next = run([cli, 'save'], root, plan.replace('A1', 'A2'));
+  assert.equal(next.status, 0, next.stderr);
+  assert.notEqual(next.stdout, saved.stdout);
+  assert.equal(run(install).status, 0);
+  assert.deepEqual(fs.readFileSync(file), prior);
+  write(relative, prior.toString().replace('npm test', 'npm start'));
+  const changed = run(check);
+  assert.equal(changed.status, 1);
+  assert.doesNotMatch(changed.stdout + changed.stderr, /DO_NOT_PRINT/);
+  assert.equal(run([cli, 'check', '../' + path.basename(relative)]).status, 1);
+});
+
+test('空模板、缺项、假标题和预填实施记录不能成为可交付方案', t => {
+  const { root, run } = fixture(t);
+  const before = snapshot(root);
+  for (const input of ['', template, plan.replace('## 历史补丁与模型复查', '### 旧提醒'),
+    plan.replace(/## CI.+?## 拟实施清单/s, '~~~\n## CI、钩子与拒绝规则\n~~~\n## 拟实施清单'),
+    plan + '\n\n## 实施记录\n已确认', Buffer.from([0xff])]) {
+    const result = run([report, 'save'], root, input);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.doesNotMatch(result.stderr, /DO_NOT_PRINT/);
+    assert.deepEqual(snapshot(root), before);
+  }
+});
+
+test('报告目录拒绝链接和嵌套仓库，复核不跟随硬链接', t => {
+  const { root, link, run, write } = fixture(t);
+  write('../outside/keep.md');
+  link('.agents/skills-hub', '../outside');
+  const before = snapshot(path.dirname(root));
+  assert.equal(run([report, 'save'], root, plan).status, 1);
+  assert.deepEqual(snapshot(path.dirname(root)), before);
+  fs.unlinkSync(path.join(root, '.agents/skills-hub'));
+  write('.agents/skills-hub/tools/.git');
+  assert.equal(run([report, 'save'], root, plan).status, 1);
+  assert.equal(fs.existsSync(path.join(root, reports)), false);
+  fs.unlinkSync(path.join(root, '.agents/skills-hub/tools/.git'));
+  const saved = run([report, 'save'], root, plan);
+  assert.equal(saved.status, 0, saved.stderr);
+  fs.linkSync(path.join(root, saved.stdout.trim()), path.join(root, '../outside/alias.md'));
+  assert.equal(run([report, 'check', path.basename(saved.stdout.trim())]).status, 1);
 });

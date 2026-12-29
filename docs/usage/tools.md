@@ -4,16 +4,15 @@
 
 ## 主动维护项目指令
 
-在目标项目根运行 `node /path/to/skills-hub/install.mjs install --skill tools-prompt-audit`。只装[这个技能](../../skills/tools/tools-prompt-audit/SKILL.md)即可。用户选中它、发送 `$tools-prompt-audit` 或 `/tools-prompt-audit`，或点名要求执行时才开始。日常纠错、其他技能推荐、安装和模型升级通知都不会启动审计。定期维护由用户发起。
+在目标项目根运行 `node /path/to/skills-hub/install.mjs install --skill tools-prompt-audit`。只装[这个技能](../../skills/tools/tools-prompt-audit/SKILL.md)即可。安装、日常纠错、其他技能推荐和模型升级通知都不会启动审计。
 
-| 发给 Agent 的请求 | 会发生什么 |
-| --- | --- |
-| `$tools-prompt-audit 只检查 packages/web` | 只看限定范围，返回定位、拟议差异与缺口，不写报告、不执行项目代码。根指令需要一起看时明确加上文件名。 |
-| `$tools-prompt-audit` | 保留背景、验证命令和理由，更新有证据的自有文档与技能。清理重复目录树、通用步骤及已失效的补丁。保留技能必要步骤、人用导航、机器契约和未获替代的保护。 |
-| `$tools-prompt-audit 同时落实项目内 CI 与拒绝规则` | 按授权复用或补齐检查。验证合法输入和违规输入，分开报告规则匹配、操作阻断、本地测试、CI 运行与远端保护。验证接管后再删重复提醒。 |
-| `$tools-prompt-audit 模型升级了，复查旧补丁，先看差异` | [复核原失败场景](../../skills/tools/tools-prompt-audit/references/recheck.md)、实际加载、技能选择及旧证据。没有旧报告也能开始。不自行启动计费试验。 |
+1. **运行一次。** 选中技能、发送 `$tools-prompt-audit` 或 `/tools-prompt-audit`，或点名要求执行。默认检查整个项目的指令、文档、技能、命令与调用方，每轮都[复查历史补丁和模型变化](../../skills/tools/tools-prompt-audit/references/recheck.md)，并核对 [CI、钩子与拒绝规则](../../skills/tools/tools-prompt-audit/references/controls.md)。无需逐项点名。
+2. **先看报告。** Agent 把[完整方案](../../skills/tools/tools-prompt-audit/assets/report.md)保存到 `.agents/skills-hub/tools/prompt-audit/`，返回 Markdown 文件链接。查看具体差异、保留理由、风险、验证与恢复办法。此时只写报告，不改项目文件或运行项目代码。没有旧模型或 CI 记录时会注明证据缺口。没有可改项也会保存报告。
+3. **确认后实施。** 回复“确认，开始实施”，或指定“只实施 A1 和 A2”。Agent [接续原报告](../../skills/tools/tools-prompt-audit/references/report.md#确认后接续)，直接修改并验证确认范围内的指令、文档、自有技能和项目防护，在同一文件追加结果。无需逐项确认。换会话时可附原报告路径。全局设置、远端保护、计费试验、提交与发布不随本轮启用。
 
-只需要静态清单时可直接运行下列命令。脚本仅列候选和线索，编辑由技能按[证据和范围](../../skills/tools/tools-prompt-audit/references/maintenance.md)处理。退出码 2 时先看未完成项。作用域、排除项与宿主差异见[盘点说明](../../skills/tools/tools-prompt-audit/references/discovery.md)。
+例如只想覆盖前端和根指令，可发 `$tools-prompt-audit 范围限 packages/web 和 AGENTS.md`。范围内仍会逐项检查并保存报告。明确要求只读、不写文件时，完整结果只在对话中返回。
+
+单独运行下列静态脚本只列出候选和线索，不启动技能或生成报告。退出码 2 时先看未完成项。作用域、排除项与宿主差异见[盘点说明](../../skills/tools/tools-prompt-audit/references/discovery.md)。
 
 ```sh
 node .agents/skills/tools-prompt-audit/scripts/inspect.mjs --project . --scope AGENTS.md

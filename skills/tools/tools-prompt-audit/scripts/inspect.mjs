@@ -12,6 +12,11 @@ function omit(name) {
     (name.startsWith('.') && !projectDot.test(name));
 }
 
+// 项目记录含旧方案及其他领域资料。不能当作现行指令，也不能由 --scope 绕过。
+function records(file) {
+  return /(?:^|\/)\.agents\/skills-hub(?:\/|$)/i.test(file);
+}
+
 function nestedProject(directory) {
   return fs.lstatSync(path.join(directory, '.git'), { throwIfNoEntry: false }) !== undefined;
 }
@@ -56,6 +61,7 @@ function options(args) {
   function checked(item, directory) {
     const file = relative(root, path.resolve(root, item));
     if (file === '.') return file;
+    if (records(file)) throw new Error();
     const parts = file.split('/');
     let current = root;
     for (const [i, name] of parts.entries()) {
@@ -170,7 +176,7 @@ function inspect({ root, cwd, scopes }) {
   }
 
   function visit(file, depth) {
-    if (visited.has(file)) return;
+    if (visited.has(file) || records(file)) return;
     if (visited.size >= 50000 || depth > 48) {
       exhausted = visited.size >= 50000;
       return skip(file, '超过盘点上限，请缩小范围');

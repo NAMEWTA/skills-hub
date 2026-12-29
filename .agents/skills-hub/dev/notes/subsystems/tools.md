@@ -2,7 +2,9 @@
 
 ## 指令维护与诊断入口
 
-[tools-prompt-audit](../../../../../skills/tools/tools-prompt-audit/SKILL.md) 仅在用户主动要求运行时进入。包内 Codex 策略关闭隐式调用。盘点只读，修改按原件、用户范围与真实执行依据判断。新宿主先区分目录可见、内容加载和操作生效，见[范围与排除测试](../../../../../tests/tools-prompt-audit.test.mjs)。单装独立，不改变其他领域的职责。复验是否显式调用时，带美元符号的技能示例可能已触发宿主加载。另用不点名的等义输入作对照，并核对实际执行效果。[历史实测与边界](../../archive/changes/implemented/feature_2026-12-22-tools-prompt-audit/evidence.md)
+[tools-prompt-audit](../../../../../skills/tools/tools-prompt-audit/SKILL.md) 由用户主动运行，Codex 策略关闭隐式调用。每轮整合静态盘点、维护差异、模型复查与项目防护核对，以[完整报告](../../../../../skills/tools/tools-prompt-audit/references/report.md)作为一次确认的依据，避免直接修改或漏查选项。确认后按原编号实施并追加回执。盘点排除项目记录，旧方案不能当成现行指令。单装、保存、版本复核与排除边界见[隔离测试](../../../../../tests/tools-prompt-audit.test.mjs)。
+
+新宿主先区分目录可见、内容加载和操作生效。带美元符号的技能示例可能已触发宿主加载。另用不点名的等义输入作对照，并核对实际执行效果。[历史实测与原分支设计](../../archive/changes/implemented/feature_2026-12-22-tools-prompt-audit/evidence.md)
 
 自有 doctor 集中在 [tools-doctor](../../../../../skills/tools/tools-doctor/SKILL.md)。[Home 只读入口](../../../../../skills/tools/tools-doctor/references/home.md)在本机分流，连参数错误也不得进入升级，见[命令测试](../../../../../tests/home-cli-entry.test.mjs)。旧诊断命令应转到 `scripts/home.mjs`，同名 `scripts/doctor.mjs` 执行升级。普通安装不会退役其他域的旧包。完整升级先验证替代入口并核实原包，保护定制与用户资料。
 

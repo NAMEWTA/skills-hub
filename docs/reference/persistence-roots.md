@@ -29,6 +29,7 @@
 | `.agents/skills-hub/tools/playbooks/` | 每个场景一份 Markdown，文件名给出 ID，同目录 `AGENTS.md` 按需建索引，升级保留 |
 | `.agents/skills-hub/tools/playbooks/common/` | 可复用的项目规则，首条规则才建目录和 `AGENTS.md`，步骤用相对链接引用，重装保留 |
 | `.agents/skills-hub/tools/runs/` | 确需恢复且无领域负责人时的单次摘要，正式结果归原业务位置 |
+| `.agents/skills-hub/tools/prompt-audit/` | [项目指令审计](../usage/tools.md#主动维护项目指令)每轮或修订方案单独保存一份 Markdown，以 UTC 时间和方案摘要命名。确认后在原文件追加实施与验证记录，重装保留 |
 | `.agents/skills-hub/tools/herdr/`、`.agents/skills-hub/tools/herdr-core/` | Herdr 的主题、派发单和回执，不重复写业务验收 |
 | `.agents/skills-hub/offices/posters/<系列>/` | [海报系列知识](../../skills/offices/offices-poster/references/knowledge.md)保存已确认风格、口径、纠错经验及各期记录。上级 `posters/AGENTS.md` 按需建立。默认在系列内 `editions/<期次>/<版本>/` 保存正式海报、HTML 与附录，旁边的同名 Markdown 记录链接成品。中间稿放 `temp/skills-hub/offices/<系列>/<运行批次>/` |
 | `.agents/skills-hub/learning/<完整技能名>/` | [学习方法](../usage/learning.md)各自维护专属目录。`learning-daily-insight/AGENTS.md` 记录学习线索和索引，每篇有 `YYYY-MM-DD-中文主题/article.md`，追问内容按序持久化为同目录的 `qa-01-追问主题.md`，有读后反馈或实际作答时追加到原文同目录的 `feedback.md`。草稿和日志归 `temp/skills-hub/learning/<完整技能名>/` |
@@ -74,7 +75,7 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 | 选择包含 | 创建或更新的导航 |
 | --- | --- |
 | 任意 dev 技能 | dev 领域的九份 `AGENTS.md`；根 `.gitignore` 的 `/temp/skills-hub/` |
-| 任意 tools 技能 | `.agents/skills-hub/tools/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项，不初始化剧本或运行记录 |
+| 任意 tools 技能 | `.agents/skills-hub/tools/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项，不预建剧本、审计报告或运行记录 |
 | 任意 system 技能 | `.agents/skills-hub/system/AGENTS.md`；根 `.gitignore` 的 `/temp/skills-hub/` |
 | 任意 ops 技能 | `.agents/skills-hub/ops/AGENTS.md` 与根 `/.agents/skills-hub/ops/**/env.md` 忽略项 |
 | 任意 home 技能 | `.agents/skills-hub/home/AGENTS.md`；根 `.gitignore` 的 `/.agents/skills-hub/home/local.json` |

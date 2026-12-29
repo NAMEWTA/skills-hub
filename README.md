@@ -81,7 +81,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 ### 保存和复用剧本
 
-更换模型或定期整理项目指令时，主动运行 [`$tools-prompt-audit`](docs/usage/tools.md#主动维护项目指令)。加上“只检查”可先看差异。只诊断 Home 用 `$tools-doctor 只检查 Home`。
+运行 [`$tools-prompt-audit`](docs/usage/tools.md#主动维护项目指令) 即可全量审计项目指令、技能、历史补丁和工程约束。先查看保存的完整报告，回复“确认，开始实施”后直接修改并验证。只诊断 Home 用 `$tools-doctor 只检查 Home`。
 
 要反复使用一套工作方式，可[安装 tools](docs/usage/installation.md#安装工具与修复旧项目)，让 `tools-playbook` 根据项目已有的技能、文档和代码[编写场景剧本](docs/usage/tools.md)，在步骤中引用共用规则。比如先说“把先确认规格再开发保存成剧本”，下次再说“按这个剧本处理需求”。运行 `$tools-doctor` 可[一键升级已有项目](docs/usage/installation.md#自动升级已有项目)，迁移资料并清理旧位置。仅诊断时明确说“只检查”。
 
