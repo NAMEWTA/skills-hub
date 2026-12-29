@@ -460,6 +460,9 @@ try {
     const frame = frameOf(scope);
     await frame.locator('.agent-ring').waitFor();
     assert(await frame.locator('html').evaluate(el => el.scrollWidth <= innerWidth && el.scrollHeight <= innerHeight + 1));
+    // 初始页已经显示终端。先切到等待，确保下次终端状态来自 iframe 收到的重播消息。
+    await frame.getByRole('button',{name:'等待'}).click();
+    await frame.locator('.agent-ring[data-activity="waiting"]').waitFor();
     await scope.locator('.replay').first().click();
     await frame.locator('.agent-ring[data-activity="terminal"]').waitFor();
     await frame.getByRole('button',{name:'Python'}).press('Space');
