@@ -2,6 +2,9 @@
 
 ## 未发布
 
+## 0.1.95 — 2026-12-29
+
+- `dev-ui-motion` 新增[双月日期范围选择器](skills/dev/dev-ui-motion/assets/components/date-time/date-range-picker/guide.md)。支持单日与跨月选择、手输、快捷范围、禁选日和键盘导航。选取时预览天数和区间色带，窄屏自动切换单月。
 - `tools-prompt-audit` 每轮都检查项目指令、文档、技能、历史补丁、模型变化、CI、钩子和拒绝规则。先把完整方案保存到 `.agents/skills-hub/tools/prompt-audit/`，用户确认后直接实施，在原报告追加验证结果。
 
 ## 0.1.94 — 2026-12-29

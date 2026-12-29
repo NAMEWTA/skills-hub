@@ -1,0 +1,376 @@
+/* @part date-range-picker */
+.drp {
+  --drp-accent: #007f6c;
+  --drp-range: #d9f5ed;
+  --drp-hover: #edf9f5;
+  --drp-ink: #17282a;
+  --drp-muted: #617174;
+  --drp-line: #e3eae9;
+  --drp-paper: #fff;
+  --drp-radius: 18px;
+  --drp-speed: 1;
+  --drp-ease: cubic-bezier(.2,.76,.24,1);
+  --drp-fast: calc(145ms * var(--drp-speed));
+  position: relative;
+  container: drp / inline-size;
+  width: min(100%, 720px);
+  min-width: 0;
+  color: var(--drp-ink);
+  font: 500 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  color-scheme: light;
+}
+.drp[data-slow] { --drp-speed: 1.9 }
+.drp *, .drp *::before, .drp *::after { box-sizing: border-box }
+.drp [hidden] { display: none }
+.drp :is(button, input, select) {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.drp :is(button, select) { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+.drp button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  white-space: nowrap;
+  transition: background-color var(--drp-fast), color var(--drp-fast), transform var(--drp-fast) var(--drp-ease);
+}
+.drp button:enabled:active { transform: scale(.96) }
+.drp button:disabled { cursor: default; opacity: .38 }
+.drp button:focus-visible, .drp label:has(:focus-visible) { outline: 2px solid var(--drp-accent); outline-offset: 1px }
+.drp svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  pointer-events: none;
+}
+.drp .drp-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: clamp(7px, 1.6cqw, 12px);
+  height: 46px;
+}
+.drp .drp-field, .drp .drp-bar > button {
+  display: flex;
+  align-items: center;
+  border: 1px solid #cbd6d5;
+  background: var(--drp-paper);
+  border-radius: 11px;
+  box-shadow: 0 1px 3px #142d2908;
+}
+.drp .drp-field {
+  min-width: 0;
+  padding: 0 12px 0 5px;
+  transition: border-color var(--drp-fast), box-shadow var(--drp-fast);
+}
+.drp .drp-field:has([aria-expanded=true]), .drp .drp-field:focus-within {
+  border-color: #0b9a81;
+  box-shadow: 0 0 0 3px #00a88c1c;
+}
+.drp .drp-field:has([aria-invalid=true]) { border-color: #bc3b32; box-shadow: 0 0 0 3px #bc3b3217 }
+.drp .drp-bar > button { gap: 8px; padding: 0 clamp(16px, 3.5cqw, 28px); font-weight: 600 }
+.drp .drp-bar > .drp-query {
+  color: #fff;
+  background: var(--drp-accent);
+  border-color: transparent;
+  box-shadow: inset 0 1px #ffffff19, 0 2px 4px #00554916;
+}
+.drp .drp-toggle { color: var(--drp-accent); width: 36px; height: 85%; flex: none }
+.drp .drp-toggle svg { width: 21px; height: 21px }
+.drp .drp-arrow { color: var(--drp-muted); width: 18px }
+.drp input {
+  flex: 1 1 0;
+  width: 0;
+  height: 76%;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 17px;
+  letter-spacing: .025em;
+  outline: none;
+}
+.drp input:focus { color: var(--drp-accent); background: var(--drp-hover) }
+.drp input:focus-visible { box-shadow: inset 0 -2px var(--drp-accent) }
+.drp input::placeholder { color: var(--drp-muted); letter-spacing: normal }
+.drp .drp-error:not(:empty) { margin-top: 7px; color: #aa3029; font-size: 13px }
+.drp .drp-panel {
+  --row: 44px;
+  --mark: 36px;
+  --pad: 20px;
+  --header: 54px;
+  margin-top: 12px;
+  background: var(--drp-paper);
+  border: 1px solid var(--drp-line);
+  border-radius: var(--drp-radius);
+  box-shadow: 0 15px 42px -15px #1c453f30, 0 3px 8px #253a3609;
+}
+.drp .drp-months {
+  display: grid;
+  position: relative;
+  grid-auto-columns: minmax(0,1fr);
+  grid-auto-flow: column;
+  padding: 10px 0 15px;
+}
+.drp .drp-month { min-width: 0; padding: 0 var(--pad) }
+.drp .drp-month + .drp-month { border-left: 1px solid var(--drp-line) }
+.drp .drp-heading {
+  height: var(--header);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 600;
+}
+.drp .drp-heading label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 9px;
+  border-radius: 8px;
+  height: min(40px, 92%);
+  transition: background-color var(--drp-fast);
+}
+.drp .drp-heading label::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid var(--drp-muted);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+.drp select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 }
+.drp :is(.drp-prev, .drp-next) {
+  position: absolute;
+  top: calc(10px + var(--header) / 2);
+  translate: 0 -50%;
+  width: min(var(--header), 40px);
+  aspect-ratio: 1;
+  z-index: 1;
+}
+.drp .drp-prev { left: calc(var(--pad) - 1px) }
+.drp .drp-next { right: calc(var(--pad) - 1px) }
+.drp .drp-grid { user-select: none }
+.drp [role=row] { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0,1fr)) }
+.drp [role=columnheader] {
+  color: var(--drp-muted);
+  font-size: 13px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+.drp .drp-band {
+  position: absolute;
+  pointer-events: none;
+  top: calc((var(--row) - var(--mark)) / 2);
+  height: var(--mark);
+  width: 100%;
+  background: var(--drp-range);
+  clip-path: var(--drp-clip);
+  transition: clip-path calc(160ms * var(--drp-speed)) var(--drp-ease);
+}
+/* 从起点一侧展开。尚未完成就移往另一日期时，CSS 从当前裁切位置接续。 */
+@starting-style {
+  .drp .drp-band { clip-path: inset(0 calc(100% - var(--drp-from)) 0 var(--drp-from) round 7px) }
+}
+.drp [data-draft] .drp-band { background: var(--drp-hover) }
+.drp .drp-grid [role=gridcell] {
+  height: var(--row);
+  position: relative;
+  isolation: isolate;
+  font-size: 16px;
+  border-radius: 7px;
+  transform: none;
+  transition: none;
+}
+.drp .drp-grid [data-outside] { color: #b6bfc0; pointer-events: none; opacity: 1 }
+.drp .drp-grid [aria-disabled=true] { color: var(--drp-muted); text-decoration: line-through; cursor: not-allowed }
+.drp .drp-grid button::before, .drp .drp-grid button::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(var(--mark),100%);
+  height: var(--mark);
+  border-radius: 28%;
+  transition: transform var(--drp-fast) var(--drp-ease);
+}
+.drp .drp-grid [aria-current=date]:not([data-tip]) { color: var(--drp-accent); font-weight: 650 }
+.drp .drp-grid [aria-current=date]:not([data-tip])::after {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  bottom: 8%;
+}
+.drp .drp-grid [data-tip] { color: white; font-weight: 650 }
+.drp .drp-grid [data-tip]::before {
+  background: var(--drp-accent);
+  box-shadow: 0 2px 4px #0073611d;
+}
+.drp .drp-grid [data-land]::before {
+  animation: drp-land calc(260ms * var(--drp-speed)) var(--drp-ease);
+}
+.drp .drp-grid [data-land]::after { animation: drp-echo calc(340ms * var(--drp-speed)) ease-out }
+.drp .drp-grid [data-preview] { color: var(--drp-accent) }
+.drp .drp-grid [data-preview]::before { border: 1.5px solid var(--drp-accent); background: var(--drp-range) }
+.drp .drp-grid button:enabled:not([aria-disabled]):active::before { transform: scale(.88) }
+.drp .drp-grid button:focus-visible { outline-offset: -2px }
+.drp .drp-footer, .drp .drp-presets { display: flex; align-items: center }
+.drp .drp-footer {
+  min-height: 62px;
+  justify-content: space-between;
+  padding: 7px var(--pad);
+  border-top: 1px solid var(--drp-line);
+  font-size: 14px;
+  gap: 4px;
+}
+.drp .drp-presets { gap: 5px }
+.drp .drp-presets button { height: 36px; padding: 0 13px; color: #465858 }
+.drp .drp-presets [aria-pressed=true] { background: var(--drp-range); color: var(--drp-accent) }
+.drp .drp-count { color: var(--drp-accent); font-weight: 600; white-space: nowrap; margin-right: 6px }
+.drp .drp-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@keyframes drp-land {
+  from { transform: scale(.68) }
+  56% { transform: scale(1.075) }
+  to { transform: scale(1) }
+}
+@keyframes drp-echo {
+  from { box-shadow: 0 0 0 0 #00a58d4d }
+  to { box-shadow: 0 0 0 7px #00a58d00 }
+}
+@media (hover: hover) {
+  .drp :is(.drp-heading label, button:enabled):hover { background-color: var(--drp-hover); color: var(--drp-accent) }
+  .drp .drp-bar > .drp-query:hover { background-color: #006f5e; color: #fff }
+  .drp .drp-grid button:enabled:hover { background-color: transparent; color: inherit }
+  .drp .drp-grid button[data-tip]:hover { color: #fff }
+  .drp .drp-grid button:enabled:not([aria-disabled],[data-tip],[data-preview]):hover::before { background-color: var(--drp-hover) }
+}
+@container drp (max-width: 635px) {
+  .drp .drp-panel { --row: 33px; --mark: 28px; --pad: 13px; --header: 40px; margin-top: 9px }
+  .drp .drp-bar { height: 40px }
+  .drp .drp-months { padding-bottom: 10px }
+  .drp .drp-heading { font-size: 15px }
+  .drp [role=columnheader] { height: 29px }
+  .drp .drp-grid [role=gridcell], .drp .drp-footer { font-size: 14px }
+  .drp .drp-footer { min-height: 47px; padding-block: 5px }
+  .drp .drp-presets button { padding: 0 9px }
+  .drp .drp-bar > button { padding: 0 15px; gap: 6px }
+  .drp .drp-field { padding: 0 6px 0 2px }
+  .drp input { font-size: 16px; letter-spacing: 0 }
+}
+@container drp (max-width: 515px) {
+  .drp .drp-panel { --row: 43px; --mark: 35px; --header: 46px }
+  .drp .drp-bar { height: 44px }
+  .drp .drp-bar > button { padding: 0; width: 44px }
+  .drp .drp-bar > button span { display: none }
+  .drp .drp-footer { font-size: 13px; min-height: 52px }
+  .drp .drp-presets { gap: 1px }
+  .drp .drp-count { margin: 0 }
+  .drp .drp-presets button { padding: 0 7px }
+}
+@container drp (max-width: 380px) {
+  .drp .drp-panel { --pad: 8px; --row: 38px; --mark: 31px; --header: 40px }
+  .drp .drp-footer { font-size: 12px }
+  .drp .drp-presets button { padding: 0 4px }
+  .drp .drp-toggle { width: 30px }
+  .drp input { font-size: 14px }
+}
+@container drp (max-width: 339px) {
+  .drp .drp-bar { height: auto; grid-template-columns: 1fr 1fr }
+  .drp .drp-field { grid-column: 1/-1; height: 42px }
+  .drp .drp-bar > button { width: auto; height: 37px; font-size: 14px }
+  .drp .drp-bar > button span { display: inline }
+  .drp .drp-heading label { padding: 0 6px; gap: 6px }
+  .drp .drp-heading { font-size: 14px }
+  .drp .drp-presets { flex-wrap: wrap }
+  .drp .drp-count { white-space: normal; flex-shrink: 0; max-width: 6em; text-align: right }
+}
+@container drp (max-width: 269px) {
+  .drp .drp-presets button { padding: 0 2px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drp *, .drp *::before, .drp *::after { animation: none !important; transition: none !important }
+  .drp button:enabled:active, .drp .drp-grid button:enabled:not([aria-disabled]):active::before { transform: none }
+}
+@media (forced-colors: active) {
+  .drp .drp-panel, .drp .drp-bar > button, .drp .drp-field, .drp .drp-presets [aria-pressed=true] { border: 1px solid ButtonText }
+  .drp .drp-panel .drp-band { forced-color-adjust: none; background: Canvas; border-block: 2px solid Highlight }
+  .drp .drp-grid [data-tip], .drp .drp-grid [data-tip]::before { forced-color-adjust: none; color: HighlightText; background: Highlight }
+  .drp .drp-grid [data-preview]::before { border: 2px dashed Highlight }
+  .drp .drp-grid [data-outside] { forced-color-adjust: none; color: GrayText }
+  .drp button:focus-visible, .drp input:focus, .drp label:has(:focus-visible) { outline: 2px solid Highlight }
+}
+/* @end */
+
+html, body { margin: 0; min-height: 100%; background: #f4f7f8 }
+.drp-stage {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 56px 18px;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse at 50% 30%, #fbfdfd, #f1f5f6);
+  font: 14px/1.4 system-ui, "Microsoft YaHei", sans-serif;
+}
+.drp-slot { width: min(100%,720px); min-width: 0; position: relative; display: grid; grid-template-columns: minmax(0,1fr) }
+.drp-stage .drp-panel[hidden] { display: block; visibility: hidden }
+.drp-slot:has(.drp-panel:not([hidden])) .drp-result { display: none }
+.drp-slot[data-playing] > .drp:not(.drp-preview) { opacity: 0 }
+.drp-slot .drp-preview { position: absolute; inset: 0 0 auto; pointer-events: none }
+.drp-result { position: absolute; top: 30%; left: 0; right: 0; text-align: center; color: #39645c; pointer-events: none }
+.drp-tools { position: fixed; bottom: 14px; right: 16px; display: flex; gap: 8px }
+.drp-tools[hidden] { display: none }
+.drp-tools button { cursor: pointer; background: #fff; border: 1px solid #dbe4e4; color: #445558; font: 13px system-ui; border-radius: 24px; padding: 7px 13px }
+.drp-tools button:hover, .drp-tools [aria-pressed=true] { color: #007763; border-color: #007763 }
+.drp-stage:has(.drp-tools[hidden]) { padding: 6px 12px }
+@media (max-width: 530px) {
+  .drp-stage { padding-inline: 12px }
+}
+@media (max-height: 560px) {
+  .drp-tools { position: static; justify-self: end; padding-top: 12px }
+  .drp-stage { padding-block: 8px }
+}
+/* 矮画廊在相同的六行内保留选中范围，独立页可自然向下滚动。 */
+@media (max-height: 514px) {
+  .drp-stage:has(.drp-tools[hidden]) .drp-panel {
+    --row: clamp(28px, calc((100vh - 205px) / 6), 43px);
+    --mark: min(35px, calc(var(--row) - 5px));
+    --header: 40px;
+    margin-top: 9px;
+  }
+  .drp-stage:has(.drp-tools[hidden]) .drp-months { padding-block: 6px 9px }
+  .drp-stage:has(.drp-tools[hidden]) :is(.drp-prev,.drp-next) { top: 26px }
+  .drp-stage:has(.drp-tools[hidden]) .drp-footer { min-height: 44px; padding-block: 4px }
+  @container drp (max-width: 339px) {
+    .drp-stage:has(.drp-tools[hidden]) .drp-panel { --row: clamp(28px, calc((100vh - 247px) / 6), 40px) }
+  }
+}
+@media (max-height: 380px) {
+  .drp-stage:has(.drp-tools[hidden]) { padding: 4px 8px }
+  .drp-stage:has(.drp-tools[hidden]) .drp-panel {
+    --row: clamp(24px, calc((100vh - 143px) / 6), 36px);
+    --mark: calc(var(--row) - 3px);
+    --header: 30px; --pad: 9px; margin-top: 6px; border-radius: 12px;
+  }
+  .drp-stage:has(.drp-tools[hidden]) .drp-bar { height: 33px }
+  .drp-stage:has(.drp-tools[hidden]) :is(.drp-bar > button, input, .drp-heading) { font-size: 13px }
+  .drp-stage:has(.drp-tools[hidden]) .drp-months { padding: 3px 0 4px }
+  .drp-stage:has(.drp-tools[hidden]) :is(.drp-prev,.drp-next) { top: 18px }
+  .drp-stage:has(.drp-tools[hidden]) .drp-grid :is([role=gridcell],[role=columnheader]) { font-size: 12px }
+  .drp-stage:has(.drp-tools[hidden]) [role=columnheader] { height: 21px }
+  .drp-stage:has(.drp-tools[hidden]) .drp-footer { min-height: 34px; padding-block: 1px; font-size: 12px }
+  .drp-stage:has(.drp-tools[hidden]) .drp-presets button { height: 29px }
+}

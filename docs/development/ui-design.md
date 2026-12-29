@@ -13,6 +13,7 @@
 | 试玩与搜索 | 提取命令 | 接入时验证 |
 | --- | --- | --- |
 | [Agent 工具加载圈](../../skills/dev/dev-ui-motion/assets/components/progress/agent-activity-ring/index.html) | `node scripts/motion.mjs extract agent-activity-ring` | [从终端切换到 Python 时只换中心图标，外圈保持旋转](../../skills/dev/dev-ui-motion/assets/components/progress/agent-activity-ring/guide.md) |
+| [双月日期范围选择器](../../skills/dev/dev-ui-motion/assets/components/date-time/date-range-picker/index.html) | `node scripts/motion.mjs extract date-range-picker` | [反向跨月选取，观察端点回弹、区间预览和窄屏单月切换](../../skills/dev/dev-ui-motion/assets/components/date-time/date-range-picker/guide.md) |
 | [点阵上传](../../skills/dev/dev-ui-motion/assets/components/progress/matrix-upload/index.html) | `node scripts/motion.mjs extract matrix-upload dot-progress` | [传输进度达到 100% 后等待成功确认](../../skills/dev/dev-ui-motion/assets/components/progress/matrix-upload/guide.md) |
 | [门户滚动加载球](../../skills/dev/dev-ui-motion/assets/components/progress/rolling-logo-loader/index.html) | `node scripts/motion.mjs extract rolling-logo-loader rolling-logo` | [等待时同步滚动标志与外圈，整层提取 portal-loader](../../skills/dev/dev-ui-motion/assets/components/progress/rolling-logo-loader/guide.md) |
 | [404 换位](../../skills/dev/dev-ui-motion/assets/components/feedback/shape-hop-404/index.html) | `node scripts/motion.mjs extract shape-hop-404 shape-hop` | [悬停、锁定与展开](../../skills/dev/dev-ui-motion/assets/components/feedback/shape-hop-404/guide.md) |

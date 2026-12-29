@@ -9,6 +9,14 @@
 
 [打开演示](../../assets/components/date-time/date-range/index.html) · `date-range`
 
+## [双月日期范围选择器](../../assets/components/date-time/date-range-picker/guide.md)
+
+点选起止日期或直接输入，跨月预览连续色带与天数。确认终点后轻弹落定，点击查询交给宿主。
+
+日期组件 日期选择器 双月日历 日期范围 日期区间 起止日期 跨月 跨年 单日选择 单选 反向选择 区间预览 端点回弹 微动画 快捷日期 快捷范围 最近七天 查询筛选 重置 手输日期 禁选日 range calendar date range picker datepicker
+
+[打开演示](../../assets/components/date-time/date-range-picker/index.html) · `date-range-picker`
+
 ## [倒计时环形低时变色](../../assets/components/date-time/deadline-ring/guide.md)
 
 以真实系统截止时间校准的环形倒计时器，余时降至 3 秒及以下自动切换橙色警示，归零触发 onEnd 回调。

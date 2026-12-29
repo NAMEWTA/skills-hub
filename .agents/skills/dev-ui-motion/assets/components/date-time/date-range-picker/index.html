@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>双月日期范围选择器</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="drp-stage">
+    <div class="drp-slot">
+      <!-- @part date-range-picker -->
+      <div class="drp" role="group" aria-label="日期筛选">
+        <div class="drp-bar">
+          <div class="drp-field">
+            <button class="drp-toggle" type="button" aria-label="打开日历" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10.5h18m-13.5 5h2"/></svg>
+            </button>
+            <input aria-label="开始日期" placeholder="开始日期" inputmode="numeric" autocomplete="off" spellcheck="false">
+            <svg class="drp-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+            <input aria-label="结束日期" placeholder="结束日期" inputmode="numeric" autocomplete="off" spellcheck="false">
+          </div>
+          <button class="drp-query" type="button" aria-label="查询">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+            <span>查询</span>
+          </button>
+          <button class="drp-reset" type="button" aria-label="重置">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5m-5 0a8.3 8.3 0 1 1 1.5 7"/></svg>
+            <span>重置</span>
+          </button>
+        </div>
+        <div class="drp-error" role="alert"></div>
+        <div class="drp-panel" role="group" aria-label="日历" hidden>
+          <div class="drp-months">
+            <button class="drp-prev" type="button" aria-label="上个月">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
+            </button>
+            <template>
+              <div class="drp-month">
+                <div class="drp-heading">
+                  <label><span></span><select></select></label>
+                  <label><span></span><select></select></label>
+                </div>
+                <div class="drp-grid" role="grid"></div>
+              </div>
+            </template>
+            <button class="drp-next" type="button" aria-label="下个月">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div class="drp-footer">
+            <div class="drp-presets">
+              <button type="button" data-range="today">今天</button>
+              <button type="button" data-range="7">近 7 天</button>
+              <button type="button" data-range="30">近 30 天</button>
+              <button type="button" data-range="month">本月</button>
+            </div>
+            <span class="drp-count"></span>
+          </div>
+        </div>
+        <span class="drp-live" role="status" aria-atomic="true"></span>
+      </div>
+      <!-- @end -->
+      <output class="drp-result"></output>
+      <div class="drp-tools">
+        <button type="button" data-replay>↻ 重播</button>
+        <button type="button" data-tempo aria-pressed="false">实用节奏</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -11,6 +11,7 @@ import { everydayCells, halfCells, dashboardIds } from '../ui-motion-ids.mjs';
 import { prefix } from '../../skills/dev/dev-ui-motion/scripts/motion.mjs';
 import { checkHalfSecond } from './half-second-actions.mjs';
 import { checkDashboardMotion } from './dashboard-motion.mjs';
+import { checkDateRangePicker } from './date-range-picker.mjs';
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'skills-hub-motion-'));
 const outputDir = process.env.UI_MOTION_OUTPUT || path.join(repositoryRoot,'temp/skills-hub/dev/ui-motion/browser');
@@ -34,7 +35,7 @@ try {
     fs.cpSync(path.join(installed,'assets/components',dir),path.join(temp,name),{recursive:true});
   }
   const entries = JSON.parse(fs.readFileSync(path.join(installed,'assets/gallery/catalog.js'),'utf8').trim().slice(prefix.length,-1));
-  for (const id of [...everydayCells, ...halfCells, ...dashboardIds, 'responsive-report-shell', 'agent-activity-ring']) {
+  for (const id of [...everydayCells, ...halfCells, ...dashboardIds, 'responsive-report-shell', 'agent-activity-ring', 'date-range-picker']) {
     const entry = entries.find(e => e.id === id);
     fs.cpSync(path.join(installed,'assets/components',entry.category,id),path.join(temp,id),{recursive:true});
   }
@@ -1495,6 +1496,7 @@ try {
   await checkHalfSecond({page,openItem,halfCells,load,url,gallery,fragment,checked,screenshot,tap,session,traceClip});
   await checkPrimitives({page,load,url,temp,installed,extract,checked,screenshot,tap,session,events,summary});
   await checkDashboardMotion({page,openItem,dashboardIds,load,url,temp,installed,extract,checked,screenshot});
+  await checkDateRangePicker({page,openItem,load,url,gallery,temp,extract,checked,screenshot,tap});
   assert.deepEqual(summary.network,{externalRequests:[],failedRequests:[],badResponses:[],consoleErrors:[],pageErrors:[]});
   checked('no external network requests or script errors');
 } finally {

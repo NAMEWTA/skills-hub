@@ -21,11 +21,11 @@ const adaptedIds = [
 test('组件库只保留纯原生 HTML/CSS/JS 组件与精简画廊，无外部源码和重复预览副本', () => {
   const read = name => fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   const entries = JSON.parse(read('gallery/catalog.js').trim().slice(prefix.length, -1));
-  assert.equal(entries.length, 106);
+  assert.equal(entries.length, 107);
   const singles = new Set([...everydayCells, ...halfCells, ...dashboardIds]);
   assert.equal(singles.size, 70);
-  assert.equal(entries.flatMap(e=>e.parts).length,137);
-  assert.equal(entries.filter(e=>e.parts.length===1).length,95);
+  assert.equal(entries.flatMap(e=>e.parts).length,138);
+  assert.equal(entries.filter(e=>e.parts.length===1).length,96);
   for (const [id, replacement] of Object.entries(retired)) {
     assert(!entries.some(e=>e.id===id),id);
     if (replacement) assert(entries.some(e=>e.id===replacement),replacement);
@@ -85,6 +85,12 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
     return result.stdout;
   }
   assert.match(run(['search', '数字滚动']), /rolling-digits/);
+  for (const query of ['日期组件', '双月 日期', '跨月 端点', '单日 禁选日', 'date range picker']) {
+    assert.match(run(['search', query]), /date-time\/date-range-picker\/guide/);
+  }
+  const dates = run(['extract', 'date-range-picker']);
+  assert.match(dates, /<template>[\s\S]*@keyframes drp-land[\s\S]*function mountDateRangePicker/);
+  assert.doesNotMatch(dates, /drp-tools|drp-stage|drp-preview|mountDemo|data-replay|postMessage/);
   assert.match(run(['search', 'SLIDER']), /sunrise-time-picker/);
   assert.match(run(['search', '灯光面板 场景']), /scene-lighting-panel/);
   for (const term of ['Agent 加载圈', '终端 Python', '工具调用 等待', 'tool spinner']) {

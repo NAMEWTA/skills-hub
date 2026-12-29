@@ -31,6 +31,7 @@
 - 指针聚光 Spotlight · `spotlight` · [指针聚光](../assets/components/cards/spotlight/guide.md)
 - 透视倾斜卡片 Tilt · `tilt` · [透视倾斜卡片](../assets/components/cards/tilt/guide.md)
 - 日历跨行区间选择 选日期 Date Range · `date-range` · [日历跨行区间选择](../assets/components/date-time/date-range/guide.md)
+- 双月日历 日期范围选择器 跨月选取 端点轻弹 区间色带 Date Range Picker · `date-range-picker` · [双月日期范围选择器](../assets/components/date-time/date-range-picker/guide.md)
 - 倒计时环形低时变色 倒计时 Timer 截止时间 · `deadline-ring` · [倒计时环形低时变色](../assets/components/date-time/deadline-ring/guide.md)
 - 昼夜弧形时间选择器 添加提醒 精确输入 时段换色 · `shell` · [昼夜弧形时间选择器](../assets/components/date-time/sunrise-time-picker/guide.md)
 - 数字滚动 数字翻滚 价格变化 计数器 odometer · `rolling-digits` · [昼夜弧形时间选择器](../assets/components/date-time/sunrise-time-picker/guide.md)
