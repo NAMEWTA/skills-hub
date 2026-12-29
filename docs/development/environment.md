@@ -88,7 +88,7 @@
 | 阶段 | 责任 |
 | --- | --- |
 | `dev-setup` | 维护完整评估方法与环境记录；默认只读，需要时按已授权范围校准 |
-| `dev-plan`、`dev-program` | 复用已有预算或按实际主机核对，区分依赖就绪与资源排队；跨 Change 共用预留 |
+| `dev-plan`、`dev-goal` | 复用已有预算或按实际主机核对，区分依赖就绪与资源排队；跨 Change 共用预留 |
 | `dev-parallel`、`dev-build`、`dev-review` | 启动前复测并取得预留，控制嵌套 Agent、构建与测试 worker |
 | `dev-worktree` | 创建和初始化前核对容量；集成树也计入；按唯一清理方法回收 |
 | `dev-pr`、`ops-deploy` | PR 的本地/CI 验证与目标环境的部署负载各按实际执行位置核验 |

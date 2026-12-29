@@ -25,7 +25,7 @@
 
 自有领域的运行内容在完整方法基础上作中文翻译，并调整技能名称、项目路径、宿主能力与职责归属。来源语境保存在 `materials/`，本地差异记录在子清单的 `adaptation` 字段。
 
-- `dev-program` 的批次推进方法参考 Speculo 的目标计划与接续，跨 Change 交付点和 Goal 文本按本项目记录方式组织。pstack 的持续项目协调由 `dev-parallel` 承接，独立与堆叠 PR 队列由 `dev-pr` 承接。
+- `dev-goal` 的批次推进方法参考 Speculo 的目标计划与接续，跨 Change 交付点和 Goal 文本按本项目记录方式组织。pstack 的持续项目协调由 `dev-parallel` 承接，独立与堆叠 PR 队列由 `dev-pr` 承接。
 - `dev-plan` 采用 Matt Pocock 的 [to-tickets](https://github.com/mattpocock/skills/blob/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d/skills/engineering/to-tickets/SKILL.md) 垂直切片和显式阻塞方法，以及 Speculo 的 [实施切片与 Tickets](https://github.com/NAMEWTA/Speculo/blob/994a64427a6784053dd092a86713870062cfde2f/template/workflows/specdev/specdev-t-tickets/SKILL.md) 中的原型引用、覆盖检查、独立接手与进展记录约定。本项目的实施规划先保存本地票据，再汇总 DAG，外部事项可按授权链接到共享版本。
 - Dev 的三项持久化入口采用 Matt Pocock 的 [本地 Markdown 跟踪约定](https://github.com/mattpocock/skills/blob/6f7f7831a625f040a8e06a0e7954826b87ce775a/skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md)、[grill-with-docs](https://github.com/mattpocock/skills/blob/6f7f7831a625f040a8e06a0e7954826b87ce775a/skills/engineering/grill-with-docs/SKILL.md) 与 pstack 的 [追加决策轨迹](https://github.com/cursor/plugins/blob/b7b93c36be9bcc36a74db438e0fd385d660bc559/harness/pstack/claude-code/skills/show-me-your-work/SKILL.md) 和 [多阶段规划](https://github.com/cursor/plugins/blob/b7b93c36be9bcc36a74db438e0fd385d660bc559/harness/pstack/claude-code/skills/poteto-mode/playbooks/multi-phase-plan.md)。项目沿用 Change 目录，独立访谈追加 `decisions.md`，正式规格保存 `spec.md`，正式规划保存 `plan.md` 和票据，执行时按实际结果写同名报告。
 - `dev-build` 保留 Matt Pocock 的任务图实施方法，工作树创建、组合验证与集成转由 `dev-worktree` 承接。pstack 的工作树与额外磁盘清理方法及只读审计工具归 `dev-worktree`。本项目采用独立集成树生成双亲提交，并按 Git 的索引状态处理冲突。
@@ -97,6 +97,23 @@
 ### 每日认知拓展
 
 [learning-daily-insight](../skills/learning/learning-daily-insight/SKILL.md) 由本仓根据个人阅读需求编写。2026-12-19 查阅维果茨基《思维与言语》[第六章](https://www.marxists.org/archive/vygotsky/works/words/ch06.htm)（1934，英文译文）。原文讨论儿童在独立解题与协助下解题之间的差异。本技能把这一观察视角用于个人阅读，依据反馈安排提示、反例与独立迁移练习。选题规则、篇幅建议和索引设计属于本仓适配，未转载原文。
+
+### 演示与汇报视频
+
+2026-12-29 核对下列固定版本的公开技能，比较主题宣讲、竖屏宣传、代码教学与项目汇报。研究限于方法，没有复制这些仓库的代码、提示词、音频或模板，也没有增加上游同步项。实际渲染和验收采用[本仓工具](../skills/offices/offices-status-video/references/production.md)。
+
+| 工程问题 | 核对对象 | 采用、限制与复核 |
+| --- | --- | --- |
+| 可定位的画面与成片导出 | [HyperFrames 视频](https://github.com/heygen-com/hyperframes/blob/805304e79d619f880949bf9d41e0eb5991dd93bf/skills/hyperframes/SKILL.md)、[现场演示](https://github.com/heygen-com/hyperframes/blob/805304e79d619f880949bf9d41e0eb5991dd93bf/skills/slideshow/SKILL.md) | 每个稳定状态都能独立取帧。按线性时间表导出，核对末幕和全部稳定帧，避免仅导出交互课件的首幕。未引入上游 CLI、遥测或在线预览服务 |
+| 中文排版与视口 | [Frontend Slides](https://github.com/zarazhangrui/frontend-slides/blob/9906a34d640d2111f724544cbc50f7f130569ae1/SKILL.md) | 固定舞台、检查溢出、过密拆幕。补充横竖屏重排、字体缺字检查和独立字幕区。浏览器或字体变化时重验 |
+| 分句与音画时序 | [Remotion Captions](https://github.com/remotion-dev/skills/blob/f5a5c35113cc558a1cadb5c2c1201adbdba368e3/skills/remotion-captions/SKILL.md) | 采用毫秒区间，按固定帧率计算输入，另从导出文件解码。字幕按句断开，无需安装其运行框架 |
+| 讲授与推广的区别 | [Courseware Video](https://github.com/kuaizengji/courseware-video-skill/blob/a2e1f4365087c5515819157885058a609265f168/SKILL.md) | 课堂按知识点演算，宣传围绕受众和成果选材。保留手算例、预测停顿和易错反例，未引入专用课程环境或配乐流程 |
+
+原有 [pstack](pstack/manifest.tsv) 的 ketchup-video 对应[短进展回顾](../skills/offices/offices-status-video/references/status-video.md)。十页上限、真实素材、每三个新增词至少一秒的稳定停留只用于短进展。其他用途按理解成本、试读和实际音轨安排节奏。工具、字幕规则或用途调整时，复核首幕截断、尾句丢失、错误参考帧、过密字幕和缺字的失败样例。
+
+### 开发入口与方法归属
+
+2026-12-29 将 [pstack](pstack/manifest.tsv) 的帮助资料映射到 `dev-workflow` 的本地指南，[Speculo](speculo/manifest.tsv) 的批次方法映射到 `dev-goal`，[技能机制](mattpocock-skills/manifest.tsv) 映射到 `dev-skill-authoring`。历史来源快照与翻译未改写。行为测试和测量相关参考保留各自的原例，按[开发方法归属](../docs/development/method-ownership.md)区分通用判据、测试实践与性能实验。
 
 ### 中文写作与编辑
 

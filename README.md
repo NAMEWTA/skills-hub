@@ -42,6 +42,7 @@ node /path/to/skills-hub/install.mjs install --skill tools-gitea
 
 # 单独安装中文报告和文章写作技能
 npx @namewta/skills-hub install --skill offices-human
+npx @namewta/skills-hub install --skill offices-status-video
 
 # 从源码安装整个 offices 分组，按所需文件格式另备依赖
 node /path/to/skills-hub/install.mjs install --domain offices
@@ -71,7 +72,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-workflow](skills/dev/dev-workflow/SKILL.md) |
 | `tech` | 按项目选装移动端、桌面端、Web、语言、数据库、实时通信和智能体技术专项 | [选装地图](docs/usage/tech.md#选装地图)、[安装示例](docs/usage/installation.md#技术专项按项目选装) |
 | `tools` | 项目指令审计、统一诊断、Gitea、终端协作与剧本 | [tools-prompt-audit](docs/usage/tools.md#主动维护项目指令)、[tools-gitea](docs/usage/tools.md#操作-gitea)、[tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
-| `offices` | 中文报告与文章写作、去 AI 味、海报、Word、PDF、PPT、Excel 和扫描件识别 | [offices-human](skills/offices/offices-human/SKILL.md)、[选择技能与准备环境](docs/usage/offices.md) |
+| `offices` | 演示视频、中文报告与文章写作、去 AI 味、海报、Word、PDF、PPT、Excel 和扫描件识别 | [offices-status-video](skills/offices/offices-status-video/SKILL.md)、[offices-human](skills/offices/offices-human/SKILL.md)、[选择技能与准备环境](docs/usage/offices.md) |
 | `learning` | 从已有知识出发探索陌生领域，用文末三题自测；或围绕主题随问随学、从 0 到 1 纵横织成可演进的 Markdown 学习网 | [每日认知拓展](skills/learning/learning-daily-insight/SKILL.md)、[主题学习与学习网](skills/learning/learning-tutor/SKILL.md)、[用法与旧档升级](docs/usage/learning.md) |
 | `system` | 主机检查、磁盘清理、Clash 订阅与整机出口、地区设置 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
@@ -87,13 +88,17 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 项目剧本保存在 `.agents/skills-hub/tools/playbooks/`。随包仅提供[开发、经验、维护和自动化四种循环](docs/usage/tools.md#四种循环)，均可单独选用。四份示例按需点名 `dev-*`，单装即可预检。由你决定组合、交付终点和唤醒方式。安装和编写不会执行步骤或创建定时任务。
 
-### 开发任务
+### 制作演示视频
+
+单装 [offices-status-video](docs/usage/offices.md#制作演示与汇报视频)，给一句主题或指定课本、代码、项目资料。例如“把这段查找代码讲给初学者，做两分钟横屏视频，先让观众猜下一步，再演示答案”。可单独交付分镜，也可生成 MP4 和字幕，并从成片检查画面、时长与字幕。
+
+## 开发任务
 
 技能只在同域内互引持久化路径。`offices`、`system`、`tech`、`tools` 的每个包都可独立选装。跨域任务通过输入和回执交接，见[领域边界](docs/maintenance/skill-authoring.md#通用方法与领域边界)。
 
 动手前按[动作、别名和症状](skills/dev/dev-recall/references/regressions.md)找项目旧故障。发生回归时，[dev-postmortem](skills/dev/dev-postmortem/SKILL.md) 核对原因和反例，[dev-archive](skills/dev/dev-archive/SKILL.md) 维护现行主题与检索入口。技术专项可以单装，例如只选 `tech-ios` 和 `tech-go`。所用证据留在项目里，详见[从事故到下一次改动](docs/reference/knowledge.md#从一次事故到下一次改动)。
 
-开发任务可以从 `dev-workflow` 开始，也可以直接选择当前需要的方法。多个已有 Change 要统一推进时，用 [dev-goal](skills/dev/dev-goal/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
+只想选技能或找提示词时，向 `dev-workflow` 提问即可，也可以翻阅[十章指南](skills/dev/dev-workflow/references/help/guide-index.md)。阶段明确时直接选择对应方法。多个已有 Change 要统一推进时，用 [dev-goal](skills/dev/dev-goal/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
 
 容易混淆的开发入口按希望获得的结果选择：
 

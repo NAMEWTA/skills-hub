@@ -12,11 +12,11 @@
 
 ## 日常入口与完整方法
 
-先在目标项目安装所需 dev 技能，具体选择、更新及领域导航见[安装契约](../usage/installation.md)。需要环境信息时，直接复用 `.agents/skills-hub/dev/context/environment.md` 或已有权威位置中仍适用的内容；缺失或过期的条件按实际执行主机与本次任务核对。跨阶段任务用 `dev-workflow` 加目标和验收；已有明确阶段时直接选择对应入口，例如按已有规格与有效体验基线实施用 `dev-build`，把完整文档转成可交互 HTML 让用户确认用 `dev-prototype`。`dev-workflow` 包含完整使用指南、场景配方和能力选择，但不内嵌执行包。方法归属与安装协作见[方法归属](method-ownership.md)。
+先在目标项目安装所需 dev 技能，具体选择、更新及领域导航见[安装契约](../usage/installation.md)。需要环境信息时，直接复用 `.agents/skills-hub/dev/context/environment.md` 或已有权威位置中仍适用的内容；缺失或过期的条件按实际执行主机与本次任务核对。跨阶段任务用 `dev-workflow` 加目标和验收；已有明确阶段时直接选择对应入口，例如按已有规格与有效体验基线实施用 `dev-build`，把完整文档转成可交互 HTML 让用户确认用 `dev-prototype`。只问方法时，`dev-workflow` 提供[完整指南](../../skills/dev/dev-workflow/references/help/guide-index.md)与场景示例，回答后停止。方法归属与安装协作见[方法归属](method-ownership.md)。
 
 总入口按[协作路由](../../skills/dev/dev-workflow/references/method-handoffs.md)协调完整流程，方法按职责分布在对应技能中，包括调查、缺陷、性能优化、单指标迭代、运行与轨迹取证、新功能、重构、原型、视觉对齐、技能编写、盲测评估、PR 跟进、验证落地、自主运行、跨日协调、独立 PR 队列、堆叠 PR 队列、任务接手、安全暂停、多阶段计划、工作树清理和创建 PR。保存交接、任务接手与明确暂停由 `dev-handoff` 维护，也可独立使用。采用哪一条取决于用户目标，步骤与原则按需读入；没有复杂状态引擎或准入网关。
 
-完整工程原则及注释审查方法只在 `dev-guardrails` 保存，委派角色由 `dev-workflow` 保存，其他技能按需调用。角色含义来自任务职责；多模型仅在工具确实支持时使用，没有并行能力就如实串行，不伪造独立复核。
+完整工程原则及注释审查方法只在 `dev-guardrails` 保存，是否委派和怎样接回由 `dev-workflow` 负责。`dev-parallel` 维护[通用简报](../../skills/dev/dev-parallel/assets/worker-brief.md)，`dev-build` 补充实施依据和组合验证。角色含义来自任务职责；多模型仅在工具确实支持时使用，没有并行能力就如实串行，不伪造独立复核。
 
 用户纠正或 Agent 主动发现错误时，当前负责人从第一次发现就按 [Shift Left 防错方法](../../skills/dev/dev-guardrails/references/recurring-corrections.md)查明哪里出错、哪里本可更早阻止。沿用 `dev-debug` 的诊断，按授权处理并验证。已有保护足够时简述依据。只读审查或验证只交回发现和建议。复盘时由 `dev-reflect` 核对已有结果和遗漏。
 
@@ -88,6 +88,8 @@
 
 ## Issue 自动化怎样接入
 
+只汇总时可以单装 `dev-issue-setup`。仅给一份现成材料也能手工分诊。只有所选流程需要回写、追踪器、复现或持续调度时才检查对应条件。配置好的分诊任务负责自己的回执；需要继续完善已建工单时沿用原编号，避免重复建单或回复。
+
 需要现成的自动开发流程时，见[用外部定时器唤醒一次开发](../usage/tools.md#用外部定时器唤醒一次开发)。先接续已有授权的工作，再按指定来源选择一个可开发 Issue。缺产品决定就保留原问题，独立工作继续。每次恢复只核销有证据完成、明确取消或替代的事项，沿用[连续交接](../../skills/dev/dev-handoff/references/handoff-method.md#连续交接)中的检查。
 
 Issue、聊天或日志只是输入来源，先按预期产出选择技能。把想法、Bug、性能或重构诉求写成可认领 Issue，更新正文或追加评论用 `dev-issue`。整理成需求简报用 `dev-intake`，报告分类、查重与分流用 `dev-issue-triage`。要求复现、定位和修复功能缺陷用 `dev-debug`，要求测量与优化性能用 `dev-benchmark`。只要完整 Issue 时，缺陷或性能描述决定需要补充的证据，不自动触发代码修复。
@@ -112,7 +114,8 @@ Issue、聊天或日志只是输入来源，先按预期产出选择技能。把
 
 | 请求中的主要目标 | 主入口 |
 | --- | --- |
-| 写可认领 Issue、补全已有正文、给 Issue 追加方案评论 | `dev-issue`；发布与否按本次授权 |
+| 汇报上周进展、对比原计划与实际交付 | `dev-status`，仅在缺证时补查历史 |
+| 写可认领 Issue、补全正文、追加方案评论或按指定角色贴标和关闭 | `dev-issue`；发布与否按本次授权 |
 | 产品规则尚未确定，需要按依赖逐层决定 | `dev-grill`（决策访谈） |
 | 共识已明确，补齐独立实施和验收的行为约定 | `dev-spec`（行为规格） |
 | 判断报告类别、重复性与处理去向 | `dev-issue-triage` |
@@ -120,7 +123,7 @@ Issue、聊天或日志只是输入来源，先按预期产出选择技能。把
 | 文档已齐备，需要直观看到并操作整个 change 的最终效果 | `dev-prototype`（默认确认模式） |
 | 尚未决定布局或逻辑，需要比较可运行候选 | `dev-prototype`（探索分支） |
 | 从想法持续推进到上线，或接续后阶段不明的任务 | `dev-workflow` |
-| 找回近期工作、某个功能的背景或核对指定旧计划的实际结果 | `dev-recall` |
+| 动手前找回近期工作背景、旧失败和仍然有效的约束 | `dev-recall` |
 | 复盘项目事故、回归或为什么现有测试漏了故障 | `dev-postmortem` |
 | 用会话证据改进工作方法 | `dev-reflect` |
 | 找到当前项目的本地会话文件 | `dev-session-history` |

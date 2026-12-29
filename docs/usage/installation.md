@@ -67,7 +67,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `install --domain tools` | 安装 Gitea、Herdr Core、剧本、项目指令审计与统一诊断，保留已有剧本和通用规则，按需[使用工具](tools.md) |
 | `install --domain home` | 安装完整 Home 技能域，建立同仓入口与 Home 最小导航 |
 | `install --domain upstream-skills` | 安装全部独立上游中文技能 |
-| `install --domain offices` | 安装[七个文档处理技能](offices.md)。可用 `--skill offices-human` 单装中文写作，无需额外依赖。选中 `offices-poster` 时初始化 offices 导航。其他依赖按需准备 |
+| `install --domain offices` | 安装[八个办公技能](offices.md)。可用 `--skill offices-human` 单装中文写作，无需额外依赖。选中 `offices-poster` 时初始化 offices 导航。其他依赖按需准备 |
 | `install --domain learning` | 安装[学习技能](learning.md)。可用 `--skill learning-daily-insight` 单装每日认知拓展，或用 `--skill learning-tutor` 单装目标学习 |
 | `install --skill dev-spec system-clash-proxy-config zh-archify` | 按完整安装名选择，允许跨组混选 |
 | `install --domain system --skill dev-learn` | 领域与技能选择取并集并去重 |
@@ -259,30 +259,40 @@ npx @namewta/skills-hub@latest install --domain ops
 只想让 AI 复述整段对话中的目标和问题，可以单独安装 `dev-restate`。以前用 `dev-intake` 复述的项目，可在项目根目录用当前源码更新相关入口。将示例路径换成实际安装器路径。
 
 ```sh
-node /path/to/skills-hub/install.mjs install --skill dev-restate dev-intake dev-sharpen dev-help dev-workflow dev-learn dev-review
+node /path/to/skills-hub/install.mjs install --skill dev-restate dev-intake dev-sharpen dev-workflow dev-learn dev-review
 ```
 
 按需保留已使用的技能名。更新后的 `dev-intake` 交付需求简报，`dev-sharpen` 交付改写的提示词。三个入口的用法见[相似请求怎样区分](../development/workflow.md#相似请求怎样区分)。
 
+## 开发指南、目标与演示视频迁移
+
+从 0.1.96 开始，安装或编写调用说明时选右侧入口。已有项目先运行 `npx @namewta/skills-hub@latest doctor --dry-run` 核对替换范围，再按[升级说明](#自动升级已有项目)执行。定制包、未知版本和冲突链接先保留核对。
+
+| 原名称 | 当前入口 | 项目资料 |
+| --- | --- | --- |
+| `dev-help` | `dev-workflow` | 完整指南在新包的 `references/help/` |
+| `dev-program` | `dev-goal` | 继续使用已有 `program.md`，一份规格内的拆票用 `dev-plan` |
+| `dev-status-video` | `offices-status-video` | 传入允许使用的证据，旧进展记录保留原处。仅安装 `dev-status` 不会自动加装视频包 |
+
 ## 多 Change 编排与原有队列方法
 
-在目标项目根目录使用包含 `dev-program` 的版本。整组安装使用 `--domain dev`。从当前源码按名更新调用者和方法所属包时，将下方路径换成源码安装器的位置。
+在目标项目根目录使用包含 `dev-goal` 的版本。整组安装使用 `--domain dev`。从当前源码按名更新调用者和方法所属包时，将下方路径换成源码安装器的位置。
 
 ```sh
-node /path/to/skills-hub/install.mjs install --skill dev-workflow dev-help dev-program dev-parallel dev-pr ops-deploy ops-execute
+node /path/to/skills-hub/install.mjs install --skill dev-workflow dev-goal dev-parallel dev-pr ops-deploy ops-execute
 ```
 
-单独编排可只安装 `dev-program`。原有批次与子 Change 记录沿用真实位置，按任务使用的其他开发阶段技能仍可单独选取。
+单独编排可只安装 `dev-goal`。原有批次与子 Change 记录沿用真实位置，按任务使用的其他开发阶段技能仍可单独选取。
 
 ## 视频回顾、PR 和技能编写入口迁移
 
-当前源码已将视频回顾、PR 交付、通用技能编写分别移到 `dev-status-video`、`dev-pr`、`dev-skill-authoring`。单独安装时选所需新包；旧入口保留转介。希望同步移除旧包中的重复资源时，在项目根按本次使用范围同时更新对应的旧包和新包：
+制作视频、交付 PR、编写通用技能可分别选装。需要同时更新下列入口时，在目标项目根运行对应命令。
 
 ```sh
-node /path/to/skills-hub/install.mjs install --skill dev-status dev-status-video dev-pr dev-personalize dev-skill-authoring
+node /path/to/skills-hub/install.mjs install --skill dev-status offices-status-video dev-pr dev-personalize dev-skill-authoring
 ```
 
-整组安装使用 `--domain dev`，可同时更新开发阶段和帮助入口。已有状态简报、发布记录与偏好证据保留原路径。已直接调用旧 `watch-pr` 路径的本地命令更新为 `.agents/skills/dev-pr/scripts/local-tools/watch-pr/watch-pr.mjs`。
+`--domain dev` 会更新开发阶段和帮助入口。视频包属于办公域，需要时另选。已有状态简报、发布记录与偏好证据保留原路径。已直接调用旧 `watch-pr` 路径的本地命令更新为 `.agents/skills/dev-pr/scripts/local-tools/watch-pr/watch-pr.mjs`。
 
 已安装 `dev-statechart` 的项目用原安装名重新激活，如 `npx @namewta/skills-hub@latest install --skill dev-statechart`。同一个入口接收 TLA+ 模型及配置，或可信 Lean 文件及目标定理。按已安装技能的运行时说明准备对应工具链。
 
