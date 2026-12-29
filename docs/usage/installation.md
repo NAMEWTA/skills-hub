@@ -24,7 +24,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 
 ### 交互选择
 
-运行 `skills-hub`，照常选择并确认即可。生成计划和安装时，终端自动显示当前步骤和耗时。有明确总量时显示本阶段已处理的数量，宽屏还会显示进度条。进入下一阶段后重新计数。连续 5 秒没有新进展时显示等待时间，30 秒后提示该操作仍未返回。等待提示不会强行终止写入。结束时核对结果摘要、跳过的链接和备份位置。
+标准输入和输出都是终端时，运行 `skills-hub` 或 `skills-hub install` 打开选择器。用 `skills-hub install --dry-run` 可以交互预览。生成计划和安装时，终端自动显示当前步骤和耗时。有明确总量时显示本阶段已处理的数量，宽屏还会显示进度条。进入下一阶段后重新计数。连续 5 秒没有新进展时显示等待时间，30 秒后提示该操作仍未返回。等待提示不会强行终止写入。结束时核对结果摘要、跳过的链接和备份位置。
 
 选择和确认期间按 Ctrl+C 可直接取消。执行期间按 Ctrl+C 会请求在下一个安全位置停止。正在进行的文件操作可能需要时间返回，提交版本前会尝试恢复本轮改动，已提交的安装继续清理。请等到终端报告结果再关闭。若安装线程异常退出且结果无法确认，先核对安装锁与备份，见[更新与冲突](#更新与冲突)。
 
@@ -46,7 +46,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | 空格 | 在树中勾选或取消当前项，在搜索框中分隔关键词 |
 | Ctrl+U | 清空搜索并收拢领域 |
 | Enter | 编辑搜索时返回树，在树中查看安装确认 |
-| Ctrl+C | 取消，不写入 |
+| Ctrl+C | 选择或确认时取消，项目不写入。执行中的取消按上文核对恢复结果 |
 
 例如，要选择单个 UI 设计技能，直接输入 `dev-ui-design`，按 ↓ 聚焦该技能，按空格勾选，再按 Enter 查看安装确认。可以在确认前继续搜索和勾选其他技能。
 
@@ -76,7 +76,9 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `install … --replace` | 兼容选项；不同内容默认已先备份再替换 |
 | `--help` / `--version` | 查看命令帮助或当前工具版本 |
 
-没有选择、未知名称或非法命名都会失败，不会静默忽略拼错的技能。参数语法错误返回退出码 2；未知选择、install 没有选择、安装与目录错误返回 1；成功返回 0。目录和版本以实际取得的包为准，旧 npm 包不会自动包含源码中新增加的技能。
+非交互环境中，`skills-hub install` 和 `skills-hub install --dry-run` 都需要 `--domain`、`--skill` 或 `--all`。例如，`skills-hub install --domain dev --dry-run` 只预览开发分组。
+
+成功返回 0。缺少安装选择、名称未知或非法、安装失败或目录错误返回 1。参数语法错误返回 2，例如 `install --skill` 缺少技能名，或在非交互环境中省略子命令。可选技能以实际取得的包为准，旧 npm 包不会自动包含源码中新增加的技能。
 
 ## 源码和安装结构
 
@@ -138,7 +140,9 @@ node /path/to/skills-hub/install.mjs install --skill tools-playbook
 
 只选 Home 不创建其他领域。仅装上游独立技能不创建业务域。混选建立对应集合，`--all` 明确选择所有业务域。技能文档提到其他 domain 不构成安装依赖。未选域保持原位，原有导航和资料按原字节保留。用相同版本更新仍引用旧根的已装技能，并按移动清单核对项目自有指针、生成物与跨目录引用。全局 npm 安装或升级只更新工具，项目领域仍需实际安装选择。
 
-选择任一业务域或迁移已有领域时，在项目根 `.gitignore` 补齐 `/temp/skills-hub/`。system 同时补系统根导航。home 补 `/.agents/skills-hub/home/local.json`。旧安装默认规则和 Home 托管规则随之更新。混装只加一条 `/temp/skills-hub/`，空项目仅选独立上游不加忽略项。缺少 `.gitignore` 时创建，已有等效条目不重复写；新增 `/temp/skills-hub/` 和 Home 本机映射默认规则放在既有项目规则之前，保留 `!/temp/`、`!/.agents/skills-hub/home/local.json` 等明确例外。实际忽略结果以 Git 判定为准。任务按需建立工作树和附件目录。交互和显式命令使用同一规则；`--dry-run` 只预览。list、help、取消和 dry-run 均不写入，也不创建链接探测或安装锁。
+选择任一业务域或迁移已有领域时，在项目根 `.gitignore` 补齐 `/temp/skills-hub/`。system 同时补系统根导航。home 补 `/.agents/skills-hub/home/local.json`。旧安装默认规则和 Home 托管规则随之更新。混装只加一条 `/temp/skills-hub/`，空项目仅选独立上游不加忽略项。缺少 `.gitignore` 时创建，已有等效条目不重复写。新增 `/temp/skills-hub/` 和 Home 本机映射默认规则放在既有项目规则之前，保留 `!/temp/`、`!/.agents/skills-hub/home/local.json` 等明确例外。实际忽略结果以 Git 判定为准。任务按需建立工作树和附件目录。
+
+交互和显式命令使用同一规则。`list`、`--help`、`--version`、`install --dry-run` 和[确认安装前取消](#交互选择)均不写入项目，也不创建链接探测或安装锁。
 
 忽略规则不取消跟踪。安装器只移动领域目录，不重写业务记录、根指令、原始来源和历史正文。实际取证和报告路径见[运行原件与验收](../reference/persistence-roots.md#运行原件与验收)。
 

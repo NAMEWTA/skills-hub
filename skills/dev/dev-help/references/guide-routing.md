@@ -125,11 +125,11 @@ $dev-workflow 什么在占用磁盘？清理那些有证据可以安全清理的
 $dev-workflow 我要离开一会儿。一直做，直到迁移检查显示旧调用者为零。记录你的决定。
 ```
 
-这类任务由 `dev-workflow`（`$dev-workflow`）持续负责，已有流程适用就复用；否则使用`dev-workflow`（定制执行方法），按`dev-workflow`（决策证据方法）保存与复核记录。[睡觉时继续工作](guide-autonomous.md) 介绍完整的夜间执行约定。
+`dev-workflow` 持续负责这类任务。有适用的流程就复用，否则按定制执行方法推进。用决策证据方法保存和复核记录。[睡觉时继续工作](guide-autonomous.md)介绍夜间执行约定和后台能力的限制。
 
 **常见问题：** 通常无需预先枚举技能，例如“先 $dev-learn，再 $dev-architecture，再 $dev-parallel”。说明目标、已有结果与约束即可，负责人按真实缺口选择下一步。已有明确的方法或顺序要求时直接写出，技能协作沿用它，不把默认路线当成必经流程。
 
-完整分派规则见 `dev-workflow`（`dev-workflow`） 本身。
+分派条件见 `dev-workflow` 的“选择下一步”，各阶段要交回的结果见该技能的“按任务调用完整方法”。
 
 下一页：[理解代码](guide-understanding.md)。
 

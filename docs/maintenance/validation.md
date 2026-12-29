@@ -21,6 +21,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 | `npm run check:statechart` | TLC 输出和 Lean 事实的固定捕获回放 | 本地材料夹具，无需启动 Java、TLC 或 Lean |
 | `npm run check:package` | 实际 npm tarball 的清单、完整性、消费端命令、安装和重复安装 | npm 及包依赖可取得 |
 | `npm run check:upstream` | 已安装 Archify 的 doctor、中文 locale 图表和完整 finalize | 可启动的 Chrome/Chromium |
+| `npm run check:claude` | 用 Claude Code 发现已安装技能，并通过 `.claude/skills/` 读取入口和参考资源，不发送模型回合 | `CLAUDE_AGENT_SDK_PREFIX` 指向独立安装 SDK 的目录，版本和核对方法见 [Home 验证](../home/validation.md#自动化工具与安装检查) |
 | `node scripts/check-skill-quality.mjs --report` | 每个自有技能入口的行数和非空白 Unicode 字符 | 本地源码 |
 | `node tests/browser/visual-refinement.mjs` | 单独安装的 UI 局部案例和整屏批注，涵盖实际操作、合成输入事件、离线直开、视口、文字放大、字体与截图 | `UI_BROWSER_PREFIX` 指向装有 Playwright 1.57.0 的临时目录。Chrome/Chromium 和中文字体，默认 `/usr/bin/google-chrome`，可用 `CHROME_PATH` 指定 |
 | `node tests/browser/ui-motion.mjs` | 单装微动效库后验证离线画廊、回放、交互和源码迁移；索引单测用 `node --test tests/ui-motion.test.mjs` | 浏览器专项与上一行共用环境，证据存 `temp/skills-hub/dev/ui-motion/browser/` |
@@ -67,11 +68,15 @@ ops 的记录工具、真实隔离 SSH 和自然请求验证见[专项指南](..
 
 工作区检查与被提交的快照可能不同。`--staged` 检查 Git index，`--revision <提交>` 检查指定提交，`--pre-push` 检查实际推送引用的目标树；配置和使用见[hooks 说明](skill-quality.md#提交和推送前检查)。
 
-[验证工作流](../../.github/workflows/validate.yml)覆盖 Linux、Windows、macOS。各平台运行完整检查、状态图回放和实际 npm 包安装；Linux 另运行上游浏览器检查。工作流配置只说明检查安排，具体提交是否通过以对应运行结果为准。
+[验证工作流](../../.github/workflows/validate.yml)响应 `push`、`pull_request`，也接受发布工作流通过 `workflow_call` 传入的提交 SHA。Ubuntu 使用 Node.js 22.14.0，Windows 和 macOS 26 Intel 使用 Node.js 24。三个平台都运行 `npm run check:full`、`npm run check:statechart` 和 `npm run check:package`。
+
+Linux 还运行[复现入口](#复现入口)中的两个 UI 浏览器脚本、`npm run check:upstream` 和 `npm run check:claude`。UI 步骤失败后仍会尝试上传已有截图。判断某次提交的结果时，核对同一 SHA 下各平台的步骤状态，区分通过、失败和跳过。
 
 ## 记录结果和处理失败
 
-验收写所属 Change 的 `evidences/` 内与 task 完全同名的一份 `.md`，至少保留实际版本、环境、命令、结果和限制。先保存失败现象，修复和复验仍更新原文件。原始工具输出放项目根 `temp/skills-hub/dev/` 或 `temp/skills-hub/system/`。只在整体验收完成后写 Change 根 `evidence.md`；环境部署验收另存对应的 ops run 并在 Change 中引用。
+执行 task 首次有结果时，在所属 Change 的 `evidences/` 中写一份与票据完全同名的 `.md`，记录实际版本、环境、命令、结果和限制。先保存失败现象，修复和复验仍更新原文件。整体验收通过且达到约定交付点后才写 Change 根的 `evidence.md`。采用 ops 部署时，部署方在对应 run 保存验收记录，Change 记下发布标识、版本和结果。
+
+原始工具输出按所属领域放在项目根 `temp/skills-hub/<领域>/`。开发验证和主机诊断分别使用 `dev/` 和 `system/` 下的[运行目录](../reference/persistence-roots.md#运行原件与验收)。技术专项沿用当前任务的证据位置。
 
 区分检查未启动、环境前提缺失、断言失败、超时和远端状态未知。没有现场证据时保留未知，不因为脚本存在、授权已经给出、模型报告成功或 CLI 接受请求就写成任务完成。
 

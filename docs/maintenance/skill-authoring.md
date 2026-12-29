@@ -100,6 +100,8 @@ node scripts/check-skill-quality.mjs --report
 
 技术专项 `tech-*` 在项目现有任务内交付证据，不创建独立资料目录。开发时共用的检索、复盘、验证和归档按 [Dev 方法归属](../development/method-ownership.md)处理。
 
-需要持久化的自有技能使用对应领域根，Home 为 `.agents/skills-hub/home/`，dev 为 `.agents/skills-hub/dev/`，system 为 `.agents/skills-hub/system/<host>/`，ops 为 `.agents/skills-hub/ops/`。学习技能按完整安装名在 `.agents/skills-hub/learning/<完整技能名>/` 内约定自己的资料结构，首次使用时按需创建。`.agents/skills/` 只存安装包。安装器管理领域导航，Home 入口仅在缺失时创建，业务内容按任务建立，详见[持久化规范](../reference/persistence-roots.md)。
+按[领域持久化规范](../reference/persistence-roots.md#约定)选择项目资料位置。以 `.agents/skills-hub/` 为根，Home 和 ops 分别使用 `home/` 和 `ops/`，开发资料归 `dev/`，主机资料按 `system/<host>/` 隔离。工具资料按用途放在 `tools/` 下。海报系列知识归 `offices/posters/`，单装其他文档技能不初始化海报资料。学习技能在 `learning/<完整技能名>/` 下各自维护资料，首次使用时按需创建。
+
+`.agents/skills/` 只存安装包。安装器按[实际选择](../reference/persistence-roots.md#安装时初始化)维护领域导航，Home 入口仅在缺失时创建。业务内容按任务建立。
 
 已有规格、原型、交接和知识文件保留真实位置；移动资源时更新入链，不借技能升级搬迁业务记录。活跃 change 与归档分类按[知识与归档](../reference/knowledge.md)处理。

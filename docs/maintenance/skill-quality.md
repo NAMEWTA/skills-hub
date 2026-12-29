@@ -86,9 +86,9 @@ pre-commit 检查暂存内容，不能由工作区里尚未暂存的修正掩盖
 
 ## CI
 
-[验证工作流](../../.github/workflows/validate.yml) 在每次 push 和 pull request 后运行 `node scripts/check.mjs --full`，覆盖 Linux、Windows、macOS，并运行状态图回放及实际 npm 压缩包的消费端安装检查。任一适用的预算、包装、资料或行为检查失败都会使任务失败。
+[验证工作流](../../.github/workflows/validate.yml)响应推送、拉取请求和发布流程的调用。Linux、Windows、macOS 都执行 `npm run check:full`、状态图回放和实际 npm 压缩包的消费端安装检查。任一适用的预算、包装、资料或行为检查失败都会使对应任务失败。
 
-Linux 另运行 `npm run check:upstream`：通过实际安装器将独立包复制到临时项目，运行 Archify doctor，并从其原始示例生成中文 locale 图表，要求 finalize 的校验、交付、严格检查与浏览器门禁通过。运行结果与环境限制须如实记录；结构检查或生成 HTML 不代表浏览器门禁已经通过，也不替代人工视觉审查。
+Linux 还在浏览器中验证 UI 精修与微动效示例，用 Claude Code 核对技能发现与读取，并运行 `npm run check:upstream`。最后一项通过安装器将独立包复制到临时项目，运行 Archify doctor，并从其原始示例生成中文 locale 图表。finalize 的校验、交付、严格检查与浏览器检查都要通过。生成 HTML 不能证明浏览器检查通过，截图仍需人工审阅。各项前提和证据范围见[验证指南](validation.md#复现入口)。
 
 本地 hooks 由开发者启用，Git 允许调用者跳过它们；CI 是独立的检查。CI 在推送后运行，是否阻止分支合并由仓库的 required checks 等分支规则决定，本脚本不会自行改动仓库权限。
 

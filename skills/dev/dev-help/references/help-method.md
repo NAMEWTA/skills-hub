@@ -1,8 +1,8 @@
-# 开发技能 帮助
+# 开发技能帮助
 
 回答用户关于本项目技能的问题，给出一个可直接使用的提示词，并链接到包内完整材料。独立的“怎么做”问题只需解释；用户已经要求执行时继续已授权目标，不要求其再发一遍相同请求。既有任务中的提问也不自动暂停原任务。
 
-要求执行工作，例如“用 本项目技能 修复这个 bug”，不是帮助问题。阶段明确时直接读取负责技能，如故障诊断与修复使用 `dev-debug`；需要跨阶段协调或阶段不明时读取 `dev-workflow`，并按实际宿主能力说明如何让约定持续生效。
+“用本项目技能修复这个 bug”要求实际修复。阶段明确时直接读取负责技能，如故障诊断与修复使用 `dev-debug`。需要跨阶段协调或阶段不明时读取 `dev-workflow`，并按实际宿主能力说明如何让约定持续生效。
 
 本文将问题映射到包含答案的技能与指南页；细节由这些文件负责。在引用前读取对应文件，与本映射冲突时核对并修正导航。向用户提供当前安装包内可打开的指南路径；执行方法由对应技能唯一维护，按名称读取其入口，不用外部页面代替内容。
 
@@ -14,7 +14,7 @@
 - 用 `$dev-workflow` 开始任务
 - 为某种场景选择技能
 - 修正偏离目标的执行
-- 将 本项目技能 变成自己的工作方式
+- 按个人工作方式调整技能
 
 检查会改变答案的状态，只在确有影响时提及：
 
@@ -28,7 +28,7 @@
 2. 按首个任务的实际负载核对必要运行条件。已有环境记录仍有效时直接复用；缺失或不适用时依据当前执行主机及用户指定远端的实际资源安排并发与工作树。项目确需长期验证方法时，按真实入口验证或形式属性检查分别调用 `dev-verify`、`dev-formal-verify`。
 3. 使用 `$dev-workflow`、一个目标以及一个能通过或失败的检查，开始真实任务。
 
-安装不等于宿主已经加载。显式名称调用与自然语言发现取决于宿主；检查实际结果，不保证某个技能一定自动触发。详细说明见 [README](guide-index.md) 和[指南第 1 页](guide-setup.md)。按 [`references/prompting.md`](prompting.md) 提议一起组织第一条提示词。
+显式调用与自然语言发现取决于宿主。安装后核对实际加载情况，详见[开发技能指南](guide-index.md)和[接入说明](guide-setup.md)。需要一起组织第一条提示词时，参考[提示词写法](prompting.md)。
 
 用户担心成本时，说明 token 花在哪里、怎样减少。选用委派和多视角审查会增加 token 用量，可按需要减少重复上下文、无效评审或调用次数。调用成本与本机内存、磁盘预算分别核对。
 
@@ -110,9 +110,9 @@
 | 从完成任务中提炼经验 | `dev-reflect`（完整反思方法）；项目知识归 `$dev-archive`，个人方式归 `$dev-personalize`，结构约束归 `$dev-guardrails` |
 | 用户纠正或 Agent 主动发现错误，想知道如何更早防住同类问题 | `dev-guardrails` 的 Shift Left 防错方法 |
 | 构建按钮连接已支持 webhook 的操作页面 | `$dev-build`，使用`dev-build`（操作界面方法） |
-| 熟悉 本项目技能 的使用方式 | `$dev-help` |
+| 熟悉本项目技能的使用方式 | `$dev-help` |
 
-其他已安装技能不在表中时，读取其 frontmatter 并按 description 选择。完整原则见本包[原则指南](guide-principles.md)。
+其他已安装技能不在表中时，读取其 frontmatter 并按 description 选择。按名称查原则与提示示例，见本包[原则指南](guide-principles.md)。
 
 容易混淆的选择：
 
@@ -121,9 +121,9 @@
 - 独立 PR 交付使用 `$dev-pr`，独立环境部署由实际发布方接续；通用项目技能直接使用 `$dev-skill-authoring`。
 - `$dev-formal-verify` 按属性选择工具并维护验证。TLA+ 模型和配置、可信 Lean 文件与目标定理按需交 `$dev-statechart`。JavaScript 有限状态模型沿用检查器报告，普通流程由当前学习或设计任务直接画图。应用验证生成 `dev-verify-<app>`，形式属性验证生成 `dev-formal-verify-<area>`。
 - `$dev-learn` 解释当前机制与修改入口，教学中按需要补充已有历史依据；独立追查历史决定由 `$dev-why` 负责。
-- `$dev-parallel` 给每个执行者同一简报并融合优点；`$dev-parallel` 划分切片或竞速，返回一份报告。
+- `$dev-parallel` 比选方案时给每位执行者同一简报，比较并融合候选优点。需要分工覆盖或竞速时，按切片或预先声明的选择规则汇总一份报告。
 - `$dev-architecture` 按用户范围设计或实施；只要求设计时交付设计，明确要求执行时继续。要保留人审节点，可以直接说“实施前让我看设计”，不需要专有口令。
-- `$dev-review` 审查 diff；`$dev-review` 查找 diff 以外的破坏，并证明让改动安全的关键事实。
+- `$dev-review` 审查差异，也追踪受影响的调用者和跨边界行为，核实支撑安全判断的事实。
 - `$dev-status` 给人读的进展报告，默认本轮，也可按用户指定时间或主题核对；`$dev-handoff` 保存交接、核对具体旧任务的恢复点或执行明确暂停，随后返回原执行阶段。阶段不明的跨阶段工作由 `$dev-workflow` 协调；仅保存不停止工作。
 - `$dev-sharpen` 深化待执行请求；`$dev-workflow` 在无合适现成流程时定制执行，多个已有 Change 用 `dev-program`，多日并行协作用 `dev-parallel`，单任务持续推进使用自主执行。
 
@@ -135,16 +135,16 @@
 
 ## 操作流程与原则
 
-操作流程是 `$dev-workflow` 内部的步骤列表，不是技能，因此没有斜杠命令。在 `$dev-workflow` 中，描述任务即可选中流程，以下表达也能直接指定：
+在 `$dev-workflow` 中描述任务即可选择流程。下列英文短语是请求示例，流程名称没有独立的斜杠命令。
 
-- “babysit this pr”或“check on pr 123”运行 Babysit，将 PR 推到可合并并停在那里。除非用户要求 merge、land 或 ship，否则不合并。
-- “land the stack”运行 Shipping。
-- “take over this branch”运行 Session pickup。
-- “pause safely”运行 Pause safely。
-- “full autopilot on this queue”运行 Autopilot-full；“autopilot, don't merge”运行 Autopilot-stack。
-- “run the eval playbook”运行 Eval。
+- “check on pr 123”只查一次状态。“babysit this pr”要求持续跟进时，由 `dev-pr` 在授权范围内处理阻塞，达到可合并状态就停。只有已授权合并时才继续落地。
+- “land the stack”由 `dev-pr` 核对堆叠中各 PR 的证据，按授权从底部依次合入。
+- “take over this branch”由 `dev-handoff` 核对分支和恢复点，再接回原任务。
+- “pause safely”由 `dev-handoff` 保存现场并安全暂停。
+- “full autopilot on this queue”在事项独立且已授权合并时对应 `dev-pr` 的独立 PR 队列。“autopilot, don't merge”保留待审结果，有真实依赖且已选堆叠交付时使用堆叠队列。
+- “run the eval playbook”由 `dev-review` 按相同输入和判据评测方案。
 
-相近名称可能被宿主匹配到其他技能，执行前应读取实际内容并核对目标。`dev-workflow`（`dev-workflow`） 的 Playbooks 部分列出全部流程及适用条件。[指南第 6 页](guide-verification.md) 说明开启、跟进和落地 PR。
+相近名称可能被宿主匹配到其他技能，执行前读取实际内容并核对目标。`dev-workflow` 的“选择下一步”列出负责技能，“已选任务的工程执行方法”中的“手册”说明适用条件。[验证与交付指南](guide-verification.md#用持续照管推进到可合并)对照了单次查询和持续跟进的请求。
 
 宿主的计划模式可配合项目方法。`$dev-workflow` 通过 `dev-plan` 以 `spec.md` 为输入，保存实施票据和 `plan.md`。跨阶段或堆叠 PR 按实际交付分组。已授权持续实施时，核对后交给 `dev-build`。设计问题按实际缺口通过研究、Prototype 流程或 `$dev-architecture` 厘清。
 
@@ -165,7 +165,7 @@
 
 偏离目标时，[`references/prompting.md`](prompting.md) 有一句话引导例子。[指南第 10 页](guide-recipes.md) 还有更多常见问题及可复制用法。
 
-## 将 本项目技能 变成自己的工作方式
+## 按个人工作方式调整技能
 
 - [`$dev-personalize`](capabilities.md) 从用户明确提供或授权的项目记录起草个人模式技能，与 `$dev-workflow` 一起使用。
 - 一次会话后按`dev-reflect`（反思方法）提炼有证据的经验，按项目知识、个人方式或结构约束选择归属；只有已授权修改的对象才实际编辑。

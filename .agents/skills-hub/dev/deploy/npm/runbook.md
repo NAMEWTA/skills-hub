@@ -11,7 +11,7 @@
 
 先读取最新 main、开放 PR、版本和发布状态，固定本次源码依据。按最新包版本递增补丁版本，同步 package/lock、CHANGELOG 和当前安装示例；历史发布记录保留原版本。
 
-发布候选执行 `npm run check:full`、`npm run check:statechart`、`npm run check:package`，并由 GitHub Actions 在 Linux、macOS、Windows 验证相同提交。Linux 额外运行已安装 Archify 的真实浏览器交付检查。已有项目升级时核对技能替换、备份和业务资料保护。
+发布候选执行 `npm run check:full`、`npm run check:statechart`、`npm run check:package`，并由 GitHub Actions 在 Linux、macOS、Windows 验证相同提交。Linux 还检查 UI 示例、已安装 Archify 的浏览器交付与 Claude Code 的技能发现和读取，详见[验证指南](../../../../../docs/maintenance/validation.md#提交快照与-ci)。已有项目升级时核对技能替换、备份和业务资料保护。
 
 合并版本变化到 main 后由既有工作流发布。凭据仅引用仓库 Secret `NPM_TOKEN`，发布步骤映射到 `NODE_AUTH_TOKEN`；GitHub 写入使用工作流的 `GITHUB_TOKEN`。不在记录或包内保存凭据值。
 

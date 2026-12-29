@@ -8,7 +8,9 @@
 | --- | --- |
 | 安装、升级、预览或恢复技能 | [安装契约](usage/installation.md) |
 | 写作和润色中文报告、制作海报，处理 Word、PDF、PPT、Excel 或识别扫描件 | [offices 文档处理](usage/offices.md) |
-| 自由探索、按学习背景追问、练习与接续 | [学习方法](usage/learning.md) |
+| 自由探索、按学习背景追问、练习、建立学习网或复核资料变化 | [学习方法](usage/learning.md) |
+| 按平台、框架或运行时选装专项技能 | [技术专项选装与复核](usage/tech.md) |
+| 主动审计项目指令、操作 Gitea、编写剧本或只读诊断 Home | [工具与剧本](usage/tools.md) |
 | 选择独立的上游中文技能并了解运行依赖 | [上游独立中文技能](usage/upstream-skills.md) |
 | 用 Herdr Core 启动 agent、派发任务、收取结果 | [Herdr 协作](usage/herdr-coordination.md) |
 
@@ -19,7 +21,7 @@
 | 判断开发阶段，组合需要的技能 | [开发流程](development/workflow.md) |
 | 核验主机资源、限制并发和管理按需团队配置 | [环境与资源](development/environment.md) |
 | 查明完整方法由哪个技能维护 | [开发方法归属](development/method-ownership.md) |
-| 提取项目设计规范、审计 UI 或按范围修复 | [UI 设计与优化](development/ui-design.md) |
+| 提取设计规范、复用微动效组件、审计或修复 UI | [UI 设计与优化](development/ui-design.md) |
 | 确认可交互原型并把确认结果交给实施 | [交互原型](development/prototype.md) |
 | 保存开发现场、暂停或从交接继续 | [开发交接](development/handoff.md) |
 | 将想法写成可认领 Issue，完善正文或追加评论 | [Issue 撰写与维护](development/issues.md) |

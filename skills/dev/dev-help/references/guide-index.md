@@ -1,13 +1,13 @@
-# 本项目技能 指南
+# 开发技能指南
 
-不再微观管理代理时，本项目技能 最有效。描述你要什么，以及如何判断完成；`$dev-workflow` 选择操作流程，在步骤需要时运行其他技能，再展示证据。本指南用真实提示词培养这种习惯。
+告诉 Agent 你要什么、怎样判断完成。`$dev-workflow` 根据目标和当前阶段选择所需方法，交付结果与证据。本指南用具体请求说明怎样描述任务。
 
 你将学到：
 
-1. [配置 本项目技能](guide-setup.md)：确认安装、运行环境与主机资源。
+1. [接入开发技能](guide-setup.md)，确认安装、运行环境与主机资源。
 2. [通过 `$dev-workflow` 分派工作](guide-routing.md)：给它目标，看它选择流程。
 3. [理解代码](guide-understanding.md)：按当前机制、历史理由、教学或任务接续选择所需方法，沿用已有证据。
-4. [设计变更](guide-design.md)：在代码固定形状前使用 `$dev-architecture`、`$dev-parallel`、`$dev-parallel`、`$dev-review`、原型和计划。
+4. [设计变更](guide-design.md)，用 `$dev-architecture` 确定边界，用 `$dev-parallel` 比较方案或分工覆盖，用 `$dev-review` 审查结果，按需制作原型和编写计划。
 5. [构建并清理变更](guide-building.md)：构建流程、`$dev-tdd`、`$dev-writing` 和 `$dev-guardrails`。
 6. [验证并交付](guide-verification.md)：在真实应用中证明行为，形式化验证测试难触达的情况，用 `$dev-benchmark` 核验数字，再开一个聚焦的 PR 并推进到合并。
 7. [睡觉时继续工作](guide-autonomous.md)：先信任再循环，夜间约定，可审计决定日志，以及超出单个执行者规模的持续项目与实际自动化能力。
@@ -33,6 +33,6 @@ $dev-help 我应该用哪个技能审查这个分支？
 $dev-workflow 运行中途发生重试时，导出会写入重复行。先复现，再修复并验证。
 ```
 
-不需要指定流程或列出技能。“先复现”和可检查结果，已经给出 `$dev-workflow` 所需的全部分派信号。它匹配缺陷修复流程，把步骤复制到任务清单，并在每一步调用适合的技能。
+“先复现”和可检查的结果足以让 `$dev-workflow` 识别缺陷修复任务。复杂任务按需列出步骤，已有计划和验证证据可以直接沿用。
 
-下一页：[配置 本项目技能](guide-setup.md)。
+下一页请读[接入开发技能](guide-setup.md)。

@@ -85,7 +85,11 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 
 安装器导航模板归 `scripts/persistence/`。dev、system、ops、tools、offices、learning 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 由项目维护。已有业务记录随旧目录整体移动，不改正文。
 
-初始化集合严格等于本次最终选择的业务 domain；正文引用、建议调用和历史目录都不会扩大集合。交互确认显示最终范围，未选领域的内容与 mtime 保持。已选 dev、ops、home、system 的安全旧目录从 `.agents/<领域>/`、`temp/<领域>/` 分别移入两处 `skills-hub/`，遇冲突不合并。见[版本与迁移](../usage/installation.md#项目版本与目录迁移)。list、help、version、取消、非法选择和 dry-run 不初始化。其余子目录在真实内容出现时建立；选择 ops 不先造 registry、projects 或 runs，选择 system 不先造主机，选择 home 不先造 registry、profile、SOUL、默认团队、知识、历史或任务目录。失败回滚及路径检查见[安装契约](../usage/installation.md#更新与冲突)。
+安装器只初始化最终选中的业务领域。正文引用、建议调用和历史目录都不会扩大范围。交互确认时显示最终选择，未选领域的内容与修改时间保持不变。已选 dev、ops、home、system 的安全旧目录从 `.agents/<领域>/`、`temp/<领域>/` 分别移入两处 `skills-hub/`，遇冲突不合并。见[版本与迁移](../usage/installation.md#项目版本与目录迁移)。
+
+`list`、`--help`、`--version`、确认安装前取消、非法选择和 `install --dry-run` 不初始化。执行中取消时，按[交互安装说明](../usage/installation.md#交互选择)核对实际结果。失败回滚及路径检查见[安装契约](../usage/installation.md#更新与冲突)。
+
+其余子目录在真实内容出现时建立。选择 ops 不预建 registry、projects 或 runs，选择 system 不预建主机目录，选择 home 不预建 registry、profile、SOUL、默认团队、知识、历史或任务目录。
 
 目录说明提供职责与导航，不保证宿主递归加载。使用相关技能时显式读取所需导航，已有 docs、ADR 和部署手册继续引用真实位置。普通 Markdown 只保存凭据用途和安全引用。项目明确指定的本地凭据文件（例如项目选用的 `env.md`）可由原部署流程保存实际值，不随技能、操作记录或发布制品分发。
 

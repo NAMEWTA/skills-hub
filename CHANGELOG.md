@@ -2,6 +2,11 @@
 
 ## 未发布
 
+## 0.1.94 — 2026-12-29
+
+- 修正 `dev-help` 的 PR 示例，区分单次查询、持续跟进和授权合并。指定环境的发布由项目指定的发布方接续。
+- 校正 `dev-help` 与 `dev-workflow` 的工程原则指引，区分用法示例和完整规则。补齐技术专项、工具、安装预览与跨平台验证的文档导航。
+
 ## 0.1.93 — 2026-12-29
 
 - `dev-ui-motion` 新增 [Agent 工具加载圈](skills/dev/dev-ui-motion/assets/components/progress/agent-activity-ring/guide.md)。任务等待时小圈旋转，调用终端或 Python 时扩圈显示工具，切换图标不重启外圈。支持离线试玩、特写回放和单独提取。
