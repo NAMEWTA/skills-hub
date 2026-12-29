@@ -13,6 +13,8 @@
 | `Agent 加载圈` / `工具调用 等待` | [Agent 工具加载圈](../assets/components/progress/agent-activity-ring/guide.md) | 用任务决定是否旋转，用当前调用决定中心图标。工具结束而任务还在执行时，收回小圈继续转。 |
 | `点赞 计数` / `赞同 加一` | `buttons/like-burst` / `buttons/thumb-plus` | 用真实业务点赞状态与计数替换样例 `base`，高频购物车数量改用 `inputs/count-stepper`。 |
 | `验证码 粘贴` / `显示密码` | `inputs/otp-entry` / `inputs/reveal-password` | 保持单输入框处理选区与粘贴，切明文保留选区且失焦自动掩码。 |
+| `双重验证 扫码` / `2FA` | [扫码开启双重验证](../assets/components/inputs/two-factor-setup/guide.md) | 验证码填满后展开四角等待确认。验证码有误时逐格清退，请求失败时保留输入。 |
+| `时长 滚轮` / `小时 分钟` | [滚轮时长选择器](../assets/components/date-time/duration-wheel/guide.md) | 总分钟驱动两列、预设与进度环。拖动松手才通知宿主，直接输入可保留 12 分钟等精确值。 |
 | `撒花 领取` / `导出 轻提示` | `feedback/claim-burst` / `feedback/export-action-toast` | 真实接口成功后才触发庆祝粒子或 Toast，高频日常操作克制撒花。 |
 | `拖动 时间` / `数字滚动` | `sunrise-time-picker` (`arc-slider` / `rolling-digits`) 或 `typography/flow-counter` | 分清连续指针位置、吸附规则与最终提交值；千分位分隔符不随数字滚动。 |
 | `斜纹 阈值` / `六瓣状态分布` | `visualization/hatched-threshold-chart` / `visualization/petal-funnel` | 通过 `options` 传入真实数据，保留实例唯一 SVG ID 与键盘擦洗。 |

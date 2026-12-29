@@ -42,6 +42,12 @@
 
 在本机把重播消息延后 180 毫秒，卡片和详情均重现输入先到、消息后到。让[浏览器测试](../../../../../tests/browser/ui-motion.mjs)先选择等待并确认，再触发回放。此时新出现的终端状态才证明消息已经送达。延迟 0、10、65、180 和 350 毫秒分别复验输入顺序及最终状态。没有延长产品延时或改变发布包。
 
+## 回放出现六杯却等待超时
+
+[饮水组件](../../../../../skills/dev/dev-ui-motion/assets/components/visualization/pixel-water-tracker/script.js)在 8.65 秒回落到六杯，9.11 秒再降到五杯。定位器的两次轮询可能跨过整个可见窗口。用同一次回放，在不同时间开始等待，同时记录属性变化和逐帧可见性。若节点确实可见过，延长总超时也找不回这一帧。
+
+[浏览器检查](../../../../../tests/browser/ui-motion.mjs)对短暂的六杯状态用 `page.waitForFunction` 逐帧检查数值、可见性和非零尺寸。仍按先加水、鱼跃、再回落的顺序验证，结束时另断言五杯。若帧记录里也没有六杯，应先检查回放时钟有无跨过多次变化。见[同片对照](../../changes/2026-12-29-motion-fields/evidences/01-components.md)。
+
 ## 浏览器断言通过后仍有请求中止
 
 离线画廊在 Ubuntu 上可能通过 44 组操作，最后因汇总的失败请求退出。v0.1.89 的主分支运行与 v0.1.90 的[标签运行](https://github.com/NAMEWTA/skills-hub/actions/runs/51896246737)都记录了 `claim-burst/script.js` 的 `net::ERR_ABORTED`。v0.1.90 [同提交的主分支运行](https://github.com/NAMEWTA/skills-hub/actions/runs/51896247654)通过三个平台的验证。两个入口都按实际运行记录，不合并成一次全绿。

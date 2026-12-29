@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>扫码开启双重验证</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="tfa-stage">
+    <!-- @part two-factor-setup -->
+    <section class="tfa" aria-label="双重验证">
+      <div class="tfa-card">
+        <div class="tfa-heading" aria-live="polite" aria-atomic="true">
+          <h2>扫码开启双重验证</h2>
+          <p>请打开身份验证器应用</p>
+        </div>
+        <div class="tfa-well">
+          <div class="tfa-code" role="img" aria-label="身份验证器设置二维码"></div>
+          <div class="tfa-row" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <input type="text" aria-label="六位验证码" inputmode="numeric" autocomplete="one-time-code" disabled>
+          <div class="tfa-result">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path pathLength="1" d="M10 2 3.5 4.5V10Q3.5 15.5 10 18Q16.5 15.5 16.5 10V4.5Z"/>
+              <path pathLength="1" d="m7 10 2 2 4-4"/>
+            </svg>
+            <span>双重验证已开启</span>
+            <i aria-hidden="true"></i>
+          </div>
+          <svg class="tfa-corners" viewBox="0 -100 304 200" aria-hidden="true">
+            <path/><path/><path/><path/>
+          </svg>
+        </div>
+        <button type="button"><span>我已扫码</span></button>
+      </div>
+    </section>
+    <!-- @end -->
+    <div class="tfa-tools">
+      <button type="button" data-replay>↻ 重播</button>
+      <button type="button" data-tempo aria-pressed="false">实用节奏</button>
+    </div>
+  </main>
+</body>
+</html>

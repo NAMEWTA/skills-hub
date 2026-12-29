@@ -21,11 +21,11 @@ const adaptedIds = [
 test('组件库只保留纯原生 HTML/CSS/JS 组件与精简画廊，无外部源码和重复预览副本', () => {
   const read = name => fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   const entries = JSON.parse(read('gallery/catalog.js').trim().slice(prefix.length, -1));
-  assert.equal(entries.length, 107);
+  assert.equal(entries.length, 109);
   const singles = new Set([...everydayCells, ...halfCells, ...dashboardIds]);
   assert.equal(singles.size, 70);
-  assert.equal(entries.flatMap(e=>e.parts).length,138);
-  assert.equal(entries.filter(e=>e.parts.length===1).length,96);
+  assert.equal(entries.flatMap(e=>e.parts).length,140);
+  assert.equal(entries.filter(e=>e.parts.length===1).length,98);
   for (const [id, replacement] of Object.entries(retired)) {
     assert(!entries.some(e=>e.id===id),id);
     if (replacement) assert(entries.some(e=>e.id===replacement),replacement);
@@ -105,6 +105,15 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
   assert.match(heart, /like-burst/);
   assert.doesNotMatch(heart, /thumb-plus/);
   assert.match(run(['search', '验证码 粘贴']), /inputs\/otp-entry\/guide/);
+  for (const [id, queries, mount] of [
+    ['two-factor-setup', ['双重验证 扫码', '2FA', '六位验证码', 'two-factor authentication'], 'mountTwoFactorSetup'],
+    ['duration-wheel', ['时长 滚轮', '分钟 拖动', 'duration picker'], 'mountDurationWheel']
+  ]) {
+    for (const query of queries) assert(run(['search',query]).includes('/'+id+'/guide.md'), query);
+    const source = run(['extract',id]);
+    assert(source.includes('function '+mount+'('));
+    assert.doesNotMatch(source, /482917|482971|mountDemo|data-replay|postMessage|-(tools|stage)\b/);
+  }
   assert.match(run(['search', '撒花 领取']), /feedback\/claim-burst\/guide/);
   for (const query of ['点赞 提交', '第3格 第11格', '半秒第12格', '6×6']) {
     assert.match(run(['search', query]), /无匹配/);

@@ -25,6 +25,14 @@
 
 [打开演示](../../assets/components/date-time/deadline-ring/index.html) · `deadline-ring`
 
+## [滚轮时长选择器](../../assets/components/date-time/duration-wheel/guide.md)
+
+上拖小时或分钟展开数字滚轮，松手吸附。加减五分钟可跨小时，输入精确分钟或点选预设时，进度环和数位一起更新。
+
+时长选择器 持续时间 时间输入 小时 分钟 滚轮 滚筒 滚动数字 手输 拖拽 拖动调节 滚动选择 加减 步进 快捷时长 计时器 时分 duration picker duration field wheel picker scrubber spinbutton
+
+[打开演示](../../assets/components/date-time/duration-wheel/index.html) · `duration-wheel`
+
 ## [昼夜弧形时间选择器](../../assets/components/date-time/sunrise-time-picker/guide.md)
 
 沿全天刻度拖动日月光点，天空随时段换色，只有变化的数字滚动。点读数输入精确时间，或按预览一步调到目标时间。

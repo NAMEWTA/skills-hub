@@ -2,6 +2,11 @@
 
 ## 未发布
 
+## 0.1.97 — 2026-12-29
+
+- `dev-ui-motion` 新增[扫码开启双重验证](skills/dev/dev-ui-motion/assets/components/inputs/two-factor-setup/guide.md)。扫码框收进六位输入格，输错后逐位清退，验证通过后合拢成盾牌状态条。离线页使用演示码，接入时由宿主验证。
+- 新增[滚轮时长选择器](skills/dev/dev-ui-motion/assets/components/date-time/duration-wheel/guide.md)。上下拖动小时或分钟时展开滚列，支持跨小时加减、直接输入、快捷预设和取消回退。
+
 ## 0.1.96 — 2026-12-29
 
 - 新增 [offices-status-video](docs/usage/offices.md#制作演示与汇报视频)。从主题、项目、代码、课本或演示材料制作宣讲、宣传、教学和汇报视频，支持横竖屏、字幕、可选旁白、MP4 渲染和成片复验。原 `dev-status-video` 的进展短片保留在此包。渲染需准备本地浏览器、Playwright、FFmpeg 与 ffprobe。

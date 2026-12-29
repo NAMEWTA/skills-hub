@@ -48,3 +48,11 @@
 ToolbarDynamic Toolbar Dynamic 搜索工具栏 展开搜索框 搜索框 展开 收起 草稿 工具条 输入 笔记 search input
 
 [打开演示](../../assets/components/inputs/toolbar-dynamic/index.html) · `toolbar-dynamic`
+
+## [扫码开启双重验证](../../assets/components/inputs/two-factor-setup/guide.md)
+
+扫码框收至首格，跟随六位验证码逐格移动。输错时红框轻摇并从右往左清空，验证通过后四角合拢成绿色盾牌状态条。
+
+双重验证 双因素认证 两步验证 2FA MFA TOTP OTP 扫码 二维码 身份验证器 6位验证码 六位数字 自动填充 抖动 回退 重试 盾牌 two-factor authentication authenticator QR code
+
+[打开演示](../../assets/components/inputs/two-factor-setup/index.html) · `two-factor-setup`

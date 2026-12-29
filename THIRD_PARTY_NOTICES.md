@@ -49,6 +49,8 @@ Skills Hub 将操作说明翻译并整合到六个 offices 入口和任务参考
 - `dev-ui-motion` 使用了经调整的图标路径，保留 [Lucide 与 Feather 许可](licenses/lucide-1.37.0-LICENSE.txt)。部分组件从 Motion Primitives 改编为独立 HTML、CSS 和 JavaScript。Copyright (c) 2024 ibelick，[MIT 许可](licenses/motion-primitives-MIT.txt)。
 - 2026-12-29 参考 MiaoMint（@MiaoMint_）发布的 [Agent 加载圈视频](https://x.com/MiaoMint_/status/2136977594662973774/video/1)，独立实现扩圈、图标交接和收回，未分发原片、截图或外部代码。示例中的 Python 图形标识仅用于指示正在运行的工具，Python 商标归 Python Software Foundation。
 
+- 2026-12-29 参考 Yanis Lebzar（@dev_ya）发布的[双重验证视频](https://x.com/dev_ya/status/2137774387822813626/video/1)和 Max Podgorski（@maximepodgorski）[分享的时长选择器视频](https://x.com/maximepodgorski/status/2137564273442206001/video/1)（帖中提及 @pmalay694）。独立实现扫码框、校验反馈和滚轮时长交互，未分发原片、截图或外部代码。
+
 ## 独立中文上游技能
 
 以下目录对应所选版本的原技能文件，保留完整结构和内容。自然语言文档由 skills-hub 翻译为中文；运行包使用 `zh-` 名称，并调整必要的自身调用、交叉技能名称和本地链接。代码示例、工具程序、协议字段及法律原文按原件保留。译文的英文标题锚点用于兼容原有片段链接。

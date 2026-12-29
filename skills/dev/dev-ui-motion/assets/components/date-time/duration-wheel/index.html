@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>滚轮时长选择器</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="dw-stage">
+    <!-- @part duration-wheel -->
+    <div class="dw" role="group" aria-label="时长">
+      <div class="dw-bar">
+        <button type="button" aria-label="减少 5 分钟" data-step="-5">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10H16"/></svg>
+        </button>
+        <svg class="dw-ring" viewBox="0 0 26 26" aria-hidden="true">
+          <circle cx="13" cy="13" r="10" pathLength="60"/>
+          <circle cx="13" cy="13" r="10" pathLength="60"/>
+        </svg>
+        <div class="dw-columns">
+          <div class="dw-highlight"></div>
+          <div class="dw-field" data-unit="hour">
+            <div class="dw-window" aria-hidden="true">
+              <span class="dw-number"></span>
+              <span class="dw-reel"></span>
+            </div>
+            <input type="text" role="spinbutton" aria-label="小时" inputmode="numeric" autocomplete="off" spellcheck="false">
+            <span class="dw-unit" aria-hidden="true">h</span>
+          </div>
+          <div class="dw-field" data-unit="minute">
+            <div class="dw-window" aria-hidden="true">
+              <span class="dw-number"></span>
+              <span class="dw-reel"></span>
+            </div>
+            <input type="text" role="spinbutton" aria-label="分钟" inputmode="numeric" autocomplete="off" spellcheck="false">
+            <span class="dw-unit" aria-hidden="true">m</span>
+          </div>
+        </div>
+        <button type="button" aria-label="增加 5 分钟" data-step="5">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10H16M10 4V16"/></svg>
+        </button>
+      </div>
+      <div class="dw-presets" role="group" aria-label="快捷时长">
+        <button type="button" data-value="15" aria-label="15 分钟">15m</button>
+        <button type="button" data-value="30" aria-label="30 分钟">30m</button>
+        <button type="button" data-value="45" aria-label="45 分钟">45m</button>
+        <button type="button" data-value="60" aria-label="1 小时">1h</button>
+        <button type="button" data-value="120" aria-label="2 小时">2h</button>
+      </div>
+    </div>
+    <!-- @end -->
+    <div class="dw-tools">
+      <button type="button" data-replay>↻ 重播</button>
+      <button type="button" data-tempo aria-pressed="false">实用节奏</button>
+    </div>
+  </main>
+</body>
+</html>

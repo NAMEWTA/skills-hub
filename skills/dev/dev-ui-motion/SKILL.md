@@ -1,6 +1,6 @@
 ---
 name: dev-ui-motion
-description: 为具体 UI 控件、微交互、数据可视化与响应布局检索、提取并复刻迁移独立离线 HTML、CSS、JS 示例（可适配 React、Vue、Svelte 或原生项目）。遇到按钮反馈、提交收缩、点赞撒花、复制发送、表单校验、验证码、密码显隐、拖拽排序、骨架屏、价格切换、开关滑块、时间选择、单日与双月日期范围选择器、动态图标、加载器、液滴玻璃导航、弹窗变形、磁吸聚光、数字滚动、文字入场、仪表盘 KPI、点阵柱图、斜纹阈值柱图、六瓣状态分布、双期面积图、砖纹归因、3D 气泡矩阵、同心弧环、竞品折线、韦恩图、行内折线擦洗、双向现金流、容器查询响应报表、按图或录屏复刻局部动效、查找或试玩组件时主动使用。整页设计审计由 dev-ui-design 负责，完整确认原型由 dev-prototype 负责。
+description: 为具体 UI 控件、微交互、数据可视化与响应布局检索、提取并复刻迁移独立离线 HTML、CSS、JS 示例（可适配 React、Vue、Svelte 或原生项目）。遇到按钮反馈、提交收缩、点赞撒花、复制发送、表单校验、验证码、扫码开启双重验证、密码显隐、拖拽排序、骨架屏、价格切换、开关滑块、时间选择、滚轮时长选择、单日与双月日期范围选择器、动态图标、加载器、液滴玻璃导航、弹窗变形、磁吸聚光、数字滚动、文字入场、仪表盘 KPI、点阵柱图、斜纹阈值柱图、六瓣状态分布、双期面积图、砖纹归因、3D 气泡矩阵、同心弧环、竞品折线、韦恩图、行内折线擦洗、双向现金流、容器查询响应报表、按图或录屏复刻局部动效、查找或试玩组件时主动使用。整页设计审计由 dev-ui-design 负责，完整确认原型由 dev-prototype 负责。
 ---
 
 # UI 微动效组件库
@@ -26,6 +26,10 @@ node scripts/motion.mjs search "Agent 加载圈"
 node scripts/motion.mjs extract agent-activity-ring
 node scripts/motion.mjs search "验证码 粘贴"
 node scripts/motion.mjs extract otp-entry
+node scripts/motion.mjs search "双重验证 扫码"
+node scripts/motion.mjs extract two-factor-setup
+node scripts/motion.mjs search "时长 滚轮"
+node scripts/motion.mjs extract duration-wheel
 node scripts/motion.mjs extract like-burst
 node scripts/motion.mjs extract hatched-threshold-chart
 node scripts/motion.mjs extract responsive-report-shell adaptive-report-table

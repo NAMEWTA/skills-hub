@@ -12,6 +12,8 @@
 
 | 试玩与搜索 | 提取命令 | 接入时验证 |
 | --- | --- | --- |
+| [扫码开启双重验证](../../skills/dev/dev-ui-motion/assets/components/inputs/two-factor-setup/index.html) | `node scripts/motion.mjs extract two-factor-setup` | [用演示码观察错误退场和成功合框，在等待时返回并检查迟到结果](../../skills/dev/dev-ui-motion/assets/components/inputs/two-factor-setup/guide.md) |
+| [滚轮时长选择器](../../skills/dev/dev-ui-motion/assets/components/date-time/duration-wheel/index.html) | `node scripts/motion.mjs extract duration-wheel` | [反向拖动、跨小时加减和输入精确分钟，核对取消后的原值](../../skills/dev/dev-ui-motion/assets/components/date-time/duration-wheel/guide.md) |
 | [Agent 工具加载圈](../../skills/dev/dev-ui-motion/assets/components/progress/agent-activity-ring/index.html) | `node scripts/motion.mjs extract agent-activity-ring` | [从终端切换到 Python 时只换中心图标，外圈保持旋转](../../skills/dev/dev-ui-motion/assets/components/progress/agent-activity-ring/guide.md) |
 | [双月日期范围选择器](../../skills/dev/dev-ui-motion/assets/components/date-time/date-range-picker/index.html) | `node scripts/motion.mjs extract date-range-picker` | [反向跨月选取，观察端点回弹、区间预览和窄屏单月切换](../../skills/dev/dev-ui-motion/assets/components/date-time/date-range-picker/guide.md) |
 | [点阵上传](../../skills/dev/dev-ui-motion/assets/components/progress/matrix-upload/index.html) | `node scripts/motion.mjs extract matrix-upload dot-progress` | [传输进度达到 100% 后等待成功确认](../../skills/dev/dev-ui-motion/assets/components/progress/matrix-upload/guide.md) |

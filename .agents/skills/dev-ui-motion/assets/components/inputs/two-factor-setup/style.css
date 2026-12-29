@@ -1,0 +1,126 @@
+/* @part two-factor-setup */
+.tfa {
+  --tfa-paper: #fff;
+  --tfa-ink: #171717;
+  --tfa-muted: #707070;
+  --tfa-cell: #f4f2f0;
+  --tfa-error: #c82332;
+  --tfa-ok: #108654;
+  --tfa-edge: #06673f;
+  --tfa-time: 180ms;
+  width: min(100%, 352px);
+  container-type: inline-size;
+  font: 500 15px/1.4 "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  color: var(--tfa-ink);
+  text-align: center;
+}
+.tfa *, .tfa *::before, .tfa *::after { box-sizing: border-box; }
+.tfa .tfa-card {
+  padding: 6.82%;
+  border-radius: 8cqw;
+  background: var(--tfa-paper);
+  box-shadow: 0 0 0 1px #17120e0c, 0 14px 42px -8px #352b211a, 0 2px 5px #352b2105;
+}
+.tfa .tfa-heading { display: grid; gap: 1cqw; min-height: 12.5cqw; align-content: center; }
+.tfa h2, .tfa p { margin: 0; font: inherit; }
+.tfa h2 { font-size: max(15px, 4.85cqw); line-height: 1.3; font-weight: 620; letter-spacing: -.02em; }
+.tfa p { color: var(--tfa-muted); font-size: max(12px, 3.8cqw); line-height: 1.35; font-weight: 400; }
+.tfa .tfa-well {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 5.68cqw 0;
+  height: 52.27cqw;
+}
+.tfa[data-compact] .tfa-well { height: 12.5cqw; }
+.tfa .tfa-well > * { position: absolute; width: 100%; }
+.tfa .tfa-code { width: 52.63%; aspect-ratio: 1; overflow: hidden; pointer-events: none; }
+.tfa .tfa-code > * { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tfa .tfa-code::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(transparent 25%, var(--tfa-paper) 50%, transparent 75%);
+  transform: translateY(-100%);
+}
+.tfa[data-sweep] .tfa-code::after { animation: tfa-sweep calc(var(--tfa-time) * 1.4) linear; }
+@keyframes tfa-sweep { to { transform: translateY(100%); } }
+.tfa .tfa-row, .tfa .tfa-result, .tfa button {
+  height: 12.5cqw; border-radius: 3.4cqw; font-size: max(13px, 4.25cqw);
+}
+.tfa .tfa-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.27cqw; direction: ltr; }
+.tfa .tfa-row span {
+  display: grid; place-items: center;
+  background: var(--tfa-cell); border-radius: inherit; opacity: 0;
+  font: 500 6.25cqw/1 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  transition: opacity calc(var(--tfa-time) * .6);
+}
+.tfa .tfa-row span[data-visible] { opacity: 1; }
+.tfa .tfa-row span[data-selected] { background: #d9e8ff; }
+.tfa[data-phase="invalid"] p, .tfa[data-phase="retry"] p, .tfa[data-phase="kept"] p { color: var(--tfa-error); }
+.tfa .tfa-row span[data-error] { color: var(--tfa-error); background: #feecea; }
+.tfa .tfa-well input {
+  appearance: none; inset: 50% 0 auto; transform: translateY(-50%);
+  height: max(44px, 12.5cqw); margin: 0; padding: 0; z-index: 1;
+  opacity: 0; border: 0; font-size: 16px; direction: ltr; cursor: text;
+}
+.tfa .tfa-well input:disabled { visibility: hidden; }
+.tfa .tfa-well:has(input:enabled:not(:focus)):hover .tfa-row span { box-shadow: inset 0 0 0 1px #18151220; }
+.tfa .tfa-corners {
+  pointer-events: none; overflow: visible; fill: none;
+  stroke: currentColor; stroke-width: 2.7; stroke-linecap: round;
+  transition: color var(--tfa-time);
+}
+.tfa[data-phase="invalid"] .tfa-corners { color: var(--tfa-error); }
+.tfa:is([data-phase="enabled"],[data-phase="disabling"],[data-phase="kept"]) .tfa-corners { color: var(--tfa-edge); }
+.tfa .tfa-result {
+  display: flex; align-items: center; justify-content: center; gap: 2.4cqw;
+  color: white; background: var(--tfa-ok); visibility: hidden;
+}
+.tfa .tfa-result svg {
+  width: 5.1cqw; fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1;
+}
+.tfa .tfa-result i { position: absolute; inset: 1px; border-radius: inherit; background: var(--tfa-paper); }
+.tfa button {
+  display: block; width: 100%; min-height: 36px; padding: 0;
+  border: 1px solid #19151220; background: transparent; color: inherit;
+  font-family: inherit; font-weight: 500; cursor: pointer;
+  transition: background-color var(--tfa-time), color var(--tfa-time), transform 110ms;
+}
+.tfa button span { display: block; }
+.tfa button:hover { background: var(--tfa-cell); }
+.tfa[data-phase="scan"] button { background: var(--tfa-ink); color: var(--tfa-paper); }
+.tfa[data-phase="scan"] button:hover { background: #292929; }
+.tfa button:active { transform: scale(.975); }
+.tfa button:focus-visible { outline: 2px solid #285ee6; outline-offset: 3px; }
+.tfa button[aria-disabled="true"] { cursor: progress; }
+.tfa[data-instant] *, .tfa[data-instant] .tfa-code::after { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .tfa *, .tfa .tfa-code::after { transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  .tfa .tfa-card, .tfa .tfa-row span, .tfa .tfa-result { border: 1px solid CanvasText; }
+  .tfa .tfa-row span[data-selected] { border: 2px solid Highlight; }
+  .tfa .tfa-corners { stroke: Highlight; }
+  .tfa .tfa-result svg { stroke: CanvasText; }
+  .tfa button { border-color: ButtonText; }
+  .tfa button:focus-visible { outline-color: Highlight; }
+}
+/* @end */
+
+body { margin: 0; background: #eceae6; }
+.tfa-stage { display: grid; min-height: 100svh; place-items: center; box-sizing: border-box; padding: 10px; }
+.tfa-stage:has(.tfa-tools:not([hidden])) { padding-block: 64px; }
+.tfa-tools { position: absolute; bottom: 14px; display: flex; gap: 8px; }
+.tfa-tools[hidden] { display: none; }
+.tfa-tools button {
+  background: #fff; color: #313131; border: 1px solid #d4d4d4; border-radius: 24px;
+  font: 13px/1.3 system-ui, sans-serif; padding: 9px 15px; cursor: pointer;
+}
+.tfa-tools button:hover, .tfa-tools button[aria-pressed="true"] { background: #ebeffb; }
+.tfa-tools button:active { transform: scale(.96); }
+.tfa-tools button:focus-visible { outline: 2px solid #215dd2; outline-offset: 2px; }
+.tfa-stage .tfa { width: min(100%, 352px, max(214px, 85svh), max(248px, 73.33vw)); }
+@media (max-height: 460px) {
+  .tfa-stage:has(.tfa-tools:not([hidden])) { padding-block: 12px; align-content: center; gap: 18px; }
+  .tfa-tools { position: static; }
+}
