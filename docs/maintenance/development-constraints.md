@@ -4,7 +4,7 @@
 
 ## 项目定位
 
-`skills/<domain>/` 保存按长期协作体系整合的技能；`upstream-skills/zh-<原名>/` 保存保持独立的上游中文运行包。前者统一命名、持久化和运行约定，后者保留必要结构、metadata、原工具和外部调用。两类共享安装接口，具体分工见[项目架构](../reference/architecture.md)。
+`skills/<domain>/` 保存按长期协作体系整合的技能；`upstream-skills/zh-<原名>/` 保存保持独立的上游中文运行包；`prompts/<NN>-<slug>.md` 保存与 `skills/` 同层级的独立单文件通用提示词。前两类共享技能安装与兼容链接接口，提示词则以纯 `.md` 文件落盘至 `.agents/skills-hub/prompts/`，具体分工见[项目架构](../reference/architecture.md)与[通用提示词](../usage/prompts.md)。
 
 分发归属、版权和修改说明见[第三方声明](../../THIRD_PARTY_NOTICES.md)。当前来源身份从[材料父清单](../../materials/manifest.tsv)读取，逐文件采用关系从其 `manifest_path` 指向的子清单读取；这些材料只用于维护对照。
 

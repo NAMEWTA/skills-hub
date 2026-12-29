@@ -12,6 +12,7 @@
 | 按平台、框架或运行时选装专项技能 | [技术专项选装与复核](usage/tech.md) |
 | 主动审计项目指令、操作 Gitea、编写剧本或只读诊断 Home | [工具与剧本](usage/tools.md) |
 | 选择独立的上游中文技能并了解运行依赖 | [上游独立中文技能](usage/upstream-skills.md) |
+| 安装、调用或按规范维护独立通用提示词（`prompts/`） | [通用提示词](usage/prompts.md) |
 | 用 Herdr Core 启动 agent、派发任务、收取结果 | [Herdr 协作](usage/herdr-coordination.md) |
 
 ## 开发协作

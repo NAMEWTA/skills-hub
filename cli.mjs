@@ -49,15 +49,33 @@ export async function interactive({ argv = [], project = process.cwd(), ui = pro
     session = installSession(project, output);
     const catalog = await session.run({ task: 'catalog' }, '正在读取技能目录');
     project = catalog.project;
-    ui.note(project, '目标项目（技能写入 .agents/skills/）');
-    ui.note('安装器尝试在 .claude/skills/ 建立指向 .agents/skills/ 的目录符号链接。Windows 新建链接遇到 EPERM 时仍安装本体，接替已有 Herdr 链接失败会回滚。仅接替可用旧链接时要求新链接成功。失效 Core 链接先备份。同名文件、目录或错向链接会阻止安装。', '技能入口');
-    const { skills, initialNames } = catalog;
-    if (initialNames.length) ui.note(`已预选 ${initialNames.length} 个已安装技能。`, '当前项目');
-    const names = await ask(choose({ skills, initialNames }));
-    const selected = withInstallDependencies(skills, select(skills, [], names));
-    if (!selected.length) throw new Error('请至少勾选一个技能。');
-    ui.note(formatSummary(selected.map(skill => skill.name)), `${selected.length} 个技能`);
-    try { ui.note(await session.run({ task: 'preview', names }, '正在生成安装计划'), '项目安装计划'); }
+    ui.note(project, '目标项目（技能写入 .agents/skills/，提示词写入 .agents/skills-hub/prompts/）');
+    ui.note('安装器尝试在 .claude/skills/ 建立指向 .agents/skills/ 的目录符号链接。Windows 新建链接遇到 EPERM 时仍安装本体，接替已有 Herdr 链接失败会回滚。仅接替可用旧链接时要求新链接成功。失效 Core 链接先备份。同名文件、目录或错向链接会阻止安装。通用提示词仅作为纯 .md 文件安装，不建立软链接或快捷指令。', '安装入口');
+    const { skills, prompts: promptItems = [], initialNames, initialPrompts = [] } = catalog;
+    if (initialNames.length || initialPrompts.length) {
+      const parts = [];
+      if (initialNames.length) parts.push(`${initialNames.length} 个已安装技能`);
+      if (initialPrompts.length) parts.push(`${initialPrompts.length} 条已安装提示词`);
+      ui.note(`已预选 ${parts.join('、')}。`, '当前项目');
+    }
+    const picked = await ask(choose({ skills, initialNames, prompts: promptItems, initialPrompts }));
+    const promptSet = new Set(promptItems.map(item => item.name));
+    const promptNames = picked.filter(name => promptSet.has(name));
+    const skillNames = picked.filter(name => !promptSet.has(name));
+    const selected = withInstallDependencies(skills, select(skills, [], skillNames));
+    const selectedPrompts = promptItems.filter(item => promptNames.includes(item.name));
+    if (!selected.length && !selectedPrompts.length) throw new Error('请至少勾选一个技能或提示词。');
+    if (selected.length) ui.note(formatSummary(selected.map(skill => skill.name)), `${selected.length} 个技能`);
+    if (selectedPrompts.length) {
+      ui.note(formatSummary(selectedPrompts.map(item => item.name)), `${selectedPrompts.length} 条通用提示词`);
+    }
+    try {
+      ui.note(await session.run({
+        task: 'preview',
+        names: selected.map(skill => skill.name),
+        promptNames: selectedPrompts.map(item => item.name),
+      }, '正在生成安装计划'), '项目安装计划');
+    }
     catch (error) {
       ui.note(error.message, '安装冲突');
       ui.outro(pc.red('安装失败，未修改项目文件。'));
@@ -68,10 +86,12 @@ export async function interactive({ argv = [], project = process.cwd(), ui = pro
     if (domains.length) {
       ui.note('将补齐所选领域的持久化目录和简短 AGENTS.md。Home 入口缺失时创建，已有文件原样保留。预览不写入。', '领域初始化');
     }
-    if (!await ask(ui.confirm({ message: dryRun ? '检查安装计划？（不写入文件）' : '安装或更新以上技能？（有差异的现有技能会先备份）', initialValue: true }))) {
+    if (!await ask(ui.confirm({ message: dryRun ? '检查安装计划？（不写入文件）' : '安装或更新以上内容？（有差异的现有文件会先备份）', initialValue: true }))) {
       ui.cancel('已取消，未修改文件。'); return 0;
     }
-    const command = ['install', '--skill', ...selected.map(skill => skill.name)];
+    const command = ['install'];
+    if (selected.length) command.push('--skill', ...selected.map(skill => skill.name));
+    if (selectedPrompts.length) command.push('--prompt', ...selectedPrompts.map(item => item.name));
     if (argv.includes('--replace')) command.push('--replace');
     if (dryRun) command.push('--dry-run');
     const started = performance.now();

@@ -8,6 +8,7 @@ skills-hub 是技能源码、来源对照和安装工具的仓库。安装器把
 | --- | --- | --- |
 | `skills/<domain>/<domain>-xxx/` | 按 home、dev、tech、ops、system、tools、offices、learning 等领域整合的中文方法 | 选中后完整安装 |
 | `upstream-skills/zh-<原名>/` | 保留独立结构与工具语义的上游中文运行包 | 选中后完整安装 |
+| `prompts/<NN>-<slug>.md` | 独立通用提示词，单层扁平、单文件自包含、20 字以内中文描述 | 选中后纯 `.md` 安装到 `.agents/skills-hub/prompts/` |
 | `materials/<source>/upstream/`、`zh/` | 固定来源快照与同路径中文对照 | 不安装；维护检查按明确入口使用 |
 | `materials/manifest.tsv` 与各来源 `manifest.tsv` | 来源身份、逐文件映射和运行核对依据 | 不安装 |
 | `install.mjs`、`cli.mjs`、`tree-select.mjs` | 发现、选择、预览、安装与交互 | 作为 npm 工具运行，不复制进技能 |
@@ -54,10 +55,10 @@ flowchart TD
 
 | 组件 | 接收与返回 | 负责的行为 |
 | --- | --- | --- |
-| `install.mjs` 的 `catalog()` | 从两个运行根读取目录和 `SKILL.md`，返回领域、安装名、路径和描述 | 动态发现、命名和唯一性检查 |
-| `select()` | 目录、领域名、技能名及全选选项 | 选择取并集、去重，拒绝未知名称 |
-| `createInstaller().plan()` | 已选技能与真实项目根 | 检查本体、逐技能别名及冲突，分别计算本体和链接动作 |
-| `createInstaller().apply()` | 同一选择和项目根 | 加锁、重算、暂存、备份、切换、同仓补链、导航更新及普通异常恢复 |
+| `install.mjs` 的 `catalog()` / `promptCatalog()` | 从两个技能根读取目录和 `SKILL.md`，从 `prompts/` 读取单层 `.md` 提示词及极简元数据 | 动态发现、命名、序号唯一性与 20 字描述检查 |
+| `select()` / `selectItems()` | 目录、领域名（含 `prompts`）、技能名、提示词名及全选选项 | 选择取并集、去重，拒绝未知名称并区分技能与提示词 |
+| `createInstaller().plan()` / `prepare()` | 已选技能、提示词与真实项目根 | 检查本体、逐技能别名、提示词目标及冲突，分别计算动作 |
+| `createInstaller().apply()` | 同一选择和项目根 | 加锁、重算、暂存、备份、切换技能与提示词、同仓补链、导航更新及普通异常恢复 |
 | `cli.mjs` 与 `tree-select.mjs` | 终端输入与目录数据 | 搜索、分页、跨组选择及确认，再调用同一安装核心 |
 | `scripts/init-persistence.mjs` | 最终选择的技能 | 与交互确认共用 `persistenceDomains()`，按领域规划导航与忽略项，保留已有 Home 入口和业务记录 |
 

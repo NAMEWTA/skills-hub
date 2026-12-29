@@ -7,6 +7,7 @@ import { linkState, elevate } from './links.mjs';
 import { earlyRoot, oldRoots, belongs, rewrite } from './paths.mjs';
 
 const retired = new Map([
+  ['dev-program',['dev-goal']], ['dev-help',['dev-workflow']], ['dev-status-video',['offices-status-video']],
   ['home-doctor',['tools-doctor']],
   ['system-herdr-core',['tools-herdr-core']], ['system-herdr',[]], ['tools-herdr',[]],
   ['dev-deploy',['ops-deploy','ops-execute','ops-recover','dev-pr']],
@@ -14,7 +15,7 @@ const retired = new Map([
   ...['system-proxy','system-clash-tun-egress','system-config'].map(n => [n,['system-clash-proxy-config']])
 ]);
 const split = new Map([
-  ['dev-workflow','dev-handoff'], ['dev-build','dev-prototype'], ['dev-status','dev-status-video'],
+  ['dev-workflow','dev-handoff'], ['dev-build','dev-prototype'],
   ['dev-personalize','dev-skill-authoring'], ['dev-intake','dev-restate']
 ]);
 const skills = '.agents/skills/';
@@ -157,7 +158,12 @@ export function run(args, api) {
         for (const next of retired.get(name)) names.add(next);
         if (name !== 'system-herdr-core') retiring.set(name,hash);
         if (name === home) homeLink = { kind, value:aliasValue(kind) };
-        else if (retired.get(name).length) mappings.push([dir,skills + retired.get(name)[0]]);
+        else if (retired.get(name).length) {
+          const next = skills + retired.get(name)[0];
+          // 指南整体下移一层，具体路径优先于包根。保留定制包的原引用。
+          if (name === 'dev-help') mappings.push([dir+'/references',next+'/references/help']);
+          mappings.push([dir,next]);
+        }
       } else if (known.has(name)) {
         if (present && (!manifest || !read(f.full(dir + '/SKILL.md')).split(/^-{3}\s*$/m)[1]?.split(/\r?\n/).some(line =>
           line.trim().replaceAll('"','').replaceAll("'","").match(/^name:\s*(.+)$/)?.[1] === name))) {
@@ -433,8 +439,8 @@ function repairReferences({f,paths,mappings,report,note,known,guarded,nav,dirs,r
       const file = dir ? dir + '/' + entry.name : entry.name;
       if (ignored.has(file) || skip.has(entry.name) || dirs.has(file) || guarded.has(file) || entry.isSymbolicLink()) continue;
       if (self && !belongs(file,'.agents')) continue;
-      // 文章、课程和学习反馈可能讨论旧路径，改写示例会改变原意和索引内容。
-      if (file === hub + 'personal' || file === hub + 'learning') continue;
+      // 文章、课程、学习反馈和独立提示词可能讨论旧路径，改写示例会改变原意和索引内容。
+      if (file === hub + 'personal' || file === hub + 'learning' || file === hub + 'prompts') continue;
       if (/^\.agents\/\.|^\.agents\/skills-hub\/(?:tools\/herdr(?:-core)?\/|(?:dev|ops)\/.*\/(?:source|prototype)\/)/.test(file)) continue;
       if (file.startsWith(skills) && (known.has(file.split('/')[2]) || retired.has(file.split('/')[2]))) continue;
       if (entry.isDirectory()) {

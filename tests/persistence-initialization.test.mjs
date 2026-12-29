@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { repositoryRoot, createInstaller } from '../install.mjs';
+import { repositoryRoot, createInstaller, promptCatalog } from '../install.mjs';
 import { planPersistence } from '../scripts/init-persistence.mjs';
 import { isolatedGitEnvironment, snapshot } from './helpers.mjs';
 
@@ -15,6 +15,7 @@ const system = '.agents/skills-hub/system/AGENTS.md';
 const home = '.agents/skills-hub/home/AGENTS.md';
 const offices = '.agents/skills-hub/offices/AGENTS.md';
 const learning = '.agents/skills-hub/learning/AGENTS.md';
+const installedPrompts = promptCatalog(repositoryRoot).map(item => `.agents/skills-hub/prompts/${item.file}`).sort();
 const hub = ['.agents/skills-hub/AGENTS.md', '.agents/skills-hub/version.json'];
 const legacyHome = fs.readFileSync(path.join(repositoryRoot, 'tests/fixtures/home-entry-v0.1.35.md'));
 const homeStart = '<!-- skills-hub:home-entry:start v1 -->';
@@ -64,13 +65,15 @@ for (const [label, args, expected] of [
   ['learning domain', ['--domain', 'learning'], [learning, '.gitignore']],
   ['learning and poster', ['--skill', 'learning-daily-insight', 'offices-poster'], [offices, learning, '.gitignore']],
   ['mixed domains', ['--skill', 'dev-intake', 'system-inspect'], [...dev, system, '.gitignore'].sort()],
-  ['all domains', ['--all'], [...dev, system, home, offices, learning, '.agents/skills-hub/tools/AGENTS.md', '.agents/skills-hub/ops/AGENTS.md', '.gitignore'].sort()],
+  ['prompts domain', ['--domain', 'prompts'], [...installedPrompts]],
+  ['prompts and dev', ['--domain', 'prompts', '--skill', 'dev-intake'], [...dev, ...installedPrompts, '.gitignore'].sort()],
+  ['all domains', ['--all'], [...dev, system, home, offices, learning, '.agents/skills-hub/tools/AGENTS.md', '.agents/skills-hub/ops/AGENTS.md', ...installedPrompts, '.gitignore'].sort()],
 ]) test(`installing ${label} bootstraps exactly the selected domain records`, t => {
   const root = project(t);
   const preview = success(run(root, 'install', ...args, '--dry-run'));
   assert.match(preview.stdout, /would install/);
   assert.match(preview.stdout, /would create\s+\.agents\/skills-hub\/version.json/);
-  if (!expected.length) assert.doesNotMatch(preview.stdout, /\.gitignore/);
+  if (!expected.includes('.gitignore')) assert.doesNotMatch(preview.stdout, /\.gitignore/);
   assert.deepEqual(files(root), []);
   success(run(root, 'install', ...args));
   assert.deepEqual(records(root), [...hub, ...expected].sort());
@@ -87,6 +90,7 @@ for (const [label, args, expected] of [
   assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/learning/learning-tutor')), false);
   assert.equal(fs.existsSync(path.join(root, 'temp')), false);
   for (const file of [...expected, hub[0]]) {
+    if (file.startsWith('.agents/skills-hub/prompts/')) continue;
     const content = fs.readFileSync(path.join(root, file), 'utf8');
     if (file === '.gitignore') {
       const rules = [tempRule,

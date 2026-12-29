@@ -2,6 +2,12 @@
 
 ## 未发布
 
+## 0.1.98 — 2026-12-29
+
+- 新增与 `skills/` 同层级的独立通用提示词模块 [prompts/](docs/usage/prompts.md)，收录首条提示词 [01-architecture-entropy-reduction.md](prompts/01-architecture-entropy-reduction.md)（系统性架构降熵与模块复杂度治理）。每条提示词为单层独立 `.md` 文件，采用两位起唯一序号、极简两字段头部（≤20 字中文描述）与单文件自包含校验。
+- 安装器与交互选择器支持将 `prompts` 作为独立分组选装（`list --domain prompts`、`install --domain prompts`、`install --prompt <name>`、`install --all` 及树形交互勾选与预选），纯 `.md` 落盘至目标项目的 `.agents/skills-hub/prompts/`，不建 `.claude/` 软链接、快捷指令或子 `AGENTS.md`，覆盖差异文件前自动备份并保留用户自建提示词。
+- 同步根导航模板与 `tools-doctor`（识别 `v0.1.97` 官方根导航并在引用修复时原样保留 `.agents/skills-hub/prompts/`），新增源仓维护技能 `skills-hub-prompts` 并补齐仓库文档与打包分发门禁。
+
 ## 0.1.97 — 2026-12-29
 
 - `dev-ui-motion` 新增[扫码开启双重验证](skills/dev/dev-ui-motion/assets/components/inputs/two-factor-setup/guide.md)。扫码框收进六位输入格，输错后逐位清退，验证通过后合拢成盾牌状态条。离线页使用演示码，接入时由宿主验证。

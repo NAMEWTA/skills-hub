@@ -39,6 +39,7 @@
 | `.agents/skills-hub/ops/registry/` | `INDEX.md` 提供索引，各主机档案记录身份、连接、单机运行事实及证据 |
 | `.agents/skills-hub/ops/projects/` | 项目运维知识、`<项目>/<环境>/runbook.md` 和既有权威资料引用 |
 | `.agents/skills-hub/ops/runs/` | 运维和部署的原始事实、步骤、摘要与可重建 `INDEX.md` |
+| `.agents/skills-hub/prompts/<NN>-<slug>.md` | 安装后的独立通用提示词纯 `.md` 文件，供用户 `@文件名` 或传路径调用；不设子 `AGENTS.md`，重装保留未选条目与用户自建文件，详见[通用提示词](../usage/prompts.md) |
 
 需要长期记录的其他领域按 `.agents/skills-hub/<domain>/` 扩展。`tech` 专项本身不持有记录。项目事故复用 `dev/notes/errors/` 或项目已有位置，过程证据沿用原任务所在领域。`upstream-skills` 只表示安装分组，不建立对应业务目录，也不强制独立上游技能改用 dev 的记录方式。
 
@@ -82,6 +83,7 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 | `offices-poster`，含 `--domain offices` 和 `--all` | `.agents/skills-hub/offices/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项。安装不预建系列目录和记录，重装保留全部系列资料 |
 | 任意 learning 技能 | `.agents/skills-hub/learning/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项，安装和重装不写专属目录 |
 | [技术专项](../usage/tech.md)，含 `--domain tech` | 只共用项目入口和版本。新项目单装不建业务域、运行目录或忽略项，混装按其他所选领域处理 |
+| [通用提示词](../usage/prompts.md)，含 `--domain prompts` 与 `--prompt` | 只共用项目入口和版本，并将所选 `.md` 文件写入 `.agents/skills-hub/prompts/`。不建子 `AGENTS.md`、`.agents/skills/`、`.claude/` 或 `temp/`；无覆盖备份时不写 `.gitignore` |
 | 仅其他文档技能或独立上游技能 | 保留项目入口和版本记录，无领域导航。文档交付到任务指定位置 |
 
 安装器导航模板归 `scripts/persistence/`。dev、system、ops、tools、offices、learning 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 由项目维护。已有业务记录随旧目录整体移动，不改正文。

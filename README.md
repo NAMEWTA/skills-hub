@@ -50,13 +50,16 @@ node /path/to/skills-hub/install.mjs install --domain offices
 # 安装每日认知拓展和目标学习
 npx @namewta/skills-hub install --domain learning
 
+# 安装全部通用提示词（落盘至 .agents/skills-hub/prompts/）
+npx @namewta/skills-hub install --domain prompts
+
 # 安装前预览
 npx @namewta/skills-hub install --domain upstream-skills --dry-run
 ```
 
-交互界面默认勾选当前项目已安装的技能。在列表中直接输入英文字母，或按 `/` 搜索名称、分组或中文用途。按 ↓ 进入第一条匹配结果，再按空格勾选。在第一条结果按 ↑ 可回到搜索框继续编辑。Tab 展开或收拢领域，←/→ 翻页，Enter 查看安装确认。非交互环境使用带 `--domain`、`--skill` 或 `--all` 的安装命令。
+交互界面默认勾选当前项目已安装的技能与提示词。在列表中直接输入英文字母，或按 `/` 搜索名称、分组或中文用途。按 ↓ 进入第一条匹配结果，再按空格勾选。在第一条结果按 ↑ 可回到搜索框继续编辑。Tab 展开或收拢领域，←/→ 翻页，Enter 查看安装确认。非交互环境使用带 `--domain`、`--skill`、`--prompt` 或 `--all` 的安装命令。
 
-技能的完整本体安装到当前项目的 `.agents/skills/<技能名>/`，并尝试建立 `.claude/skills/<技能名>` 到该本体的目录符号链接。两个入口读取同一份资源。Windows 创建链接遇到 `EPERM` 时，安装器继续安装技能，并提示如何补建链接。重复安装会保留相同的本体并尝试补齐缺失链接，有差异的同名本体先备份再替换。入口位置有用户文件、目录或错向链接时会报告冲突。技能由实际宿主发现，也可显式读取 `SKILL.md`。安装过程中技能工具不会运行。
+技能的完整本体安装到当前项目的 `.agents/skills/<技能名>/`，并尝试建立 `.claude/skills/<技能名>` 到该本体的目录符号链接。两个入口读取同一份资源。Windows 创建链接遇到 `EPERM` 时，安装器继续安装技能，并提示如何补建链接。通用提示词（`prompts`）以纯 `.md` 文件落盘到 `.agents/skills-hub/prompts/`，不建软链接或快捷指令，由你直接 `@文件名` 或传路径调用。重复安装会保留相同的本体和提示词并尝试补齐缺失链接，有差异的同名内容先备份再替换。入口位置有用户文件、目录或错向链接时会报告冲突。技能由实际宿主发现，也可显式读取 `SKILL.md`。安装过程中技能工具不会运行。
 
 ### 升级已有项目
 
@@ -77,6 +80,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | `system` | 主机检查、磁盘清理、Clash 订阅与整机出口、地区设置 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
 | `upstream-skills` | 保持独立结构的一对一中文技能 | 下表中的 `zh-*` 技能 |
+| `prompts` | 不属于 skill 的独立通用提示词（纯 `.md` 安装到 `.agents/skills-hub/prompts/`，手动 `@` 或传路径调用） | [通用提示词说明](docs/usage/prompts.md) |
 
 想学点陌生的东西，可以说“$learning-daily-insight 今天换个领域，来一篇认知拓展”。文章附可核实的来源链接，文末三题想答几道都可以。有学习方向时，试试“$learning-tutor 我在准备国考，基期是什么？”接着问“为什么这里除以上月？”只保存实际发生的问答。要练时再说“换道题让我试试”。
 

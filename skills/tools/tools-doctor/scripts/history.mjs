@@ -126,6 +126,7 @@ export const history = {
     "32de66a0bb8d816bd22061c9c17eade456e6025a2db3822af1ec79e6986ab453": "v0.1.5"
   },
   "skills-hub.md": {
+    "c8465c2dfaf701a4721ae818a4cfce3b708956dc62910c529f3731926fe7b40b": "v0.1.97",
     "424f6245a9d5f3ddaf5aaf6302e8100005f7e274ffbb59fc5ba9eae745021e55": "v0.1.83",
     "2c95bef1c73f6d53e6a9dacf1d0230a347a13e7dd30f9b49aa09c486732e1b60": "v0.1.78",
     "9eef10faa9769098a9a8639daa92e0a65bc68553afe04776e3fea12ca712bb79": "v0.1.74",

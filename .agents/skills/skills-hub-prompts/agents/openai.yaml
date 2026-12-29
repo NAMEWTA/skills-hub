@@ -1,0 +1,4 @@
+interface:
+  display_name: "维护通用提示词库"
+  short_description: "在 skills-hub 源仓按序号、极简头部和自包含规范收录与维护 prompts/"
+  default_prompt: "使用 $skills-hub-prompts 在本仓按编号、20字以内中文描述和单文件自包含规范收录或修订这份提示词，并运行检查。"

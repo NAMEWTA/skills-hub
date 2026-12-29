@@ -230,3 +230,15 @@ test('v0.1.95 的帮助、目标和视频只迁到三个现行入口，保留批
   }
   assert.match(get('README.md'),/dev-workflow\/references\/help\/guide-index/);
 });
+
+test('doctor 识别 v0.1.97 官方根导航并安全更新，同时原样保留 prompts/ 中的提示词与路径示例', t => {
+  const { run, put, get } = fixture(t);
+  const latest = fs.readFileSync(path.join(repositoryRoot, 'scripts/persistence/skills-hub.md'), 'utf8');
+  const v0197 = latest.replace('- 独立通用提示词见 `./prompts/`，按需手动引用。\n', '');
+  put('.agents/skills-hub/AGENTS.md', v0197);
+  const promptBody = '---\nname: 01-sample\ndescription: 保留路径示例测试\n---\n\n请检查 .agents/dev/notes/a.md。\n';
+  put('.agents/skills-hub/prompts/01-sample.md', promptBody);
+  assert.deepEqual(run().待处理.filter(item => !item.includes('Claude')), []);
+  assert.equal(get('.agents/skills-hub/AGENTS.md'), latest);
+  assert.equal(get('.agents/skills-hub/prompts/01-sample.md'), promptBody);
+});

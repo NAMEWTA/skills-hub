@@ -32,7 +32,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 
 选择 **是，立即更新** 会安装并启动新版本。全局安装会更新全局包，`npx` 或项目本地安装会通过 npm 缓存启动新版本。选择 **否，直接进入** 会使用当前版本进入技能选择，下次启动仍会检查。源码和 `--dry-run` 的交互启动只跳过 npm 版本查询，仍在预览中显示项目版本。带明确技能选择的安装命令和 `list` 等非交互命令不检查更新。
 
-树的根节点控制全部技能，领域和 `upstream-skills` 节点控制整组。可以整组与跨组单项混选，也可以全选后取消个别技能。`■` 表示全选，`◩` 表示部分选中，`□` 表示未选；部分选中的分组再次勾选会补齐全选，全选分组再次勾选会清空该组。
+树的根节点控制全部技能与提示词，领域、`upstream-skills` 和 `prompts` 节点控制整组。可以整组与跨组单项混选，也可以全选后取消个别技能或提示词。`■` 表示全选，`◩` 表示部分选中，`□` 表示未选；部分选中的分组再次勾选会补齐全选，全选分组再次勾选会清空该组。
 
 默认收拢所有领域。要浏览 `system`，用方向键定位 `system/`，再按 Tab。展开一个领域会自动收拢上一个。终端足够高时每页显示最多 20 个技能，窗口较矮时会减少技能行。
 
@@ -52,7 +52,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 
 搜索支持非连续缩写和多个关键词，各词都须匹配。搜索会展开第一个匹配的分组。分组名称匹配时，可浏览其全部子项。分组勾选作用于整组，包括被搜索隐藏的技能。收拢、搜索和翻页都会保留勾选。
 
-交互界面会预选 `.agents/skills/` 中包含常规 `SKILL.md` 文件且名称出现在当前目录清单中的技能。取消勾选通常会跳过本轮安装或更新。若仍选中 `home-website`，安装器会补选 `home-project-changelog` 和 `home-route`，以确认页清单为准。确认前显示最终选中的技能及实际涉及的业务领域；只新点选 Home 但仍保留其他预选项时，那些领域仍属于本次范围。已勾选的技能按下文的更新规则处理。非 TTY 环境使用明确的命令参数，不启动交互。
+交互界面会预选 `.agents/skills/` 中包含常规 `SKILL.md` 文件且名称出现在当前目录清单中的技能，以及 `.agents/skills-hub/prompts/` 中名称出现在当前提示词目录清单中的 `.md` 文件。取消勾选通常会跳过本轮安装或更新。若仍选中 `home-website`，安装器会补选 `home-project-changelog` 和 `home-route`，以确认页清单为准。确认前显示最终选中的技能、提示词及实际涉及的业务领域；只新点选 Home 但仍保留其他预选项时，那些领域仍属于本次范围。已勾选的内容按下文的更新规则处理。非 TTY 环境使用明确的命令参数，不启动交互。
 
 ## 选择
 
@@ -63,7 +63,10 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `list` | 列出当前包内的全部分组和技能 |
 | `list --domain dev` | 列出指定领域 |
 | `list --domain upstream-skills` | 列出独立上游中文技能 |
+| `list --domain prompts` | 按序号列出全部独立通用提示词 |
 | `install --domain dev system` | 安装所列领域的全部技能 |
+| `install --domain prompts` | 安装全部独立通用提示词到 `.agents/skills-hub/prompts/`，纯 `.md` 文件、不建软链或快捷指令，见[通用提示词](prompts.md) |
+| `install --prompt 01-architecture-entropy-reduction` | 按完整提示词名称单选安装，可与 `--domain`、`--skill` 混选并去重 |
 | `install --domain tools` | 安装 Gitea、Herdr Core、剧本、项目指令审计与统一诊断，保留已有剧本和通用规则，按需[使用工具](tools.md) |
 | `install --domain home` | 安装完整 Home 技能域，建立同仓入口与 Home 最小导航 |
 | `install --domain upstream-skills` | 安装全部独立上游中文技能 |
@@ -71,12 +74,12 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `install --domain learning` | 安装[学习技能](learning.md)。可用 `--skill learning-daily-insight` 单装每日认知拓展，或用 `--skill learning-tutor` 单装目标学习 |
 | `install --skill dev-spec system-clash-proxy-config zh-archify` | 按完整安装名选择，允许跨组混选 |
 | `install --domain system --skill dev-learn` | 领域与技能选择取并集并去重 |
-| `install --all` | 安装两个运行根中的全部技能 |
+| `install --all` | 安装全部技能与全部通用提示词 |
 | `install … --dry-run` | 检查选择、目标及冲突，显示计划，零写入 |
 | `install … --replace` | 兼容选项；不同内容默认已先备份再替换 |
 | `--help` / `--version` | 查看命令帮助或当前工具版本 |
 
-非交互环境中，`skills-hub install` 和 `skills-hub install --dry-run` 都需要 `--domain`、`--skill` 或 `--all`。例如，`skills-hub install --domain dev --dry-run` 只预览开发分组。
+非交互环境中，`skills-hub install` 和 `skills-hub install --dry-run` 都需要 `--domain`、`--skill`、`--prompt` 或 `--all`。例如，`skills-hub install --domain dev --dry-run` 只预览开发分组，`skills-hub install --domain prompts --dry-run` 只预览通用提示词。
 
 成功返回 0。缺少安装选择、名称未知或非法、安装失败或目录错误返回 1。参数语法错误返回 2，例如 `install --skill` 缺少技能名，或在非交互环境中省略子命令。可选技能以实际取得的包为准，旧 npm 包不会自动包含源码中新增加的技能。
 
@@ -86,6 +89,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | --- | --- | --- |
 | `skills/<domain>/<domain>-xxx/` | `.agents/skills/<domain>-xxx/` | 具有协作关系的领域技能 |
 | `upstream-skills/zh-<原名>/` | `.agents/skills/zh-<原名>/` | 保持独立的上游中文运行包 |
+| `prompts/<NN>-<slug>.md` | `.agents/skills-hub/prompts/<NN>-<slug>.md` | 独立通用提示词纯 `.md` 文件，不建 `.claude/` 软链或快捷指令 |
 
 安装器自动发现 `SKILL.md`，完整复制包内 references、assets、scripts、agents 及其他运行资源。目录名与 frontmatter 的 `name` 必须相同，两处源码的安装名全局唯一。安装后没有领域或来源中间目录；`materials/` 不参与安装器的发现和复制，安装器也不执行材料内容。
 
@@ -172,7 +176,7 @@ CLI 的 `--skill` 使用完整 `zh-` 安装名；交互搜索可输入原名。�
 
 更新 npm 包或源码后，重新安装所选技能。第一次安装直接复制；路径、文件内容及适用执行位相同时返回 `unchanged`；内容不同则先备份再完整替换。未选中的技能保持原样，替换会移除新包已经不含的旧资源。
 
-备份位于 `temp/skills-hub/backups/<UTC时间-随机后缀>/<技能名>/`，处于技能扫描目录之外。安装前的自行修改保存在备份中，不会自动合并回新版。需要长期项目特化时，在项目自己的技能源码或规则文件维护，再按宿主机制使用。
+备份位于 `temp/skills-hub/backups/<UTC时间-随机后缀>/<技能名>/`（提示词位于同一批次目录的 `prompts/<文件名>`），处于技能扫描目录之外。安装前的自行修改保存在备份中，不会自动合并回新版。需要长期项目特化时，在项目自己的技能源码、提示词或规则文件维护，再按宿主机制使用。
 
 安装器先检查技能本体、逐技能 Claude 入口、领域导航及适用的 `.gitignore` 路径。需要写入时取得 `.agents/.skills-wta-install.lock/` 与 `.agents/.skills-hub-install.lock/` 两把锁。旧锁名用于与早期安装器互斥。取得锁后重新检查计划，把需要更新的本体复制到同一文件系统的临时目录。随后处理旧目录移动、导航和忽略规则，备份并切换技能，再尝试补齐链接。安装器核对本体、初始化文件和已创建或保留的链接，最后更新版本并报告缺失且跳过的链接。
 
@@ -348,7 +352,7 @@ Windows、macOS、Linux 使用同一组 Node 命令。路径含空格时按所�
 
 接替可用的旧 Herdr 链接失败时会回滚。其他情况下 Windows 创建 Claude 链接遇到 `EPERM` 时，结果将失败的链接标为 `skipped`。技能本体与项目初始化仍完成，命令返回 `0`。要补齐链接，以管理员身份打开终端，或在 Windows 设置启用「开发人员模式」，再到同一项目重跑原安装命令。其他链接创建错误仍会触发回滚。
 
-源码、canonical 本体和受保护持久化路径中的符号链接、设备与管道继续被拒绝；允许的新增链接仅是经过核对的逐技能 Claude 入口。源码和 npm tarball 仍分发完整普通文件，不把目标项目的链接打进包。文件相等判断比较路径和内容，POSIX 还比较执行位；不把空目录、修改时间或其余权限当作包内容。在仓库的 `skills/`、`upstream-skills/`、`licenses/` 及其子目录中安装会被拒绝，避免递归写入自身。
+源码、canonical 本体和受保护持久化路径中的符号链接、设备与管道继续被拒绝；允许的新增链接仅是经过核对的逐技能 Claude 入口。源码和 npm tarball 仍分发完整普通文件，不把目标项目的链接打进包。文件相等判断比较路径和内容，POSIX 还比较执行位；不把空目录、修改时间或其余权限当作包内容。在仓库的 `skills/`、`upstream-skills/`、`prompts/`、`licenses/` 及其子目录中安装会被拒绝，避免递归写入自身。
 
 安装器不执行技能脚本、不下载技能运行工具、不连接外部账号。支持 `.agents/skills/` 的 Agent 按自身发现规则读取；Claude 可通过项目 `.claude/skills/` 的技能链接读取相同本体，具体版本的发现与调用需要真实宿主验证。文件系统链接验证和 tarball 消费验证不等于已经完成宿主调用。执行某技能还需具备该任务声明的工具、环境与授权。
 

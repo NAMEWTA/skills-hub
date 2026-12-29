@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isIP } from 'node:net';
 import {
-  repositoryRoot, licenseBundleFiles, catalog, regularFiles, readUtf8,
-  isWithin, isMain, frontmatterPattern,
+  repositoryRoot, licenseBundleFiles, catalog, promptCatalog, regularFiles, readUtf8,
+  isWithin, isMain, frontmatterPattern, promptNamePattern, reservedPromptNames,
+  promptNumber, parsePromptFrontmatter,
 } from '../install.mjs';
 import { entryIssues } from './check-skill-quality.mjs';
 import { createHash } from 'node:crypto';
@@ -303,12 +304,87 @@ function developmentDuplicates(skills, filesFor) {
   return failures;
 }
 
+export function checkPrompts(root = repositoryRoot) {
+  const failures = [];
+  const prompts = [];
+  const promptRoot = path.join(root, 'prompts');
+  const rootStat = fs.lstatSync(promptRoot, { throwIfNoEntry: false });
+  if (!rootStat) return { prompts, failures };
+  if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) {
+    return { prompts, failures: ['prompts/: 必须是常规目录，不得为符号链接'] };
+  }
+  const seenNumbers = new Map();
+  for (const entry of fs.readdirSync(promptRoot).sort()) {
+    const filename = path.join(promptRoot, entry);
+    const relative = `prompts/${entry}`;
+    const stat = fs.lstatSync(filename);
+    if (stat.isSymbolicLink()) {
+      failures.push(`${relative}: prompts/ 不得包含符号链接`);
+      continue;
+    }
+    if (!stat.isFile()) {
+      failures.push(`${relative}: prompts/ 仅允许单层存放独立 .md 文件，禁止子目录或特殊文件`);
+      continue;
+    }
+    if (!entry.endsWith('.md')) {
+      failures.push(`${relative}: prompts/ 仅允许小写 .md 文件`);
+      continue;
+    }
+    const stem = entry.slice(0, -3);
+    if (reservedPromptNames.has(stem.toLowerCase())) {
+      failures.push(`${relative}: prompts/ 禁止使用保留文件名 ${entry}`);
+      continue;
+    }
+    if (!promptNamePattern.test(stem) || stem.length > 64) {
+      failures.push(`${relative}: 文件名必须采用两位序号加小写连字符形式（如 01-example.md，且去后缀不超过 64 字符）`);
+      continue;
+    }
+    const number = promptNumber(stem);
+    if (seenNumbers.has(number)) {
+      failures.push(`${relative}: 序号前缀 ${String(number).padStart(2, '0')} 与 ${seenNumbers.get(number)} 重复`);
+    } else {
+      seenNumbers.set(number, relative);
+    }
+    let content;
+    try { content = readUtf8(filename); }
+    catch (error) {
+      if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA') {
+        failures.push(`${relative}: 提示词文件必须是合法 UTF-8 编码`);
+        continue;
+      }
+      throw error;
+    }
+    const parsed = parsePromptFrontmatter(content, relative, stem);
+    failures.push(...parsed.errors);
+    for (const destination of markdownDestinations(content)) {
+      let parts;
+      try { parts = urlParts(destination); }
+      catch { failures.push(`${relative}: invalid link: ${destination}`); continue; }
+      if (!parts.external && parts.path) {
+        failures.push(`${relative}: 独立提示词必须单文件自包含，禁止包含本地文件链接：${destination}`);
+      }
+    }
+    prompts.push({ name: stem, file: entry, source: filename, description: parsed.description });
+  }
+  return { prompts, failures };
+}
+
 export function check(root = repositoryRoot, { output = console.log } = {}) {
   const failures = [];
   let skills;
   const licenseRoot = path.join(root, 'licenses');
   try { skills = catalog(root); regularFiles(licenseRoot); }
   catch (error) { return [error.message]; }
+  const promptResult = checkPrompts(root);
+  failures.push(...promptResult.failures);
+  if (!promptResult.failures.length) {
+    try { promptCatalog(root); }
+    catch (error) { failures.push(error.message); }
+  }
+  const skillNames = new Set(skills.map(skill => skill.name));
+  for (const prompt of promptResult.prompts) {
+    if (skillNames.has(prompt.name)) failures.push(`prompts/${prompt.file}: 提示词名称与已有技能重名：${prompt.name}`);
+  }
   for (const name of licenseBundleFiles) {
     if (!fs.statSync(path.join(licenseRoot, name), { throwIfNoEntry: false })?.isFile()) failures.push(`licenses: missing ${name}`);
   }
@@ -352,8 +428,10 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
   }
   let checkedLinks = 0;
   const graph = new Map();
+  const promptRoot = path.join(root, 'prompts');
   const markdown = repositoryFiles.filter(filename => filename.endsWith('.md'));
   for (const document of markdown) {
+    if (isWithin(document, promptRoot)) continue;
     const content = readUtf8(document);
     const skillRoot = skills.find((skill) => isWithin(document, skill.source))?.source;
     const destinations = new Set();
@@ -370,7 +448,7 @@ export function check(root = repositoryRoot, { output = console.log } = {}) {
     if (skill.domain === 'upstream-skills') continue;
     for (const filename of [...unreachableMarkdown(skill.source, graph)].sort()) failures.push(`${path.relative(root, filename)}: no local link path from this skill's SKILL.md`);
   }
-  output(`Checked ${skills.length} skills, ${markdown.length} Markdown files, ${checkedLinks} local links.`);
+  output(`Checked ${skills.length} skills, ${promptResult.prompts.length} prompts, ${markdown.length} Markdown files, ${checkedLinks} local links.`);
   return failures;
 }
 

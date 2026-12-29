@@ -18,23 +18,26 @@ export function matchesSkillSearch(search, option) {
   });
 }
 
-export function createSkillTree(skills, initialNames = []) {
-  const installed = new Set(initialNames);
-  const selected = new Set(skills.filter(skill => installed.has(skill.name)).map(skill => skill.name));
-  const root = { value: '@all', label: '全部技能', depth: 0, names: skills.map(skill => skill.name) };
+export function createSkillTree(skills, initialNames = [], prompts = [], initialPrompts = []) {
+  const items = [...skills, ...prompts];
+  const installed = new Set([...initialNames, ...initialPrompts]);
+  const selected = new Set(items.filter(item => installed.has(item.name)).map(item => item.name));
+  const root = { value: '@all', label: prompts.length ? '全部' : '全部技能', depth: 0, names: items.map(item => item.name) };
   const nodes = [root];
-  for (const domain of [...new Set(skills.map(skill => skill.domain))]) {
-    const children = skills.filter(skill => skill.domain === domain);
+  for (const domain of [...new Set(items.map(item => item.domain))]) {
+    const children = items.filter(item => item.domain === domain);
     const upstream = domain === 'upstream-skills';
-    const label = upstream ? `${domain}/（上游独立技能）` : `${domain}/`;
-    nodes.push({ value: `@domain:${domain}`, label, depth: 1, groupType: upstream ? '分组' : '领域', names: children.map(skill => skill.name) });
-    nodes.push(...children.map(skill => ({ value: skill.name, label: skill.name, depth: 2,
-      domain: `@domain:${domain}`, hint: `${label} · ${skill.description ?? ''}`, names: [skill.name] })));
+    const isPrompts = domain === 'prompts';
+    const label = upstream ? `${domain}/（上游独立技能）` : isPrompts ? `${domain}/（通用提示词）` : `${domain}/`;
+    const groupType = upstream ? '分组' : isPrompts ? '提示词' : '领域';
+    nodes.push({ value: `@domain:${domain}`, label, depth: 1, groupType, names: children.map(item => item.name) });
+    nodes.push(...children.map(item => ({ value: item.name, label: item.name, depth: 2,
+      domain: `@domain:${domain}`, hint: `${label} · ${item.description ?? ''}`, names: [item.name] })));
   }
   const byValue = new Map(nodes.map(node => [node.value, node]));
   return {
     nodes,
-    names: () => skills.filter(skill => selected.has(skill.name)).map(skill => skill.name),
+    names: () => items.filter(item => selected.has(item.name)).map(item => item.name),
     state(value) {
       const names = byValue.get(value)?.names ?? [];
       const count = names.filter(name => selected.has(name)).length;
@@ -160,7 +163,8 @@ export function renderTreePage(tree, pager, { columns = 80, rows = Infinity, col
   const c = colors, view = pager.view(), width = Math.max(1, columns - 1);
   const line = (text, style = value => value) => style(fitTreeText(text, width));
   const caret = searchCursor ?? view.query.length;
-  const lines = [line('◆ 选择安装技能', c.green), editing
+  const hasPrompts = tree.nodes.some(node => node.value === '@domain:prompts');
+  const lines = [line(hasPrompts ? '◆ 选择安装技能与提示词' : '◆ 选择安装技能', c.green), editing
     ? line(`│ › 搜索：${view.query.slice(0, caret)}▌${view.query.slice(caret)}`, c.green)
     : line(`│   搜索：${view.query || '输入字母或按 /'} · 首项 ↑ 编辑`)];
   const available = Math.max(1, rows - frameOverhead);
@@ -196,14 +200,14 @@ export function renderTreePage(tree, pager, { columns = 80, rows = Infinity, col
   return lines.join('\n');
 }
 
-export function treeSelect({ skills, initialNames = [], input = process.stdin, output = process.stdout }) {
-  const tree = createSkillTree(skills, initialNames);
+export function treeSelect({ skills, initialNames = [], prompts = [], initialPrompts = [], input = process.stdin, output = process.stdout }) {
+  const tree = createSkillTree(skills, initialNames, prompts, initialPrompts);
   const pager = createTreePager(tree);
   class TreePrompt extends Prompt {
     constructor() {
       super({ input, output,
         render() {
-          if (this.state === 'submit') return pc.green(`◇ 已选择 ${tree.names().length} 个技能`);
+          if (this.state === 'submit') return pc.green(`◇ 已选择 ${tree.names().length} ${prompts.length ? '项' : '个技能'}`);
           if (this.state === 'cancel') return pc.yellow('◇ 已取消树形选择');
           const rows = output.rows || 24;
           pager.resize(Math.min(maxPageSize, rows - frameOverhead - 1 - pager.view().groups.length));
@@ -261,7 +265,7 @@ export function treeSelect({ skills, initialNames = [], input = process.stdin, o
         return false;
       }
       if (this.value.length) return true;
-      this.error = '请至少勾选一个技能。';
+      this.error = prompts.length ? '请至少勾选一个技能或提示词。' : '请至少勾选一个技能。';
       this.state = 'error';
       return false;
     }

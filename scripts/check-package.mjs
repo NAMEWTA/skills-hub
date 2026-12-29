@@ -6,7 +6,7 @@ import { basename, isAbsolute, join, normalize, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { runNpm } from './npm-cli.mjs';
-import { catalog } from '../install.mjs';
+import { catalog, promptCatalog } from '../install.mjs';
 import { persistenceDomains } from './init-persistence.mjs';
 import { officeResourceCheck } from './validate.mjs';
 
@@ -46,7 +46,7 @@ export function validatePack(info, root = ROOT) {
     }
     if (file.path.startsWith('skills/tools/tools-herdr/')) throw new Error('npm 包仍含已退役的 TUI 文件 ' + file.path);
     if (file.path.startsWith('skills/home/home-doctor/')) throw new Error('npm 包仍含独立 Home 诊断包 ' + file.path);
-    if (!allowedRoot.has(file.path) && !/^(skills|upstream-skills|licenses)\//.test(file.path)) {
+    if (!allowedRoot.has(file.path) && !/^(skills|upstream-skills|prompts|licenses)\//.test(file.path)) {
       throw new Error(`npm 包包含范围外文件：${file.path}`);
     }
     if (!file.path.startsWith('upstream-skills/') && /\.(py|pyc|sh|bash|ts|tsx|ps1|cmd|bat)$/.test(file.path)) {
@@ -57,7 +57,7 @@ export function validatePack(info, root = ROOT) {
   for (const required of allowedRoot) {
     if (!paths.has(required)) throw new Error(`npm 包缺少 ${required}`);
   }
-  for (const directory of ['skills', 'upstream-skills', 'licenses'].filter(directory => existsSync(join(root, directory)))) {
+  for (const directory of ['skills', 'upstream-skills', 'prompts', 'licenses'].filter(directory => existsSync(join(root, directory)))) {
     for (const relative of regularFiles(join(root, directory))) {
       if (!paths.has(`${directory}/${relative}`)) throw new Error(`npm 包缺少运行资源：${directory}/${relative}`);
     }
@@ -203,6 +203,47 @@ function checkTools(cli, temporary, root) {
   }
 }
 
+function checkPromptsInstallation(cli, temporary, root) {
+  const prompts = promptCatalog(root);
+  if (!prompts.length) return;
+  const listed = runNode(cli, ['list', '--domain', 'prompts'], temporary).stdout.trim().split(/\r?\n/).filter(Boolean);
+  if (listed.map(line => line.trim().split(/\s+/)[1]).join() !== prompts.map(item => item.name).join()) {
+    throw new Error('npm 包内 list --domain prompts 清单或排序不一致');
+  }
+  const project = mkdtempSync(join(temporary, 'prompts-all-'));
+  runNode(cli, ['install', '--domain', 'prompts', '--dry-run'], project);
+  if (readdirSync(project).length) throw new Error('prompts 安装预览不应写入项目文件');
+  runNode(cli, ['install', '--domain', 'prompts'], project);
+  if (existsSync(join(project, '.agents/skills')) || existsSync(join(project, '.claude')) ||
+      existsSync(join(project, 'temp')) || existsSync(join(project, '.gitignore'))) {
+    throw new Error('纯装 prompts 不应创建技能目录、Claude 链接、temp 或 .gitignore');
+  }
+  const hub = join(project, '.agents/skills-hub');
+  if (readdirSync(hub).sort().join() !== 'AGENTS.md,prompts,version.json') {
+    throw new Error('纯装 prompts 初始化的目录超出预期');
+  }
+  const installedFiles = readdirSync(join(hub, 'prompts')).sort();
+  if (installedFiles.join() !== prompts.map(item => item.file).sort().join()) {
+    throw new Error('npm 安装后的提示词文件清单不一致');
+  }
+  for (const item of prompts) {
+    if (!readFileSync(item.source).equals(readFileSync(join(hub, 'prompts', item.file)))) {
+      throw new Error(`npm 安装后提示词内容不同：${item.file}`);
+    }
+  }
+  const repeat = runNode(cli, ['install', '--domain', 'prompts'], project).stdout;
+  if (!repeat.includes('unchanged')) throw new Error('重复安装 prompts 未保持幂等');
+
+  const single = mkdtempSync(join(temporary, 'prompts-one-'));
+  const first = prompts[0];
+  runNode(cli, ['install', '--prompt', first.name], single);
+  if (readdirSync(join(single, '.agents/skills-hub/prompts')).join() !== first.file ||
+      !readFileSync(first.source).equals(readFileSync(join(single, '.agents/skills-hub/prompts', first.file)))) {
+    throw new Error(`npm 单装提示词失败：${first.name}`);
+  }
+  console.log(`已实装并核验 ${prompts.length} 条通用提示词。`);
+}
+
 export function checkPackage(root = ROOT) {
   const started = performance.now();
   const stage = message => console.log(`包检查 · ${message} · 已用 ${((performance.now() - started) / 1000).toFixed(1)} 秒`);
@@ -239,6 +280,7 @@ export function checkPackage(root = ROOT) {
     runNode(cli, ['list'], temporary);
     checkStandaloneInstallations(cli, temporary, root);
     checkTools(cli, temporary, root);
+    checkPromptsInstallation(cli, temporary, root);
     if (catalog(root).some(item => item.domain === 'tech')) {
       const project = mkdtempSync(join(temporary, 'tech-'));
       const selection = ['tech-ios', 'tech-go'];
@@ -259,6 +301,7 @@ export function checkPackage(root = ROOT) {
     let skills = 0;
     const names = [];
     const packages = catalog(root);
+    const prompts = promptCatalog(root);
     const domains = persistenceDomains(packages);
     for (const { name, source } of packages) {
       const target = join(prefix, '.agents', 'skills', name);
@@ -276,6 +319,12 @@ export function checkPackage(root = ROOT) {
       }
       names.push(name);
       skills += 1;
+    }
+    for (const { file, source } of prompts) {
+      const target = join(prefix, '.agents', 'skills-hub', 'prompts', file);
+      if (!existsSync(target) || !readFileSync(source).equals(readFileSync(target))) {
+        throw new Error(`npm 全装后提示词内容不同：${file}`);
+      }
     }
     if (names.includes('dev-archive') && names.includes('dev-postmortem')) {
       runNode(join(prefix, '.agents/skills/dev-archive/scripts/check-knowledge.mjs'), ['--root', prefix], prefix);
@@ -308,9 +357,9 @@ export function checkPackage(root = ROOT) {
     if (existsSync(join(prefix, '.agents', 'upstream-skills'))) throw new Error('上游独立技能分组不应创建业务持久化目录');
     if (existsSync(join(prefix, '.agents', 'skills-hub-licenses'))) throw new Error('安装器不应创建项目许可目录');
     const skippedLinks = skills - links;
-    console.log(`实际 npm 包验证通过：${packed.name}@${packed.version}，${skills} 个技能，${links} 个同仓链接，${packed.files.length} 个分发文件；包安装、命令入口、完整资源、许可与重复安装通过。`);
+    console.log(`实际 npm 包验证通过：${packed.name}@${packed.version}，${skills} 个技能，${prompts.length} 条提示词，${links} 个同仓链接，${packed.files.length} 个分发文件；包安装、命令入口、完整资源、许可与重复安装通过。`);
     if (skippedLinks) console.log(`Windows EPERM 跳过 ${skippedLinks} 个 Claude 链接。`);
-    return { name: packed.name, version: packed.version, filename: packed.filename, skills, links, skippedLinks, files: packed.files.length, integrity: packed.integrity };
+    return { name: packed.name, version: packed.version, filename: packed.filename, skills, prompts: prompts.length, links, skippedLinks, files: packed.files.length, integrity: packed.integrity };
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

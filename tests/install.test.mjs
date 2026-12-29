@@ -188,7 +188,7 @@ contract('installation inside the source tree is rejected without writes', (f) =
       const before = snapshot(f.repository);
       const result = command(process.execPath, [path.join(f.repository, 'install.mjs'), 'install', '--skill', 'dev-alpha', ...extra], { cwd });
       assert.notEqual(result.status, 0);
-      assert.match(result.stderr, /outside this repository's source skills and licenses directories/);
+      assert.match(result.stderr, /outside this repository's source skills, prompts and licenses directories/);
       assert.deepEqual(snapshot(f.repository), before);
     }
   }
@@ -315,7 +315,7 @@ contract('unknown domains or names make no changes', (f) => {
   for (const args of [['--domain', 'missing'], ['--skill', 'dev-missing'], ['--domain', 'dev', 'missing']]) assert.match(f.failure('install', ...args).stderr, /Unknown selection/);
 });
 contract('all does not hide an unknown selection', (f) => { f.failure('install', '--all', '--skill', 'dev-missing'); });
-contract('installation requires a selection', (f) => { assert.match(f.failure('install').stderr, /Choose --domain, --skill, or --all/); });
+contract('installation requires a selection', (f) => { assert.match(f.failure('install').stderr, /Choose --domain, --skill, --prompt, or --all/); });
 contract('unknown options and destination overrides are rejected', (f) => {
   for (const option of ['--unknown', '--target', '--destination']) assert.equal(f.failure('install', '--all', option, 'elsewhere').status, 2);
 });

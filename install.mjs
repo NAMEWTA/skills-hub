@@ -14,8 +14,62 @@ export const licenseBundleFiles = Object.freeze([
   'humanlayer-NOTICE.txt', 'herdr-Apache-2.0.txt',
 ]);
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const promptNamePattern = /^(?:0[1-9]|[1-9]\d+)-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const promptDescriptionMaxLength = 20;
+export const reservedPromptNames = new Set(['agents', 'readme', 'skill']);
 export const frontmatterPattern = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+export function promptNumber(name) {
+  return Number(name.split('-', 1)[0]);
+}
+
+export function parsePromptFrontmatter(content, filename, expectedName) {
+  const errors = [];
+  const header = content.match(frontmatterPattern);
+  if (!header) return { name: null, description: '', body: '', errors: [`${filename}: 缺少极简 YAML frontmatter（仅允许 name 和 description）`] };
+  const fields = new Map();
+  for (const line of header[1].split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const match = line.match(/^([a-z_]+):\s*(.+)$/);
+    if (!match) {
+      errors.push(`${filename}: frontmatter 仅允许 name 和 description 两个标量字段`);
+      continue;
+    }
+    if (fields.has(match[1])) errors.push(`${filename}: frontmatter 字段重复：${match[1]}`);
+    fields.set(match[1], match[2]);
+  }
+  const extra = [...fields.keys()].filter(key => key !== 'name' && key !== 'description');
+  if (extra.length || !fields.has('name') || !fields.has('description')) {
+    errors.push(`${filename}: frontmatter 必须且仅包含 name 和 description`);
+  }
+  const unquote = value => {
+    const trimmed = (value ?? '').trim();
+    if (trimmed.length >= 2 && ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'")))) {
+      return trimmed.slice(1, -1).trim();
+    }
+    return trimmed;
+  };
+  const declared = unquote(fields.get('name'));
+  if (expectedName !== undefined && declared !== expectedName) {
+    errors.push(`${filename}: frontmatter name（${declared || '空'}）必须与文件名（${expectedName}）完全一致`);
+  }
+  const description = unquote(fields.get('description'));
+  const descLength = Array.from(description).length;
+  if (!description || /[<>]/.test(description)) {
+    errors.push(`${filename}: description 不能为空且不能包含 < 或 >`);
+  } else {
+    if (!/[\u3400-\u9fff]/u.test(description)) {
+      errors.push(`${filename}: description 必须包含简洁中文说明`);
+    }
+    if (descLength > promptDescriptionMaxLength) {
+      errors.push(`${filename}: description 为 ${descLength} 字，超过 ${promptDescriptionMaxLength} 字上限，请精简为一句话`);
+    }
+  }
+  const body = content.slice(header[0].length);
+  if (!body.trim()) errors.push(`${filename}: 提示词正文不能为空`);
+  return { name: declared, description, body, errors };
+}
 
 export class InstallError extends Error {}
 
@@ -82,6 +136,36 @@ export function select(skills, domains = [], names = [], allSkills = false) {
   return skills.filter((skill) => allSkills || domains.includes(skill.domain) || names.includes(skill.name));
 }
 
+export function selectItems(skills, prompts = [], { domains = [], skillNames = [], promptNames = [], all = false } = {}) {
+  const knownSkillDomains = new Set(skills.map(skill => skill.domain));
+  const knownSkillNames = new Set(skills.map(skill => skill.name));
+  const knownPromptNames = new Set(prompts.map(prompt => prompt.name));
+  const hasPrompts = prompts.length > 0;
+  for (const name of skillNames) {
+    if (knownPromptNames.has(name)) {
+      throw new InstallError(`${name} 是 prompts 中的通用提示词，请改用 --prompt ${name} 或 --domain prompts。`);
+    }
+  }
+  for (const name of promptNames) {
+    if (knownSkillNames.has(name)) {
+      throw new InstallError(`${name} 是技能，请改用 --skill ${name}。`);
+    }
+  }
+  if (domains.includes('prompts') && !hasPrompts) {
+    throw new InstallError('当前仓库没有可安装的提示词（prompts/ 为空）。');
+  }
+  const unknown = new Set([
+    ...domains.filter(value => !knownSkillDomains.has(value) && value !== 'prompts'),
+    ...skillNames.filter(value => !knownSkillNames.has(value)),
+    ...promptNames.filter(value => !knownPromptNames.has(value)),
+  ]);
+  if (unknown.size) throw new InstallError(`Unknown selection: ${[...unknown].sort().join(', ')}. Run 'list'.`);
+  return {
+    skills: skills.filter(skill => all || domains.includes(skill.domain) || skillNames.includes(skill.name)),
+    prompts: prompts.filter(prompt => all || domains.includes('prompts') || promptNames.includes(prompt.name)),
+  };
+}
+
 export function withInstallDependencies(skills, selected) {
   if (!selected.some(skill => skill.name === 'home-website')) return selected;
   const names = new Set([...selected.map(skill => skill.name), 'home-project-changelog', 'home-route']);
@@ -119,6 +203,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
   const options = { platform, wait, runGit, checkpoint, onRetry: retry => report({ ...current, ...retry }) };
   const skillRoot = path.join(repository, 'skills');
   const upstreamRoot = path.join(repository, 'upstream-skills');
+  const promptRoot = path.join(repository, 'prompts');
   const licenseRoot = path.join(repository, 'licenses');
   const exists = (filename) => fsOps.lstatSync(filename, { throwIfNoEntry: false });
 
@@ -171,12 +256,51 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     }
     for (const domain of directories(skillRoot)) {
       if (domain === 'upstream-skills') throw new InstallError('The upstream-skills group belongs at the repository root, not inside skills/.');
+      if (domain === 'prompts') throw new InstallError('The prompts module belongs at the repository root, not inside skills/.');
       const domainPath = path.join(skillRoot, domain);
       for (const name of directories(domainPath)) addSkill(domain, name, path.join(domainPath, name), domain);
     }
     for (const name of directories(upstreamRoot)) addSkill('upstream-skills', name, path.join(upstreamRoot, name), 'zh');
     if (!skills.length) throw new InstallError(`No skills found in ${skillRoot} or ${upstreamRoot}`);
     return skills;
+  }
+
+  function promptCatalog() {
+    checkpoint({ phase: '正在扫描提示词目录' });
+    const rootStat = exists(promptRoot);
+    if (!rootStat) return [];
+    if (rootStat.isSymbolicLink()) throw new InstallError(`Symlinked source directory: ${promptRoot}`);
+    if (!rootStat.isDirectory()) throw new InstallError(`Expected a source directory: ${promptRoot}`);
+    const prompts = [];
+    const seenNames = new Set();
+    const seenNumbers = new Map();
+    for (const entry of fsOps.readdirSync(promptRoot).sort()) {
+      const source = path.join(promptRoot, entry);
+      const stat = exists(source);
+      if (stat.isSymbolicLink()) throw new InstallError(`Symlinks are not supported in prompts/: ${source}`);
+      if (!stat.isFile()) throw new InstallError(`prompts/ must contain only top-level .md files: ${source}`);
+      if (!entry.endsWith('.md')) throw new InstallError(`prompts/ only accepts lowercase .md files: ${source}`);
+      const name = entry.slice(0, -3);
+      if (reservedPromptNames.has(name.toLowerCase())) {
+        throw new InstallError(`Reserved filename is not allowed in prompts/: ${entry}`);
+      }
+      if (!promptNamePattern.test(name) || name.length > 64) {
+        throw new InstallError(`Prompt must be named NN-slug.md (starting from 01-, max 64 characters): ${entry}`);
+      }
+      const number = promptNumber(name);
+      if (seenNumbers.has(number)) {
+        throw new InstallError(`Duplicate prompt prefix number ${String(number).padStart(2, '0')}: ${seenNumbers.get(number)} and ${entry}`);
+      }
+      seenNumbers.set(number, entry);
+      if (seenNames.has(name)) throw new InstallError(`Duplicate prompt name: ${name}`);
+      seenNames.add(name);
+      checkpoint({ phase: '正在扫描提示词目录', item: name });
+      const content = readUtf8(source, fsOps);
+      const parsed = parsePromptFrontmatter(content, source, name);
+      if (parsed.errors.length) throw new InstallError(parsed.errors[0]);
+      prompts.push({ kind: 'prompt', domain: 'prompts', name, file: entry, source, description: parsed.description });
+    }
+    return prompts.sort((a, b) => promptNumber(a.name) - promptNumber(b.name) || a.name.localeCompare(b.name));
   }
 
   function checkDirectory(filename) {
@@ -203,6 +327,20 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     return skills.filter(({ name }) => {
       const directory = path.join(target, name);
       return exists(directory)?.isDirectory() && exists(path.join(directory, 'SKILL.md'))?.isFile();
+    }).map(({ name }) => name);
+  }
+
+  function installedPrompts(prompts, project) {
+    const agents = path.join(project, '.agents');
+    const hub = path.join(agents, 'skills-hub');
+    const target = path.join(hub, 'prompts');
+    for (const directory of [agents, hub, target]) {
+      const stat = exists(directory);
+      if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) return [];
+    }
+    return prompts.filter(({ file }) => {
+      const stat = exists(path.join(target, file));
+      return Boolean(stat && !stat.isSymbolicLink() && stat.isFile());
     }).map(({ name }) => name);
   }
 
@@ -306,21 +444,23 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     return { name, directory, link, id: identity(exists(directory)) };
   }
 
-  function prepare(skills, project, replace = true) {
+  function prepare(skills, project, replace = true, prompts = []) {
     checkpoint({ phase: '正在检查安装环境' });
     const actualProject = rootOf(project);
-    for (const source of [skillRoot, upstreamRoot, licenseRoot]) {
+    for (const source of [skillRoot, upstreamRoot, promptRoot, licenseRoot]) {
       if (exists(source) && isWithin(actualProject, fsOps.realpathSync(source))) {
-        throw new InstallError("Run from the target project, outside this repository's source skills and licenses directories (including upstream-skills).");
+        throw new InstallError("Run from the target project, outside this repository's source skills, prompts and licenses directories (including upstream-skills).");
       }
     }
     project = actualProject;
     const agents = path.join(project, '.agents');
     const target = path.join(agents, 'skills');
-    for (const filename of [agents, target, path.join(agents, '.skills-hub-backups')]) checkDirectory(filename);
+    const promptTarget = path.join(agents, 'skills-hub', 'prompts');
+    for (const filename of [agents, ...(skills.length ? [target] : []), path.join(agents, '.skills-hub-backups')]) checkDirectory(filename);
     checkDirectoryPath(project, path.join(project, backupRoot));
-    checkLinkParents(project);
+    if (skills.length) checkLinkParents(project);
     const actions = [];
+    const promptActions = [];
     const conflicts = [];
     const packages = skills.map((skill) => ({ source: skill.source, name: skill.name, destination: path.join(target, skill.name) }));
     if (packages.some(item => herdrIdentity.has(item.name))) {
@@ -341,21 +481,52 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         actions.push(action);
       } catch (error) { conflicts.push(error.message); }
     }
+    if (prompts.length) {
+      let promptDirectorySafe = true;
+      try { checkDirectoryPath(project, promptTarget); }
+      catch (error) { conflicts.push(error.message); promptDirectorySafe = false; }
+      if (promptDirectorySafe) {
+        const promptEntries = prompts.map(prompt => ({
+          ...prompt,
+          destination: path.join(promptTarget, prompt.file),
+          relative: `.agents/skills-hub/prompts/${prompt.file}`,
+        }));
+        for (const item of items('正在核对提示词差异', promptEntries)) {
+          try {
+            const stat = exists(item.destination);
+            let kind;
+            if (!stat) kind = 'install';
+            else if (stat.isSymbolicLink() || !stat.isFile()) {
+              throw new InstallError(`Prompt entry conflict: ${item.destination} is not a regular file.`);
+            } else if (fsOps.readFileSync(item.source).equals(fsOps.readFileSync(item.destination))) {
+              kind = 'unchanged';
+            } else if (replace) {
+              if (stat.nlink > 1) throw new InstallError(`拒绝通过硬链接更新文件：${item.destination}`);
+              kind = 'replace';
+            } else {
+              throw new InstallError(`Existing prompts differ: ${item.name}. Inspect them first; --replace saves backups before replacement.`);
+            }
+            promptActions.push({ ...item, kind });
+          } catch (error) { conflicts.push(error.message); }
+        }
+      }
+    }
     let persistence;
     checkpoint({ phase: '正在检查项目资料' });
-    try { persistence = persistencePlan(skills, project, actions.some(a => a.legacy || a.kind === 'replace')); }
+    const needsBackup = actions.some(a => a.legacy || a.kind === 'replace') || promptActions.some(a => a.kind === 'replace');
+    try { persistence = persistencePlan(skills, project, needsBackup, prompts.length > 0); }
     catch (error) { conflicts.push(error.message); }
     if (conflicts.length) {
       throw new InstallError(`Installation conflicts; no files were changed:\n${conflicts.join('\n')}\n后续检查未全部完成。可单装诊断工具 skills-hub install --skill tools-doctor`);
     }
-    return { actions, persistence };
+    return { actions, promptActions, persistence };
   }
 
-  function plan(skills, project, replace = true) {
-    return prepare(skills, project, replace).actions;
+  function plan(skills, project, replace = true, prompts = []) {
+    return prepare(skills, project, replace, prompts).actions;
   }
 
-  function persistencePlan(skills, project, needsBackup) {
+  function persistencePlan(skills, project, needsBackup, hasPrompts = false) {
     const metadata = path.join(repository, 'package.json');
     // 用独立目录做安装演练时可能没有包元数据，不为它编造项目版本。
     let version;
@@ -363,19 +534,20 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       version = JSON.parse(readUtf8(metadata, fsOps)).version;
       if (typeof version !== 'string') throw new InstallError('The package version is missing.');
     }
-    return planPersistence(skills, rootOf(project), fsOps, version, { owners, needsBackup, doctor, runGit });
+    return planPersistence(skills, rootOf(project), fsOps, version, { owners, needsBackup, doctor, runGit, hasPrompts });
   }
 
-  function installationInfo(skills, selected, project, replace = true) {
+  function installationInfo(skills, selected, project, replace = true, allPrompts = [], selectedPrompts = []) {
     project = rootOf(project);
     const names = installedNames(skills, project);
-    const { persistence: entries, actions } = prepare(selected, project, replace);
+    const existingPrompts = installedPrompts(allPrompts, project);
+    const { persistence: entries, actions, promptActions } = prepare(selected, project, replace, selectedPrompts);
     const record = entries.find(item => item.version);
     const moves = entries.filter(item => item.action === 'move');
     const ignore = entries.find(item => item.ignoreRules);
     const legacyNames = [...herdrIdentity.keys()].map(name => name.replace(/^tools-/, 'system-'));
     const installed = installedNames(legacyNames.map(name => ({ name })), project);
-    const previous = !names.length && !installed.length ? '项目未安装'
+    const previous = !names.length && !existingPrompts.length && !installed.length ? '项目未安装'
       : record?.installed ? '项目已安装 ' + record.installed : '项目已安装，版本未知';
     const lines = [previous + ' → 本次安装 ' + (record?.version ?? '版本未知')];
     lines.push('备份根 ' + backupRoot + '/');
@@ -393,6 +565,9 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     if (names.some(name => !selected.some(skill => skill.name === name))) {
       lines.push('仅更新所选技能。未选技能可能仍使用旧目录，请用同一版本更新相关领域。');
     }
+    if (existingPrompts.some(name => !selectedPrompts.some(prompt => prompt.name === name))) {
+      lines.push('仅更新所选提示词。未选提示词与用户自建提示词保持原样。');
+    }
     if (moves.length) {
       lines.push('将迁移以下目录，请核对自定义资料中的路径引用。');
       for (const item of moves) lines.push(item.from + ' → ' + item.path + (item.owner ? ' 所属仓 ' + item.owner : ''));
@@ -400,33 +575,39 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
     if (ignore && ignore.action !== 'preserve') {
       lines.push('核对并补齐 .gitignore 默认规则，保留项目例外：' + ignore.ignoreRules.join('、'));
     }
-    return { version: record?.version, summary: lines.join('\n'), moves, actions, persistence: entries };
+    return { version: record?.version, summary: lines.join('\n'), moves, actions, promptActions, persistence: entries };
   }
 
-  function apply(skills, project, replace = true) {
+  function apply(skills, project, replace = true, prompts = []) {
     project = rootOf(project);
-    return commit(skills, project, replace, prepare(skills, project, replace));
+    return commit(skills, project, replace, prepare(skills, project, replace, prompts), prompts);
   }
 
   // 只复用本次执行刚生成的锁前计划。交互确认前的预览不能传入 commit。
-  function execute(skills, selected, project, { replace, dryRun }, stdout) {
+  function execute(skills, selected, project, { replace, dryRun }, stdout, allPrompts = [], selectedPrompts = []) {
     project = rootOf(project);
-    const preview = installationInfo(skills, selected, project, replace);
+    const preview = installationInfo(skills, selected, project, replace, allPrompts, selectedPrompts);
     stdout(preview.summary);
-    const result = dryRun ? { ...preview, backup: null } : commit(selected, project, replace, preview);
+    const result = dryRun ? { ...preview, backup: null } : commit(selected, project, replace, preview, selectedPrompts);
     return { ...result, project };
   }
 
-  function commit(skills, project, replace, { actions, persistence }) {
-    if (actions.every((action) => !action.legacy && action.kind === 'unchanged' && action.link.kind === 'preserved') && persistence.every(item => item.action === 'preserve')) {
+  function fileDigest(filename) {
+    return createHash('sha256').update(fsOps.readFileSync(filename)).digest('hex');
+  }
+
+  function commit(skills, project, replace, { actions, promptActions = [], persistence }, prompts = []) {
+    if (actions.every((action) => !action.legacy && action.kind === 'unchanged' && action.link.kind === 'preserved') &&
+        promptActions.every((action) => action.kind === 'unchanged') &&
+        persistence.every(item => item.action === 'preserve')) {
       for (const action of items('正在核对兼容入口', actions)) verifyLink(action, project);
-      return { actions, backup: null, persistence };
+      return { actions, promptActions, backup: null, persistence };
     }
     const agents = path.join(project, '.agents');
     const locks = [];
     let staging = null;
     let backup = null;
-    const journal = { skills: [], persistence: [], links: [], directories: [] };
+    const journal = { skills: [], prompts: [], persistence: [], links: [], directories: [] };
     const recoveryErrors = [];
     let failure = null;
     function ensureDirectory(directory) {
@@ -450,20 +631,24 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         locks.push(lock);
       }
       const original = actions;
+      const originalPrompts = promptActions;
       const originalMoves = persistence.filter(item => item.action === 'move');
-      ({ actions, persistence } = prepare(skills, project, replace));
+      ({ actions, promptActions, persistence } = prepare(skills, project, replace, prompts));
       if (actions.some((a, i) => JSON.stringify(a.legacy) !== JSON.stringify(original[i].legacy))) {
         throw new InstallError('Herdr 旧入口已变化，请重新检查。');
       }
       const moves = persistence.filter(item => item.action === 'move');
       if (actions.some((a, i) => a.kind !== original[i].kind || a.destination !== original[i].destination ||
           a.link.kind !== original[i].link.kind || a.link.target !== original[i].link.target) ||
+          promptActions.length !== originalPrompts.length ||
+          promptActions.some((p, i) => p.kind !== originalPrompts[i].kind || p.destination !== originalPrompts[i].destination) ||
           moves.length !== originalMoves.length || moves.some((m, i) => m.source !== originalMoves[i].source ||
             m.destination !== originalMoves[i].destination || m.owner !== originalMoves[i].owner)) {
         throw new InstallError('获取安装锁后计划发生变化，请重新核对安装目标。');
       }
       const changes = actions.filter(action => action.kind !== 'unchanged');
-      if (changes.length) staging = fsOps.mkdtempSync(path.join(agents, '.skills-hub-stage-'));
+      const promptChanges = promptActions.filter(action => action.kind !== 'unchanged');
+      if (changes.length || promptChanges.length) staging = fsOps.mkdtempSync(path.join(agents, '.skills-hub-stage-'));
       for (const action of items('正在暂存变更', changes)) {
         const staged = path.join(staging, action.name);
         fsOps.cpSync(action.source, staged, { recursive: true, errorOnExist: true, force: false });
@@ -471,10 +656,17 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
           fsOps.renameSync(path.join(staged, path.relative(action.source, from)), path.join(staged, path.relative(action.source, to)));
         }
       }
+      if (promptChanges.length) {
+        const stagedPrompts = path.join(staging, 'prompts');
+        fsOps.mkdirSync(stagedPrompts);
+        for (const action of items('正在暂存提示词', promptChanges)) {
+          fsOps.copyFileSync(action.source, path.join(stagedPrompts, action.file));
+        }
+      }
       checkpoint({ phase: '正在准备项目资料' });
       applyPersistence(persistence.filter(item => !item.version), project, fsOps, journal.persistence, options);
-      ensureDirectory(path.join(agents, 'skills'));
-      if (actions.some(action => action.legacy || action.kind === 'replace')) {
+      if (actions.length) ensureDirectory(path.join(agents, 'skills'));
+      if (actions.some(action => action.legacy || action.kind === 'replace') || promptActions.some(action => action.kind === 'replace')) {
         checkpoint({ phase: '正在准备备份目录' });
         const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
         const backups = path.join(project, backupRoot);
@@ -524,32 +716,66 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
         moveEntry(fsOps, project, path.join(staging, action.name), action.destination, '切换技能', options);
         entry.digest = digest;
       }
-      ensureDirectory(path.join(project, '.claude'));
-      ensureDirectory(path.join(project, '.claude', 'skills'));
-      for (const action of items('正在处理兼容入口', actions)) {
-        checkLinkParents(project);
-        checkDirectory(action.destination);
-        const current = planLink(action.name, project, action.destination);
-        if (current.kind !== action.link.kind || current.target !== action.link.target) {
-          throw new InstallError(`Claude skill entry changed during installation: ${action.link.destination}`);
+      if (promptChanges.length) {
+        ensureDirectory(path.join(agents, 'skills-hub'));
+        ensureDirectory(path.join(agents, 'skills-hub', 'prompts'));
+        let promptBackup = null;
+        if (promptChanges.some(action => action.kind === 'replace')) {
+          promptBackup = path.join(backup, 'prompts');
+          ensureDirectory(promptBackup);
         }
-        if (action.link.kind === 'link') {
-          try { fsOps.symlinkSync(action.link.target, action.link.destination, 'dir'); }
-          catch (error) {
-            if (platform === 'win32' && error.code === 'EPERM' && (action.legacy?.orphan || action.legacy?.link.kind !== 'preserved')) {
-              action.link.kind = 'skipped';
-              continue;
-            }
-            throw new InstallError(`Cannot create directory symlink ${action.link.destination} -> ${action.link.target}: ${error.code ?? ''} ${error.message}`);
+        for (const action of items('正在安装提示词', promptChanges)) {
+          const staged = path.join(staging, 'prompts', action.file);
+          const digest = fileDigest(staged);
+          let previous = null;
+          if (action.kind === 'replace') {
+            report({ phase: '正在备份提示词', item: action.name });
+            previous = path.join(promptBackup, action.file);
+            moveEntry(fsOps, project, action.destination, previous, '备份提示词', options);
           }
-          journal.links.push(action.link);
+          const entry = { destination: action.destination, previous };
+          journal.prompts.push(entry);
+          checkpoint({ ...current, phase: '正在切换提示词' });
+          moveEntry(fsOps, project, staged, action.destination, '切换提示词', options);
+          entry.digest = digest;
         }
-        verifyLink(action, project);
       }
-      for (const action of items('正在核对安装结果', actions)) {
-        verifyLink(action, project);
-        if (treeDigest(action.source, fsOps, sourceNames(action)) !== treeDigest(action.destination, fsOps)) {
-          throw new InstallError(`Installed skill verification failed: ${action.destination}`);
+      if (actions.length) {
+        ensureDirectory(path.join(project, '.claude'));
+        ensureDirectory(path.join(project, '.claude', 'skills'));
+        for (const action of items('正在处理兼容入口', actions)) {
+          checkLinkParents(project);
+          checkDirectory(action.destination);
+          const current = planLink(action.name, project, action.destination);
+          if (current.kind !== action.link.kind || current.target !== action.link.target) {
+            throw new InstallError(`Claude skill entry changed during installation: ${action.link.destination}`);
+          }
+          if (action.link.kind === 'link') {
+            try { fsOps.symlinkSync(action.link.target, action.link.destination, 'dir'); }
+            catch (error) {
+              if (platform === 'win32' && error.code === 'EPERM' && (action.legacy?.orphan || action.legacy?.link.kind !== 'preserved')) {
+                action.link.kind = 'skipped';
+                continue;
+              }
+              throw new InstallError(`Cannot create directory symlink ${action.link.destination} -> ${action.link.target}: ${error.code ?? ''} ${error.message}`);
+            }
+            journal.links.push(action.link);
+          }
+          verifyLink(action, project);
+        }
+        for (const action of items('正在核对安装结果', actions)) {
+          verifyLink(action, project);
+          if (treeDigest(action.source, fsOps, sourceNames(action)) !== treeDigest(action.destination, fsOps)) {
+            throw new InstallError(`Installed skill verification failed: ${action.destination}`);
+          }
+        }
+      }
+      for (const action of items('正在核对提示词结果', promptActions)) {
+        checkDirectoryPath(project, path.dirname(action.destination));
+        const stat = exists(action.destination);
+        if (!stat || stat.isSymbolicLink() || !stat.isFile() ||
+            !fsOps.readFileSync(action.source).equals(fsOps.readFileSync(action.destination))) {
+          throw new InstallError(`Installed prompt verification failed: ${action.destination}`);
         }
       }
       checkpoint({ phase: '正在核对项目资料' });
@@ -575,6 +801,22 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
           fsOps.unlinkSync(link.destination);
         } catch (recoveryError) { recoveryErrors.push(`${link.destination}: ${recoveryError.message}`); }
       }
+      for (const item of items('正在处理提示词恢复', [...journal.prompts].reverse(), true)) {
+        try {
+          checkDirectoryPath(project, path.dirname(item.destination));
+          if (item.previous !== null) checkDirectoryPath(project, path.dirname(item.previous));
+          const stat = exists(item.destination);
+          if (stat) {
+            if (stat.isSymbolicLink() || !stat.isFile() || !item.digest || fileDigest(item.destination) !== item.digest) {
+              throw new InstallError('安装期间提示词目标已变化，保留当前内容。');
+            }
+            fsOps.unlinkSync(item.destination);
+          }
+          if (item.previous !== null) {
+            moveEntry(fsOps, project, item.previous, item.destination, '恢复提示词', options);
+          }
+        } catch (recoveryError) { recoveryErrors.push(`${item.destination}: ${recoveryError.message}`); }
+      }
       for (const item of items('正在处理技能恢复', [...journal.skills].reverse(), true)) {
         try {
           checkDirectoryPath(project, path.dirname(item.destination));
@@ -597,6 +839,13 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
             if (item.target && fsOps.readlinkSync(item.destination) !== item.target) throw new Error('恢复链接核对失败');
           }
         } catch (recoveryError) { recoveryErrors.push(`${item.destination}: ${recoveryError.message}`); }
+      }
+      for (const directory of [...journal.directories].reverse()) {
+        if (directory === agents) continue;
+        try { checkDirectoryPath(project, directory); fsOps.rmdirSync(directory); }
+        catch (recoveryError) {
+          if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(recoveryError.code)) recoveryErrors.push(`${directory}: ${recoveryError.message}`);
+        }
       }
       report(current = { phase: '正在恢复项目资料' });
       recoveryErrors.push(...rollbackPersistence(journal.persistence, fsOps, recoveryErrors.length > 0));
@@ -627,23 +876,27 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       if (!onProgress) throw new InstallError(`Installation failed; changes to skill directories, Claude links and project initialization files were rolled back: ${failure.message}`);
       throw new InstallError(`本轮变更已恢复：${failure.message}`);
     }
-    return { actions, backup, persistence, cleanupWarnings: recoveryErrors };
+    return { actions, promptActions, backup, persistence, cleanupWarnings: recoveryErrors };
   }
-  return { catalog, installedNames, installationInfo, plan, prepare, apply, persistencePlan, execute };
+  return { catalog, promptCatalog, installedNames, installedPrompts, installationInfo, plan, prepare, apply, persistencePlan, execute };
 }
 
 export function catalog(repository = repositoryRoot) { return createInstaller({ repository }).catalog(); }
+export function promptCatalog(repository = repositoryRoot) { return createInstaller({ repository }).promptCatalog(); }
 
-const usage = `Usage: skills-hub <list|install> [--domain DOMAIN ...] [--skill NAME ...] [--all]
+const usage = `Usage: skills-hub <list|install> [--domain DOMAIN ...] [--skill NAME ...] [--prompt NAME ...] [--all]
        skills-hub doctor [--dry-run] [--herdr-stopped] [--repair-links] [--worktree-owner PATH]
        skills-hub doctor --home PATH [--require-skill NAME ...] [--dry-run]  (read-only)
        skills-hub install <selection> [--dry-run] [--replace]
 
 Install complete skills into the current project's .agents/skills/ and link each selected .claude/skills/<name> to that same skill. No destination option.
+Install selected standalone prompts as plain .md files into .agents/skills-hub/prompts/ without Claude symlinks or slash commands.
 When replacing an existing Herdr link, failure to create its successor rolls back the switch.
 Otherwise on Windows, EPERM while creating a Claude directory symlink skips that link and prints a warning. Reinstall with symlink permission to add it.
 Conflicting Claude entries are never replaced.
 --domain upstream-skills selects the independent Chinese upstream skills; it creates no domain navigation.
+--domain prompts selects all standalone prompts from prompts/ into .agents/skills-hub/prompts/.
+--prompt NAME ... selects specific prompts by name (e.g. 01-architecture-entropy-reduction).
 --domain offices selects Chinese writing, Word, OCR, PDF, poster, PowerPoint and Excel skills.
 Use --skill offices-human for Chinese writing alone. Only the other office skills need extra runtime dependencies.
 Selecting offices-poster initializes offices navigation. Series records are created only when used.
@@ -660,7 +913,7 @@ Dev moves registered checkouts to temp/skills-hub/worktree/ and backups go to te
 --worktree-owner PATH  Authorize a specific external main checkout for Git worktree moves.
 Home protects /.agents/skills-hub/home/local.json.
 --dry-run  Preview without writing files.
-Differing selected skills are backed up and replaced automatically.
+Differing selected skills and prompts are backed up and replaced automatically.
 --replace  Accepted for compatibility; replacement is already the default.
 `;
 
@@ -669,7 +922,7 @@ function parseArguments(argv) {
   if (argv.includes('--help') || argv.includes('-h')) return { help: true };
   const [command, ...tokens] = argv;
   if (!['list', 'install'].includes(command)) throw new Error('Choose the list or install command.');
-  const result = { command, domains: [], names: [], all: false, dryRun: false, replace: true };
+  const result = { command, domains: [], names: [], prompts: [], all: false, dryRun: false, replace: true };
   for (let index = 0; index < tokens.length; index += 1) {
     const token = tokens[index];
     if (token === '--worktree-owner' && command === 'install') {
@@ -679,11 +932,12 @@ function parseArguments(argv) {
     else if (token === '--all') result.all = true;
     else if (token === '--dry-run' && command === 'install') result.dryRun = true;
     else if (token === '--replace' && command === 'install') result.replace = true;
-    else if (token === '--domain' || token === '--skill') {
+    else if (token === '--domain' || token === '--skill' || token === '--prompt') {
       const values = [];
       while (index + 1 < tokens.length && !tokens[index + 1].startsWith('-')) values.push(tokens[++index]);
       if (!values.length) throw new Error(`${token} needs at least one value.`);
-      result[token === '--domain' ? 'domains' : 'names'].push(...values);
+      const key = token === '--domain' ? 'domains' : token === '--skill' ? 'names' : 'prompts';
+      result[key].push(...values);
     } else throw new Error(`Unknown argument: ${token}`);
   }
   return result;
@@ -706,23 +960,38 @@ export function main(argv = process.argv.slice(2), {
     }
     const installer = createInstaller({ repository, owners: args.owners, onProgress, cancelled });
     const skills = installer.catalog();
-    const everything = args.all || (args.command === 'list' && !args.domains.length && !args.names.length);
-    const requested = select(skills, args.domains, args.names, everything);
-    if (!requested.length) throw new InstallError("Choose --domain, --skill, or --all. Run 'list' to see available skills.");
+    const prompts = installer.promptCatalog();
+    const everything = args.all || (args.command === 'list' && !args.domains.length && !args.names.length && !args.prompts.length);
+    const { skills: requestedSkills, prompts: requestedPrompts } = selectItems(skills, prompts, {
+      domains: args.domains, skillNames: args.names, promptNames: args.prompts, all: everything,
+    });
+    if (!requestedSkills.length && !requestedPrompts.length) {
+      throw new InstallError("Choose --domain, --skill, --prompt, or --all. Run 'list' to see available items.");
+    }
     if (args.command === 'list') {
-      const width = Math.max(8, ...requested.map(skill => skill.domain.length));
-      for (const skill of requested) stdout(`${skill.domain.padEnd(width)} ${skill.name}`);
+      const listing = [...requestedSkills, ...requestedPrompts];
+      const width = Math.max(8, ...listing.map(item => item.domain.length));
+      for (const item of listing) stdout(`${item.domain.padEnd(width)} ${item.name}`);
       return 0;
     }
-    const selected = withInstallDependencies(skills, requested);
-    const { actions, backup, persistence, cleanupWarnings = [], project: actualProject } =
-      installer.execute(skills, selected, project, args, stdout);
-    stdout(`Destination: ${path.join(actualProject, '.agents', 'skills')}`);
-    stdout(`Claude entries: ${path.join(actualProject, '.claude', 'skills')}`);
+    const selected = withInstallDependencies(skills, requestedSkills);
+    const { actions, promptActions = [], backup, persistence, cleanupWarnings = [], project: actualProject } =
+      installer.execute(skills, selected, project, args, stdout, prompts, requestedPrompts);
+    if (actions.length) {
+      stdout(`Destination: ${path.join(actualProject, '.agents', 'skills')}`);
+      stdout(`Claude entries: ${path.join(actualProject, '.claude', 'skills')}`);
+    }
+    if (promptActions.length) {
+      stdout(`Prompts destination: ${path.join(actualProject, '.agents', 'skills-hub', 'prompts')}`);
+    }
     for (const action of actions) {
       const prefix = args.dryRun ? 'would ' : '';
       if (action.legacy) stdout(prefix + 'backup ' + action.legacy.name + ' → ' + action.name);
       stdout(`${prefix}${action.kind.padEnd(9)} ${action.name} | ${prefix}${action.link.kind.padEnd(9)} ${action.link.path} -> ${action.link.target}`);
+    }
+    for (const action of promptActions) {
+      const prefix = args.dryRun ? 'would ' : '';
+      stdout(`${prefix}${action.kind.padEnd(9)} ${action.name} -> ${action.relative}`);
     }
     for (const item of persistence) stdout(`${args.dryRun ? 'would ' : ''}${item.action.padEnd(9)} ${item.path}`);
     if (backup !== null) stdout(`Backups: ${backup}`);
@@ -734,6 +1003,9 @@ export function main(argv = process.argv.slice(2), {
     for (const action of actions) {
       counts[action.kind]++;
       if (action.link.kind === 'skipped') counts.skipped++;
+    }
+    for (const action of promptActions) {
+      counts[action.kind]++;
     }
     onResult?.(counts);
     return 0;

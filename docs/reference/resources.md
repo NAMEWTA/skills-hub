@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `skills/<domain>/<domain>-xxx/` | 按领域整合的中文方法、模板、示例和脚本 | 按任务读取本包资源，跨技能按名称调用 |
 | `upstream-skills/zh-<原名>/` | 独立上游中文运行包及原工具、资源 | 保留包内的按需读取和工具调用方式 |
+| `prompts/<NN>-<slug>.md` | 不属于技能包的单文件独立通用提示词 | 安装到目标项目 `.agents/skills-hub/prompts/` 后由用户直接 `@文件名` 或传路径调用 |
 | `materials/<project>/` | 完整选定来源树、适用中文对照和逐文件清单 | 维护核对及明确的固定夹具回放，不安装 |
 | [materials/methods.md](../../materials/methods.md) | 跟踪工程问题和方法取舍 | 仅供源仓维护，不参与同步和安装 |
 | `licenses/` | 法律原文及必要通知 | 按[第三方声明](../../THIRD_PARTY_NOTICES.md)随源码和 npm 分发 |

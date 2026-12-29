@@ -35,6 +35,19 @@
 
 两个根都安装到 `.agents/skills/<技能名>/`。`upstream-skills` 仅是安装分组，不创建 `.agents/upstream-skills/` 或套用 dev、ops 等领域记录模板。完整约定见[上游独立技能](../usage/upstream-skills.md)。
 
+## 通用提示词（prompts/）的检查范围
+
+根目录 `prompts/` 存放与 `skills/` 平级的单文件独立提示词，由 [install.mjs](../../install.mjs) 与 [validate.mjs](../../scripts/validate.mjs) 执行下列门禁：
+
+| 检查项 | 门禁要求 |
+| --- | --- |
+| 目录形态 | 单层常规目录，仅直接存放常规 UTF-8 小写 `.md` 文件；拒绝子目录、符号链接、脚本与其他文件类型 |
+| 命名与序号 | 匹配 `^(?:0[1-9]\|[1-9]\d+)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$`，不含 `.md` 不超过 64 字符；前缀序号全目录唯一；禁止 `agents.md`、`readme.md`、`skill.md` |
+| 极简 Frontmatter | 仅允许 `name` 和 `description` 两个标量字段；`name` 与去后缀文件名一致；`description` 非空、含中文、不含 `<`/`>` 且**不超过 20 个 Unicode 字符** |
+| 正文与自包含 | 正文非空；禁止指向本仓或外部本地文件的相对 Markdown 链接（允许文内 `#锚点`）；**不受** `SKILL.md` 的 500 行 / 12,000 字入口预算限制 |
+
+打包与分发检查在 [check-package.mjs](../../scripts/check-package.mjs) 中放行 `prompts/`，并在消费端隔离项目验证 `list --domain prompts`、纯装 `--domain prompts`、单装 `--prompt`、`--all` 及重复安装幂等性。完整使用与维护约定见[通用提示词](../usage/prompts.md)。
+
 ## 领域与单包检查
 
 [路径检查](../../scripts/check-persistence-roots.mjs)扫描自有技能的入口、参考、资源和脚本中的字面路径，含 Windows 分隔符、常见分段拼接和相对路径。导航模板按落盘领域检查。忽略规则、旧路径迁移和专用诊断仅处理自身契约。[制品检查](../../scripts/check-package.mjs)在空项目中逐个实装四个独立领域的包，核对选中范围、资源和初始化落点。动态构造、隐式依赖和缺件时的行为仍按[单装与混装规则](skill-authoring.md#通用方法与领域边界)复核。用 [路径用例](../../tests/persistence-roots.test.mjs) 与 [剧本用例](../../tests/playbook.test.mjs) 分别验证路径隔离及点名调用。

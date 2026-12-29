@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { parentPort, workerData } from 'node:worker_threads';
-import { createInstaller, main, select, withInstallDependencies } from '../install.mjs';
+import { createInstaller, main, select, selectItems, withInstallDependencies } from '../install.mjs';
 import { git, mainRoot } from './install-moves.mjs';
 
 const cancelled = () => Atomics.load(workerData.cancel, 0) !== 0;
@@ -10,19 +10,27 @@ function onProgress(event) {
 }
 
 const installer = createInstaller({ onProgress, cancelled });
-let project, skills;
-function execute({ task, names, command }) {
+let project, skills, prompts;
+function execute({ task, names = [], promptNames = [], command }) {
   if (task === 'catalog') {
     project = mainRoot(workerData.project, fs, (...args) => {
       onProgress({ phase: '正在通过 Git 核对工作树登记' });
       return git(...args);
     });
     skills = installer.catalog();
-    return { project, skills, initialNames: installer.installedNames(skills, project) };
+    prompts = installer.promptCatalog();
+    return {
+      project,
+      skills,
+      prompts,
+      initialNames: installer.installedNames(skills, project),
+      initialPrompts: installer.installedPrompts(prompts, project),
+    };
   }
   if (task === 'preview') {
     const selected = withInstallDependencies(skills, select(skills, [], names));
-    return installer.installationInfo(skills, selected, project).summary;
+    const { prompts: selectedPrompts } = selectItems(skills, prompts, { promptNames });
+    return installer.installationInfo(skills, selected, project, true, prompts, selectedPrompts).summary;
   }
   if (task !== 'run') throw new Error('未知安装阶段');
   const lines = [];

@@ -1,6 +1,6 @@
 # skills-hub 开发约定
 
-本仓库维护中文 Agent Skills。`skills/` 保存按领域整合的运行包，`upstream-skills/` 保存独立上游技能的一对一中文运行包。两类都以使用者项目的 `.agents/skills/<技能名>/` 为完整本体，并由同仓 `.claude/skills/<技能名>` 目录符号链接提供兼容入口。
+本仓库维护中文 Agent Skills 与独立通用提示词。`skills/` 保存按领域整合的运行包，`upstream-skills/` 保存独立上游技能的一对一中文运行包，两类都以使用者项目的 `.agents/skills/<技能名>/` 为完整本体，并由同仓 `.claude/skills/<技能名>` 目录符号链接提供兼容入口。`prompts/` 保存与 `skills/` 同层级的独立通用提示词，每条提示词是一个独立 `.md` 文件，选中后以纯文件安装到 `.agents/skills-hub/prompts/`，不建软链或快捷指令。
 
 ## 开发与维护宗旨
 
@@ -14,6 +14,7 @@
 
 - 保留完整方法的步骤、判断、表格、数值、例子和反例。入口按任务指向完整参考；方法各有唯一归属，调用者沿用同一任务和证据。
 - `skills/` 使用 `<domain>-xxx` 名称，frontmatter 只包含 `name` 和 `description`，内容为中文，本地资源引用留在本技能内。`upstream-skills/` 使用 `zh-` 名称，保留原结构、完整资源、执行命令及必要 metadata。两类名称都与目录一致，使用小写连字符、不超过 64 字符，安装名全局唯一。
+- `prompts/` 为单层扁平目录，每条提示词必须是独立的 UTF-8 小写 `.md` 文件，采用唯一两位起序号加小写连字符命名（`<NN>-<slug>.md`，不含 `.md` 不超过 64 字符，禁止 `AGENTS`/`README`/`SKILL` 保留名）。frontmatter 仅允许 `name`（与去后缀文件名一致）和中文 `description`（严格 ≤ 20 字）；正文单文件自包含，禁止本地相对文件链接，不受 `SKILL.md` 入口预算限制。安装到 `.agents/skills-hub/prompts/`，不建软链、快捷指令或子 `AGENTS.md`。
 - 独立中文技能按原文逐项翻译，保留代码与技术标识，安装名和必要交叉引用使用本仓名称。额外的来源归属、翻译声明和适配说明集中维护于[第三方声明](THIRD_PARTY_NOTICES.md)，法律原文保留在 `licenses/` 和上游本来包含的 LICENSE、NOTICE 等文件中。
 - `materials/` 不参与技能发现和安装，也不作为任务指令加载。原件保留选定 Git 快照的路径、字节和执行位，中文对照按同路径维护。普通维护不执行来源脚本、CI、hook 或依赖安装；已有状态图回放仅在隔离临时目录使用固定 corpus，包括其 `view.mjs` 投影配置，边界见[验证指南](docs/maintenance/validation.md)。显式同步按固定提交更新所选来源，只有实际核对后才更新运行采用依据。
 - 本项目维护代码、测试和自编技能执行工具使用 JavaScript 与 Node.js 22.14+。独立上游包保留来源工具及实际运行前提，材料保留原扩展名。`offices` 随包导入的原生工具按[质量门禁](docs/maintenance/skill-quality.md#javascript-运行约定)逐文件核对路径与摘要。
@@ -36,6 +37,7 @@ README 说明用途、安装和导航，AGENTS 保存共通开发约束与阅读
 | --- | --- |
 | 编写或修改文档、PR 说明 | [dev-writing](skills/dev/dev-writing/SKILL.md)，按其中指针读取对应写作方法 |
 | 编写或整合技能 | [技能编写指南](docs/maintenance/skill-authoring.md)、[开发约束](docs/maintenance/development-constraints.md) |
+| 维护或收录通用提示词（`prompts/`） | 本仓专用 [skills-hub-prompts](.agents/skills/skills-hub-prompts/SKILL.md)、[通用提示词说明](docs/usage/prompts.md) |
 | 维护技术专项和跨端行为 | [技术专项选装与复核](docs/usage/tech.md)、[开发方法归属](docs/development/method-ownership.md) |
 | 持续跟踪实战项目、比较与提炼工程方法 | 仅在本仓由维护者发起，按 [skills-hub-upstream 的实战学习方法](.agents/skills/skills-hub-upstream/references/practice.md)核对范围、证据与适用条件，不同步外部项目的资料 |
 | 全量同步上游、评审技能体系、查历次升级结果或接续已审核的计划 | 本仓专用 [skills-hub-upstream](.agents/skills/skills-hub-upstream/SKILL.md)。单独点名运行一轮，审核后说“开始实施”接续同一 Change。查历史用 `review.mjs history` 回读对应验收 |
