@@ -12,7 +12,7 @@
 
 ## 日常入口与完整方法
 
-先在目标项目安装所需 dev 技能，具体选择、更新及领域导航见[安装契约](../usage/installation.md)。需要环境信息时，直接复用 `.agents/skills-hub/dev/context/environment.md` 或已有权威位置中仍适用的内容；缺失或过期的条件按实际执行主机与本次任务核对。跨阶段任务用 `dev-workflow` 加目标和验收；已有明确阶段时直接选择对应入口，例如按已有规格与有效体验基线实施用 `dev-build`，把完整文档转成可交互 HTML 让用户确认用 `dev-prototype`。只问方法时，`dev-workflow` 提供[完整指南](../../skills/dev/dev-workflow/references/help/guide-index.md)与场景示例，回答后停止。方法归属与安装协作见[方法归属](method-ownership.md)。
+先在目标项目安装所需 dev 技能，具体选择、更新及领域导航见[安装契约](../usage/installation.md)。要约定多人协作时，可用 [dev-team-setup](environment.md) 初始化项目团队。任务只使用本批明确选择的团队，按实际主机和授权核对执行条件。无团队也可直接开发。跨阶段任务用 `dev-workflow` 加目标和验收；已有明确阶段时直接选择对应入口，例如按已有规格与有效体验基线实施用 `dev-build`，把完整文档转成可交互 HTML 让用户确认用 `dev-prototype`。只问方法时，`dev-workflow` 提供[完整指南](../../skills/dev/dev-workflow/references/help/guide-index.md)与场景示例，回答后停止。方法归属与安装协作见[方法归属](method-ownership.md)。
 
 总入口按[协作路由](../../skills/dev/dev-workflow/references/method-handoffs.md)协调完整流程，方法按职责分布在对应技能中，包括调查、缺陷、性能优化、单指标迭代、运行与轨迹取证、新功能、重构、原型、视觉对齐、技能编写、盲测评估、PR 跟进、验证落地、自主运行、跨日协调、独立 PR 队列、堆叠 PR 队列、任务接手、安全暂停、多阶段计划、工作树清理和创建 PR。保存交接、任务接手与明确暂停由 `dev-handoff` 维护，也可独立使用。采用哪一条取决于用户目标，步骤与原则按需读入；没有复杂状态引擎或准入网关。
 

@@ -205,6 +205,52 @@ test('文字进展单装不连带视频，定制的旧视频包保留待核实',
   assert.ok(fs.existsSync(file('.agents/skills/dev-status-video/SKILL.md')));
 });
 
+test('团队入口改名只迁移发布原件，保留定制、链接冲突与各项目配置', t => {
+  const {file,put,get,run} = fixture(t);
+  const git = (...args) => execFileSync('git',args,{cwd:repositoryRoot,windowsHide:true});
+  const tag = 'v0.1.98';
+  let files;
+  try { files = git('ls-tree','-r','--name-only',tag,'skills/dev/dev-setup').toString().trim().split('\n'); }
+  catch { return t.skip('本地无发布标签'); }
+  const old = '.agents/skills/dev-setup';
+  const next = '.agents/skills/dev-team-setup';
+  for (const p of files) put('.agents/skills/'+p.slice('skills/dev/'.length),git('show',tag+':'+p));
+  const original = get(old+'/SKILL.md');
+  const ctx = '.agents/skills-hub/dev/context/';
+  const records = ['environment.md','team/api.md','team/watch.md'];
+  const body = '历史说明 [原模板](.agents/skills/dev-setup/assets/team.md)';
+  for (const f of records) put(ctx+f,body);
+  put('README.md',body);
+  put(old+'/SKILL.md',original+'\n定制约定\n');
+  assert.ok(run('--dry-run').待处理.some(x=>x.includes('dev-setup')));
+  assert.ok(!run().技能.includes('dev-team-setup'));
+  assert.equal(get(old+'/SKILL.md'),original+'\n定制约定\n');
+  put(old+'/SKILL.md',original);
+  const conflict = '.claude/skills/dev-team-setup';
+  put(conflict,'人工入口');
+  assert.ok(run('--dry-run').待处理.some(x=>x.includes('冲突')));
+  run();
+  assert.equal(get(conflict),'人工入口');
+  assert.equal(get(old+'/SKILL.md'),original);
+  assert.equal(get('README.md'),body);
+  fs.unlinkSync(file(conflict));
+  const plan = run('--dry-run');
+  assert.ok(plan.旧入口.includes('dev-setup'));
+  assert.ok(plan.技能.includes('dev-team-setup'));
+  assert.ok(!fs.existsSync(file(next)));
+  assert.equal(get(old+'/SKILL.md'),original);
+  const data = run();
+  assert.match(get(next+'/SKILL.md'),/^name: dev-team-setup$/m);
+  assert.ok(fs.existsSync(file(next+'/scripts/team.mjs')));
+  const linked = fs.existsSync(file(conflict+'/SKILL.md'));
+  assert.equal(fs.existsSync(file(old)),!linked);
+  if (linked) assert.ok(data.备份.some(dir=>fs.existsSync(file(dir+'/'+old+'/SKILL.md'))));
+  else assert.ok(data.待处理.some(x=>x.includes('保留旧入口 dev-setup')));
+  assert.equal(get('README.md'),body.replace('dev-setup','dev-team-setup'));
+  run();
+  for (const f of records) assert.equal(get(ctx+f),body);
+});
+
 test('v0.1.95 的帮助、目标和视频只迁到三个现行入口，保留批次内容', t => {
   const {put,run,file,get}=fixture(t);
   const tag='v0.1.95';

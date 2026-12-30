@@ -2,6 +2,9 @@
 
 ## 未发布
 
+- `dev-setup` 改名为 [dev-team-setup](docs/development/environment.md)。每队一份配置，含全队并行上限、角色人数与职责、项目环境、用户分别选择的派遣与交流方式。支持会话接续、独立审查和只读观察。新增可选的单文件预览、新建与检查工具。
+- 容量评估改为按需答复。执行前按实际主机核对资源，安装和升级保留已有团队与旧环境文件。doctor 可预览识别旧版官方包，保留定制和冲突入口。
+
 ## 0.1.98 — 2026-12-29
 
 - 新增与 `skills/` 同层级的独立通用提示词模块 [prompts/](docs/usage/prompts.md)，收录首条提示词 [01-architecture-entropy-reduction.md](prompts/01-architecture-entropy-reduction.md)（系统性架构降熵与模块复杂度治理）。每条提示词为单层独立 `.md` 文件，采用两位起唯一序号、极简两字段头部（≤20 字中文描述）与单文件自包含校验。

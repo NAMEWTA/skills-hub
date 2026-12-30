@@ -11,7 +11,7 @@
 - 当前观察、已经验证的运行规模、条件估算、推荐并发与实际极限分别表达。仅观察到一个 Lead 不再推导为机器最多只能运行一个 Agent；任务计划新增 0 也不替代资源可新增额度。
 - 有界校准、压力退让、恢复、刷新和实际回收沿现有方法执行。task/session 接续、显式团队配置及 worktree 生命周期职责保持；各阶段继续直接复用有效环境事实。
 
-现行用法见[环境指南](../../../../../../../docs/development/environment.md)，完整入口及参考见 [dev-setup](../../../../../../../skills/dev/dev-setup/SKILL.md)。实际改动为 8 个既有产品/文档文件及本 Change 的任务、证据记录；没有新增执行工具、依赖、常驻调度系统或版本发布。
+现行用法见[环境指南](../../../../../../../docs/development/environment.md)，完整入口及参考见 [dev-setup](https://github.com/NAMEWTA/skills-hub/blob/83ee08cd53af8aa075fe88725d77341995b48c73/skills/dev/dev-setup/SKILL.md)。实际改动为 8 个既有产品/文档文件及本 Change 的任务、证据记录；没有新增执行工具、依赖、常驻调度系统或版本发布。
 
 ## 逐项证据
 

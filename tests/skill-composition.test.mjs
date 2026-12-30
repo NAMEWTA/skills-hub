@@ -6,6 +6,17 @@ import { catalog, repositoryRoot } from '../install.mjs';
 import { duplicateResourceIssues } from '../scripts/validate.mjs';
 import { temporary, write } from './helpers.mjs';
 
+test('开发技能只保留一个团队入口，其他阶段不依赖全局容量文件', () => {
+  const dir = path.join(repositoryRoot,'skills/dev');
+  const files = fs.readdirSync(dir,{recursive:true}).filter(p => /\.(?:md|yaml)$/.test(p));
+  assert.ok(files.includes(path.join('dev-team-setup','assets','team.md')));
+  assert.ok(!fs.existsSync(path.join(dir,'dev-setup')));
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(dir,file),'utf8');
+    assert.doesNotMatch(text,/context\/environment\.md|\bdev-setup\b/,file);
+  }
+});
+
 test('重复方法改名或仅修改链接仍被拒绝', t => {
   const source = temporary(t);
   const method = '# 完整方法\n' + '完整步骤与判断标准。'.repeat(40);

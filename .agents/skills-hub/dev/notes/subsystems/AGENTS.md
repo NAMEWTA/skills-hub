@@ -1,5 +1,7 @@
 # 子系统索引
 
+- [项目团队](../../../../../docs/development/environment.md)只在指定时初始化或接续。全队上限含主会话，按需角色的下限在启用时生效。主机容量、角色数量和任务覆盖分开判断。核对[单装与重入](../../../../../tests/persistence-initialization.test.mjs)和[旧包迁移](../../../../../tests/doctor.test.mjs)，旧表的任务总量不可直接换算成并行人数。
+
 - UI 审美、设计取舍、片段检索、离线画廊、宿主接入和安装副本，读[UI 设计与动效](ui-design-motion.md)。
 
 - [学习领域](../../../../../docs/usage/learning.md)分开每日认知拓展和有背景的连续问答，运行包可各自单装。新文章检查来源链接和三题格式，旧文不补写。真实作答归原文反馈。目标学习按知识点回看，仅凭讲解不能登记表现。重装只管导航，记录由对应工具维护。旧阅读档案须保留原位，手动复制后才升级索引标记。核对[文章](../../../../../tests/learning-daily-insight.test.mjs)、[目标档案](../../../../../tests/learning-tutor.test.mjs)和[修复](../../../../../tests/doctor.test.mjs)回归。

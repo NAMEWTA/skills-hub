@@ -178,7 +178,7 @@ Herdr 两入口沿用材料清单内 Herdr 与 Herdr Core 的固定快照、作�
 
 ### 开发环境与资源准入
 
-`dev-setup` 在既有 pstack 角色能力核对方法上，按本项目要求将团队约定改为显式引用的独立文件，环境预算与团队文件分开维护。资源容量方法采用以下成熟机制并适配到现有 dev 技能；新增参考没有整篇转载或复制工具实现，不新增材料树，也不改变材料父清单的固定版本。
+`dev-team-setup` 在既有 pstack 角色能力核对基础上，把项目要求和协作约定写进每队一份的文件。实际容量由执行者按需核验。以下方法用于独立查询或准备真实负载，不从采样推导团队人数。没有整篇转载或复制工具实现，不新增材料树，也不改变材料父清单的固定版本。
 
 | 参考（2026-11-24 核对） | 采用与适配 |
 | --- | --- |
@@ -209,6 +209,30 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 | Playwright [并行测试](https://playwright.dev/docs/test-parallel)、CMake [构建并发](https://cmake.org/cmake/help/latest/envvar/CMAKE_BUILD_PARALLEL_LEVEL.html) | 记录实际工具版本下的内部 workers 或 jobs，并核对限制是否生效；不让多个工作树各自无条件使用整机并行度。 |
 
 报告中的当前观测、已验证运行规模、建议并发和实际极限分别表述；默认只读、按已有授权有界校准、证据不足时保留未知，以及当前数量超出建议时停止扩张，均是本项目的适配。来源中的团队人数建议、配置默认值与安装要求不能代替实际容量证据。本轮只作方法研究与适配，不执行或导入来源脚本，不新增运行依赖或全量材料副本，也不更新材料的逐文件审校状态和已有历史声明。
+
+### 项目团队初始化与会话复用
+
+2026-12-30 为 `2026-12-30-dev-team-setup` 核对下列公开文档、帖子与固定版本。比较场景是同人接续实现和补测、隔离盲审、第二个团队同时申请资源，以及等待期间发生中断。材料用于核对机制与适用前提，未实跑各平台。滚动文档以本日读取内容为准，帖子按原始日期注明。
+
+| 核对对象 | 对方案的影响与边界 |
+| --- | --- |
+| OpenAI [Agents SDK 的控制权与交接](https://openai.github.io/openai-agents-python/multi_agent/)、Codex [消息、续派和等待](https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/core/src/tools/handlers/multi_agents_spec.rs#L208-L329)及[压缩阈值](https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/protocol/src/openai_models.rs#L502-L506) | 让 Lead 保留对话和汇总权。该版 Codex 的 `send_message` 只送信，`followup_task` 可以唤起空闲执行者。续派要核实接收者和活动状态。配置有压缩阈值，无法据此证明某次压缩已成功。 |
+| Anthropic [Claude Code 子代理的恢复和自动压缩](https://code.claude.com/docs/en/sub-agents#resume-subagents)、[团队限制](https://code.claude.com/docs/en/agent-teams#limitations)、[代码审查插件](https://github.com/anthropics/claude-plugins-official/blob/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/code-review/README.md#L13-L25) | 子代理按自己的上下文自动压缩。再次调用、按身份恢复、退出主会话后恢复整队有不同条件。独立审查可以按风险分视角，插件中的人数和分数门槛只适用于其流程。 |
+| GitHub [Copilot CLI 的工具限制](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli)、Awesome Copilot 社区的 [GEM 调度](https://github.com/github/awesome-copilot/blob/ea868734db309b254d2aad21a2e6bc04b71f2304/agents/gem-orchestrator.agent.md#L64-L75)和[审查范围](https://github.com/github/awesome-copilot/blob/ea868734db309b254d2aad21a2e6bc04b71f2304/agents/gem-reviewer.agent.md#L15-L31) | 核对实际工具权限，限定观察对象和证据。借鉴保存续派标识、同范围返工和失联时重发完整约束。GEM 限制跨任务复用，这里把任务号和可复用的会话分开。社区样例不能证明宿主强制只读。 |
+| Meta FAIR [AgentBox 的执行机和容器](https://github.com/facebookresearch/agentbox/blob/6bb42d8b43aeb9d45ba350c42ed18cdd6271635d/README.md#L10-L59)、Meta [ARE 的事件与验证](https://github.com/facebookresearch/meta-agents-research-environments/blob/e51adc1c22a5fd3a1f047292fe13b4024f28dfbe/README.md#L224-L230) | 分开核对执行位置、隔离条件与共享容量。用途中改变约束、旧回执晚到等事件检验行为。两项均为研究环境，本仓不依赖其部署方式，也不从容器数量推算并发。 |
+| MiniMax [MCode 拆分检查](https://github.com/MiniMax-AI/mcode-stack/blob/0db1b4fb3b6270e173080d87b72c28516b299ddd/stacks/ronny/skills/subagent-split-check/SKILL.md#L15-L53)与 [Mini-Agent 摘要实现](https://github.com/MiniMax-AI/Mini-Agent/blob/d76a4f6389688cabda39c224a6cdfa274215d47c/mini_agent/agent.py#L180-L221) | 关联度高的工作拆分会损失上下文。独立取证、并行收益或已有干扰证据可支持拆分。示例程序按用量触发摘要，消息不足时会跳过，不能推广为任意 CLI 的保证。 |
+| obra/superpowers [逐项新建执行者的方案](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/subagent-driven-development/SKILL.md#L8-L56) | 相互独立的任务可受益于新上下文，但每项都要重新传递约束。保留独立盲审和隔离候选，相关补测优先交回原会话，不按票数决定会话数。 |
+
+实施时补查以下边界。
+
+| 资料与核对范围 | 本仓采用和拒绝的做法 |
+| --- | --- |
+| OpenAI [Codex 子代理配置与权限](https://developers.openai.com/codex/subagents/) | 文档中的并发子线程限制排除主会话，团队上限则含主会话。先核对两方的计数对象。不能把每队总数直接写进宿主参数，也不能把只读提示当成隔离。 |
+| GitHub [Copilot 的委派与并行](https://docs.github.com/en/copilot/concepts/agent-capabilities/choosing-and-delegating-agent-work/delegating-and-parallelizing-work-with-agents)和 Anthropic [多智能体研究系统实践](https://www.anthropic.com/research/multi-agent-research-system) | 按依赖、交接成本与任务复杂度决定投入。给出独立目标、工具范围和结果格式。代码写入还要核实共享状态和隔离，不套用研究检索的固定人数与调用次数。 |
+| Google [Gemini CLI 子代理文档](https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md)和 [v0.38.1 讨论](https://github.com/google-gemini/gemini-cli/discussions/25562) | 独立上下文与专用工具有助于隔离调查。只传必要输入并让执行者返回可复核的结论。不能由角色名推定继承工具、历史或可恢复的会话。 |
+| X [Claude 的团队公告](https://x.com/claudeai/status/2019467383191011698)（2026-02-05）、[Boris Cherny 的终端实践](https://x.com/bcherny/status/2007179833990885678)（2026-01-02），通过官方公开嵌入接口核对正文 | 前者强调可拆分的工作，后者展示分开标识并行会话和按通知介入。借鉴可辨别的会话与通知回查，个人并行数不能变成团队默认值，收到提醒仍需查实际交付。 |
+
+宿主改变计数范围、消息唤醒、会话恢复、上下文压缩或工具授权语义时重查。单份团队文件、观察员的提醒时机与共享资源复测属于本仓设计选择。
 
 ### Issue 撰写与维护
 
@@ -353,7 +377,7 @@ Grok 官方[设计师指南](https://docs.grok.com/build/agents-window/guides/de
 | [Matt ea](mattpocock-skills/upstream/in-progress/ea/SKILL.md) 与[中文底稿](mattpocock-skills/zh/in-progress/ea/SKILL.md) | 用户保留决定权，直接负责人用上下文指针交接，优先查已有知识库，关联主题并注明来源与日期 | `home-workflow` 协调项目直接交付，`home-knowledge` 维护现行主题，`home-history` 记录当时事实。按实际任务和用户选择决定是否委派、何时回顾和是否设置日程。各方法按安装名调用，不依赖跨包相对路径。 |
 | [Matt handoff](mattpocock-skills/upstream/productivity/handoff/SKILL.md) 与[中文底稿](mattpocock-skills/zh/productivity/handoff/SKILL.md) | 新会话接续摘要、下一重点、建议方法、引用已有产物与脱敏 | history 提供普通 Markdown 接续说明，沿用现有协调 owner；原会话身份和恢复归原方法，摘要不冒充 native resume |
 | [nanobot memory](nanobot-memory/upstream/SKILL.md) 与[中文底稿](nanobot-memory/zh/SKILL.md) | 相关页按需读取、来源不是上位指令、保存已确认长期价值、写前读原文、修复引用、回读后报告，按主题/时间查看相关历史 | 配置交 setup，项目内部知识交项目；知识/历史使用 `.agents/skills-hub/home/` Markdown，不读取或写入其原生 JSONL、cursor、global memory 或 Dream 运行时 |
-| 本仓 [dev-setup](../skills/dev/dev-setup/SKILL.md) | 配置意图、环境能力与真实运行结果分别取证 | home-setup 在显式初始化时独立保存默认派遣方式和 Home team。按本次实际工具核对执行能力 |
+| 本仓 [dev-team-setup](../skills/dev/dev-team-setup/SKILL.md) | 配置意图、环境能力与真实运行结果分别取证 | home-setup 在显式初始化时独立保存默认派遣方式和 Home team。按本次实际工具核对执行能力 |
 | 本仓 [tools-herdr-core](../skills/tools/tools-herdr-core/SKILL.md) | 编号文件、回执、派遣前留档与结果不明时回查 | home-tasks 采用面向业务主题的 task/report 和派生视图。投递、会话状态和恢复沿用用户所选工具 |
 | 用户实际选择的派遣方法，例如 [tools-herdr-core](../skills/tools/tools-herdr-core/SKILL.md) | 已有任务投递、身份、观察、恢复、回收与本层持久化协议 | 读取当地已安装入口并调用；home 不复制其实现，不安装依赖，不统一所有层的 CLI 或记录根 |
 

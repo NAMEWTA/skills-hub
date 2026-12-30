@@ -40,7 +40,7 @@
 | [dev-restate](../../../../../../../skills/dev/dev-restate/SKILL.md) | 1 | 0 | 0 | [26](tasks/26-host-discovery.md) | 保留并隔离。同期工作区新增，已有独立复述与等待条件。上游 reframe 另有术语教学用途。 |
 | [dev-review](../../../../../../../skills/dev/dev-review/SKILL.md) | 7 | 4 | 0 | [03](tasks/03-review-scope.md)、[04](tasks/04-public-content.md)、[10](tasks/10-eval.md)、[14](tasks/14-preset-parity.md) | 拆分参考。差异集合、公开内容、效果评测和宿主一致性各有独立触发与判据。保留同一入口。 |
 | [dev-session-history](../../../../../../../skills/dev/dev-session-history/SKILL.md) | 1 | 0 | 0 | [10](tasks/10-eval.md) | 保留。只能取可访问的指定记录。未观察到读取时留空，禁止跨项目搜集评测数据。 |
-| [dev-setup](../../../../../../../skills/dev/dev-setup/SKILL.md) | 1 | 0 | 0 | [26](tasks/26-host-discovery.md) | 保留。只核实宿主能力与资源。新 API 参数不写入团队、模型或全局默认值。 |
+| [dev-setup](https://github.com/NAMEWTA/skills-hub/blob/0a626439f0617b8051d5aa03ed12d90b70f13dad/skills/dev/dev-setup/SKILL.md) | 1 | 0 | 0 | [26](tasks/26-host-discovery.md) | 保留。只核实宿主能力与资源。新 API 参数不写入团队、模型或全局默认值。 |
 | [dev-sharpen](../../../../../../../skills/dev/dev-sharpen/SKILL.md) | 1 | 0 | 0 | [26](tasks/26-host-discovery.md) | 保留。产物是可发送的提示词。不吸收术语教学或启动实施。 |
 | [dev-skill-authoring](../../../../../../../skills/dev/dev-skill-authoring/SKILL.md) | 1 | 0 | 0 | [10](tasks/10-eval.md)、[26](tasks/26-host-discovery.md) | 联动。沿用编写与包内读取方法，提供真实意图样例并交审查技能评测效果。 |
 | [dev-spec](../../../../../../../skills/dev/dev-spec/SKILL.md) | 2 | 0 | 0 | [06](tasks/06-ticket-contract.md) | 保留。继续持有行为契约。工单只携带必要上下文和准确来源，不建立第二份规格。 |

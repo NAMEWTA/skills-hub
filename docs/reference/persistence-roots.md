@@ -22,8 +22,7 @@
 | `.agents/skills-hub/dev/archive/changes/rejected/` | 有明确依据决定不实施的历史 change |
 | `.agents/skills-hub/dev/archive/notes/` | 退役知识，按原分类保留 |
 | `.agents/skills-hub/dev/project/` | 项目专用非秘密配置 |
-| `.agents/skills-hub/dev/context/environment.md` | 当前及用户指定主机的开发环境、资源快照、峰值预算和预留 |
-| `.agents/skills-hub/dev/context/team/<team_name>.md` | 按需保存的团队配置，由用户在任务中显式引用 |
+| `.agents/skills-hub/dev/context/team/<team_name>.md` | 每队一份，含总上限、角色人数、派遣与交流方式、环境要求和通用规则。按本批选择使用，执行时核对实际资源 |
 | `temp/skills-hub/worktree/<任务名>/` | 主检出下按需创建的 Git 工作树，根 `.gitignore` 排除 |
 | `.agents/skills-hub/system/<host>/` | 主机配置、操作知识及 `changes/<change-id>/` 下的系统 Change |
 | `.agents/skills-hub/tools/playbooks/` | 每个场景一份 Markdown，文件名给出 ID，同目录 `AGENTS.md` 按需建索引，升级保留 |

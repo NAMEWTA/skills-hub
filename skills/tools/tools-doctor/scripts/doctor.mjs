@@ -7,6 +7,7 @@ import { linkState, elevate } from './links.mjs';
 import { earlyRoot, oldRoots, belongs, rewrite } from './paths.mjs';
 
 const retired = new Map([
+  ['dev-setup',['dev-team-setup']],
   ['dev-program',['dev-goal']], ['dev-help',['dev-workflow']], ['dev-status-video',['offices-status-video']],
   ['home-doctor',['tools-doctor']],
   ['system-herdr-core',['tools-herdr-core']], ['system-herdr',[]], ['tools-herdr',[]],
@@ -148,6 +149,10 @@ export function run(args, api) {
       const present = f.directory(dir);
       const manifest = present && f.inspect(dir + '/SKILL.md');
       if (retired.has(name)) {
+        if (name === 'dev-setup' && state('dev-team-setup') === 'conflict') {
+          note('新团队入口冲突，保留旧入口 ' + name);
+          continue;
+        }
         if (name.includes('herdr') && guarded.size) continue;
         const hash = present && fingerprint(name);
         const kind = state(name);
@@ -440,6 +445,8 @@ function repairReferences({f,paths,mappings,report,note,known,guarded,nav,dirs,r
       if (ignored.has(file) || skip.has(entry.name) || dirs.has(file) || guarded.has(file) || entry.isSymbolicLink()) continue;
       if (self && !belongs(file,'.agents')) continue;
       // 文章、课程、学习反馈和独立提示词可能讨论旧路径，改写示例会改变原意和索引内容。
+      // 团队协议和旧环境快照可能包含历史路径或用户指定的工具示例。
+      if (file === hub + 'dev/context/team' || file === hub + 'dev/context/environment.md') continue;
       if (file === hub + 'personal' || file === hub + 'learning' || file === hub + 'prompts') continue;
       if (/^\.agents\/\.|^\.agents\/skills-hub\/(?:tools\/herdr(?:-core)?\/|(?:dev|ops)\/.*\/(?:source|prototype)\/)/.test(file)) continue;
       if (file.startsWith(skills) && (known.has(file.split('/')[2]) || retired.has(file.split('/')[2]))) continue;

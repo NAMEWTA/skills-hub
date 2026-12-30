@@ -102,6 +102,8 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 动手前按[动作、别名和症状](skills/dev/dev-recall/references/regressions.md)找项目旧故障。发生回归时，[dev-postmortem](skills/dev/dev-postmortem/SKILL.md) 核对原因和反例，[dev-archive](skills/dev/dev-archive/SKILL.md) 维护现行主题与检索入口。技术专项可以单装，例如只选 `tech-ios` 和 `tech-go`。所用证据留在项目里，详见[从事故到下一次改动](docs/reference/knowledge.md#从一次事故到下一次改动)。
 
+用 [dev-team-setup](docs/development/environment.md) 为项目初始化团队。每队一份文件，写明总上限、各角色人数、派遣与交流方式、项目要求和会话复用规则。可配置 Lead 与多名执行者，也可只让主会话观察。
+
 只想选技能或找提示词时，向 `dev-workflow` 提问即可，也可以翻阅[十章指南](skills/dev/dev-workflow/references/help/guide-index.md)。阶段明确时直接选择对应方法。多个已有 Change 要统一推进时，用 [dev-goal](skills/dev/dev-goal/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
 
 容易混淆的开发入口按希望获得的结果选择：

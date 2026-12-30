@@ -20,7 +20,7 @@
 | 需要做什么 | 阅读 |
 | --- | --- |
 | 判断开发阶段，组合需要的技能 | [开发流程](development/workflow.md) |
-| 核验主机资源、限制并发和管理按需团队配置 | [环境与资源](development/environment.md) |
+| 初始化项目团队、约定角色人数、选择派遣与交流方式、单独查询容量 | [团队与环境](development/environment.md) |
 | 查明完整方法由哪个技能维护 | [开发方法归属](development/method-ownership.md) |
 | 提取设计规范、复用微动效组件、审计或修复 UI | [UI 设计与优化](development/ui-design.md) |
 | 确认可交互原型并把确认结果交给实施 | [交互原型](development/prototype.md) |

@@ -493,13 +493,13 @@
 
 | 文件 | 建议 | 理由 |
 | --- | --- | --- |
-| [`skills/dev/dev-setup/SKILL.md`](../../../../../../../skills/dev/dev-setup/SKILL.md) | 保留 | 保留“开发环境与资源配置”的触发范围及按任务进入具体方法的入口。 |
-| [`skills/dev/dev-setup/agents/openai.yaml`](../../../../../../../skills/dev/dev-setup/agents/openai.yaml) | 保留 | 保留 dev-setup 在技能选择器中的名称、说明与调用提示。 |
-| [`skills/dev/dev-setup/assets/environment.md`](../../../../../../../skills/dev/dev-setup/assets/environment.md) | 保留 | 保留“开发环境与并发建议”的示例或输出结构，供相应流程直接使用。 |
-| [`skills/dev/dev-setup/assets/team.md`](../../../../../../../skills/dev/dev-setup/assets/team.md) | 保留 | 保留“团队主题”的示例或输出结构，供相应流程直接使用。 |
-| [`skills/dev/dev-setup/references/configure-team.md`](../../../../../../../skills/dev/dev-setup/references/configure-team.md) | 保留 | 保留“按需保存团队配置”的专项判断依据，由对应任务按需读取。 |
-| [`skills/dev/dev-setup/references/formal-options.md`](../../../../../../../skills/dev/dev-setup/references/formal-options.md) | 保留 | 保留“配置形式化验证接入”的专项判断依据，由对应任务按需读取。 |
-| [`skills/dev/dev-setup/references/host-resources.md`](../../../../../../../skills/dev/dev-setup/references/host-resources.md) | 保留 | 保留“主机资源与任务准入”的专项判断依据，由对应任务按需读取。 |
+| [`skills/dev/dev-setup/SKILL.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-setup/SKILL.md) | 保留 | 保留“开发环境与资源配置”的触发范围及按任务进入具体方法的入口。 |
+| [`skills/dev/dev-setup/agents/openai.yaml`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-setup/agents/openai.yaml) | 保留 | 保留 dev-setup 在技能选择器中的名称、说明与调用提示。 |
+| [`skills/dev/dev-setup/assets/environment.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-setup/assets/environment.md) | 保留 | 保留“开发环境与并发建议”的示例或输出结构，供相应流程直接使用。 |
+| [`skills/dev/dev-setup/assets/team.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-setup/assets/team.md) | 保留 | 保留“团队主题”的示例或输出结构，供相应流程直接使用。 |
+| [`skills/dev/dev-setup/references/configure-team.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-setup/references/configure-team.md) | 保留 | 保留“按需保存团队配置”的专项判断依据，由对应任务按需读取。 |
+| [`skills/dev/dev-setup/references/formal-options.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-setup/references/formal-options.md) | 保留 | 保留“配置形式化验证接入”的专项判断依据，由对应任务按需读取。 |
+| [`skills/dev/dev-setup/references/host-resources.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-setup/references/host-resources.md) | 保留 | 保留“主机资源与任务准入”的专项判断依据，由对应任务按需读取。 |
 
 ### dev-sharpen
 

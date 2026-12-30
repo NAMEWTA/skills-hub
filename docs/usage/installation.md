@@ -97,6 +97,8 @@ node /path/to/skills-hub/install.mjs install --domain dev
 
 ## 自动升级已有项目
 
+`dev-setup` 已改名为 [dev-team-setup](../development/environment.md)。升级前用当前源码的 `node install.mjs doctor --dry-run` 从目标项目预览（将 `install.mjs` 换成源码入口的实际路径）。确认是已发布的旧包后，doctor 安装新入口并核实兼容链接，成功后备份旧包。定制旧包、链接冲突和未完成事项按诊断结果处理。已有团队和旧环境文件保留，按需要重新初始化指定团队。
+
 直接运行新版 `$tools-doctor`。仍使用旧版技能的项目可在主检出根直接调用含 doctor 的新版 npm 包。仅安装技能不会自动运行升级。
 
 ```sh

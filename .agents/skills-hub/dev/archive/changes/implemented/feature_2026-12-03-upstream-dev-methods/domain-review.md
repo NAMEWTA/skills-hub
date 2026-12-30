@@ -41,7 +41,7 @@
 | [dev-issue-setup](../../../../../../../skills/dev/dev-issue-setup/SKILL.md)、[dev-issue-triage](../../../../../../../skills/dev/dev-issue-triage/SKILL.md)、[dev-issue-fix](../../../../../../../skills/dev/dev-issue-fix/SKILL.md) | 保留 | 单个父事项的子票查询不改变报告接入、查重或可信 UI 修复的前提。 | — |
 | [dev-worktree](../../../../../../../skills/dev/dev-worktree/SKILL.md)、[dev-merge-conflict](../../../../../../../skills/dev/dev-merge-conflict/SKILL.md)、[dev-program](../../../../../../../skills/dev/dev-program/SKILL.md)、[dev-parallel](../../../../../../../skills/dev/dev-parallel/SKILL.md) | 保留 | 审查版本与父工单信息均能通过现有工作树、合并、批次和并行交接传递。 | — |
 | [dev-handoff](../../../../../../../skills/dev/dev-handoff/SKILL.md)、[dev-recall](../../../../../../../skills/dev/dev-recall/SKILL.md)、[dev-session-history](../../../../../../../skills/dev/dev-session-history/SKILL.md)、[dev-reflect](../../../../../../../skills/dev/dev-reflect/SKILL.md)、[dev-personalize](../../../../../../../skills/dev/dev-personalize/SKILL.md) | 保留 | 近期记录、会话身份、复盘和偏好与此次改变的源文件用途不同。继续使用既有接续入口。 | — |
-| [dev-status](../../../../../../../skills/dev/dev-status/SKILL.md)、[dev-status-video](../../../../../../../skills/dev/dev-status-video/SKILL.md)、[dev-setup](../../../../../../../skills/dev/dev-setup/SKILL.md) | 保留 | 讲解页偏好属于独立工具，文字与视频已有独立交付。按项目核对 Lean、浏览器或 GPU 的实际环境即可。 | — |
+| [dev-status](../../../../../../../skills/dev/dev-status/SKILL.md)、[dev-status-video](../../../../../../../skills/dev/dev-status-video/SKILL.md)、[dev-setup](https://github.com/NAMEWTA/skills-hub/blob/2516f9b2f4b122de3b058b1eda1a60cda9fdaff5/skills/dev/dev-setup/SKILL.md) | 保留 | 讲解页偏好属于独立工具，文字与视频已有独立交付。按项目核对 Lean、浏览器或 GPU 的实际环境即可。 | — |
 
 ## 资源与映射
 

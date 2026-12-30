@@ -653,10 +653,71 @@ test('generated navigation paths resolve relative to each AGENTS.md, including d
 
 test('initialization ownership is the installer, not an installed skill', t => {
   const root = project(t);
-  success(run(root, 'install', '--skill', 'dev-setup'));
-  assert.equal(fs.existsSync(path.join(root, '.agents/skills/dev-setup/scripts/init-persistence.mjs')), false);
-  assert.equal(fs.existsSync(path.join(root, '.agents/skills/dev-setup/assets/persistence')), false);
+  success(run(root, 'install', '--skill', 'dev-team-setup'));
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills/dev-team-setup/scripts/init-persistence.mjs')), false);
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills/dev-team-setup/assets/persistence')), false);
   assert.deepEqual(planPersistence([{ domain: 'future' }], root), []);
+});
+
+test('单装团队工具只生成指定文件，角色范围独立于全队上限，重装保留自定义内容', t => {
+  const root = project(t);
+  const install = (...skills) => success(run(root, 'install', '--skill', ...skills));
+  install('dev-team-setup');
+  const base = path.join(root, '.agents/skills/dev-team-setup');
+  const team = path.join(root, '.agents/skills-hub/dev/context/team');
+  const invoke = (action, name, input, ok = true) => {
+    const result = spawnSync(process.execPath, [path.join(base, 'scripts/team.mjs'), action, name],
+      { cwd: root, encoding: 'utf8', input, windowsHide: true });
+    assert.equal(result.status, ok ? 0 : 1, result.stderr || result.stdout);
+    return result.stdout;
+  };
+  const text = fs.readFileSync(path.join(base,'assets/team.md'),'utf8').replaceAll('\r\n','\n');
+  const common = text.slice(text.indexOf('## 通用派遣规则')).trimEnd();
+  const draft = [
+    '# 服务改造', '## 并行上限与角色人数', '最大并行 Agent 数为 9，含主会话。',
+    '| 角色 | 并行人数 | 职责 |', '| --- | --- | --- |',
+    '| Lead | 1 | 统筹 |', '| 架构 | 1 | 跨模块设计 |',
+    '| 审查 | 1–3 | 独立只读 |', '| 实现 | 1-5 | 补测 |',
+    '## 派遣方式', '用户选定的工具', '## 交流方式', '直接消息',
+    '## 项目要求', '测试数据库隔离', '## 项目自定义', '不得修改共享路由'
+  ].join('\n');
+  const preview = invoke('preview','api',draft);
+  assert.equal(preview, draft+'\n\n'+common+'\n');
+  assert.equal(invoke('preview','api',preview),preview);
+  for (const bad of [text, draft.replace('为 9','为 0'),draft.replace('为 9','为 2.5'),
+    draft.replace('1–3','3–1'),draft.replace('1–3','至少 10'),draft.replace('架构','审查'),
+    draft.replace('直接消息',''),preview.replace(common,'## 通用派遣规则\n自行约定')]) {
+    invoke('create','api',bad,false);
+  }
+  for (const name of ['../other','..\\bad','nul','test:name','con.txt','api.md']) invoke('create',name,draft,false);
+  assert.ok(!fs.existsSync(team));
+  invoke('create','api',draft);
+  invoke('check','api');
+  invoke('create','API',draft,false);
+  invoke('create','api',draft.replace('直接消息','其他协议'),false);
+  const review = draft.replace('1–3','至少 2').replace('1-5','最多 4');
+  invoke('create','review',review);
+  const original = path.join(team,'api.md');
+  fs.writeFileSync(original,preview.replace('直接消息','指定回执'));
+  invoke('check','api');
+  install('dev-team-setup','dev-workflow','dev-parallel');
+  assert.deepEqual(fs.readdirSync(team).sort(),['api.md','review.md']);
+  assert.equal(fs.readFileSync(original,'utf8'),preview.replace('直接消息','指定回执'));
+  assert.equal(fs.readFileSync(path.join(team,'review.md'),'utf8'),review+'\n\n'+common+'\n');
+  assert.ok(!fs.existsSync(path.join(team,'../environment.md')));
+  assert.ok(!fs.existsSync(path.join(root,'.agents/skills/dev-setup')));
+  fs.writeFileSync(original, draft);
+  invoke('check','api',undefined,false);
+  assert.equal(fs.readFileSync(original,'utf8'),draft);
+  const linkedRoot = project(t);
+  const context = path.join(linkedRoot,'.agents/skills-hub/dev/context');
+  fs.mkdirSync(context,{recursive:true});
+  fs.symlinkSync(team,path.join(context,'team'),process.platform === 'win32' ? 'junction' : 'dir');
+  const blocked = spawnSync(process.execPath,[path.join(base, 'scripts/team.mjs'),'create','escape'],
+    {cwd:linkedRoot,encoding:'utf8',input:draft,windowsHide:true});
+  assert.equal(blocked.status,1);
+  assert.match(blocked.stderr,/拒绝链接/);
+  assert.ok(!fs.existsSync(path.join(team,'escape.md')));
 });
 
 test('技术专项仅装所选包，重装不覆盖项目事故索引，doctor 预览不写入', t => {
