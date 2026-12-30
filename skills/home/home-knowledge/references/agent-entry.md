@@ -51,7 +51,7 @@
 | --- | --- |
 | 首次 Home 主入口 | 文件缺失时由实际安装器创建 |
 | 已有 Home 主入口的约定、说明和资料指针 | 用户和经授权的 home-knowledge；技能安装保留整个文件 |
-| profile、preferences、dispatch、team、environment | home-setup；本方法仅维护必要引用和理由 |
+| profile、preferences、environment | home-setup；本方法仅维护必要引用和理由 |
 | 主题、历史、当前任务 | 各原 owner；主入口只指路 |
 
 长期规则沿用原权威文档。旧入口的历史安装标记可以作为普通注释保留。技能更新通过安装包替换本体，入口内容按实际需要和授权编辑。
@@ -82,7 +82,7 @@ AGENTS/SOUL 不属于现有知识 CLI 主题白名单，也不受其 `--expect`�
 
 ## 可选 SOUL 和唯一归属
 
-先找到现有 owner：Home 职责与用户提供的工作背景在 profile，语言、时区、派遣/team、保留和复核偏好在 preferences，现行主题在 notes，历史在 history，当前直接任务在 coordination。已有等价风格文档可原地使用，不强制改名。
+先找到现有 owner：Home 职责与用户提供的工作背景在 profile，语言、时区、保留和复核偏好在 preferences，现行主题在 notes，历史在 history，当前直接任务在 coordination。已有等价风格文档可原地使用，不强制改名。
 
 只有用户明确要求长期保存、且现成 owner 尚未承担的合作原则和表达方式，才按[SOUL 模板](../assets/soul.md)建立 `.agents/skills-hub/home/SOUL.md`。缺省合法，不建立空人格档案，不新增同义 USER/MEMORY/policies 文件。角色背景或语言已在 profile/preferences 时只引用原件；同项更正交 setup 继续完成。
 

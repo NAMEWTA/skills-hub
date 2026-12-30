@@ -28,7 +28,7 @@ function foreignRoot(file, owner, text) {
   )) return;
   if (file === 'skills/tools/tools-doctor/scripts/inspect.mjs' && text.trim() === "const relative = base + '/skills-hub/system/' + name;") return;
   const normalized = text.replace(/['"]\s*,\s*['"]/g, '/').replace(/\\+/g, '/');
-  for (const match of normalized.matchAll(/(?:\bskills-hub\/|(?:\.\.\/)+)(home|dev|ops|tools|system|tech|learning|offices)(?![\w-])/g)) {
+  for (const match of normalized.matchAll(/(?:\bskills-hub\/|(?:\.\.\/)+)(agents|home|dev|ops|tools|system|tech|learning|offices)(?![\w-])/g)) {
     if (match[1] !== owner) return match[1];
   }
 }
@@ -40,7 +40,7 @@ export function persistenceIssues(filename, content) {
   for (let index = 0; index < lines.length; index += 1) {
     const before = errors.length;
     const text = lines[index];
-    const oldRoot = /(?:\.agents|\btemp)(?:[\\/]+|['"],\s*['"])(?:dev|home|ops|system|tools|offices|personal|learning)(?![\w-])/.exec(text);
+    const oldRoot = /(?:\.agents|\btemp)(?:[\\/]+|['"],\s*['"])(?:agents|dev|home|ops|system|tools|offices|personal|learning)(?![\w-])/.exec(text);
     if (oldRoot) errors.push(filename + ':' + (index + 1) + ': 旧领域路径 ' + oldRoot[0] + '，请使用 .agents/skills-hub/<domain>/ 或 temp/skills-hub/<domain>/');
     if (/(?:\.agents|temp)[\\/]skills-hub[\\/]system[\\/]herdr(?:-core)?(?:[\\/]|$)/.test(text)) {
       errors.push(filename + ':' + (index + 1) + ': Herdr 派发与运行资料归 tools。');
@@ -91,7 +91,7 @@ export function main(args = process.argv.slice(2)) {
   else if (args.length) { console.error('Usage: node scripts/check-persistence-roots.mjs [--root DIRECTORY]'); return 2; }
   const problems = check(root);
   if (problems.length) { for (const problem of problems) console.error(problem); return 1; }
-  console.log('Domain persistence paths passed: records use .agents/skills-hub/<domain>/ (home/dev/system/ops/tools/offices/learning); runtime artifacts use temp/skills-hub/<domain>/.');
+  console.log('Domain persistence paths passed: records use .agents/skills-hub/<domain>/ (home/agents/dev/system/ops/tools/offices/learning); runtime artifacts use temp/skills-hub/<domain>/.');
   return 0;
 }
 

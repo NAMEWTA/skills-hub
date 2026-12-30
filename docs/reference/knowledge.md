@@ -30,7 +30,7 @@
 | 任务历史 | `.agents/skills-hub/dev/archive/changes/<result>/<type>_<YYYY-MM-DD>-<slug>/` | result 为 implemented 或 rejected；归档时分类重命名，沿用创建日期，旧历史不自动迁移 |
 | 退役知识 | `.agents/skills-hub/dev/archive/notes/` | 保留原分类，明确历史用途并修复引用 |
 | 项目配置 | `.agents/skills-hub/dev/project/` | 保存项目专用的非秘密配置、自动化功能图和分流规则 |
-| 开发团队与环境要求 | `.agents/skills-hub/dev/context/team/<team_name>.md` | 每队一份，含总上限、角色人数、派遣与交流方式、环境要求和通用规则。按本批选择使用，执行时核对实际资源 |
+| 团队与环境要求 | `.agents/skills-hub/agents/team/<team_name>.md` | 每队一份，含总上限、角色人数、派遣与交流方式、环境要求和通用规则。按本批选择使用，执行时核对实际资源 |
 | 系统维护 | `.agents/skills-hub/system/<主机标识>/` | 记录对应主机的实际操作与验证，秘密只留安全引用 |
 
 开发领域的导航由安装器管理，业务目录和记录在真实内容出现时建立。目录 `AGENTS.md` 说明职责，不代替主题笔记，也不保证宿主自动加载。已有 `docs/adr`、`docs/architecture` 或运维手册时，在 `.agents/skills-hub/dev/notes/` 的有关主题或入口记录其真实路径，引用有效内容；不复制一套重复正文。用户明确指定其他资料位置时遵循该要求，并在导航中记录。
@@ -65,7 +65,7 @@ node .agents/skills/dev-archive/scripts/check-knowledge.mjs --root . --scope err
 
 Home 的 AGENTS 格式、渐进式披露、读取条件与语义维护由 [home-knowledge](../../skills/home/home-knowledge/SKILL.md) 负责。根短入口由 setup 在完整初始化中合并。安装器首次补缺时创建 Home 入口，之后沿用用户文件。知识正文和用户约定保留在各自真源，入口保存实际资料指针。
 
-profile 保存 Home 职责和用户背景，preferences 保存语言、时区及执行默认。只有用户明确要求保存、且既有位置尚未承担的合作原则或表达风格，才按需建立 SOUL。已有等价文档原地引用，不新增同义 USER/MEMORY 文件。文件缺省合法，启用后由入口说明何时读取，不假定宿主自动加载。
+profile 保存 Home 职责和用户背景，preferences 保存语言、时区及资料保留偏好。只有用户明确要求保存、且既有位置尚未承担的合作原则或表达风格，才按需建立 SOUL。已有等价文档原地引用，不新增同义 USER/MEMORY 文件。文件缺省合法，启用后由入口说明何时读取，不假定宿主自动加载。
 
 AGENTS 与 SOUL 用普通文件编辑，先读取基线，写前重新核对并最小合并，写后回读。知识/历史 CLI 的锁和 `--expect` 只保护其白名单内的文件。更正或忘记时处理实际 owner 与派生入口，说明覆盖范围。详见[入口与合作约定](../../skills/home/home-knowledge/references/agent-entry.md)。
 

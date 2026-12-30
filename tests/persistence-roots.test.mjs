@@ -88,3 +88,16 @@ test('按受管导航落点检查所属领域，普通工具和保护脚本不�
   }
   assert.equal(persistenceIssues('skills/home/home-setup/scripts/git.mjs', "read('.agents/skills-hub/ops/runs')").length, 1);
 });
+
+test('agents 与其他领域双向隔离，包含分段路径、反斜线和临时资料', () => {
+  for (const domain of ['dev','home','tools']) {
+    for (const [from,to] of [[domain,'agents'],['agents',domain]]) {
+      const file='skills/'+from+'/sample/SKILL.md';
+      for (const sample of ['.agents/skills-hub/'+to+'/team/a.md','temp\\skills-hub\\'+to+'\\x',
+        "join('.agents','skills-hub','"+to+"','team')",'../../'+to+'/team']) {
+        assert.equal(persistenceIssues(file,sample).length,1,sample);
+      }
+    }
+  }
+  assert.deepEqual(persistenceIssues('skills/agents/demo/SKILL.md','.agents/skills-hub/agents/team/'),[]);
+});

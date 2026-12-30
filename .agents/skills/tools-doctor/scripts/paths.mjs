@@ -86,6 +86,10 @@ export function rewrite(text, before, after, mappings, exists, missing, home) {
             (prefix === '\x60' && line.includes(original + '\x60')));
           const target = map(normalized,directory);
           if (target === normalized) return original;
+          if (/^\.(?:agents|claude)\/skills\/dev-(?:team-)?setup\//.test(normalized) && !exists(target)) {
+            missing.add(before + ' → ' + normalized);
+            return original;
+          }
           return prefix + (dot ?? '') + (file.includes('\\') ? target.replaceAll('/','\\') : target);
         });
       });

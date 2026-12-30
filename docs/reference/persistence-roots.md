@@ -22,7 +22,7 @@
 | `.agents/skills-hub/dev/archive/changes/rejected/` | 有明确依据决定不实施的历史 change |
 | `.agents/skills-hub/dev/archive/notes/` | 退役知识，按原分类保留 |
 | `.agents/skills-hub/dev/project/` | 项目专用非秘密配置 |
-| `.agents/skills-hub/dev/context/team/<team_name>.md` | 每队一份，含总上限、角色人数、派遣与交流方式、环境要求和通用规则。按本批选择使用，执行时核对实际资源 |
+| `.agents/skills-hub/agents/team/<team_name>.md` | 每队一份，含总上限、角色人数、派遣与交流方式、环境要求和通用规则。按本批选择使用，执行时核对实际资源 |
 | `temp/skills-hub/worktree/<任务名>/` | 主检出下按需创建的 Git 工作树，根 `.gitignore` 排除 |
 | `.agents/skills-hub/system/<host>/` | 主机配置、操作知识及 `changes/<change-id>/` 下的系统 Change |
 | `.agents/skills-hub/tools/playbooks/` | 每个场景一份 Markdown，文件名给出 ID，同目录 `AGENTS.md` 按需建索引，升级保留 |
@@ -48,7 +48,7 @@ Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作
 
 只有同领域的技能可相互引用本域持久化与运行路径。`offices`、`system`、`tech`、`tools` 逐项选装，同域路径可见也不保证同伴技能、记录或脚本存在。跨域只传递用户授权的输入、结果和回执。用户指定组合可点名，仍禁止直接引用外域路径。详见[编写与验证边界](../maintenance/skill-authoring.md#通用方法与领域边界)。
 
-环境记录保存真实检查所得的事实；采样原件仍留 `temp/skills-hub/dev/`，已有协调器维护预留时只记录引用。开发任务有适用记录就复用，缺失或过期时按当前执行环境核对，不以创建文件为前置。团队配置仅按用户明确请求创建，未指定名称时按主题生成，不预建默认团队或改写根项目指令。其他开发技能沿用本次任务上下文。
+[团队与派遣](../usage/agents.md)只在实际选队时读取团队文件。独立容量采样原件留 `temp/skills-hub/agents/`，已有开发验证原件仍留 `temp/skills-hub/dev/`，已有协调器维护预留时只记录引用。开发任务有适用记录就复用，缺失或过期时按当前执行环境核对，不以创建文件为前置。团队配置仅按用户明确请求创建，未指定名称时按主题生成，不预建默认团队或改写根项目指令。其他开发技能沿用本次任务上下文。
 
 ## Change 的来源与正式资料
 
@@ -93,7 +93,7 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 
 `list`、`--help`、`--version`、确认安装前取消、非法选择和 `install --dry-run` 不初始化。执行中取消时，按[交互安装说明](../usage/installation.md#交互选择)核对实际结果。失败回滚及路径检查见[安装契约](../usage/installation.md#更新与冲突)。
 
-其余子目录在真实内容出现时建立。选择 ops 不预建 registry、projects 或 runs，选择 system 不预建主机目录，选择 home 不预建 registry、profile、SOUL、默认团队、知识、历史或任务目录。
+选择任一 agents 技能只补本域 `.agents/skills-hub/agents/AGENTS.md` 和共享安装项。其余子目录在真实内容出现时建立。选择 ops 不预建 registry、projects 或 runs，选择 system 不预建主机目录，选择 home 不预建 registry、profile、SOUL、默认团队、知识、历史或任务目录。
 
 目录说明提供职责与导航，不保证宿主递归加载。使用相关技能时显式读取所需导航，已有 docs、ADR 和部署手册继续引用真实位置。普通 Markdown 只保存凭据用途和安全引用。项目明确指定的本地凭据文件（例如项目选用的 `env.md`）可由原部署流程保存实际值，不随技能、操作记录或发布制品分发。
 
@@ -113,7 +113,7 @@ registry、projects、runs、incidents、lessons 和可重建 index 按真实内
 
 ## Home 的知识与协调资料
 
-Home 安装只建立导航和本机路径忽略规则。setup 按需写 `repos.json`、`local.json` 与 `context/`，显式初始化时在 `context/dispatch/` 和 `context/team/` 确定派遣方式与 Home team，在 `context/preferences.md` 保存两个独立的默认链接。项目登记地图默认只读生成，显式导出时才写派生 `repos.md`。map 写 `relations.md`，knowledge 写 `notes/` 等现行知识，history 写 `history/` 等历史。`home-tasks` 在 `coordination/<主题>/` 保存 Home 直接任务、回执和验收状态，用主题 `status.tsv` 和全局 `all.status.tsv` 展示状态。
+Home 安装只建立导航和本机路径忽略规则。setup 按需写 `repos.json`、`local.json` 与 `context/`。初始化不创建或选择团队，不维护派遣默认。项目登记地图默认只读生成，显式导出时才写派生 `repos.md`。map 写 `relations.md`，knowledge 写 `notes/` 等现行知识，history 写 `history/` 等历史。`home-tasks` 在 `coordination/<主题>/` 保存 Home 直接任务、回执和验收状态，用主题 `status.tsv` 和全局 `all.status.tsv` 展示状态。
 
 完整 Home 初始化由 setup 合并或复用根短指针，使其指向 `.agents/skills-hub/home/AGENTS.md`。knowledge 按授权维护 Home 主入口的渐进式披露和资料指针。可选 `.agents/skills-hub/home/SOUL.md` 保存尚无现成 owner 的长期合作原则，profile/preferences 继续由 setup 维护。AGENTS/SOUL 采用读基线、最小编辑、写前复核和回读，独立于知识 CLI 的主题写锁。
 

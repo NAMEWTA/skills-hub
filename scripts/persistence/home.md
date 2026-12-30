@@ -14,9 +14,9 @@
 
 | 目标 | 方法与资料（按需建立） |
 | --- | --- |
-| 初始化、登记、偏好或派遣配置 | home-setup；`./repos.json`、本机 `./local.json`、`./context/` |
+| 初始化、登记或个人偏好 | home-setup；`./repos.json`、本机 `./local.json`、`./context/` |
 | 查项目路径与身份 | home-route；读取登记，核对实际 checkout |
-| 派任务、继续原负责人、验收交付 | home-workflow；沿用户选定的派遣方法执行 |
+| 派任务、继续原负责人、验收交付 | home-workflow；交接项目要求，核对实际结果 |
 | 查任务进展、回执与占用 | home-tasks；`./coordination/`，TSV 只导航，现状向原 owner 核查 |
 | 查依赖、契约 owner 与影响 | home-map；`./relations.md` |
 | 查现行知识、记住、更正、忘记或维护本入口 | home-knowledge；`./notes/index.md`、`./notes/`、`./inbox/`、`./archive/notes/`、`./exclusions.md` |

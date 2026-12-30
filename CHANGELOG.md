@@ -2,6 +2,9 @@
 
 ## 未发布
 
+- 新增 [agents 领域](docs/usage/agents.md)。`agents-team-setup` 保存团队与通用角色，`agents-dispatch` 负责容量、分工、派遣、复用和恢复。两包均可单装，各项目自行选择原生或自定义方式。
+- Home 初始化不再要求配置团队、默认通道或按仓库指定执行者。开发技能保留工程判断与验收。旧 `dev-team-setup` 退出分发，主动升级核对旧包与链接，原有团队配置保留，按需重新初始化。
+
 ## 0.1.99 — 2026-12-30
 
 - 移除 `dev-breakthrough` 技能。[01 架构降熵](prompts/01-architecture-entropy-reduction.md)加入性能与稳定性的百倍提升探索，按同等资源下的端到端表现和失败率核对实际收益。已有项目的旧技能和研究报告保留原位。

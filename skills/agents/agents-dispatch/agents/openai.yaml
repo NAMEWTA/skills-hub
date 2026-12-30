@@ -1,0 +1,4 @@
+interface:
+  display_name: "分配任务与接续智能体"
+  short_description: "核对角色人数、共享资源和独立性，按当地选择派发、复用、恢复会话并交回证据"
+  default_prompt: "使用 $agents-dispatch 按本批要求推演分工，核对已有会话、可用名额、写入边界与交回方式。只在已授权的范围实际派遣，核实每项结果与未完成条件。"

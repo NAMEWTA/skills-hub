@@ -6,14 +6,26 @@ import { catalog, repositoryRoot } from '../install.mjs';
 import { duplicateResourceIssues } from '../scripts/validate.mjs';
 import { temporary, write } from './helpers.mjs';
 
-test('开发技能只保留一个团队入口，其他阶段不依赖全局容量文件', () => {
+test('团队设置和派遣各有唯一入口，开发与 Home 不再维护团队模板', () => {
   const dir = path.join(repositoryRoot,'skills/dev');
   const files = fs.readdirSync(dir,{recursive:true}).filter(p => /\.(?:md|yaml)$/.test(p));
-  assert.ok(files.includes(path.join('dev-team-setup','assets','team.md')));
+  const agents = catalog().filter(item => item.domain === 'agents');
+  assert.deepEqual(agents.map(item => item.name).sort(), ['agents-dispatch','agents-team-setup']);
+  assert.ok(fs.existsSync(path.join(repositoryRoot,'skills/agents/agents-team-setup/assets/team.md')));
+  assert.ok(fs.existsSync(path.join(repositoryRoot,'skills/agents/agents-dispatch/references/host-resources.md')));
+  assert.ok(!fs.existsSync(path.join(dir,'dev-team-setup')));
+  for (const file of ['assets/team.md','assets/dispatch.md','references/dispatch.md']) {
+    assert.ok(!fs.existsSync(path.join(repositoryRoot,'skills/home/home-setup',file)));
+  }
+  const home = path.join(repositoryRoot, 'skills/home');
+  for (const file of fs.readdirSync(home, { recursive: true }).filter(p => p.endsWith('.md'))) {
+    const body = fs.readFileSync(path.join(home, file), 'utf8');
+    assert.doesNotMatch(body, /context\/(?:team(?:\.md|\/)|dispatch\.md)/, file);
+  }
   assert.ok(!fs.existsSync(path.join(dir,'dev-setup')));
   for (const file of files) {
     const text = fs.readFileSync(path.join(dir,file),'utf8');
-    assert.doesNotMatch(text,/context\/environment\.md|\bdev-setup\b/,file);
+    assert.doesNotMatch(text,/context\/(?:environment\.md|team\/)|\bdev-(?:team-)?setup\b/,file);
   }
 });
 

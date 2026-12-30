@@ -64,6 +64,7 @@ node /path/to/skills-hub/install.mjs install --domain dev
 | `list --domain dev` | 列出指定领域 |
 | `list --domain upstream-skills` | 列出独立上游中文技能 |
 | `list --domain prompts` | 按序号列出全部独立通用提示词 |
+| `install --domain agents` | 安装[团队设置与派遣](agents.md)。也可只选 `--skill agents-team-setup` 或 `--skill agents-dispatch`，不附装开发、Home 或工具包 |
 | `install --domain dev system` | 安装所列领域的全部技能 |
 | `install --domain prompts` | 安装全部独立通用提示词到 `.agents/skills-hub/prompts/`，纯 `.md` 文件、不建软链或快捷指令，见[通用提示词](prompts.md) |
 | `install --prompt 01-architecture-entropy-reduction` | 按完整提示词名称单选安装，可与 `--domain`、`--skill` 混选并去重 |
@@ -214,6 +215,10 @@ node /path/to/skills-hub/install.mjs install --domain dev --skill tools-playbook
 
 整组用 `install --domain tech`。参见[选择技术专项](tech.md)与[自动开发示例](tools.md#用外部定时器唤醒一次开发)。单选技术专项不会连带安装其他包，也不初始化项目知识或单独的运行目录。普通安装仍维护共享入口和版本，已有备份与项目资料仍按原规则保护。
 
+## 独立 agents 领域
+
+单装任一包即补 `.agents/skills-hub/agents/AGENTS.md`。不预建 `team/` 或运行目录。原有团队和用户配置保持原位。项目与跨项目工作沿用一套分工规则，具体途径由当地选择。[使用与升级](agents.md)
+
 ## 独立 home 领域
 
 选择 `home-website` 同时安装 `home-project-changelog` 和 `home-route`，供站点激活时补采所选仓库的 Git 数据。单独选择 `home-project-changelog` 可以只维护分仓 JSON。首次网站名称默认 HomeRepo，也可直接指定。更新技能后在目标 Home 重新激活网站，检查定制模板、已保存日志和贡献覆盖。[配置项目卡片与账号归并](../../skills/home/home-website/references/contributors.md) · [网站操作](../../skills/home/home-website/references/website.md)
@@ -225,7 +230,7 @@ npx @namewta/skills-hub@latest install --domain home
 
 安装只处理选中技能本体、同仓 Claude 入口、`.agents/skills-hub/home/AGENTS.md` 与本机映射默认忽略项。不创建 repos.json、用户背景与偏好、团队配置、知识、候选、历史、协调记录、clone 或 worktree，也不遍历子项目安装其他领域。
 
-安装后可以自然表达“把这个目录作为我的 Home，管理这些项目，沿用当前派遣方式”，也可用 `$home-setup 初始化 Home`。完整初始化会合并或复用根 `AGENTS.md` 的 Home 短指针，保留原有规则；普通安装、只查登记或局部配置不修改根。只发 `$home-setup` 会先检查状态并询问操作范围。Home 资料以 `./.agents/skills-hub/home/AGENTS.md` 为主要必读入口，业务资料按需建立。已保存完整技能本体的 Home 克隆可直接调用同仓恢复工具。 [Home 说明](../home/overview.md)
+安装后可以自然表达“把这个目录作为我的 Home，管理这些项目”，也可用 `$home-setup 初始化 Home`。完整初始化会合并或复用根 `AGENTS.md` 的 Home 短指针，保留原有规则；普通安装、只查登记或局部配置不修改根。只发 `$home-setup` 会先检查状态并询问操作范围。Home 资料以 `./.agents/skills-hub/home/AGENTS.md` 为主要必读入口，业务资料按需建立。已保存完整技能本体的 Home 克隆可直接调用同仓恢复工具。 [Home 说明](../home/overview.md)
 
 ### Home 入口更新与迁移
 

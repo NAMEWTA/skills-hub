@@ -1,6 +1,6 @@
 # 子系统索引
 
-- [项目团队](../../../../../docs/development/environment.md)只在指定时初始化或接续。全队上限含主会话，按需角色的下限在启用时生效。主机容量、角色数量和任务覆盖分开判断。核对[单装与重入](../../../../../tests/persistence-initialization.test.mjs)和[旧包迁移](../../../../../tests/doctor.test.mjs)，旧表的任务总量不可直接换算成并行人数。
+- [团队与派遣](../../../../../docs/usage/agents.md)归 agents。配置逐队保存，途径可暂不指定。Home 负责项目交付，Dev 负责工程约束。核对[单装与重入](../../../../../tests/persistence-initialization.test.mjs)和[两代旧包迁移](../../../../../tests/doctor.test.mjs)。旧团队与通道原件保留，不从项目名推断方法或把任务数换算成人数。
 
 - UI 审美、设计取舍、片段检索、离线画廊、宿主接入和安装副本，读[UI 设计与动效](ui-design-motion.md)。
 

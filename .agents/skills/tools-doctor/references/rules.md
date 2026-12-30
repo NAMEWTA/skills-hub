@@ -12,7 +12,7 @@
 
 ## 只读盘点
 
-可在任意目录用 Node.js 22.14+ 运行本包的[盘点脚本](../scripts/inspect.mjs)。第一个参数必须是已核实的项目根绝对路径，后面逐个给已确认的领域名，可选 `dev`、`home`、`ops`、`system`、`tools`、`offices`、`learning`、`tech`。`tech` 单独传入时只盘点统一入口，不查技术专项目录。已安装 `offices-poster` 或已有海报资料时才检查 `offices`。例中替换两处绝对路径。若目标只安装本技能，传 `tools` 即可。
+可在任意目录用 Node.js 22.14+ 运行本包的[盘点脚本](../scripts/inspect.mjs)。第一个参数必须是已核实的项目根绝对路径，后面逐个给已确认的领域名，可选 `agents`、`dev`、`home`、`ops`、`system`、`tools`、`offices`、`learning`、`tech`。`tech` 单独传入时只盘点统一入口，不查技术专项目录。已安装 `offices-poster` 或已有海报资料时才检查 `offices`。例中替换两处绝对路径。若目标只安装本技能，传 `tools` 即可。
 
 ```sh
 node "/当前包/scripts/inspect.mjs" "/目标项目" tools dev
@@ -37,6 +37,7 @@ node "/当前包/scripts/inspect.mjs" "/目标项目" tools dev
 | 适用范围 | 目录与随包模板 |
 | --- | --- |
 | 统一导航 | [统一根](../assets/navigation/skills-hub.md) |
+| agents | [agents](../assets/navigation/agents.md)，按选装范围核对，不预建团队 |
 | dev | [dev](../assets/navigation/dev.md)、[dev/changes](../assets/navigation/dev/changes.md)、[dev/notes](../assets/navigation/dev/notes.md)、[dev/project](../assets/navigation/dev/project.md)、[dev/context](../assets/navigation/dev/context.md)、[dev/deploy](../assets/navigation/dev/deploy.md)、[dev/archive](../assets/navigation/dev/archive.md)、[dev/archive/changes/implemented](../assets/navigation/dev/archive/changes/implemented.md)、[dev/archive/changes/rejected](../assets/navigation/dev/archive/changes/rejected.md) |
 | home | [home](../assets/navigation/home.md)，只在不存在并且没有待恢复原件时补齐 |
 | ops | [ops](../assets/navigation/ops.md) |

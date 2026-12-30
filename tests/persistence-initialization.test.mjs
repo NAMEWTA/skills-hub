@@ -49,6 +49,11 @@ for (const [label, args, expected] of [
   ['one technical skill', ['--skill', 'tech-ios'], []],
   ['technical domain', ['--domain', 'tech'], []],
   ['technical and dev skills', ['--skill', 'tech-android', 'dev-postmortem'], [...dev, '.gitignore']],
+  ['only team setup', ['--skill','agents-team-setup'], ['.agents/skills-hub/agents/AGENTS.md','.gitignore']],
+  ['only dispatch', ['--skill','agents-dispatch'], ['.agents/skills-hub/agents/AGENTS.md','.gitignore']],
+  ['agents domain', ['--domain','agents'], ['.agents/skills-hub/agents/AGENTS.md','.gitignore']],
+  ['home and agents', ['--domain','home','agents'], [home,'.agents/skills-hub/agents/AGENTS.md','.gitignore']],
+  ['custom dispatch with core', ['--skill','agents-dispatch','tools-herdr-core'], ['.agents/skills-hub/agents/AGENTS.md','.agents/skills-hub/tools/AGENTS.md','.gitignore']],
   ['one dev skill', ['--skill', 'dev-intake'], [...dev, '.gitignore']],
   ['dev domain', ['--domain', 'dev'], [...dev, '.gitignore']],
   ['system only', ['--skill', 'system-inspect'], [system, '.gitignore'].sort()],
@@ -67,7 +72,7 @@ for (const [label, args, expected] of [
   ['mixed domains', ['--skill', 'dev-intake', 'system-inspect'], [...dev, system, '.gitignore'].sort()],
   ['prompts domain', ['--domain', 'prompts'], [...installedPrompts, '.gitignore']],
   ['prompts and dev', ['--domain', 'prompts', '--skill', 'dev-intake'], [...dev, ...installedPrompts, '.gitignore'].sort()],
-  ['all domains', ['--all'], [...dev, system, home, offices, learning, '.agents/skills-hub/tools/AGENTS.md', '.agents/skills-hub/ops/AGENTS.md', ...installedPrompts, '.gitignore'].sort()],
+  ['all domains', ['--all'], [...dev, system, home, offices, learning, '.agents/skills-hub/agents/AGENTS.md', '.agents/skills-hub/tools/AGENTS.md', '.agents/skills-hub/ops/AGENTS.md', ...installedPrompts, '.gitignore'].sort()],
 ]) test(`installing ${label} bootstraps exactly the selected domain records`, t => {
   const root = project(t);
   const preview = success(run(root, 'install', ...args, '--dry-run'));
@@ -80,7 +85,7 @@ for (const [label, args, expected] of [
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, hub[1]))), {
     version: JSON.parse(fs.readFileSync(path.join(repositoryRoot, 'package.json'))).version,
   });
-  for (const domain of ['dev', 'ops', 'system', 'home', 'tools', 'offices', 'learning', 'tech']) {
+  for (const domain of ['agents','dev', 'ops', 'system', 'home', 'tools', 'offices', 'learning', 'tech']) {
     assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub', domain)),
       expected.includes('.agents/skills-hub/' + domain + '/AGENTS.md'));
   }
@@ -653,18 +658,18 @@ test('generated navigation paths resolve relative to each AGENTS.md, including d
 
 test('initialization ownership is the installer, not an installed skill', t => {
   const root = project(t);
-  success(run(root, 'install', '--skill', 'dev-team-setup'));
-  assert.equal(fs.existsSync(path.join(root, '.agents/skills/dev-team-setup/scripts/init-persistence.mjs')), false);
-  assert.equal(fs.existsSync(path.join(root, '.agents/skills/dev-team-setup/assets/persistence')), false);
+  success(run(root, 'install', '--skill', 'agents-team-setup'));
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills/agents-team-setup/scripts/init-persistence.mjs')), false);
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills/agents-team-setup/assets/persistence')), false);
   assert.deepEqual(planPersistence([{ domain: 'future' }], root), []);
 });
 
 test('单装团队工具只生成指定文件，角色范围独立于全队上限，重装保留自定义内容', t => {
   const root = project(t);
   const install = (...skills) => success(run(root, 'install', '--skill', ...skills));
-  install('dev-team-setup');
-  const base = path.join(root, '.agents/skills/dev-team-setup');
-  const team = path.join(root, '.agents/skills-hub/dev/context/team');
+  install('agents-team-setup');
+  const base = path.join(root, '.agents/skills/agents-team-setup');
+  const team = path.join(root, '.agents/skills-hub/agents/team');
   const invoke = (action, name, input, ok = true) => {
     const result = spawnSync(process.execPath, [path.join(base, 'scripts/team.mjs'), action, name],
       { cwd: root, encoding: 'utf8', input, windowsHide: true });
@@ -681,6 +686,13 @@ test('单装团队工具只生成指定文件，角色范围独立于全队上�
     '## 派遣方式', '用户选定的工具', '## 交流方式', '直接消息',
     '## 项目要求', '测试数据库隔离', '## 项目自定义', '不得修改共享路由'
   ].join('\n');
+  const rolesOnly = draft.replace(/## 派遣方式[\s\S]*?## 项目要求/,'## 项目要求');
+  const deferred = invoke('preview','local',rolesOnly);
+  assert.match(deferred,/## 派遣方式\n\n执行时按当地约定确认/);
+  assert.match(deferred,/## 交流方式\n\n执行时单独确认/);
+  assert.equal(invoke('preview','local',deferred),deferred);
+  const custom = draft.replace('用户选定的工具','按照项目自创入口交接');
+  assert.equal(invoke('preview','other',custom),custom+'\n\n'+common+'\n');
   const preview = invoke('preview','api',draft);
   assert.equal(preview, draft+'\n\n'+common+'\n');
   assert.equal(invoke('preview','api',preview),preview);
@@ -700,7 +712,7 @@ test('单装团队工具只生成指定文件，角色范围独立于全队上�
   const original = path.join(team,'api.md');
   fs.writeFileSync(original,preview.replace('直接消息','指定回执'));
   invoke('check','api');
-  install('dev-team-setup','dev-workflow','dev-parallel');
+  install('agents-team-setup','dev-workflow','dev-parallel');
   assert.deepEqual(fs.readdirSync(team).sort(),['api.md','review.md']);
   assert.equal(fs.readFileSync(original,'utf8'),preview.replace('直接消息','指定回执'));
   assert.equal(fs.readFileSync(path.join(team,'review.md'),'utf8'),review+'\n\n'+common+'\n');
@@ -710,7 +722,7 @@ test('单装团队工具只生成指定文件，角色范围独立于全队上�
   invoke('check','api',undefined,false);
   assert.equal(fs.readFileSync(original,'utf8'),draft);
   const linkedRoot = project(t);
-  const context = path.join(linkedRoot,'.agents/skills-hub/dev/context');
+  const context = path.join(linkedRoot,'.agents/skills-hub/agents');
   fs.mkdirSync(context,{recursive:true});
   fs.symlinkSync(team,path.join(context,'team'),process.platform === 'win32' ? 'junction' : 'dir');
   const blocked = spawnSync(process.execPath,[path.join(base, 'scripts/team.mjs'),'create','escape'],

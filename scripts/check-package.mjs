@@ -46,6 +46,9 @@ export function validatePack(info, root = ROOT) {
       throw new Error('文档运行包含来源或许可材料：' + file.path);
     }
     if (file.path.startsWith('skills/tools/tools-herdr/')) throw new Error('npm 包仍含已退役的 TUI 文件 ' + file.path);
+    if (/^skills\/(?:dev\/dev-(?:team-)?setup\/|home\/home-setup\/(?:assets\/(?:team|dispatch)|references\/dispatch)\.md$)/.test(file.path)) {
+      throw new Error('npm 包含旧团队入口或模板 ' + file.path);
+    }
     if (file.path.startsWith('skills/home/home-doctor/')) throw new Error('npm 包仍含独立 Home 诊断包 ' + file.path);
     if (!allowedRoot.has(file.path) && !activePrompts.has(file.path) && !/^(skills|upstream-skills|licenses)\//.test(file.path)) {
       throw new Error(`npm 包包含范围外文件：${file.path}`);
@@ -128,7 +131,7 @@ function verifySkillLink(project, name, skipped) {
 // Test the published CLI in a fresh project per selection. A populated workspace
 // hides dependencies on a sibling's files or initialization.
 function checkStandaloneInstallations(cli, temporary, root) {
-  const standalone = catalog(root).filter(item => ['system', 'offices', 'tech'].includes(item.domain));
+  const standalone = catalog(root).filter(item => ['agents', 'system', 'offices', 'tech'].includes(item.domain));
   for (const { name, domain, source } of standalone) {
     const project = mkdtempSync(join(temporary, 'single-'));
     const skipped = skippedSkillLinks(runNode(cli, ['install', '--skill', name], project));
@@ -136,7 +139,8 @@ function checkStandaloneInstallations(cli, temporary, root) {
     const skills = join(project, '.agents/skills');
     const hub = join(project, '.agents/skills-hub');
     const records = ['AGENTS.md', 'version.json'];
-    if (domain === 'system' || name === 'offices-poster') records.push(domain);
+    if (domain === 'agents' || domain === 'system' || name === 'offices-poster') records.push(domain);
+    if (domain === 'agents' && readdirSync(join(hub,domain)).join() !== 'AGENTS.md') throw new Error(name + ' 不得预建团队');
     if (readdirSync(skills).join() !== name || readdirSync(hub).sort().join() !== records.sort().join() ||
         existsSync(join(project, 'temp')) || existsSync(join(project, '.gitignore')) !== (records.length > 2)) {
       throw new Error(name + ' 单装引入额外技能或资料目录');
@@ -147,7 +151,7 @@ function checkStandaloneInstallations(cli, temporary, root) {
       }
     }
   }
-  if (standalone.length) console.log('已逐包实装 ' + standalone.length + ' 个 system、offices、tech 技能。');
+  if (standalone.length) console.log('已逐包实装 ' + standalone.length + ' 个 agents、system、offices、tech 技能。');
 }
 
 function checkTools(cli, temporary, root) {

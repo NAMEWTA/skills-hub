@@ -7,6 +7,7 @@ const templates = fileURLToPath(new URL('./persistence/', import.meta.url));
 const hub = '.agents/skills-hub';
 export const targets = [
   ['tools', 'tools', 'tools'],
+  ['agents', 'agents', 'agents'],
   ['dev', 'dev', 'dev'],
   ['dev', 'changes', 'dev/changes'],
   ['dev', 'notes', 'dev/notes'],

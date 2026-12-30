@@ -42,7 +42,7 @@
 | 入口没有正文 | 核对原状态和实际资料，按授权补写 | home-knowledge |
 | 入口不可读或路径类型异常 | 核对文件类型与读取条件，保留现场 | 用户所选安装方法 |
 | 导航或 SOUL 的语义与引用 | 按所在文件解析相对路径，保留有用的用户约定 | home-knowledge |
-| profile/preferences、派遣方式或 team 的配置引用失效 | 核对配置 owner 与实际相对引用 | home-setup |
+| profile/preferences 的配置引用失效 | 核对配置 owner 与实际相对引用 | home-setup |
 | notes、inbox、exclusions 的断链 | 只报路径与影响，不判结论真假 | home-knowledge |
 | history/归档的断链或接续线索缺失 | 只报结构；时间、去重与语义回查交 owner | home-history |
 | 贡献明细异常或过期 | 对已有 `website/contributions/<repo-id>.json` 检查校验值、项目 ID、成功节点和条数。无明细的旧站仍可读取日志 | home-project-changelog |

@@ -4,11 +4,12 @@
 
 | 方法或资料 | 唯一 owner | 其他方法如何使用 |
 | --- | --- | --- |
-| Home 任务分流、派遣协调、直接交付和主题验收 | home-workflow | 按选定方法投递、核查并交 `home-tasks` 保存结论 |
+| Home 项目分流、业务交接、直接交付和主题验收 | home-workflow | 交接就绪项、核查结果并交 `home-tasks` 保存结论 |
 | `coordination/` 主题、每轮 task/report、项目占用和 TSV 视图 | home-tasks | 记录 Home 直接任务，引用原派遣证据 |
 | `repos.json`（含 `projectNames` 首选名称）、`local.json`、按需生成或显式导出的项目登记地图 | home-setup | route 和 changelog 用稳定 ID 或名称查询，website 读取首选名称。`tools-doctor 只检查 Home` 核对结构。`repos.md` 可缺省，变更交 setup |
 | Home Git 跟踪范围、基线与换机恢复登记项目 | home-setup | 用同仓技能读取正式资料，恢复时调用 route 核验项目身份 |
-| `context/profile.md`、`preferences.md`、`dispatch/`、`team/`、`environment.md` | home-setup | 保存独立的派遣方式、team、默认及明确关联 |
+| `context/profile.md`、`preferences.md`、`environment.md` | home-setup | 保存个人偏好和环境事实 |
+| 团队、角色、可用人数与实际派遣 | [agents 领域](../usage/agents.md) | 接收目标、限制和验收要求，向 Home 交回执行结果与回执 |
 | 实际路径、Git root/common dir、worktree、HEAD 与 remote 身份核验 | home-route | 按主 remote 首 fetch URL 核验，报告其他 remote 漂移；登记变更交 setup，不读取项目内部知识正文 |
 | `relations.md` 与基于项目证据的影响分析 | home-map | workflow/integrate 引用方向、边界和证据，不从登记分组推断关系 |
 | `notes/`、`inbox/`、`archive/notes/`、`exclusions.md`、知识派生索引 | home-knowledge | 保留来源、范围、核验与更正边界；配置更正交 setup |
@@ -38,9 +39,7 @@
 
 ## 配置与执行
 
-home-setup 复用本仓 dev-team-setup 的“保存意图、观察能力、核对实际生效”划分，并适配 Home 的资料位置。两者不因此共享第二份配置文件，也不修改 dev 既有方法。
-
-Home 默认只在用户定义的 Home 作用范围内生效。项目收到上层任务后读取当地规则；它继续派遣时由当地有效规则决定。已有会话的实际设置只能通过该会话证明，不能用新配置文件冒充。
+Home 初始化和登记不建立团队。团队配置与通用派遣归 agents。每个项目自行选择原生或用户自创的做法。上级交接明确的全链限制，不能按项目登记推断执行工具。已有会话的实际设置只能通过该会话证明，不能用新配置文件冒充。
 
 共享资源引用同一 owner 和同一预算。某层保留的角色表、项目数和子 Agent 数均不直接等于新的主机容量或额度。
 

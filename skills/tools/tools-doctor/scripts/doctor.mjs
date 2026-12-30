@@ -6,8 +6,10 @@ import { projectFiles } from './files.mjs';
 import { linkState, elevate } from './links.mjs';
 import { earlyRoot, oldRoots, belongs, rewrite } from './paths.mjs';
 
+const teamPackages = new Set(['dev-setup','dev-team-setup']);
+const teamReplacements = ['agents-team-setup','agents-dispatch'];
 const retired = new Map([
-  ['dev-setup',['dev-team-setup']],
+  ...[...teamPackages].map(name => [name,teamReplacements]),
   ['dev-program',['dev-goal']], ['dev-help',['dev-workflow']], ['dev-status-video',['offices-status-video']],
   ['home-doctor',['tools-doctor']],
   ['system-herdr-core',['tools-herdr-core']], ['system-herdr',[]], ['tools-herdr',[]],
@@ -125,6 +127,7 @@ export function run(args, api) {
     const retiring = new Map();
     const home = 'home-doctor';
     let homeLink;
+    const teamLinks = new Map();
     function aliasValue(kind,file = links + home) {
       if (kind === 'valid') return fs.readlinkSync(f.full(file));
       if (kind === 'placeholder') return f.digest(file);
@@ -143,26 +146,43 @@ export function run(args, api) {
       }
       return hash.digest('hex');
     }
+    function hasIdentity(name) {
+      const file = skills + name + '/SKILL.md';
+      return f.inspect(file)?.isFile() && read(f.full(file)).split(/^-{3}\s*$/m)[1]?.split(/\r?\n/).some(line =>
+        line.trim().replaceAll('"','').replaceAll("'","").match(/^name:\s*(.+)$/)?.[1] === name);
+    }
     const entries = new Set([...list('.agents/skills'),...list('.claude/skills').filter(n => retired.has(n) || known.has(n))]);
     for (const name of entries) {
       const dir = skills + name;
       const present = f.directory(dir);
       const manifest = present && f.inspect(dir + '/SKILL.md');
       if (retired.has(name)) {
-        if (name === 'dev-setup' && state('dev-team-setup') === 'conflict') {
+        if (teamPackages.has(name) && teamReplacements.some(next =>
+            state(next) === 'conflict' || f.directory(skills + next) && !hasIdentity(next))) {
           note('新团队入口冲突，保留旧入口 ' + name);
           continue;
         }
         if (name.includes('herdr') && guarded.size) continue;
         const hash = present && fingerprint(name);
         const kind = state(name);
-        if (((present || name === home) && !history[name]?.[hash]) || kind === 'conflict') {
+        if (((present || name === home || teamPackages.has(name)) && !history[name]?.[hash]) || kind === 'conflict') {
           note('旧入口需核对定制或来源 ' + name);
           continue;
         }
         for (const next of retired.get(name)) names.add(next);
         if (name !== 'system-herdr-core') retiring.set(name,hash);
         if (name === home) homeLink = { kind, value:aliasValue(kind) };
+        else if (teamPackages.has(name)) {
+          teamLinks.set(name, { kind, value:aliasValue(kind,links + name) });
+          // 旧包拆到不同方法。也识别兼容路径，目标统一指向安装本体。
+          for (const from of [dir,links + name]) {
+            for (const file of ['assets/environment.md','references/host-resources.md','references/dispatch.md']) {
+              mappings.push([from + '/' + file, skills + 'agents-dispatch/' + file]);
+            }
+            mappings.push([from + '/references/formal-options.md', skills + 'dev-formal-verify/references/formal-options.md']);
+            mappings.push([from,skills + 'agents-team-setup']);
+          }
+        }
         else if (retired.get(name).length) {
           const next = skills + retired.get(name)[0];
           // 指南整体下移一层，具体路径优先于包根。保留定制包的原引用。
@@ -170,8 +190,7 @@ export function run(args, api) {
           mappings.push([dir,next]);
         }
       } else if (known.has(name)) {
-        if (present && (!manifest || !read(f.full(dir + '/SKILL.md')).split(/^-{3}\s*$/m)[1]?.split(/\r?\n/).some(line =>
-          line.trim().replaceAll('"','').replaceAll("'","").match(/^name:\s*(.+)$/)?.[1] === name))) {
+        if (present && !hasIdentity(name)) {
           note('技能身份待核实 ' + name);
           continue;
         }
@@ -275,7 +294,7 @@ export function run(args, api) {
       if (ignore) api.applyPersistence([ignore],root);
       f.ignored(f.batch + '/check');
       for (const [name,hash] of placeholders) {
-        if (name === home) continue; // 与旧包一同保留至新入口和引用均已核实。
+        if (name === home || teamLinks.has(name)) continue; // 与旧包一同保留至新入口和引用均已核实。
         if (!requested.includes(name) && !retiring.has(name) && !(name === 'system-herdr-core' && names.has('tools-herdr-core'))) continue;
         // 权限不足时原占位文本会恢复，按内容寻址以便再次尝试时复用。
         const folder = 'temp/skills-hub/backups/claude-placeholders/' + hash;
@@ -317,7 +336,7 @@ export function run(args, api) {
       }
       for (const [name,hash] of retiring) {
         if (!retired.get(name).every(n => state(n) === 'valid')) { note('保留旧入口 ' + name); continue; }
-        if (name === home) continue;
+        if (name === home || teamLinks.has(name)) continue;
         const saved = f.batch + '/' + skills + name;
         if (hash && fingerprint(name) !== hash) throw Error('旧包变化 ' + name);
         if (state(name) === 'valid') {
@@ -350,33 +369,45 @@ export function run(args, api) {
       if (verified.actions.some(a => a.kind !== 'unchanged') || verified.persistence.some(e => e.action !== 'preserve')) {
         throw Error('安装复验仍有差异，保留来源');
       }
-      if (retiring.has(home)) {
-        const saved = f.batch + '/' + skills + home;
-        const alias = links + home;
+      function retireVerified(name, original, verify) {
+        const saved = f.batch + '/' + skills + name;
+        const alias = links + name;
         const staged = f.batch + '/' + alias;
         f.ignored(saved);
         f.parents(saved);
         if (f.inspect(saved)) throw Error('备份被占用 ' + saved);
-        if (homeLink.kind !== 'missing') {
+        if (original.kind !== 'missing') {
           f.ignored(staged);
           f.parents(staged);
           if (f.inspect(staged,true)) throw Error('备份被占用 ' + staged);
-          if (homeLink.kind === 'valid') f.replace(staged + '.target',homeLink.value);
+          if (original.kind === 'valid') f.replace(staged + '.target',original.value);
         }
-        verifyHome();
+        verify();
         // 同批暂存别名，原包移动失败时可直接还原，Windows 无需申请建链权限。
-        if (homeLink.kind !== 'missing') fs.renameSync(f.full(alias),f.full(staged));
+        if (original.kind !== 'missing') fs.renameSync(f.full(alias),f.full(staged));
         try {
-          if (f.inspect(alias,true) || aliasValue(homeLink.kind,staged) !== homeLink.value) throw Error('旧链接变化 ' + home);
-          if (fingerprint(home) !== retiring.get(home)) throw Error('旧包变化 ' + home);
-          fs.renameSync(f.full(skills + home),f.full(saved));
+          if (f.inspect(alias,true) || aliasValue(original.kind,staged) !== original.value) throw Error('旧链接变化 ' + name);
+          if (fingerprint(name) !== retiring.get(name)) throw Error('旧包变化 ' + name);
+          fs.renameSync(f.full(skills + name),f.full(saved));
         } catch (error) {
-          if (homeLink.kind !== 'missing' && !f.inspect(alias,true)) fs.renameSync(f.full(staged),f.full(alias));
+          if (original.kind !== 'missing' && !f.inspect(alias,true)) fs.renameSync(f.full(staged),f.full(alias));
           throw error;
         }
-        if (homeLink.kind === 'valid') fs.unlinkSync(f.full(staged));
+        if (original.kind === 'valid') fs.unlinkSync(f.full(staged));
         report.备份.push(f.batch);
-        report.已退役 = [home];
+        (report.已退役 ??= []).push(name);
+      }
+      if (retiring.has(home)) retireVerified(home,homeLink,verifyHome);
+      for (const [name,original] of teamLinks) {
+        if (!teamReplacements.every(next => state(next) === 'valid') ||
+            [...issues].some(message => message.startsWith('引用待核实 ') && message.includes(name))) {
+          note('保留旧入口 ' + name);
+          continue;
+        }
+        retireVerified(name,original,() => {
+          if (state(name) !== original.kind || aliasValue(original.kind,links + name) !== original.value ||
+              fingerprint(name) !== retiring.get(name)) throw Error('旧团队入口变化 ' + name);
+        });
       }
       for (const [file,item] of old) {
         if (item.blocked) continue;
@@ -446,6 +477,7 @@ function repairReferences({f,paths,mappings,report,note,known,guarded,nav,dirs,r
       if (self && !belongs(file,'.agents')) continue;
       // 文章、课程、学习反馈和独立提示词可能讨论旧路径，改写示例会改变原意和索引内容。
       // 团队协议和旧环境快照可能包含历史路径或用户指定的工具示例。
+      if (['agents/team','home/context/team','home/context/dispatch','home/context/preferences.md'].some(p => file === hub + p)) continue;
       if (file === hub + 'dev/context/team' || file === hub + 'dev/context/environment.md') continue;
       if (file === hub + 'personal' || file === hub + 'learning' || file === hub + 'prompts') continue;
       if (/^\.agents\/\.|^\.agents\/skills-hub\/(?:tools\/herdr(?:-core)?\/|(?:dev|ops)\/.*\/(?:source|prototype)\/)/.test(file)) continue;

@@ -213,7 +213,7 @@ test('团队入口改名只迁移发布原件，保留定制、链接冲突与�
   try { files = git('ls-tree','-r','--name-only',tag,'skills/dev/dev-setup').toString().trim().split('\n'); }
   catch { return t.skip('本地无发布标签'); }
   const old = '.agents/skills/dev-setup';
-  const next = '.agents/skills/dev-team-setup';
+  const next = '.agents/skills/agents-team-setup';
   for (const p of files) put('.agents/skills/'+p.slice('skills/dev/'.length),git('show',tag+':'+p));
   const original = get(old+'/SKILL.md');
   const ctx = '.agents/skills-hub/dev/context/';
@@ -223,10 +223,10 @@ test('团队入口改名只迁移发布原件，保留定制、链接冲突与�
   put('README.md',body);
   put(old+'/SKILL.md',original+'\n定制约定\n');
   assert.ok(run('--dry-run').待处理.some(x=>x.includes('dev-setup')));
-  assert.ok(!run().技能.includes('dev-team-setup'));
+  assert.ok(!run().技能.includes('agents-team-setup'));
   assert.equal(get(old+'/SKILL.md'),original+'\n定制约定\n');
   put(old+'/SKILL.md',original);
-  const conflict = '.claude/skills/dev-team-setup';
+  const conflict = '.claude/skills/agents-team-setup';
   put(conflict,'人工入口');
   assert.ok(run('--dry-run').待处理.some(x=>x.includes('冲突')));
   run();
@@ -236,17 +236,18 @@ test('团队入口改名只迁移发布原件，保留定制、链接冲突与�
   fs.unlinkSync(file(conflict));
   const plan = run('--dry-run');
   assert.ok(plan.旧入口.includes('dev-setup'));
-  assert.ok(plan.技能.includes('dev-team-setup'));
+  assert.ok(plan.技能.includes('agents-team-setup'));
+  assert.ok(plan.技能.includes('agents-dispatch'));
   assert.ok(!fs.existsSync(file(next)));
   assert.equal(get(old+'/SKILL.md'),original);
   const data = run();
-  assert.match(get(next+'/SKILL.md'),/^name: dev-team-setup$/m);
+  assert.match(get(next+'/SKILL.md'),/^name: agents-team-setup$/m);
   assert.ok(fs.existsSync(file(next+'/scripts/team.mjs')));
-  const linked = fs.existsSync(file(conflict+'/SKILL.md'));
+  const linked = fs.existsSync(file(conflict+'/SKILL.md')) && fs.existsSync(file('.claude/skills/agents-dispatch/SKILL.md'));
   assert.equal(fs.existsSync(file(old)),!linked);
   if (linked) assert.ok(data.备份.some(dir=>fs.existsSync(file(dir+'/'+old+'/SKILL.md'))));
   else assert.ok(data.待处理.some(x=>x.includes('保留旧入口 dev-setup')));
-  assert.equal(get('README.md'),body.replace('dev-setup','dev-team-setup'));
+  assert.equal(get('README.md'),body.replace('dev-setup','agents-team-setup'));
   run();
   for (const f of records) assert.equal(get(ctx+f),body);
 });
@@ -289,4 +290,83 @@ for (const version of ['v0.1.97', 'v0.1.98']) test(`doctor 识别 ${version} 官
   assert.equal(get('.agents/skills-hub/AGENTS.md'), latest);
   assert.equal(get('.agents/skills-hub/prompts/01-sample.md'), promptBody);
   assert.equal(get(report), '保留原始示例 .agents/dev/notes/a.md');
+});
+
+test('v0.1.99 团队技能分拆后按资源修链，不改旧项目约定与当前团队内容', t => {
+  const {file,put,get,run}=fixture(t);
+  const git=(...args)=>execFileSync('git',args,{cwd:repositoryRoot,windowsHide:true});
+  const tag='v0.1.99', old='dev-team-setup', root='.agents/skills/';
+  let files;
+  try { files=git('ls-tree','-r','--name-only',tag,'skills/dev/'+old).toString().trim().split('\n'); }
+  catch { return t.skip('本地无发布标签'); }
+  for (const p of files) put(root+p.slice('skills/dev/'.length),git('show',tag+':'+p));
+  const links=['assets/team.md','references/host-resources.md','references/dispatch.md','scripts/team.mjs']
+    .map(f=>'[入口]('+root+old+'/'+f+')').join('\n');
+  const records=['home/context/team/default.md','home/context/dispatch/native.md','home/context/preferences.md',
+    'dev/context/team/default.md','agents/team/default.md'].map(p=>'.agents/skills-hub/'+p);
+  for(const p of [...records,'README.md']) put(p,links);
+  const conflict='.claude/skills/agents-dispatch';
+  put(conflict,'定制');
+  assert.ok(run('--dry-run').待处理.some(x=>x.includes('冲突')));
+  assert.ok(!run().技能.includes('agents-team-setup'));
+  assert.equal(get('README.md'),links);
+  fs.unlinkSync(file(conflict));
+  assert.ok(run('--dry-run').旧入口.includes(old));
+  assert.ok(!fs.existsSync(file(root+'agents-dispatch')));
+  run();
+  const result=links.split('\n').map(line=>line.replace(old,line.includes('references/')?'agents-dispatch':'agents-team-setup')).join('\n');
+  assert.equal(get('README.md'),result);
+  for(const p of records) assert.equal(get(p),links);
+  assert.ok(fs.existsSync(file(root+'agents-team-setup/scripts/team.mjs')));
+  assert.ok(fs.existsSync(file(root+'agents-dispatch/references/host-resources.md')));
+  run();
+  assert.equal(get('README.md'),result);
+});
+
+test('两代团队包共存时等正式资源可达再退役，重复升级不重复移走或改写', t => {
+  const {file,put,get,run}=fixture(t);
+  const git=(...args)=>execFileSync('git',args,{cwd:repositoryRoot,windowsHide:true});
+  const hub='.agents/skills/', alias='.claude/skills/';
+  run(); // 先完成通用夹具的旧资料迁移，隔离本例的团队资源冲突。
+  const legacy=['dev-setup','dev-team-setup'];
+  const current=['agents-team-setup','agents-dispatch'];
+  for (const [index,name] of legacy.entries()) {
+    const tag='v0.1.'+(98+index);
+    let files;
+    try { files=git('ls-tree','-r','--name-only',tag,'skills/dev/'+name).toString().trim().split('\n'); }
+    catch { return t.skip('本地无发布标签'); }
+    for (const p of files) put(hub+p.slice('skills/dev/'.length),git('show',tag+':'+p));
+  }
+  const link = name => {
+    if (fs.existsSync(file(alias+name))) return;
+    fs.mkdirSync(path.dirname(file(alias+name)),{recursive:true});
+    fs.symlinkSync(file(hub+name),file(alias+name),process.platform === 'win32' ? 'junction' : 'dir');
+  };
+  for (const name of legacy) link(name);
+  const before='[接入](.agents/skills/dev-team-setup/references/formal-options.md)';
+  put('README.md',before);
+  put(hub+current[0]+'/SKILL.md','---\nname: my-custom-team\n---\n');
+  const conflict=run('--dry-run');
+  assert.ok(conflict.待处理.some(line=>line.includes('冲突')));
+  assert.ok(!conflict.技能.includes(current[0]));
+  fs.unlinkSync(file(hub+current[0]+'/SKILL.md'));
+  fs.rmdirSync(file(hub+current[0]));
+  const install=name=>execFileSync(process.execPath,[path.join(repositoryRoot,'install.mjs'),'install','--skill',name],
+    {cwd:path.dirname(file('README.md')),windowsHide:true,stdio:'pipe'});
+  install(current[0]);
+  assert.deepEqual(run('--dry-run').旧入口.sort(),legacy);
+  const pending=run();
+  assert.ok(pending.待处理.some(line=>line.includes('formal-options')));
+  assert.equal(get('README.md'),before);
+  assert.ok(fs.existsSync(file(hub+legacy[1]+'/SKILL.md')));
+  for (const name of current) link(name);
+  install('dev-formal-verify');
+  const result=run();
+  assert.equal(get('README.md'),before.replace(legacy[1],'dev-formal-verify'));
+  for (const name of legacy) {
+    assert.ok(!fs.existsSync(file(hub+name)));
+    assert.equal(fs.lstatSync(file(alias+name),{throwIfNoEntry:false}),undefined);
+    assert.ok([...result.备份,...pending.备份].some(dir=>fs.existsSync(file(dir+'/'+hub+name+'/SKILL.md'))));
+  }
+  assert.deepEqual(run('--dry-run').旧入口,[]);
 });

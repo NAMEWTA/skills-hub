@@ -1,5 +1,8 @@
 // 从发布标签的 Git 原件计算，记录每种内容最后出现的版本。
 export const history = {
+  "dev-team-setup": {
+    "5101d64ae730f8df2fac2f22e69b9434c7939033a0907ba3a2c2cd3557eb59c2": "v0.1.99"
+  },
   "dev-setup": {
     "9cd0420ced583d93a8e24d0c32b2e63df16b3fdca041f7b32f04a5f1ce452a96": "v0.1.98",
     "7e0b5e58737a371dc41d671e0e28f3cb20f1f2b5a518a05777c766cc6d1b6278": "v0.1.95",
@@ -83,6 +86,7 @@ export const history = {
     "2ffaa9cf967f4e576c5be4ea6cb12c8fef5b5f076672f93e10aa1778fb5a5ae5": "v0.1.5"
   },
   "context.md": {
+    "bbf11014040e37aa51cf1b2b15b4353e9d08b2439753c2f00e15b8152bb98326": "v0.1.99",
     "402457e5dc816b468be83f3d8ecd5beada433c79ed5b605471fa4681dcc3a7bc": "v0.1.98",
     "08ff6da2745892d4ca5a866ff0011700cf95340693d3dadef341870f7a564fd1": "v0.1.27",
     "afde310fbfa0d8e160e023304698ecf661696eb08c5c5d7f8307243d0a4949cb": "v0.1.5"
@@ -93,6 +97,7 @@ export const history = {
     "10ca4fec8491e0e29c8137b17e6313c6e5ad7f10658975ff59a4f287251eb5c0": "v0.1.5"
   },
   "dev.md": {
+    "3b0449d82bbce0ee2b52987e8fd5102369a726a71fa39139fc6bae8b669be47c": "v0.1.99",
     "ccdd9db42c2cf92dd7580d04de7ffcb22d9c59b5399d559d2beac19912c407d3": "v0.1.98",
     "8a2c4e3188763266169f51f0fa5112022e8ccf7bcb02120713a7df6f2d98a7d9": "v0.1.64",
     "c8b19b1f3da62208c0b32a69de311c6408b006cacb292645fa3411cc19180942": "v0.1.62",
@@ -105,6 +110,7 @@ export const history = {
     "d30401264f7280a07ae252f9f0cd5874bbc8f67a3e1297b27b574a6d6f0b3c58": "v0.1.5"
   },
   "home.md": {
+    "87e5bb195323e59a1a11db5ac2d843ed3d21054f05ab47964bf443f0e60542fb": "v0.1.99",
     "ba1e2a61590d2b353f223fce66afd63dd49b24a0205ef722b8a0c01fcd40e873": "v0.1.89",
     "46ff8f74f3f57ae2c1ce698751c8ed5fdc3fbfc8e64962cf2204f5dce16cc90c": "v0.1.83",
     "24727db73cec172f2691dbbe52a6dacc3b9b595bb472c99c9febc0fd3a0edf4c": "v0.1.57",
@@ -145,6 +151,7 @@ export const history = {
     "32de66a0bb8d816bd22061c9c17eade456e6025a2db3822af1ec79e6986ab453": "v0.1.5"
   },
   "skills-hub.md": {
+    "881d7cd6f47cee6a1fb81073acee73b1a49af5c737d7949e17b2a9a768f13bb1": "v0.1.99",
     "681210f492c23cc7452228f9cd88706f754aba1628bbb104fba435629f8b5c02": "v0.1.98",
     "c8465c2dfaf701a4721ae818a4cfce3b708956dc62910c529f3731926fe7b40b": "v0.1.97",
     "424f6245a9d5f3ddaf5aaf6302e8100005f7e274ffbb59fc5ba9eae745021e55": "v0.1.83",

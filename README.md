@@ -73,7 +73,8 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 | 分组 | 用途 | 常用入口 |
 | --- | --- | --- |
-| `home` | Home 初始化、项目登记、团队派遣、任务跟踪、知识、历史、项目 Git 变更、产品卡片、贡献榜与个人热力图 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md)、[home-project-changelog](skills/home/home-project-changelog/SKILL.md)、[home-website](skills/home/home-website/SKILL.md) |
+| `agents` | 通用团队、分工推演、执行者派遣与会话恢复 | [agents-team-setup](skills/agents/agents-team-setup/SKILL.md)、[agents-dispatch](skills/agents/agents-dispatch/SKILL.md) |
+| `home` | Home 初始化、项目登记、跨项目协调、任务跟踪、知识、历史、项目 Git 变更、产品卡片、贡献榜与个人热力图 | [home-workflow](skills/home/home-workflow/SKILL.md)、[home-setup](skills/home/home-setup/SKILL.md)、[home-tasks](skills/home/home-tasks/SKILL.md)、[home-project-changelog](skills/home/home-project-changelog/SKILL.md)、[home-website](skills/home/home-website/SKILL.md) |
 | `dev` | 需求澄清、设计、原型、计划、实现、验证、交付和项目知识 | [dev-workflow](skills/dev/dev-workflow/SKILL.md) |
 | `tech` | 按项目选装移动端、桌面端、Web、语言、数据库、实时通信和智能体技术专项 | [选装地图](docs/usage/tech.md#选装地图)、[安装示例](docs/usage/installation.md#技术专项按项目选装) |
 | `tools` | 项目指令审计、统一诊断、Gitea、终端协作与剧本 | [tools-prompt-audit](docs/usage/tools.md#主动维护项目指令)、[tools-gitea](docs/usage/tools.md#操作-gitea)、[tools-playbook](skills/tools/tools-playbook/SKILL.md)、[tools-doctor](skills/tools/tools-doctor/SKILL.md)、[Herdr 协作](docs/usage/herdr-coordination.md) |
@@ -100,11 +101,11 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 ## 开发任务
 
-技能只在同域内互引持久化路径。`offices`、`system`、`tech`、`tools` 的每个包都可独立选装。跨域任务通过输入和回执交接，见[领域边界](docs/maintenance/skill-authoring.md#通用方法与领域边界)。
+技能只在同域内互引持久化路径。`agents`、`offices`、`system`、`tech`、`tools` 的每个包都可独立选装。跨域任务通过输入和回执交接，见[领域边界](docs/maintenance/skill-authoring.md#通用方法与领域边界)。
 
 动手前按[动作、别名和症状](skills/dev/dev-recall/references/regressions.md)找项目旧故障。发生回归时，[dev-postmortem](skills/dev/dev-postmortem/SKILL.md) 核对原因和反例，[dev-archive](skills/dev/dev-archive/SKILL.md) 维护现行主题与检索入口。技术专项可以单装，例如只选 `tech-ios` 和 `tech-go`。所用证据留在项目里，详见[从事故到下一次改动](docs/reference/knowledge.md#从一次事故到下一次改动)。
 
-用 [dev-team-setup](docs/development/environment.md) 为项目初始化团队。每队一份文件，写明总上限、各角色人数、派遣与交流方式、项目要求和会话复用规则。可配置 Lead 与多名执行者，也可只让主会话观察。
+[团队与派遣](docs/usage/agents.md)可单独安装。用 `agents-team-setup` 保存角色、人数与职责，用 `agents-dispatch` 推演或执行多人任务。单项目和跨项目使用同一套分工规则，各自选择原生或自定义派遣方式。
 
 只想选技能或找提示词时，向 `dev-workflow` 提问即可，也可以翻阅[十章指南](skills/dev/dev-workflow/references/help/guide-index.md)。阶段明确时直接选择对应方法。多个已有 Change 要统一推进时，用 [dev-goal](skills/dev/dev-goal/SKILL.md) 整理依赖和可直接交给 Goal 的批次计划。例如，[dev-ui-design](docs/development/ui-design.md) 可单独提取现有规范、审计界面或修复布局，`dev-prototype` 把已收敛的需求变成可操作 HTML，`dev-build` 实现真实功能，`dev-handoff` 保存现场或接续工作。各技能沿用同一任务和证据，完整方法各维护一份。
 
@@ -157,14 +158,14 @@ $dev-restate 我说完了。把刚才几段合起来，讲讲你理解的目标�
 
 ## 个人 Home Repo
 
-在自己的 Home 仓库安装 `home` 后，可以直接要求“把这里作为我的 Home，管理这些项目，沿用当前派遣方式”，也可用 `$home-setup 初始化 Home`。完整初始化建立 Git 白名单、合并根短入口、登记已有 clone，并沿用或补齐已选派遣方式与 Home team。只发 `$home-setup` 会先检查状态，由用户选择操作。`home-workflow` 用所选方式派发任务，`home-tasks` 保存直接任务、回执和项目状态。
+在自己的 Home 仓库安装 `home` 后，可以直接要求“把这里作为我的 Home，管理这些项目”，也可用 `$home-setup 初始化 Home`。完整初始化建立 Git 白名单、合并根短入口、登记已有 clone，不要求团队或默认工具。只发 `$home-setup` 会先检查状态，由用户选择操作。`home-workflow` 交接就绪项目并验收结果，`home-tasks` 保存直接任务、回执和项目状态。
 
 Home 技能从 `.agents/skills-hub/home/AGENTS.md` 按需读取资料，执行方法随已安装的技能更新。安装器仅在入口缺失时创建文件，已有入口原样保留。`home-knowledge` 按授权维护入口和可选 `SOUL.md`，profile/preferences 保持各自职责。初始化按本次选中的 domain 进行。
 
 Home 了解各项目基本背景和管理关系。涉及项目内部知识、代码、技能或验证时，由当地 Agent 进入实际项目读取和完成；项目可继续依当地规则派遣子 Agent。每层派遣记录归当地所选技能，Home 保留管理摘要与证据指针。Home 的现行知识、历史事件和当前执行状态各有明确位置，可由新会话读取普通 Markdown 接续。
 
 ```text
-初始化我的 Home，登记这些已有项目。默认用当前宿主原生派遣，每个项目安排一位负责人。
+初始化我的 Home，登记这些已有项目。本次只登记，不派人。
 向项目 A 查询接口约定，让项目 B 验证兼容性，回报各自版本和证据。
 查看项目 A 当前有哪些 Home 任务、哪些还在等派发。
 按上次成功节点更新项目 A 和 B 的 Git 变更日志。
