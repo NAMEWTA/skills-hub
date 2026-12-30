@@ -134,7 +134,7 @@ node /path/to/skills-hub/install.mjs install --skill tools-playbook
 
 ## 项目版本与目录迁移
 
-安装预览会对照项目状态和本次包版本。只有本项目中有可识别的已安装技能，才把 `.agents/skills-hub/version.json` 中的 `{"version":"0.1.59"}` 视为安装记录。没有技能显示未安装，旧项目缺记录显示版本未知。无法确认归属的损坏文件保留并报出位置。版本字段格式无效时显示未知。版本只表示上次成功安装所用的包，部分更新不会让所有技能变成同一版本。`--version` 仍指安装器自身。
+安装预览会对照项目状态和本次包版本。只有本项目中有可识别的已安装技能或提示词，才把 `.agents/skills-hub/version.json` 中的 `{"version":"0.1.59"}` 视为安装记录。两者都没有时显示未安装，旧项目缺记录显示版本未知。无法确认归属的损坏文件保留并报出位置。版本字段格式无效时显示未知。版本只表示上次成功安装所用的包，部分更新不会让所有技能变成同一版本。`--version` 仍指安装器自身。
 
 首次升级时，先查看 `install --domain dev --dry-run`。对 dev、home、ops、system，安装器将现有 `.agents/<领域>/` 和 `temp/<领域>/` 整目录移到 `.agents/skills-hub/<领域>/` 和 `temp/skills-hub/<领域>/`。仅处理本次已选领域，未选旧目录与相应忽略规则保留。旧 system 含 Herdr 时须先核对交接。已迁移的域直接复用。发现同域新旧并存、目录被文件或链接占用、未核实的工作树等冲突时保留原件，按提示处理后再运行。中断后先核实路径与安装锁。
 
@@ -146,7 +146,9 @@ node /path/to/skills-hub/install.mjs install --skill tools-playbook
 
 只选 Home 不创建其他领域。仅装上游独立技能不创建业务域。混选建立对应集合，`--all` 明确选择所有业务域。技能文档提到其他 domain 不构成安装依赖。未选域保持原位，原有导航和资料按原字节保留。用相同版本更新仍引用旧根的已装技能，并按移动清单核对项目自有指针、生成物与跨目录引用。全局 npm 安装或升级只更新工具，项目领域仍需实际安装选择。
 
-选择任一业务域或迁移已有领域时，在项目根 `.gitignore` 补齐 `/temp/skills-hub/`。system 同时补系统根导航。home 补 `/.agents/skills-hub/home/local.json`。旧安装默认规则和 Home 托管规则随之更新。混装只加一条 `/temp/skills-hub/`，空项目仅选独立上游不加忽略项。缺少 `.gitignore` 时创建，已有等效条目不重复写。新增 `/temp/skills-hub/` 和 Home 本机映射默认规则放在既有项目规则之前，保留 `!/temp/`、`!/.agents/skills-hub/home/local.json` 等明确例外。实际忽略结果以 Git 判定为准。任务按需建立工作树和附件目录。
+选择任一提示词时，只从 `prompts/` 顶层复制选中的 `.md` 文件。运行提示词时才按名称、日期和主题建立[调用记录](prompts.md#调用记录)。同名报告目录保留原位。`prompts/retired/` 下的退役文件不参与发现、预选、更新或全选安装。
+
+选择任一业务域、通用提示词或迁移已有领域时，在项目根 `.gitignore` 补齐 `/temp/skills-hub/`。system 同时补系统根导航。home 补 `/.agents/skills-hub/home/local.json`。旧安装默认规则和 Home 托管规则随之更新。混装只加一条 `/temp/skills-hub/`，空项目仅选独立上游不加忽略项。缺少 `.gitignore` 时创建，已有等效条目不重复写。新增 `/temp/skills-hub/` 和 Home 本机映射默认规则放在既有项目规则之前，保留 `!/temp/`、`!/.agents/skills-hub/home/local.json` 等明确例外。实际忽略结果以 Git 判定为准。任务按需建立工作树和附件目录。
 
 交互和显式命令使用同一规则。`list`、`--help`、`--version`、`install --dry-run` 和[确认安装前取消](#交互选择)均不写入项目，也不创建链接探测或安装锁。
 

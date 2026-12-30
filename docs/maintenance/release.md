@@ -6,7 +6,7 @@
 
 包名为 `@namewta/skills-hub`，命令名为 `skills-hub`，需要 Node.js 22.14+。用户安装方式见[安装契约](../usage/installation.md)。
 
-[package.json](../../package.json) 的文件白名单包含安装器、交互模块、持久化初始化资源、两类运行技能、`prompts/` 独立通用提示词以及法律文件。README 和包元数据按 npm 的打包规则分发。`materials/`、`docs/`、开发测试和维护工具不进入包。
+[package.json](../../package.json) 的文件白名单包含安装器、交互模块、持久化初始化资源、两类运行技能、`prompts/*.md` 顶层独立通用提示词以及法律文件。README 和包元数据按 npm 的打包规则分发。`prompts/retired/`、`materials/`、`docs/`、开发测试和维护工具不进入包。
 
 安装器将所选技能完整复制到 `.agents/skills/`，为其创建同仓 `.claude/skills/` 目录符号链接，将所选通用提示词纯 `.md` 文件复制到 `.agents/skills-hub/prompts/`（不建软链），并更新所选领域导航。各域 `temp/skills-hub/` 下的临时原件、dev 的工作树及 Home 的本机路径覆盖沿用各自忽略规则。完整资源和独立包内的原生法律文本随包保留，脚本由使用者按需执行。来源、版权和修改范围见[第三方声明](../../THIRD_PARTY_NOTICES.md)。
 

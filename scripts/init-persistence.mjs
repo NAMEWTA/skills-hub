@@ -204,7 +204,7 @@ export function planPersistence(skills, project, fsOps = fs, version, { owners, 
     ]);
   const ignoreRules = [];
   // 中断后即使没有待移动的目录，已到达新根的资料仍须保护。导航只看选择。
-  if (selected.length || existing.size || pending.size || moves.length || needsBackup || inspect(project, backupRoot, fsOps, true)) ignoreRules.push('/temp/skills-hub/');
+  if (hasPrompts || selected.length || existing.size || pending.size || moves.length || needsBackup || inspect(project, backupRoot, fsOps, true)) ignoreRules.push('/temp/skills-hub/');
   if (!domains.has('dev')) {
     for (const root of oldTrees) {
       try { if (inspect(project, root, fsOps, true) && fsOps.readdirSync(path.join(project, root)).length) ignoreRules.push('/' + root + '/'); }

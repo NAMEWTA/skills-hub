@@ -19,7 +19,7 @@
     "scripts/persistence/",
     "skills/",
     "upstream-skills/",
-    "prompts/",
+    "prompts/*.md",
     "licenses/",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"

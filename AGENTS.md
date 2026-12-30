@@ -14,7 +14,8 @@
 
 - 保留完整方法的步骤、判断、表格、数值、例子和反例。入口按任务指向完整参考；方法各有唯一归属，调用者沿用同一任务和证据。
 - `skills/` 使用 `<domain>-xxx` 名称，frontmatter 只包含 `name` 和 `description`，内容为中文，本地资源引用留在本技能内。`upstream-skills/` 使用 `zh-` 名称，保留原结构、完整资源、执行命令及必要 metadata。两类名称都与目录一致，使用小写连字符、不超过 64 字符，安装名全局唯一。
-- `prompts/` 为单层扁平目录，每条提示词必须是独立的 UTF-8 小写 `.md` 文件，采用唯一两位起序号加小写连字符命名（`<NN>-<slug>.md`，不含 `.md` 不超过 64 字符，禁止 `AGENTS`/`README`/`SKILL` 保留名）。frontmatter 仅允许 `name`（与去后缀文件名一致）和中文 `description`（严格 ≤ 20 字）；正文单文件自包含，禁止本地相对文件链接，不受 `SKILL.md` 入口预算限制。安装到 `.agents/skills-hub/prompts/`，不建软链、快捷指令或子 `AGENTS.md`。
+- `prompts/` 顶层只放在用的 UTF-8 小写 `.md` 文件。退役时将原文件移到唯一允许的子目录 `prompts/retired/`，不再发现、安装或打包，留给用户清理。文件名用唯一两位起序号加小写连字符（`<NN>-<slug>.md`，不含 `.md` 不超过 64 字符，禁止 `AGENTS`/`README`/`SKILL` 保留名）。frontmatter 仅含 `name`（与去后缀文件名一致）和中文 `description`（严格 ≤ 20 字）。正文单文件自包含，禁止本地相对文件链接，不受 `SKILL.md` 入口预算限制。
+- 每条提示词正文都要用实际 `name` 写明调用记录目录 `.agents/skills-hub/prompts/<prompt_name>/yyyy-mm-dd-<topic>/` 和运行原件目录 `temp/skills-hub/prompts/<prompt_name>/yyyy-mm-dd-<topic>/`。调用后保存必要文件或 Markdown 报告，给出路径。安装只复制所选提示词到 `.agents/skills-hub/prompts/` 并维护共享入口、版本和临时目录忽略项，不预建报告、软链、快捷指令或子 `AGENTS.md`。
 - 独立中文技能按原文逐项翻译，保留代码与技术标识，安装名和必要交叉引用使用本仓名称。额外的来源归属、翻译声明和适配说明集中维护于[第三方声明](THIRD_PARTY_NOTICES.md)，法律原文保留在 `licenses/` 和上游本来包含的 LICENSE、NOTICE 等文件中。
 - `materials/` 不参与技能发现和安装，也不作为任务指令加载。原件保留选定 Git 快照的路径、字节和执行位，中文对照按同路径维护。普通维护不执行来源脚本、CI、hook 或依赖安装；已有状态图回放仅在隔离临时目录使用固定 corpus，包括其 `view.mjs` 投影配置，边界见[验证指南](docs/maintenance/validation.md)。显式同步按固定提交更新所选来源，只有实际核对后才更新运行采用依据。
 - 本项目维护代码、测试和自编技能执行工具使用 JavaScript 与 Node.js 22.14+。独立上游包保留来源工具及实际运行前提，材料保留原扩展名。`offices` 随包导入的原生工具按[质量门禁](docs/maintenance/skill-quality.md#javascript-运行约定)逐文件核对路径与摘要。

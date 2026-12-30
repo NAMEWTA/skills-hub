@@ -20,7 +20,7 @@ test('the scoped tarball installs offline and exposes the skills-hub command', (
   write(path.join(root, 'package.json'), JSON.stringify({
     name: '@namewta/skills-hub', version: '0.0.2', type: 'module',
     bin: { 'skills-hub': './install.mjs' },
-    files: ['install.mjs', 'scripts/init-persistence.mjs', 'scripts/install-moves.mjs', 'scripts/persistence/', 'skills/', 'upstream-skills/', 'prompts/', 'licenses/', 'LICENSE', 'THIRD_PARTY_NOTICES.md'],
+    files: ['install.mjs', 'scripts/init-persistence.mjs', 'scripts/install-moves.mjs', 'scripts/persistence/', 'skills/', 'upstream-skills/', 'prompts/*.md', 'licenses/', 'LICENSE', 'THIRD_PARTY_NOTICES.md'],
     license: 'MIT',
   }));
   fs.copyFileSync(path.join(repositoryRoot, 'install.mjs'), path.join(root, 'install.mjs'));
@@ -42,7 +42,9 @@ test('the scoped tarball installs offline and exposes the skills-hub command', (
   for (const directory of ['modules/code-analysis', 'modules/code-analysis/extract/rust']) {
     write(path.join(archify, directory, '.gitignore'), 'out/\n!.gitignore\n');
   }
-  write(path.join(root, 'prompts/01-sample-prompt.md'), '---\nname: 01-sample-prompt\ndescription: 验证离线打包提示词安装\n---\n\n# 示例提示词\n\n保持自包含。\n');
+  write(path.join(root, 'prompts/01-sample-prompt.md'), '---\nname: 01-sample-prompt\ndescription: 验证离线打包提示词安装\n---\n\n# 示例提示词\n\n' +
+    '正式报告写入 .agents/skills-hub/prompts/01-sample-prompt/yyyy-mm-dd-<topic>/，原件放 temp/skills-hub/prompts/01-sample-prompt/yyyy-mm-dd-<topic>/。\n');
+  write(path.join(root, 'prompts/retired/02-obsolete.md'), '退役内容不能进入 npm 包。\n');
   const packed = checkPackage(root);
   assert.equal(packed.name, '@namewta/skills-hub');
   assert.equal(packed.version, '0.0.2');

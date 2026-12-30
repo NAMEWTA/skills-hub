@@ -45,7 +45,7 @@ node "/当前包/scripts/inspect.mjs" "/目标项目" tools dev
 | offices | [offices](../assets/navigation/offices.md)，海报系列索引与知识由 `offices-poster` 按需维护 |
 | learning | [learning](../assets/navigation/learning.md)，保护索引、文章、反馈、计划与课次，保留旧阅读档案，不改写文档内的路径示例 |
 
-独立通用提示词保存在 `.agents/skills-hub/prompts/`，目录内不设 `AGENTS.md`；升级与引用修复原样保留该目录及全部提示词文件。
+独立通用提示词保存在 `.agents/skills-hub/prompts/`，同名目录按日期和主题保存报告。目录内不设 `AGENTS.md`。升级与引用修复原样保留提示词、调用记录和附件。
 
 项目根 `AGENTS.md` 由项目维护。有效业务指针变化时，在授权范围内只改受影响的链接。Home 结构可按 [Home 诊断](home.md)只读核对，知识语义和登记由 `home-knowledge` 或 `home-setup` 按职责处理。剧本索引 `tools/playbooks/AGENTS.md` 和项目知识分类索引由原方法随实际内容维护。没有真实内容时不预建剧本、Change、报告、运行、主机、知识分类或临时目录。
 

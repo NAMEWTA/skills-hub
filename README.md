@@ -61,6 +61,8 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 
 技能的完整本体安装到当前项目的 `.agents/skills/<技能名>/`，并尝试建立 `.claude/skills/<技能名>` 到该本体的目录符号链接。两个入口读取同一份资源。Windows 创建链接遇到 `EPERM` 时，安装器继续安装技能，并提示如何补建链接。通用提示词（`prompts`）以纯 `.md` 文件落盘到 `.agents/skills-hub/prompts/`，不建软链接或快捷指令，由你直接 `@文件名` 或传路径调用。重复安装会保留相同的本体和提示词并尝试补齐缺失链接，有差异的同名内容先备份再替换。入口位置有用户文件、目录或错向链接时会报告冲突。技能由实际宿主发现，也可显式读取 `SKILL.md`。安装过程中技能工具不会运行。
 
+每条提示词在调用完成后，把报告和必要附件保存在 `.agents/skills-hub/prompts/<提示词名>/yyyy-mm-dd-<topic>/`，日志和测量原件放在 `temp/skills-hub/prompts/` 对应目录。重装保留已有记录。详见[调用记录](docs/usage/prompts.md#调用记录)。
+
 ### 升级已有项目
 
 安装确认会显示项目已记录的版本和本次包版本。升级时，安装器只把所选领域可安全移动的旧资料和运行原件分别移入 `.agents/skills-hub/` 和 `temp/skills-hub/`，不合并同名新旧目录。可先用 `install --domain dev --dry-run` 查看移动清单。
@@ -80,7 +82,7 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | `system` | 主机检查、磁盘清理、Clash 订阅与整机出口、地区设置 | [system-inspect](skills/system/system-inspect/SKILL.md)、[system-clash-proxy-config](skills/system/system-clash-proxy-config/SKILL.md) |
 | `ops` | 多项目、多服务器与共享服务的巡检、维护、恢复和操作历史 | [ops-workflow](skills/ops/ops-workflow/SKILL.md) |
 | `upstream-skills` | 保持独立结构的一对一中文技能 | 下表中的 `zh-*` 技能 |
-| `prompts` | 不属于 skill 的独立通用提示词（纯 `.md` 安装到 `.agents/skills-hub/prompts/`，手动 `@` 或传路径调用） | [通用提示词说明](docs/usage/prompts.md) |
+| `prompts` | [独立通用提示词](docs/usage/prompts.md)，安装后用 `@` 或文件路径手动引用 | [01 架构降熵与性能、稳定性提升](prompts/01-architecture-entropy-reduction.md)、[03 垃圾代码审计](prompts/03-slop-audit.md)、[04 算力优化与 PR](prompts/04-compute-wins.md) |
 
 想学点陌生的东西，可以说“$learning-daily-insight 今天换个领域，来一篇认知拓展”。文章附可核实的来源链接，文末三题想答几道都可以。有学习方向时，试试“$learning-tutor 我在准备国考，基期是什么？”接着问“为什么这里除以上月？”只保存实际发生的问答。要练时再说“换道题让我试试”。
 
@@ -116,7 +118,6 @@ npx @namewta/skills-hub install --domain upstream-skills --dry-run
 | 把请求写成可直接发送的提示词，补上方法和验证依据 | [dev-sharpen](skills/dev/dev-sharpen/SKILL.md) 请求改写 |
 | 逐层解决尚未确定的产品取舍 | `dev-grill`：决策访谈 |
 | 补齐可独立实施、审查与验收的行为约定 | `dev-spec`：行为规格 |
-| 固定资源与质量要求，重新思考整个系统的能力上限，先研究并交付方案 | [dev-breakthrough](skills/dev/dev-breakthrough/SKILL.md) 可单独安装，匹配目标时主动激活 |
 | 对报告分类、查重和分流 | `dev-issue-triage` |
 | 创建、跟进或合并 PR，推进独立或堆叠队列 | `dev-pr` |
 | 发布指定版本到某个环境，核对服务或回滚 | `ops-deploy` |

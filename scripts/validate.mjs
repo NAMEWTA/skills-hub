@@ -5,7 +5,7 @@ import { isIP } from 'node:net';
 import {
   repositoryRoot, licenseBundleFiles, catalog, promptCatalog, regularFiles, readUtf8,
   isWithin, isMain, frontmatterPattern, promptNamePattern, reservedPromptNames,
-  promptNumber, parsePromptFrontmatter,
+  promptNumber, parsePromptFrontmatter, retiredPromptDirectory,
 } from '../install.mjs';
 import { entryIssues } from './check-skill-quality.mjs';
 import { createHash } from 'node:crypto';
@@ -184,6 +184,7 @@ function filesUnder(directory, { repository = false } = {}) {
       if (ignoredDirectories.has(entry.name)) continue;
       if (repository && entry.isDirectory()) {
         if (parent === directory && entry.name === 'temp') continue;
+        if (entry.name === retiredPromptDirectory && parent === path.join(directory, 'prompts')) continue;
         // 这两棵资料树由材料校验器核对。保留根资料导航与技能内同名目录。
         if ((entry.name === 'upstream' || entry.name === 'zh') && path.dirname(parent) === materials) continue;
       }
@@ -322,8 +323,9 @@ export function checkPrompts(root = repositoryRoot) {
       failures.push(`${relative}: prompts/ 不得包含符号链接`);
       continue;
     }
+    if (entry === retiredPromptDirectory && stat.isDirectory()) continue;
     if (!stat.isFile()) {
-      failures.push(`${relative}: prompts/ 仅允许单层存放独立 .md 文件，禁止子目录或特殊文件`);
+      failures.push(`${relative}: prompts/ 除 retired/ 外仅允许单层存放独立 .md 文件，禁止子目录或特殊文件`);
       continue;
     }
     if (!entry.endsWith('.md')) {

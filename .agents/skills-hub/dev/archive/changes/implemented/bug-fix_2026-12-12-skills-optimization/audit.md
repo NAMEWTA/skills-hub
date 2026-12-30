@@ -1,5 +1,7 @@
 # 优化依据与范围
 
+> 2026-12-30 修链。上限探索技能已移除，相关文件链接改指本次审查的源码快照 `b522880d`，原结论保留。
+
 [回到计划](plan.md) · [逐文件清单](inventory.md) · [决策记录](decisions.md)
 
 建议先把会带错操作的指令对齐，再优化读取和检索。审查时最重要的两个问题是用户只要求查询时会发生什么，以及使用者装到的那一版会怎么做。现有事实支持有针对性地修正 21 个文件，暂不支持整批删除规则。
@@ -35,7 +37,7 @@
 | A08–A11 | 单查时区被要求先找订阅。两个系统清理分支把其他平台示例误写成不属于本技能。 | [地区方法](../../../../../../../skills/system/system-clash-proxy-config/references/locale-workflow.md)、[平台分流](../../../../../../../skills/system/system-cleanup/references/platforms.md) | 查询按主机和所需字段处理。清理按目标平台选分支，观察进程转 system-inspect。 |
 | A12–A15 | 概览、安装、编写和文档导航对补选依赖、持久化与发布记录约定表述不全。 | [withInstallDependencies](../../../../../../../install.mjs) 第 84–87 行、[确认清单](../../../../../../../cli.mjs) 第 51–57 行、[planPersistence](../../../../../../../scripts/init-persistence.mjs) 第 58–83 行及[发布记录](../../../../../../../docs/maintenance/release.md) | 在用户做决定处写例外，在架构说明保留职责和权威指针。 |
 | B01、B04 | 项目指令与默认流程缺少明确优先关系，Home 描述把重复读入口当作触发条件。 | [根规则](../../../../../../../AGENTS.md) 第 20 行、[Home 协调](../../../../../../../skills/home/home-workflow/SKILL.md) 第 3、14 行和[定位](../../../../../../../skills/home/home-route/SKILL.md) | 明确本次指令的优先范围，入口读取与实际目标核验分开。 |
-| B05–B08 | 规则体检、指令变体评估、既定指标优化、能力上限探索容易选错或找不到。 | [体检方法](../../../../../../../skills/dev/dev-guardrails/references/instruction-audit.md)、[审查](../../../../../../../skills/dev/dev-review/SKILL.md)、[上限探索](../../../../../../../skills/dev/dev-breakthrough/SKILL.md)、[性能测量](../../../../../../../skills/dev/dev-benchmark/SKILL.md) | 在工作流、交接表与选择器写明意图和交付差异，沿用已有方法。 |
+| B05–B08 | 规则体检、指令变体评估、既定指标优化、能力上限探索容易选错或找不到。 | [体检方法](../../../../../../../skills/dev/dev-guardrails/references/instruction-audit.md)、[审查](../../../../../../../skills/dev/dev-review/SKILL.md)、[上限探索](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-breakthrough/SKILL.md)、[性能测量](../../../../../../../skills/dev/dev-benchmark/SKILL.md) | 在工作流、交接表与选择器写明意图和交付差异，沿用已有方法。 |
 
 [第一批草案](proposals/01-corrections.md)和[第二批草案](proposals/02-routing.md)按最终候选去重共 140,263 → 141,527 字节。增加的文字主要用于说明分流、授权和失败处理。文件大小变化不能证明模型负担或速度变化。
 

@@ -2,6 +2,9 @@
 
 ## 未发布
 
+- 移除 `dev-breakthrough` 技能。[01 架构降熵](prompts/01-architecture-entropy-reduction.md)加入性能与稳定性的百倍提升探索，按同等资源下的端到端表现和失败率核对实际收益。已有项目的旧技能和研究报告保留原位。
+- 新增 [03-slop-audit](prompts/03-slop-audit.md) 和 [04-compute-wins](prompts/04-compute-wins.md)。前者逐文件审计并独立复核，不改代码。后者分析 Agent 使用记录，按收益和风险排序，每项优化单独提交 PR。
+- 所有提示词按名称、日期和主题保存[调用报告与必要附件](docs/usage/prompts.md#调用记录)。单装提示词也会补齐 `/temp/skills-hub/` 忽略项。重装和升级保留历史记录。退役文件移入 `prompts/retired/`，退出列表、安装和 npm 分发。
 - `dev-setup` 改名为 [dev-team-setup](docs/development/environment.md)。每队一份配置，含全队并行上限、角色人数与职责、项目环境、用户分别选择的派遣与交流方式。支持会话接续、独立审查和只读观察。新增可选的单文件预览、新建与检查工具。
 - 容量评估改为按需答复。执行前按实际主机核对资源，安装和升级保留已有团队与旧环境文件。doctor 可预览识别旧版官方包，保留定制和冲突入口。
 

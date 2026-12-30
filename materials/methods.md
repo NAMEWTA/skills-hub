@@ -165,9 +165,9 @@ Herdr 两入口沿用材料清单内 Herdr 与 Herdr Core 的固定快照、作�
 
 ### 系统能力上限与探索式研究
 
-`dev-breakthrough` 的中文研究委托、算例和报告模板由本项目编写。下列公开资料用于形成研究方法，核对日期为 2026-12-08。
+下列公开资料用于形成系统上限研究方法，核对日期为 2026-12-08。中文研究委托、算例和方案表由本项目编写。2026-12-30 移除独立技能后，[架构降熵提示词](../prompts/01-architecture-entropy-reduction.md)保留与重构决策有关的上限推导、反例检索和对照测量。
 
-| 资料 | 在技能中的用途与适用条件 |
+| 资料 | 研究方法与适用条件 |
 | --- | --- |
 | [DARPA，The Heilmeier Catechism](https://www.darpa.mil/about/heilmeier-catechism) | 以可理解的用户目标、现有做法的限制、新机制、投入和可检查的结果比较高风险候选。 |
 | [Brendan Gregg，Performance Analysis Methodology](https://www.brendangregg.com/methodology.html) | 先描述真实负载，再从用户路径追查耗时、等待与资源限制，按证据选择下一次观测。 |

@@ -17,6 +17,7 @@ const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const promptNamePattern = /^(?:0[1-9]|[1-9]\d+)-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const promptDescriptionMaxLength = 20;
 export const reservedPromptNames = new Set(['agents', 'readme', 'skill']);
+export const retiredPromptDirectory = 'retired';
 export const frontmatterPattern = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
@@ -68,6 +69,12 @@ export function parsePromptFrontmatter(content, filename, expectedName) {
   }
   const body = content.slice(header[0].length);
   if (!body.trim()) errors.push(`${filename}: 提示词正文不能为空`);
+  if (declared && declared === expectedName) {
+    for (const [root, label] of [['.agents', '调用记录'], ['temp', '运行原件']]) {
+      const directory = `${root}/skills-hub/prompts/${declared}/yyyy-mm-dd-<topic>/`;
+      if (!body.includes(directory)) errors.push(`${filename}: 正文缺少${label}目录 ${directory}`);
+    }
+  }
   return { name: declared, description, body, errors };
 }
 
@@ -278,6 +285,7 @@ export function createInstaller({ repository = repositoryRoot, fsOps = fs, platf
       const source = path.join(promptRoot, entry);
       const stat = exists(source);
       if (stat.isSymbolicLink()) throw new InstallError(`Symlinks are not supported in prompts/: ${source}`);
+      if (entry === retiredPromptDirectory && stat.isDirectory()) continue;
       if (!stat.isFile()) throw new InstallError(`prompts/ must contain only top-level .md files: ${source}`);
       if (!entry.endsWith('.md')) throw new InstallError(`prompts/ only accepts lowercase .md files: ${source}`);
       const name = entry.slice(0, -3);
@@ -895,8 +903,9 @@ When replacing an existing Herdr link, failure to create its successor rolls bac
 Otherwise on Windows, EPERM while creating a Claude directory symlink skips that link and prints a warning. Reinstall with symlink permission to add it.
 Conflicting Claude entries are never replaced.
 --domain upstream-skills selects the independent Chinese upstream skills; it creates no domain navigation.
---domain prompts selects all standalone prompts from prompts/ into .agents/skills-hub/prompts/.
---prompt NAME ... selects specific prompts by name (e.g. 01-architecture-entropy-reduction).
+--domain prompts selects the active top-level .md files in prompts/.
+Prompt reports go under .agents/skills-hub/prompts/<name>/yyyy-mm-dd-<topic>/ when used.
+--prompt NAME ... selects specific prompts by name. See 'list --domain prompts'.
 --domain offices selects Chinese writing, Word, OCR, PDF, poster, PowerPoint and Excel skills.
 Use --skill offices-human for Chinese writing alone. Only the other office skills need extra runtime dependencies.
 Selecting offices-poster initializes offices navigation. Series records are created only when used.
@@ -908,7 +917,7 @@ Only selected dev, system, ops and home domains move to .agents/skills-hub/ and 
 Install --skill tools-doctor separately to diagnose conflicts. Use doctor --home PATH for Home checks without upgrading.
 It initializes navigation for selected domains and preserves existing Home AGENTS.md files and business records.
 .agents/skills-hub/version.json records the installer version after a successful project install.
-Any selected or existing data domain adds /temp/skills-hub/ to .gitignore when missing.
+Selecting prompts or working with a data domain adds /temp/skills-hub/ to .gitignore when missing.
 Dev moves registered checkouts to temp/skills-hub/worktree/ and backups go to temp/skills-hub/backups/.
 --worktree-owner PATH  Authorize a specific external main checkout for Git worktree moves.
 Home protects /.agents/skills-hub/home/local.json.

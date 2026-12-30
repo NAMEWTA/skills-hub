@@ -31,6 +31,7 @@ export function validatePack(info, root = ROOT) {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   if (info.name !== pkg.name || info.version !== pkg.version) throw new Error('npm 包身份与 package.json 不一致');
   const paths = new Set(info.files.map(file => file.path));
+  const activePrompts = new Set(promptCatalog(root).map(item => 'prompts/' + item.file));
   const originalOfficeResource = officeResourceCheck(root);
   const allowedRoot = new Set(['install.mjs', 'package.json', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md']);
   if (pkg.dependencies?.['@clack/prompts']) {
@@ -46,7 +47,7 @@ export function validatePack(info, root = ROOT) {
     }
     if (file.path.startsWith('skills/tools/tools-herdr/')) throw new Error('npm 包仍含已退役的 TUI 文件 ' + file.path);
     if (file.path.startsWith('skills/home/home-doctor/')) throw new Error('npm 包仍含独立 Home 诊断包 ' + file.path);
-    if (!allowedRoot.has(file.path) && !/^(skills|upstream-skills|prompts|licenses)\//.test(file.path)) {
+    if (!allowedRoot.has(file.path) && !activePrompts.has(file.path) && !/^(skills|upstream-skills|licenses)\//.test(file.path)) {
       throw new Error(`npm 包包含范围外文件：${file.path}`);
     }
     if (!file.path.startsWith('upstream-skills/') && /\.(py|pyc|sh|bash|ts|tsx|ps1|cmd|bat)$/.test(file.path)) {
@@ -54,10 +55,10 @@ export function validatePack(info, root = ROOT) {
       throw new Error(`npm 包仍含非 JavaScript 运行脚本：${file.path}`);
     }
   }
-  for (const required of allowedRoot) {
+  for (const required of [...allowedRoot, ...activePrompts]) {
     if (!paths.has(required)) throw new Error(`npm 包缺少 ${required}`);
   }
-  for (const directory of ['skills', 'upstream-skills', 'prompts', 'licenses'].filter(directory => existsSync(join(root, directory)))) {
+  for (const directory of ['skills', 'upstream-skills', 'licenses'].filter(directory => existsSync(join(root, directory)))) {
     for (const relative of regularFiles(join(root, directory))) {
       if (!paths.has(`${directory}/${relative}`)) throw new Error(`npm 包缺少运行资源：${directory}/${relative}`);
     }
@@ -214,9 +215,11 @@ function checkPromptsInstallation(cli, temporary, root) {
   runNode(cli, ['install', '--domain', 'prompts', '--dry-run'], project);
   if (readdirSync(project).length) throw new Error('prompts 安装预览不应写入项目文件');
   runNode(cli, ['install', '--domain', 'prompts'], project);
-  if (existsSync(join(project, '.agents/skills')) || existsSync(join(project, '.claude')) ||
-      existsSync(join(project, 'temp')) || existsSync(join(project, '.gitignore'))) {
-    throw new Error('纯装 prompts 不应创建技能目录、Claude 链接、temp 或 .gitignore');
+  if (existsSync(join(project, '.agents/skills')) || existsSync(join(project, '.claude')) || existsSync(join(project, 'temp'))) {
+    throw new Error('纯装 prompts 不应创建技能目录、Claude 链接或 temp');
+  }
+  if (readFileSync(join(project, '.gitignore'), 'utf8') !== '/temp/skills-hub/\n') {
+    throw new Error('纯装 prompts 应保护运行原件目录');
   }
   const hub = join(project, '.agents/skills-hub');
   if (readdirSync(hub).sort().join() !== 'AGENTS.md,prompts,version.json') {
@@ -349,7 +352,7 @@ export function checkPackage(root = ROOT) {
     stage('复查重复安装和链接');
     const skippedAgain = skippedSkillLinks(runNode(cli, ['install', '--all'], prefix));
     const links = names.filter(name => verifySkillLink(prefix, name, skippedAgain)).length;
-    const ignores = [domains.size && '/temp/skills-hub/', domains.has('home') && '/.agents/skills-hub/home/local.json', domains.has('ops') && '/.agents/skills-hub/ops/**/env.md'].filter(Boolean);
+    const ignores = [(domains.size || prompts.length) && '/temp/skills-hub/', domains.has('home') && '/.agents/skills-hub/home/local.json', domains.has('ops') && '/.agents/skills-hub/ops/**/env.md'].filter(Boolean);
     if (ignores.length && readFileSync(join(prefix, '.gitignore'), 'utf8') !== ignores.join('\n') + '\n') {
       throw new Error('安装和重复安装应只写入所选领域需要的忽略规则');
     }

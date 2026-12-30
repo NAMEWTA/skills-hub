@@ -39,6 +39,8 @@
 | `.agents/skills-hub/ops/projects/` | 项目运维知识、`<项目>/<环境>/runbook.md` 和既有权威资料引用 |
 | `.agents/skills-hub/ops/runs/` | 运维和部署的原始事实、步骤、摘要与可重建 `INDEX.md` |
 | `.agents/skills-hub/prompts/<NN>-<slug>.md` | 安装后的独立通用提示词纯 `.md` 文件，供用户 `@文件名` 或传路径调用；不设子 `AGENTS.md`，重装保留未选条目与用户自建文件，详见[通用提示词](../usage/prompts.md) |
+| `.agents/skills-hub/prompts/<prompt_name>/yyyy-mm-dd-<topic>/` | 每条提示词调用完成后保存的 `report.md` 和必要附件。`<prompt_name>` 为含编号、不含 `.md` 的完整名称。按任务开始日期和主题区分，续做时更新原报告 |
+| `temp/skills-hub/prompts/<prompt_name>/yyyy-mm-dd-<topic>/<run-id>/` | 按次保存提示词的草稿、原始测量与日志，重跑另开批次。见[调用记录示例](../usage/prompts.md#调用记录) |
 
 需要长期记录的其他领域按 `.agents/skills-hub/<domain>/` 扩展。`tech` 专项本身不持有记录。项目事故复用 `dev/notes/errors/` 或项目已有位置，过程证据沿用原任务所在领域。`upstream-skills` 只表示安装分组，不建立对应业务目录，也不强制独立上游技能改用 dev 的记录方式。
 
@@ -56,7 +58,7 @@ Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作
 
 规格、架构取舍、方案讨论、实施计划、确认原型和正式测试结论记录 Change 的始末，随 Change 纳入版本管理。独立决策访谈用 `decisions.md`，探路写 `map.md` 和 `questions/`；`brief.md` 承载需求背景与来源，`spec.md` 承载正式行为契约。正式规划依据规格保存 `plan.md` 和 `tasks/`。归档资料及旧 Change 的只读引用按真实位置查阅。源附件保存在 `source/`，原型资源跟随 `prototype/`。
 
-系统级能力上限的调查由 `dev-breakthrough` 在用户指定或本轮新建的 Change 写入 `breakthrough.md`；已有同用途研究可原地补充。保留代码定位、实际测量摘要、外部来源与推导，使临时采样清理后仍能复核关键结论。
+已有 Change 中的 `breakthrough.md` 保留原位。后续用[架构降熵提示词](../usage/prompts.md#架构降熵示例)实施时，可提供原报告作为输入。新的基线、验证结果和决策保存在本次提示词的调用记录中。
 
 文件是否保留由用途决定。源 Issue 的 JSON 导出、方案中的示意图或工具生成后经核实的正式结论，均不能仅因格式或生成方式归为临时文件。日志、重复截图、临时抓包和原始测量属于执行过程，按下节处理。
 
@@ -70,7 +72,7 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 
 ## 安装时初始化
 
-[初始化模块](../../scripts/init-persistence.mjs)维护统一入口和项目版本。选择任一业务域或迁移旧域都会保护 `/temp/skills-hub/`。各域另按选择管理固定导航。
+[初始化模块](../../scripts/init-persistence.mjs)维护统一入口和项目版本。选择任一业务域、通用提示词或迁移旧域都会保护 `/temp/skills-hub/`。各域另按选择管理固定导航。
 
 | 选择包含 | 创建或更新的导航 |
 | --- | --- |
@@ -82,7 +84,7 @@ Git 忽略不是权限隔离，也不取消跟踪。保存运行过程原件前�
 | `offices-poster`，含 `--domain offices` 和 `--all` | `.agents/skills-hub/offices/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项。安装不预建系列目录和记录，重装保留全部系列资料 |
 | 任意 learning 技能 | `.agents/skills-hub/learning/AGENTS.md` 与根 `/temp/skills-hub/` 忽略项，安装和重装不写专属目录 |
 | [技术专项](../usage/tech.md)，含 `--domain tech` | 只共用项目入口和版本。新项目单装不建业务域、运行目录或忽略项，混装按其他所选领域处理 |
-| [通用提示词](../usage/prompts.md)，含 `--domain prompts` 与 `--prompt` | 只共用项目入口和版本，并将所选 `.md` 文件写入 `.agents/skills-hub/prompts/`。不建子 `AGENTS.md`、`.agents/skills/`、`.claude/` 或 `temp/`；无覆盖备份时不写 `.gitignore` |
+| [通用提示词](../usage/prompts.md)，含 `--domain prompts` 与 `--prompt` | 维护共享入口、版本和 `/temp/skills-hub/` 忽略项，复制选中的 `.md` 文件。单装不建子 `AGENTS.md`、技能目录或 Claude 链接，不预建调用记录或临时目录。重装保留报告与附件 |
 | 仅其他文档技能或独立上游技能 | 保留项目入口和版本记录，无领域导航。文档交付到任务指定位置 |
 
 安装器导航模板归 `scripts/persistence/`。dev、system、ops、tools、offices、learning 的固定导航沿用全文托管。Home 导航在文件缺失时创建，已有普通文件保留原字节及修改时间。Home 的方法随技能包更新，入口内容由 `home-knowledge` 按用户授权维护。根 `AGENTS.md` 由项目维护。已有业务记录随旧目录整体移动，不改正文。

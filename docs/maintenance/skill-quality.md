@@ -41,12 +41,13 @@
 
 | 检查项 | 门禁要求 |
 | --- | --- |
-| 目录形态 | 单层常规目录，仅直接存放常规 UTF-8 小写 `.md` 文件；拒绝子目录、符号链接、脚本与其他文件类型 |
+| 目录形态 | 在用提示词限顶层常规 UTF-8 小写 `.md` 文件。仅允许 `retired/` 一个普通子目录，跳过其内容。拒绝符号链接、脚本与其他文件类型 |
 | 命名与序号 | 匹配 `^(?:0[1-9]\|[1-9]\d+)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$`，不含 `.md` 不超过 64 字符；前缀序号全目录唯一；禁止 `agents.md`、`readme.md`、`skill.md` |
 | 极简 Frontmatter | 仅允许 `name` 和 `description` 两个标量字段；`name` 与去后缀文件名一致；`description` 非空、含中文、不含 `<`/`>` 且**不超过 20 个 Unicode 字符** |
-| 正文与自包含 | 正文非空；禁止指向本仓或外部本地文件的相对 Markdown 链接（允许文内 `#锚点`）；**不受** `SKILL.md` 的 500 行 / 12,000 字入口预算限制 |
+| 正文与自包含 | 正文非空，禁止指向本仓或外部本地文件的相对 Markdown 链接（允许文内 `#锚点`），不受 `SKILL.md` 的 500 行 / 12,000 字入口预算限制 |
+| 调用记录 | 正文同时包含 `.agents/skills-hub/prompts/<name>/yyyy-mm-dd-<topic>/` 与 `temp/skills-hub/prompts/<name>/yyyy-mm-dd-<topic>/`。`<name>` 必须写成该文件的完整名称，不含扩展名 |
 
-打包与分发检查在 [check-package.mjs](../../scripts/check-package.mjs) 中放行 `prompts/`，并在消费端隔离项目验证 `list --domain prompts`、纯装 `--domain prompts`、单装 `--prompt`、`--all` 及重复安装幂等性。完整使用与维护约定见[通用提示词](../usage/prompts.md)。
+[打包检查](../../scripts/check-package.mjs)按在用提示词清单逐项核对，拒绝多出的退役文件与缺件。在隔离项目验证 `list --domain prompts`、整组安装、单装、`--all`、临时目录忽略规则和重装。完整使用与维护约定见[通用提示词](../usage/prompts.md)。
 
 ## 领域与单包检查
 

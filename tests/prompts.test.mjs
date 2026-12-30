@@ -15,7 +15,8 @@ import { checkPrompts, check } from '../scripts/validate.mjs';
 import { temporary, write, snapshot, command } from './helpers.mjs';
 
 function makePrompt(name, description, body = '# 提示词标题\n\n完整提示词正文。\n') {
-  return `---\nname: ${name}\ndescription: ${description}\n---\n\n${body}`;
+  const folder = `skills-hub/prompts/${name}/yyyy-mm-dd-<topic>/`;
+  return `---\nname: ${name}\ndescription: ${description}\n---\n\n${body}\n报告放 .agents/${folder}，过程原件放 temp/${folder}。\n`;
 }
 
 function repoFixture(t) {
@@ -64,11 +65,48 @@ test('promptCatalog sorts numerically by prefix and CLI lists prompts cleanly', 
   assert.match(wrongPrompt.stderr, /--skill dev-alpha/);
 });
 
-test('pure prompts install writes only .md files, root AGENTS.md and version.json without skills, Claude links or .gitignore', t => {
+test('退役提示词不参与校验、列表、交互预选、显式安装或全选，保留已有副本和报告', t => {
+  const { repository, project, cli } = repoFixture(t);
+  const name = '02-code-review';
+  const first = cli('install', '--prompt', name);
+  assert.equal(first.status, 0, first.stderr);
+  const target = path.join(project, '.agents/skills-hub/prompts');
+  const copy = write(path.join(target, name + '.md'), '本地内容');
+  const report = write(path.join(target, name, '2026-12-30-review/report.md'), '保留结论');
+  const source = path.join(repository, 'prompts');
+  const retired = path.join(source, 'retired');
+  fs.mkdirSync(retired);
+  fs.renameSync(path.join(source, name + '.md'), path.join(retired, name + '.md'));
+  write(path.join(retired, '01-unreadable.md'), Buffer.from([0xff]));
+  assert.deepEqual(check(repository, { output() {} }), []);
+  const installer = createInstaller({ repository });
+  const active = installer.promptCatalog();
+  assert.deepEqual(active.map(item => item.name), ['01-arch-clean', '10-release-check']);
+  assert.deepEqual(installer.installedPrompts(active, project), []);
+  const tree = createSkillTree(installer.catalog(), [], active, [name]);
+  assert.ok(!tree.nodes.some(node => node.value === name));
+  const before = snapshot(project);
+  for (const args of [['list'], ['list', '--domain', 'prompts'], ['install', '--all', '--dry-run']]) {
+    const result = cli(...args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.stdout, /02-code-review|retired/);
+  }
+  assert.match(cli('install', '--prompt', name).stderr, /Unknown selection/);
+  assert.deepEqual(snapshot(project), before);
+  const all = cli('install', '--all');
+  assert.equal(all.status, 0, all.stderr);
+  assert.doesNotMatch(all.stdout, /02-code-review|retired/);
+  assert.equal(fs.readFileSync(copy, 'utf8'), '本地内容');
+  assert.equal(fs.readFileSync(report, 'utf8'), '保留结论');
+  assert.ok(!fs.existsSync(path.join(target, 'retired')));
+});
+
+test('纯装提示词保护临时目录，不预建调用记录、技能、Claude 链接或运行目录', t => {
   const { repository, project, cli } = repoFixture(t);
   const dry = cli('install', '--domain', 'prompts', '--dry-run');
   assert.equal(dry.status, 0, dry.stderr);
   assert.match(dry.stdout, /would install\s+01-arch-clean -> \.agents\/skills-hub\/prompts\/01-arch-clean\.md/);
+  assert.match(dry.stdout, /would create\s+\.gitignore/);
   assert.deepEqual(snapshot(project), {});
 
   const installed = cli('install', '--domain', 'prompts');
@@ -76,7 +114,7 @@ test('pure prompts install writes only .md files, root AGENTS.md and version.jso
   assert.equal(fs.existsSync(path.join(project, '.agents/skills')), false);
   assert.equal(fs.existsSync(path.join(project, '.claude')), false);
   assert.equal(fs.existsSync(path.join(project, 'temp')), false);
-  assert.equal(fs.existsSync(path.join(project, '.gitignore')), false);
+  assert.equal(fs.readFileSync(path.join(project, '.gitignore'), 'utf8'), '/temp/skills-hub/\n');
   assert.deepEqual(fs.readdirSync(path.join(project, '.agents/skills-hub')).sort(), ['AGENTS.md', 'prompts', 'version.json']);
   assert.deepEqual(
     fs.readdirSync(path.join(project, '.agents/skills-hub/prompts')).sort(),
@@ -95,6 +133,25 @@ test('pure prompts install writes only .md files, root AGENTS.md and version.jso
   assert.match(repeat.stdout, /would unchanged\s+01-arch-clean/);
 });
 
+test('仅剩退役提示词时全选只安装技能，退役目录不能是链接', t => {
+  const { repository, project, cli } = repoFixture(t);
+  const source = path.join(repository, 'prompts');
+  const retired = path.join(source, 'retired');
+  fs.mkdirSync(retired);
+  for (const file of fs.readdirSync(source).filter(entry => entry.endsWith('.md'))) {
+    fs.renameSync(path.join(source, file), path.join(retired, file));
+  }
+  assert.deepEqual(promptCatalog(repository), []);
+  const all = cli('install', '--all');
+  assert.equal(all.status, 0, all.stderr);
+  assert.ok(fs.existsSync(path.join(project, '.agents/skills/dev-alpha/SKILL.md')));
+  assert.ok(!fs.existsSync(path.join(project, '.agents/skills-hub/prompts')));
+  fs.renameSync(retired, path.join(repository, 'old'));
+  fs.symlinkSync(path.join(repository, 'old'), retired, process.platform === 'win32' ? 'junction' : 'dir');
+  assert.throws(() => promptCatalog(repository), /Symlinks/);
+  assert.match(checkPrompts(repository).failures.join('\n'), /符号链接/);
+});
+
 test('single prompt install, replacement backup and custom prompt preservation', t => {
   const { project, cli } = repoFixture(t);
   const custom = write(path.join(project, '.agents/skills-hub/prompts/99-my-custom.md'), '# 我的自定义提示词\n');
@@ -106,12 +163,16 @@ test('single prompt install, replacement backup and custom prompt preservation',
   );
 
   const installedFile = path.join(project, '.agents/skills-hub/prompts/01-arch-clean.md');
+  const record = write(path.join(project, '.agents/skills-hub/prompts/01-arch-clean/2026-12-30-api/report.md'), '决策');
+  const log = write(path.join(project, 'temp/skills-hub/prompts/01-arch-clean/2026-12-30-api/run1/raw.log'), '原始输出');
   fs.appendFileSync(installedFile, '\n用户本地改动\n');
   const updated = cli('install', '--prompt', '01-arch-clean');
   assert.equal(updated.status, 0, updated.stderr);
   assert.match(updated.stdout, /replace\s+01-arch-clean/);
   assert.match(updated.stdout, /Backups:/);
   assert.equal(fs.readFileSync(custom, 'utf8'), '# 我的自定义提示词\n');
+  assert.equal(fs.readFileSync(record, 'utf8'), '决策');
+  assert.equal(fs.readFileSync(log, 'utf8'), '原始输出');
   assert.equal(fs.readFileSync(path.join(project, '.gitignore'), 'utf8'), '/temp/skills-hub/\n');
   const backupDir = updated.stdout.match(/^Backups:\s*(.+)$/m)[1].trim();
   assert.match(fs.readFileSync(path.join(backupDir, 'prompts/01-arch-clean.md'), 'utf8'), /用户本地改动/);
@@ -172,6 +233,22 @@ test('cannot run installer from inside source prompts/ directory or put prompts 
   assert.throws(() => createInstaller({ repository }).catalog(), /prompts module belongs at the repository root/);
 });
 
+test('每条在用提示词都要列出自己的正式记录目录和临时目录，拒绝错名和缺项', t => {
+  const { repository } = repoFixture(t);
+  const name = '01-arch-clean';
+  const file = path.join(repository, 'prompts', name + '.md');
+  const good = fs.readFileSync(file, 'utf8');
+  for (const [from, to, error] of [
+    ['.agents/skills-hub/prompts/01-arch-clean/', '.agents/skills-hub/prompts/02-code-review/', /调用记录目录/],
+    ['temp/skills-hub/prompts/', 'temp/', /运行原件目录/],
+    ['yyyy-mm-dd-<topic>/', '', /调用记录目录/],
+  ]) {
+    write(file, good.replace(from, to));
+    assert.match(checkPrompts(repository).failures.join('\n'), error);
+    assert.throws(() => promptCatalog(repository), error);
+  }
+});
+
 test('checkPrompts enforces 20-char limit, prefix format, unique numbers, self-contained links and allows long prompt bodies', t => {
   const { repository } = repoFixture(t);
   const validate = () => check(repository, { output() {} });
@@ -214,6 +291,7 @@ test('checkPrompts enforces 20-char limit, prefix format, unique numbers, self-c
   const sub = path.join(repository, 'prompts/sub');
   fs.mkdirSync(sub);
   assert.match(checkPrompts(repository).failures.join('\n'), /禁止子目录/);
+  assert.throws(() => promptCatalog(repository), /top-level/);
   fs.rmdirSync(sub);
 
   // 本地相对链接拒绝（单文件必须自包含）。
@@ -250,7 +328,10 @@ test('interactive tree supports prompts group, Chinese search, pre-selection and
   input.write('\x03');
   assert.ok(isCancel(await cancelled));
 
-  // 端到端交互安装：只选真实仓库中的 01-architecture-entropy-reduction。
+  // 从真实清单单选一条，退役旧条目不应影响这个场景。
+  const activeFiles = fs.readdirSync(path.join(repositoryRoot, 'prompts')).filter(name => name.endsWith('.md')).sort();
+  if (!activeFiles.length) return t.diagnostic('源仓没有在用提示词，跳过真实项目单选。');
+  const first = path.basename(activeFiles[0], '.md');
   const project = temporary(t, 'skills-hub-cli-prompts-');
   const notes = [];
   const outros = [];
@@ -265,12 +346,12 @@ test('interactive tree supports prompts group, Chinese search, pre-selection and
     project, ui,
     choose: async ({ prompts: available, initialPrompts }) => {
       assert.deepEqual(initialPrompts, []);
-      assert.ok(available.some(item => item.name === '01-architecture-entropy-reduction'));
-      return ['01-architecture-entropy-reduction'];
+      assert.deepEqual(available.map(item => item.file).sort(), activeFiles);
+      return [first];
     },
   });
   assert.equal(code, 0, notes.join('\n'));
-  assert.ok(fs.existsSync(path.join(project, '.agents/skills-hub/prompts/01-architecture-entropy-reduction.md')));
+  assert.deepEqual(fs.readdirSync(path.join(project, '.agents/skills-hub/prompts')), [first + '.md']);
   assert.equal(fs.existsSync(path.join(project, '.agents/skills')), false);
   assert.equal(fs.existsSync(path.join(project, '.claude')), false);
   assert.match(outros.join('\n'), /安装完成.*新增 1/);
@@ -285,5 +366,5 @@ test('interactive tree supports prompts group, Chinese search, pre-selection and
     },
   });
   assert.equal(second, 0);
-  assert.deepEqual(seenInitial, ['01-architecture-entropy-reduction']);
+  assert.deepEqual(seenInitial, [first]);
 });

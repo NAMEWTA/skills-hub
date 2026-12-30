@@ -1,5 +1,7 @@
 # 逐文件处理建议
 
+> 2026-12-30 修链。上限探索技能已移除，相关文件链接改指本次审查的源码快照 `b522880d`，原结论保留。
+
 [返回计划](plan.md) · [查阅口径](audit.md) · [项目](#项目) · [dev](#dev) · [home](#home) · [ops](#ops) · [system](#system)
 
 快照 `b522880d`。617 个文件中，596 个本轮保留，19 个拟改写，2 个兼有改写和精简。没有建议整份删除的文件。按文件归类，多项建议用不同编号关联。B04 的短描述与复用条件归入改写。
@@ -155,10 +157,10 @@
 
 | 文件 | 建议 | 理由 |
 | --- | --- | --- |
-| [`skills/dev/dev-breakthrough/SKILL.md`](../../../../../../../skills/dev/dev-breakthrough/SKILL.md) | 保留 | 保留“从第一性原理探索系统上限”的触发范围及按任务进入具体方法的入口。 |
-| [`skills/dev/dev-breakthrough/agents/openai.yaml`](../../../../../../../skills/dev/dev-breakthrough/agents/openai.yaml) | 保留 | 保留 dev-breakthrough 在技能选择器中的名称、说明与调用提示。 |
-| [`skills/dev/dev-breakthrough/assets/report.md`](../../../../../../../skills/dev/dev-breakthrough/assets/report.md) | 保留 | 保留“能力的提升空间与验证方案”的示例或输出结构，供相应流程直接使用。 |
-| [`skills/dev/dev-breakthrough/references/limits.md`](../../../../../../../skills/dev/dev-breakthrough/references/limits.md) | 保留 | 保留“怎样判断数量级提升是否可能”的专项判断依据，由对应任务按需读取。 |
+| [`skills/dev/dev-breakthrough/SKILL.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-breakthrough/SKILL.md) | 保留 | 保留“从第一性原理探索系统上限”的触发范围及按任务进入具体方法的入口。 |
+| [`skills/dev/dev-breakthrough/agents/openai.yaml`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-breakthrough/agents/openai.yaml) | 保留 | 保留 dev-breakthrough 在技能选择器中的名称、说明与调用提示。 |
+| [`skills/dev/dev-breakthrough/assets/report.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-breakthrough/assets/report.md) | 保留 | 保留“能力的提升空间与验证方案”的示例或输出结构，供相应流程直接使用。 |
+| [`skills/dev/dev-breakthrough/references/limits.md`](https://github.com/NAMEWTA/skills-hub/blob/b522880dba7906721871826dab79e62859d56fce/skills/dev/dev-breakthrough/references/limits.md) | 保留 | 保留“怎样判断数量级提升是否可能”的专项判断依据，由对应任务按需读取。 |
 
 ### dev-build
 

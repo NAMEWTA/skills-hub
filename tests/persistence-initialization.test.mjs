@@ -65,7 +65,7 @@ for (const [label, args, expected] of [
   ['learning domain', ['--domain', 'learning'], [learning, '.gitignore']],
   ['learning and poster', ['--skill', 'learning-daily-insight', 'offices-poster'], [offices, learning, '.gitignore']],
   ['mixed domains', ['--skill', 'dev-intake', 'system-inspect'], [...dev, system, '.gitignore'].sort()],
-  ['prompts domain', ['--domain', 'prompts'], [...installedPrompts]],
+  ['prompts domain', ['--domain', 'prompts'], [...installedPrompts, '.gitignore']],
   ['prompts and dev', ['--domain', 'prompts', '--skill', 'dev-intake'], [...dev, ...installedPrompts, '.gitignore'].sort()],
   ['all domains', ['--all'], [...dev, system, home, offices, learning, '.agents/skills-hub/tools/AGENTS.md', '.agents/skills-hub/ops/AGENTS.md', ...installedPrompts, '.gitignore'].sort()],
 ]) test(`installing ${label} bootstraps exactly the selected domain records`, t => {
