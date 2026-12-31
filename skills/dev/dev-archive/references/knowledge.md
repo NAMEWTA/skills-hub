@@ -15,7 +15,7 @@
 | 术语映射 | 用户词汇、规范概念、代码对象、适用范围和易混对象 | `.agents/skills-hub/dev/notes/glossary.md` |
 | [子系统现行契约](subsystem-reference.md) | 当前职责、接口、消费者、状态、失败行为和验证入口 | `.agents/skills-hub/dev/notes/subsystems/<subsystem>.md` |
 | 模块背景 | 业务意图、术语由来和约束形成的原因 | `.agents/skills-hub/dev/notes/context/<topic>.md` |
-| 决策 | 问题、选择、真实替代方案、取舍、后果和重新考虑条件 | `.agents/skills-hub/dev/notes/decisions/<date-topic>.md` |
+| 决策 | 问题、选择、当前代价、后果、重新考虑条件与历史取舍指针 | `.agents/skills-hub/dev/notes/decisions/<date-topic>.md` |
 | 错误经验 | 症状、触发条件、已核实原因、处理方法及验证证据 | `.agents/skills-hub/dev/notes/errors/<topic>.md` |
 | 学习说明 | 按业务路径解释模块如何串联，保留必要术语与证据 | `.agents/skills-hub/dev/notes/learning/<topic>.md` |
 | 环境事实 | 环境/实例、部署版本、运行配置、运维命令和凭据引用 | 实际运维工作根的环境手册，历史位置按事实引用 |
@@ -44,7 +44,7 @@
 
 ### ADR 保留真实取舍
 
-记录真实发生过的选择，不能为了模板完整而发明替代方案。若历史理由不在任何记录中，写明未知。代码可以证实实现，却不能证明作者当初的动机。
+记录真实选择及仍需承担的代价，拒绝原因沿所属 Change 的对应历史条目追溯。不能为了模板完整而发明替代方案。若历史理由不在任何记录中，写明未知。代码可以证实实现，却不能证明作者当初的动机。
 
 改变实际实现位置时更新现役事实；改变决定本身时建立后继并说明替代范围。格式可参照 [决策模板](../assets/decision.md)，没有内容的段落删除即可。
 

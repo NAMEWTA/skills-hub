@@ -66,7 +66,7 @@
 | 理解代码现在如何工作、新代码应放在哪里 | `dev-learn`（`$dev-learn`） |
 | 理解代码为何如此组织、某个数字从哪里来 | `dev-why`（`$dev-why`） |
 | 用简单语言理解改动或子系统 | [`$dev-learn`](capabilities.md) |
-| 回顾自己指定时间或话题的工作进展 | [`$dev-status`](capabilities.md)，跨会话资料按 `dev-recall` 核对 |
+| 回顾自己指定时间或话题的工作进展 | [`$dev-status`](capabilities.md)，缺少依据时用 `dev-recall` 核对项目资料 |
 | 用通俗文字与小图回顾本对话自上条消息以来的变化，列全等待自己决定的事项，并让回复本身足以决策 | [`$dev-status`](capabilities.md) |
 | 将真实进展证据做成短字幕幻灯视频，并列出等待决定的事项 | [`$dev-status-video`](capabilities.md) |
 | 知道一个小 diff 可能在自身之外破坏什么 | `dev-review`（`$dev-review`） |

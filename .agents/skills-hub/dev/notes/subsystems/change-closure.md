@@ -16,7 +16,7 @@
 
 [dev-build](../../../../../skills/dev/dev-build/SKILL.md) 将实际结果交回原票。[dev-review](../../../../../skills/dev/dev-review/SKILL.md) 和 [dev-verify](../../../../../skills/dev/dev-verify/SKILL.md) 分别检查最终对象、影响到的直接调用方和真实行为。根验收只在整个 Change 达到约定终点时建立。只需维护知识时回原任务。
 
-[dev-archive](../../../../../skills/dev/dev-archive/SKILL.md) 逐项复核终点，复用已有项目复盘或调用 [dev-reflect](../../../../../skills/dev/dev-reflect/SKILL.md)。同一事故的重跑只计一次，不跨项目、不借用其他 Change 的验收。共享经验归现有主题。知识或路径变化时同步分类和上级索引，只有共通规则或入口改变才改项目根。
+[dev-archive](../../../../../skills/dev/dev-archive/SKILL.md) 逐项复核终点，复用已有项目复盘或调用 [dev-reflect](../../../../../skills/dev/dev-reflect/SKILL.md)。复盘优先使用现有证据，确需核实旧事件时才查[本机反思索引](../../../../../skills/dev/dev-reflect/references/session-index.md)和相关会话。日常接续先用现行资料，追溯改判按[对应条目](../../../../../skills/dev/dev-plan/references/document-history.md)查证。同一事故的重跑只计一次，不跨项目、不借用其他 Change 的验收。共享经验归现有主题。知识或路径变化时同步分类和上级索引，只有共通规则或入口改变才改项目根。
 
 已交付的记录按原日期与主类型进入 `archive/changes/implemented/`。明确放弃的进入 `rejected/`。暂缓、待决或缺必要证据的仍在 `changes/`。改了行为、契约或断言要重新审查和验证，再考虑移动。
 

@@ -60,9 +60,13 @@ Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作
 
 已有 Change 中的 `breakthrough.md` 保留原位。后续用[架构降熵提示词](../usage/prompts.md#架构降熵示例)实施时，可提供原报告作为输入。新的基线、验证结果和决策保存在本次提示词的调用记录中。
 
+现行正文按需建立并持续更新，单项事实沿用唯一归属。旧决定、否决原因和失效范围放到所属 Change 的 `history/<原相对目录>/<原名>_history.md`，同一原因只存一次。追溯时按题号和条目读取，归档时与正文一起移动。详见[当前文档与历史格式](../../skills/dev/dev-plan/references/document-history.md)。
+
 文件是否保留由用途决定。源 Issue 的 JSON 导出、方案中的示意图或工具生成后经核实的正式结论，均不能仅因格式或生成方式归为临时文件。日志、重复截图、临时抓包和原始测量属于执行过程，按下节处理。
 
 ## 运行原件与验收
+
+[本机反思索引](../../skills/dev/dev-reflect/references/session-index.md)在首次完成会话总结时写入 `temp/skills-hub/dev/dev-reflect/sessions.tsv`。同一会话仅保留最新摘要，保存不设行数上限，查询按需返回。索引仅限本机当前工作区。主机、绝对路径和检索摘要不随仓库或安装包分发。普通接续不读取它。
 
 执行日志、调试截图录像、原始测量、临时响应、状态库和未经整理的工具输出不进 Git。开发 task 用目标项目根 `temp/skills-hub/dev/<change-id>/tasks/<task-stem>/<run-id>/`，其中 `task-stem` 是票据去掉 `.md` 的名称；组合验证用 `temp/skills-hub/dev/<change-id>/integration/<run-id>/`。主机诊断用 `temp/skills-hub/system/hosts/<host>/<change-id-or-topic>/<run-id>/`，Herdr 自身取证按其协调协议。重跑和并发用新目录，只有确需保留才创建。来源和正式结论按上节跟踪；源码、可复用测试、模型、确认原型、发布制品和恢复备份沿用各自位置。
 

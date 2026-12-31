@@ -133,4 +133,4 @@ AGENTS 与 SOUL 用普通文件编辑，先读取基线，写前重新核对并�
 
 ## 会话证据的归属
 
-开发会话由宿主保存。`dev-session-history` 指引读取限定项目的原件，`dev-recall` 校正历史中的工作状态，`dev-reflect` 找出工作方法的改进点。能用工程机制防止复发的交 `dev-guardrails`；稳定项目事实仍由 `dev-archive` 写入实际知识位置。保留结论和必要事件指针，原始聊天留在原处。
+开发会话由宿主保存。日常接续与旧故障回查从现行知识、任务和证据开始。追溯原因由 `dev-why` 沿[决定历史](../../skills/dev/dev-plan/references/document-history.md)定位。任何任务确需核实原话或工具事件时，都可用 `dev-session-history` 查本项目相关片段。`dev-reflect` 优先复用现有材料，按需查询[本机摘要](../../skills/dev/dev-reflect/references/session-index.md)。可以用工程机制预防的错误交 `dev-guardrails`，稳定项目知识交 `dev-archive` 原地维护。保留必要的脱敏依据，原始聊天留在宿主。

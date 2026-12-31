@@ -54,7 +54,7 @@ node .agents/skills/tools-gitea/scripts/gitea.mjs --help
 | [维护循环](../../skills/tools/tools-playbook/assets/examples/maintenance.md) | 待复核主题、变化或失效引用 | 现行结论、版本例外、替代关系和下次复核条件 |
 | [自动化循环](../../skills/tools/tools-playbook/assets/examples/automation.md) | 一次手动、定时或事件唤醒 | 原任务、执行范围、在途结果、剩余事项与恢复第一步 |
 
-例如开发中由 `dev-recall` 查旧问题、`dev-verify` 验收，经验中由 `dev-postmortem` 复盘，维护中由 `dev-reflect` 复核，自动化中由 `dev-goal` 接续批次、`dev-issue-triage` 选题。每一步是否采用由使用者决定。没有对应能力时先核对项目内的等效方法，缺少必需前提就保留待决点。
+例如开发中由 `dev-recall` 查旧问题、`dev-verify` 验收，经验中由 `dev-postmortem` 复盘，维护中由 `dev-reflect` 复盘开发过程，自动化中由 `dev-goal` 接续批次、`dev-issue-triage` 选题。每一步是否采用由使用者决定。没有对应能力时先核对项目内的等效方法，缺少必需前提就保留待决点。
 
 用明确文件路径选择随包示例。需要组合时，把选中的动作和返回条件写到项目定义中，不在剧本内部启动另一份剧本。旧任务按当时保存的原文和已有回执接续，无法还原时先说明缺口，不按文件名猜替代项。
 

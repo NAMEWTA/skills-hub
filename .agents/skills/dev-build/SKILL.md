@@ -31,7 +31,7 @@ description: 按已明确的目标行为、规格或垂直切片实现功能、�
 
 已确认原型规定可见效果，业务规格补充权限、数据、性能和真实副作用。原型中的模拟成功不是后端完成证据；不要修改原型或放宽规格来迁就实现偏差。需要探索未决问题时也调用 `dev-prototype` 的探索分支，不在本包维护第二套原型方法。
 
-新增工作记录统一使用 `.agents/skills-hub/dev/changes/<YYYY-MM-DD-slug>/`。进展记在原票或 `progress.md`；首次有实际结果时创建 `evidences/` 下与原票同名的 `.md`，复验更新原报告。运行原件按 `dev-verify`（证据存放）写项目根 `temp/skills-hub/dev/`，不随 Git 提交。发现票据依赖或计划索引有误时由 `dev-plan` 核实并修订受影响的记录。
+新增工作记录统一使用 `.agents/skills-hub/dev/changes/<YYYY-MM-DD-slug>/`。原票或已有 `progress.md` 只维护一份最新进展、阻塞和下一步。实质转向按原记录映射到同一 Change 的 `history/`，保留依据和后继。普通接续从现行记录恢复。首次有实际结果时创建 `evidences/` 下与原票同名的 `.md`，复验更新原报告。运行原件按 `dev-verify`（证据存放）写项目根 `temp/skills-hub/dev/`，不随 Git 提交。发现票据依赖或计划索引有误时由 `dev-plan` 核实并修订受影响的记录。
 
 ## 从前沿推进
 

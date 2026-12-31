@@ -16,11 +16,11 @@
 
 规划不建占位报告。执行首次取得实际结果或确认阻塞时，创建 `evidences/` 下与原票完全同名的普通 `.md`。例如 `tasks/01-login.md` 对应 `evidences/01-login.md`，不能改大小写或加 `-retry`。报告目录只放这类文件，不放索引、目录、链接或附件。票据改名或删除时同步处理已有报告与引用。
 
-由唯一写入者在同一报告记录失败、阻塞、补测和通过，保留影响复查的历史。报告链接原票，注明未验证范围；没有 task 的小检查直接返回或写已有进展。
+唯一写入者原地更新报告，保留当前失败、阻塞、通过范围及有效证据。失效且影响复查的旧验证先按条目保存到同一 Change 的 `history/evidences/<原票名去掉 .md>_history.md`。注明时间、原输入和结果、版本、证据、失效原因、影响项与后继。当前报告仅链接对应历史，不将旧结果算作现行验收。报告链接原票，注明未验证范围；没有 task 的小检查直接返回或写已有进展。
 
 实际验证后，记录验收项、实际提交或工作树和环境、已执行的命令或用户动作、输入或前置状态、结果及可观察副作用。区分静态证据、运行证据及未验证部分。保留可重跑步骤，用项目根相对路径标注必要的临时原件及本机可用性；无需内嵌整份日志，也不要把本机路径当所有人都能打开的永久链接。需要复查的附件打不开就记录缺口，不据此验收。
 
-例如，`tasks/S2.5-reply-forward.md` 的第一次浏览器走查失败时创建 `evidences/S2.5-reply-forward.md`；修复后仍写这份。两次截图分别留在 `temp/skills-hub/dev/mail/tasks/S2.5-reply-forward/before/` 和 `temp/skills-hub/dev/mail/tasks/S2.5-reply-forward/after/`，并记录各自版本、视口、动作和失败后来如何消失。
+例如，`tasks/S2.5-reply-forward.md` 的第一次浏览器走查失败时创建 `evidences/S2.5-reply-forward.md`；修复后仍写这份。两次截图分别留在 `temp/skills-hub/dev/mail/tasks/S2.5-reply-forward/before/` 和 `temp/skills-hub/dev/mail/tasks/S2.5-reply-forward/after/`，旧版失败的版本、视口、动作与失效依据归 `history/evidences/S2.5-reply-forward_history.md`。当前报告保留新版本复验结果和历史链接。
 
 ## 按变化判断证据
 

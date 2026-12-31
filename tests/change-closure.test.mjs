@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { command, temporary, write, snapshot } from './helpers.mjs';
+import { checkEvidence } from '../skills/dev/dev-verify/scripts/check-evidence.mjs';
 
 const cli = fileURLToPath(new URL('../skills/dev/dev-archive/scripts/check-closure.mjs', import.meta.url));
 const source = '.agents/skills-hub/dev/changes/中文 项目';
@@ -15,6 +16,26 @@ function fixture(t) {
   const run = (...args) => command(process.execPath, [cli, '--root', root, '--source', source, '--target', target, ...args]);
   return { root, at, run };
 }
+
+test('归档前后区分同名票与验收历史，不用历史替代当前报告', t => {
+  const { at, run } = fixture(t);
+  write(at(source + '/tasks/01.md'), '只按当前规格执行');
+  write(at(source + '/history/tasks/01_history.md'), '## H001\n旧实施方向');
+  write(at(source + '/history/evidences/01_history.md'), '## H001\n旧版本通过');
+  assert.deepEqual(checkEvidence(at(source), { all: true }).problems, ['缺少报告：evidences/01.md']);
+  write(at(source + '/evidences/01.md'), '当前版本待核实\n[前次](../history/evidences/01_history.md#h001)');
+  for (const dir of [source, target]) {
+    if (dir === target) {
+      fs.mkdirSync(path.dirname(at(target)), { recursive: true });
+      fs.renameSync(at(source), at(target));
+    }
+    assert.deepEqual(checkEvidence(at(dir), { all: true }), { count: 1, problems: [] });
+    const ref = ['--ref', dir + '/evidences/01.md', '../history/evidences/01_history.md#h001'];
+    const good = run(...ref, dir + '/history/evidences/01_history.md');
+    assert.equal(good.status, 0, good.stderr);
+    assert.match(run(...ref, dir + '/history/tasks/01_history.md').stderr, /错指/);
+  }
+});
 
 test('closure checks real document identity across a move without changing anything', t => {
   const { root, at, run } = fixture(t);

@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.1.102 — 2026-12-31
+
+- [开发接续与决策追溯](https://github.com/NAMEWTA/skills-hub/blob/v0.1.102/docs/development/workflow.md#新会话从哪里开始)优先使用现行规格、票据和证据。重要改答、否决理由和失效的验收结果按原文档归入同一 Change 的 `history/`，仅在追溯时读取。
+- 任何任务都可按需查找本项目会话。列文件只返回文件属性，现有证据无法回答关键问题时才读取相关原话或工具事件。复盘和归档也按需查询。
+- [本机反思索引](https://github.com/NAMEWTA/skills-hub/blob/v0.1.102/docs/reference/persistence-roots.md)按会话保存最新摘要，保存不设行数上限，查询默认返回 10 条。旧试用版索引格式不匹配时保留原件并提示，不自动迁移。
+
 ## 0.1.101 — 2026-12-31
 
 - [从一句需求到可实施的 Change](docs/development/workflow.md#从一句需求到可实施的-change)会把每轮讨论和只读规划的成果写回同一 Change，实施从明确要求执行时开始。访谈只追问会改变结果的选择，规格核对不同实现的实际后果，计划标出可开工项与等待条件。
