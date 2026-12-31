@@ -10,7 +10,11 @@ import { show, next, record } from '../skills/dev/dev-reflect/scripts/session-in
 
 function fixture(t) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'session-index-'));
-  t.after(() => fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 }));
+  t.after(() => {
+    // Node.js 22 的 rmSync 清理目录时也会调用被拦截的 readdirSync。
+    t.mock.restoreAll();
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
+  });
   const root = fs.realpathSync.native(tmp);
   const other = path.join(root, 'elsewhere');
   fs.mkdirSync(other);
