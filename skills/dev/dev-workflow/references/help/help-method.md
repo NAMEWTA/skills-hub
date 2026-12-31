@@ -146,7 +146,7 @@
 
 相近名称可能被宿主匹配到其他技能，执行前读取实际内容并核对目标。`dev-workflow` 的“选择下一步”列出负责技能，“已选任务的工程执行方法”中的“手册”说明适用条件。[验证与交付指南](guide-verification.md#用持续照管推进到可合并)对照了单次查询和持续跟进的请求。
 
-宿主的计划模式可配合项目方法。`$dev-workflow` 通过 `dev-plan` 以 `spec.md` 为输入，保存实施票据和 `plan.md`。跨阶段或堆叠 PR 按实际交付分组。已授权持续实施时，核对后交给 `dev-build`。设计问题按实际缺口通过研究、Prototype 流程或 `$dev-architecture` 厘清。
+用户要把一句需求整理成可实施的 Change 时，按[规划的交付终点](../workflow-routing.md#规划的交付终点)说明。讨论和只读规划都把当轮成果写回同一 Change。`$dev-workflow` 通过 `dev-plan` 以 `spec.md` 为输入，保存实施票据和 `plan.md`，给出首个动作和等待条件。跨阶段或堆叠 PR 按实际交付分组。已授权持续实施时，核对后交给 `dev-build`。设计问题按实际缺口通过研究、Prototype 流程或 `$dev-architecture` 厘清。
 
 原则全文由 `dev-guardrails` 维护，按任务需要调用；在它改变决定时说明实际作用，不要求每轮机械引用全部原则。用户通常用名称引导，例如“apply prove it works. show me the real output.”，执行者再读取该原则的完整方法。[指南第 8 页](guide-principles.md) 列出了这些原则。
 

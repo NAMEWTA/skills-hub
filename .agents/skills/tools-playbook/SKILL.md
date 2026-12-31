@@ -27,7 +27,7 @@ description: 创建、检查、修订、停用或接续项目的 Markdown 剧本
 
 | 想完成什么 | 选择哪一份 |
 | --- | --- |
-| 将已选需求或缺陷推进到约定交付点 | [开发循环](assets/examples/development.md) |
+| 将一句需求整理成可实施的 Change，或把已有改动推进到约定交付点 | 单选[从需求到可实施的 Change](assets/examples/development.md#从需求到可实施的-change)，或使用[开发循环](assets/examples/development.md) |
 | 从一次事故找出可验证的防护，再让后人查得到 | [经验循环](assets/examples/experience.md) |
 | 复核已有知识，按适用条件更新、合并或退役 | [维护循环](assets/examples/maintenance.md) |
 | 一次唤醒恢复现场、选取一项工作并留下交接 | [自动化循环](assets/examples/automation.md) |

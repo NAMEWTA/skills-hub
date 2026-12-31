@@ -49,7 +49,7 @@ node .agents/skills/tools-gitea/scripts/gitea.mjs --help
 
 | 示例 | 适用输入 | 本轮结束时应能核对 |
 | --- | --- | --- |
-| [开发循环](../../skills/tools/tools-playbook/assets/examples/development.md) | 已选需求、故障或补丁 | 实际版本、正常与异常行为、未验证范围和交付状态 |
+| [开发循环](../../skills/tools/tools-playbook/assets/examples/development.md) | 一句需求、故障或补丁 | 规划到规格、票据和计划。要求继续实施时再核对实际版本、正常与异常行为、未验证范围和交付状态 |
 | [经验循环](../../skills/tools/tools-playbook/assets/examples/experience.md) | 具体事故或险情 | 根因证据、能拦截复发又不误伤合法行为的保护、换个说法也能找到的记录 |
 | [维护循环](../../skills/tools/tools-playbook/assets/examples/maintenance.md) | 待复核主题、变化或失效引用 | 现行结论、版本例外、替代关系和下次复核条件 |
 | [自动化循环](../../skills/tools/tools-playbook/assets/examples/automation.md) | 一次手动、定时或事件唤醒 | 原任务、执行范围、在途结果、剩余事项与恢复第一步 |
@@ -57,6 +57,14 @@ node .agents/skills/tools-gitea/scripts/gitea.mjs --help
 例如开发中由 `dev-recall` 查旧问题、`dev-verify` 验收，经验中由 `dev-postmortem` 复盘，维护中由 `dev-reflect` 复核，自动化中由 `dev-goal` 接续批次、`dev-issue-triage` 选题。每一步是否采用由使用者决定。没有对应能力时先核对项目内的等效方法，缺少必需前提就保留待决点。
 
 用明确文件路径选择随包示例。需要组合时，把选中的动作和返回条件写到项目定义中，不在剧本内部启动另一份剧本。旧任务按当时保存的原文和已有回执接续，无法还原时先说明缺口，不按文件名猜替代项。
+
+### 只把需求整理到能开工
+
+单选[从需求到可实施的 Change](../../skills/tools/tools-playbook/assets/examples/development.md#从需求到可实施的-change)时，可以直接给一句需求。
+
+> 用 `tools-playbook`，只走 `.agents/skills/tools-playbook/assets/examples/development.md` 的“从需求到可实施的 Change”一节。财务导入 CSV 时要看到错行，改完能重传。只读规划，先别实施。
+
+开发负责人先查现状，问清影响结果的取舍，再交回规格、实施票据、计划和首个动作。若用户尚未决定有错行时是否保留其他行，就写下受影响的工作和待答问题。讨论与只读规划的产物都由开发负责人写入同一 Change，并返回实际路径。仅预检剧本文件不创建业务记录。已有计划且要求实施时，可以从“实施”接续。
 
 ## 用外部定时器唤醒一次开发
 
@@ -77,10 +85,11 @@ node .agents/skills/tools-gitea/scripts/gitea.mjs --help
 
 ## 只读核对
 
-在项目根用 Node.js 22.14 或以上版本运行。整份检查用 `--file`，只查某个阶段可追加 `--section` 和准确标题。下面最后一行演示选节。
+在项目根用 Node.js 22.14 或以上版本运行。整份检查用 `--file`，只查某个阶段可追加 `--section` 和准确标题。命令仅核对所选范围的引用，不执行步骤或保存 Change。
 
 ```sh
 node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/development.md
+node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/development.md --section "从需求到可实施的 Change"
 node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/experience.md
 node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/maintenance.md
 node .agents/skills/tools-playbook/scripts/check-playbook.mjs --project . --file .agents/skills/tools-playbook/assets/examples/automation.md

@@ -30,7 +30,7 @@ README 说明用途、安装和导航，AGENTS 保存共通开发约束与阅读
 
 远端 Issue 或其他需求报告先关联已有 Change，没有合适归属时建立最小 Change；完整来源正文、可取得的讨论和必要方案附件保存到其 `source/` 并纳入 Git。规格、架构取舍、方案讨论、实施计划、确认原型与正式结论随 Change 跟踪，来源更新保留版本。完整方法由 `dev-issue-setup` 维护，资料分类见[持久化规范](docs/reference/persistence-roots.md)。
 
-规划不建占位报告。执行 task 首次有实际结果时，在 `evidences/` 写与票据完全同名的普通 `.md`，复验更新原报告。验收时核对本次范围的报告和结果；整个 Change 完成后才写根 `evidence.md`。日志、调试截图和测量等运行过程原件留 `temp/skills-hub/<领域>/`，按资料用途区分，不凭文件扩展名或生成工具判断。长期项目知识写入 `.agents/skills-hub/dev/notes/`；记录实际完成范围和未验证事项。
+讨论具体开发需求、Plan Mode 和只读规划都将当轮成果写回同一 Change。非执行阶段保持业务实现、数据与外部状态不变。规划不建占位报告。执行 task 首次有实际结果时，在 `evidences/` 写与票据完全同名的普通 `.md`，复验更新原报告。验收时核对本次范围的报告和结果；整个 Change 完成后才写根 `evidence.md`。日志、调试截图和测量等运行过程原件留 `temp/skills-hub/<领域>/`，按资料用途区分，不凭文件扩展名或生成工具判断。长期项目知识写入 `.agents/skills-hub/dev/notes/`；记录实际完成范围和未验证事项。
 
 ## 按任务阅读
 

@@ -11,9 +11,9 @@
 | `dev-issue` | 写作、发布或维护 GitHub Issue；只读查询父项下的可认领子项 |
 | `dev-restate` | 用自己的话复述用户想解决的问题、预期结果和边界，供用户核对纠正 |
 | `dev-intake` | 合并多处反馈，交付含来源、事实、目标、范围、已有决定与缺口的需求简报 |
-| `dev-grill` | 按依赖访谈，逐轮写入 `decisions.md` 或相应地图问题 |
+| `dev-grill` | 按依赖澄清影响结果的取舍。逐轮更新 `decisions.md` 或地图问题 |
 | `dev-spec` | 综合已定共识，在 `spec.md` 保存行为与可观察验收 |
-| `dev-plan` | 依据 `spec.md` 保存切片票据和 `plan.md` |
+| `dev-plan` | 依据 `spec.md` 组织票据和 `plan.md`，说明首个动作和开工条件 |
 | `dev-sharpen` | 在原有范围内用四问补充方法和验证依据，交付可直接发送的提示词 |
 | `dev-architecture` | 从调用者用法确定类型、接口、模块与状态所有权，比较不同方案 |
 | `dev-parallel` | 切片覆盖、竞速与多候选比较，隔离写入并综合验证 |

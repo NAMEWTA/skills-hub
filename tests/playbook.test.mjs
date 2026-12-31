@@ -10,6 +10,13 @@ const source = fileURLToPath(new URL('../skills/tools/tools-playbook/', import.m
 const script = 'scripts/check-playbook.mjs';
 const library = '.agents/skills-hub/tools/playbooks';
 
+function snapshot(root) {
+  return new Map(fs.readdirSync(root, { recursive: true, withFileTypes: true }).map(entry => {
+    const file = path.join(entry.parentPath, entry.name);
+    return [path.relative(root, file), entry.isFile() ? fs.readFileSync(file) : null];
+  }));
+}
+
 function project(t) {
   const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'playbook-'));
   t.after(() => fs.rmSync(base, { recursive: true, force: true }));
@@ -354,13 +361,11 @@ test('旧输出不授予读取、执行或写入权，路径字段无需在新�
   old.allow = [extra];
   old.command = 'touch danger';
   const prev = write('旧.json', JSON.stringify(old));
-  const snapshot = () => fs.readdirSync(root, { recursive: true, withFileTypes: true }).map(d =>
-    d.isFile() ? [d.name, fs.readFileSync(path.join(d.parentPath, d.name))] : d.name);
-  const before = snapshot();
+  const before = snapshot(root);
   const check = (...args) => run('--file', file, '--compare', prev, ...args);
   assert.match(check().errors.join(), /越界/);
   assert.equal(check('--allow', extra).comparison.status, 'match');
-  assert.deepEqual(snapshot(), before);
+  assert.deepEqual(snapshot(root), before);
 });
 
 test('自动化循环按原阶段恢复，重复预检只读，版本变更区分当前约束和后续交付', t => {
@@ -431,6 +436,41 @@ test('四种循环单装即可按整份和阶段预检，不登记项目剧本�
     assert.deepEqual(result.conditional, []);
     assert.ok(result.skills.length > 0 && result.skills.every(ref => ref.path && ref.conditional));
   }
+});
+
+test('开发循环可单独预检规划，不混入实施和交付，缺口随实际选装变化', t => {
+  const { run, pkg, root } = project(t);
+  const file = path.join(pkg, 'assets/examples/development.md');
+  const planning = '从需求到可实施的 Change';
+  const core = ['dev-intake', 'dev-spec', 'dev-plan'];
+  const rest = ['dev-workflow', 'dev-recall', 'dev-grill', 'dev-architecture', 'dev-prototype'];
+  const review = ['dev-review', 'dev-verify', 'dev-debug'];
+  function addSkills(names) {
+    for (const name of names) {
+      fs.cpSync(path.resolve(source, '../../dev', name), path.join(pkg, '..', name), { recursive: true });
+    }
+  }
+  function checkSection(section, available, unavailable = []) {
+    const before = snapshot(root);
+    const result = run('--file', file, '--section', section);
+    assert.deepEqual(snapshot(root), before);
+    assert.equal(result.code, 0, result.errors.join('\n'));
+    assert.equal(result.summary.executed, false);
+    assert.deepEqual(result.missing, []);
+    assert.deepEqual(result.documents, []);
+    assert.ok(result.skills.every(ref => ref.conditional));
+    assert.deepEqual(new Set(result.skills.map(ref => ref.name)), new Set(available));
+    assert.deepEqual(new Set(result.conditional.map(ref => ref.name)), new Set(unavailable));
+  }
+
+  checkSection(planning, [], [...core, ...rest]);
+  addSkills(core);
+  checkSection(planning, core, rest);
+  addSkills([...rest, 'dev-build', ...review, 'dev-pr', 'dev-archive']);
+  checkSection(planning, [...core, ...rest]);
+  checkSection('实施', ['dev-build']);
+  checkSection('审查与验证', review);
+  checkSection('交付', ['dev-pr', 'dev-archive']);
 });
 
 test('用户可在项目副本绑定实际方法，单装示例不继承项目依赖', t => {

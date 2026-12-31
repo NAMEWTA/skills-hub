@@ -56,7 +56,7 @@ Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作
 
 `source/` 保存完整正文、可取得的全部讨论、来源更新时间、实际获取时点和必要方案附件。未取得的分页、附件和受权限限制的内容明确标注；源文与我们的分析分开。同源更新先保留旧版本，不能覆盖未保存内容。完整导入、更新和旧 `temp/skills-hub/dev/` 来源迁移方法归 [dev-issue-setup](../../skills/dev/dev-issue-setup/SKILL.md)。
 
-规格、架构取舍、方案讨论、实施计划、确认原型和正式测试结论记录 Change 的始末，随 Change 纳入版本管理。独立决策访谈用 `decisions.md`，探路写 `map.md` 和 `questions/`；`brief.md` 承载需求背景与来源，`spec.md` 承载正式行为契约。正式规划依据规格保存 `plan.md` 和 `tasks/`。归档资料及旧 Change 的只读引用按真实位置查阅。源附件保存在 `source/`，原型资源跟随 `prototype/`。
+从讨论具体需求起，逐轮把成果写回同一 Change，Plan Mode 和只读规划也照常保存。非执行阶段保持业务实现、数据与外部状态不变。规格、架构取舍、方案讨论、实施计划、确认原型和正式测试结论随 Change 纳入版本管理。独立决策访谈用 `decisions.md`，探路写 `map.md` 和 `questions/`；`brief.md` 承载需求背景与来源，`spec.md` 承载正式行为契约。正式规划依据规格保存 `plan.md` 和 `tasks/`。归档资料及旧 Change 的只读引用按真实位置查阅。源附件保存在 `source/`，原型资源跟随 `prototype/`。
 
 已有 Change 中的 `breakthrough.md` 保留原位。后续用[架构降熵提示词](../usage/prompts.md#架构降熵示例)实施时，可提供原报告作为输入。新的基线、验证结果和决策保存在本次提示词的调用记录中。
 

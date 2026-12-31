@@ -1,5 +1,7 @@
 # 子系统索引
 
+- 一句话整理成可实施的 Change、只读规划的资料保存、访谈改答或判定可开工范围，查[规划终点](../../../../../docs/development/workflow.md#从一句需求到可实施的-change)。若选节混入实施，查[剧本范围](tools.md#剧本等在哪一步)。
+
 - [团队与派遣](../../../../../docs/usage/agents.md)归 agents。配置逐队保存，途径可暂不指定。Home 负责项目交付，Dev 负责工程约束。核对[单装与重入](../../../../../tests/persistence-initialization.test.mjs)和[两代旧包迁移](../../../../../tests/doctor.test.mjs)。旧团队与通道原件保留，不从项目名推断方法或把任务数换算成人数。
 
 - UI 审美、设计取舍、片段检索、离线画廊、宿主接入和安装副本，读[UI 设计与动效](ui-design-motion.md)。
