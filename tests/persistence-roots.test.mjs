@@ -27,7 +27,7 @@ test('legacy root and nested system folder fail with line and filename', () => {
 });
 
 test('runtime templates cannot direct raw evidence to the retired system attachment directory', () => {
-  const errors = persistenceIssues('skills/tools/tools-herdr-core/assets/task.md', '# Task\n.agents/skills-hub/system/ignore/herdr/\n');
+  const errors = persistenceIssues('skills/agents/agents-dispatch/assets/task.md', '# Task\n.agents/skills-hub/system/ignore/herdr/\n');
   assert.equal(errors.length, 1);
   assert.match(errors[0], /task\.md:2:.*temp\/skills-hub\/system\//);
 });
@@ -100,4 +100,8 @@ test('agents 与其他领域双向隔离，包含分段路径、反斜线和临�
     }
   }
   assert.deepEqual(persistenceIssues('skills/agents/demo/SKILL.md','.agents/skills-hub/agents/team/'),[]);
+  for (const root of ['.agents/skills-hub/agents/dispatch/demo/', 'temp/skills-hub/agents/demo/task01/']) {
+    assert.deepEqual(persistenceIssues('skills/agents/agents-dispatch/references/persistence.md', root), []);
+    assert.equal(persistenceIssues('skills/tools/tools-herdr-core/SKILL.md', root).length, 1);
+  }
 });

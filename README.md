@@ -162,7 +162,7 @@ $dev-restate 我说完了。把刚才几段合起来，讲讲你理解的目标�
 
 Home 技能从 `.agents/skills-hub/home/AGENTS.md` 按需读取资料，执行方法随已安装的技能更新。安装器仅在入口缺失时创建文件，已有入口原样保留。`home-knowledge` 按授权维护入口和可选 `SOUL.md`，profile/preferences 保持各自职责。初始化按本次选中的 domain 进行。
 
-Home 了解各项目基本背景和管理关系。涉及项目内部知识、代码、技能或验证时，由当地 Agent 进入实际项目读取和完成；项目可继续依当地规则派遣子 Agent。每层派遣记录归当地所选技能，Home 保留管理摘要与证据指针。Home 的现行知识、历史事件和当前执行状态各有明确位置，可由新会话读取普通 Markdown 接续。
+Home 了解各项目基本背景和管理关系。涉及项目内部知识、代码、技能或验证时，由当地 Agent 进入实际项目读取和完成；项目可继续依当地规则派遣子 Agent。各层负责人按本批要求保存直接派遣记录，Home 保留管理摘要与证据指针。Home 的现行知识、历史事件和当前执行状态各有明确位置，可由新会话读取普通 Markdown 接续。
 
 ```text
 初始化我的 Home，登记这些已有项目。本次只登记，不派人。
@@ -200,7 +200,7 @@ Home 了解各项目基本背景和管理关系。涉及项目内部知识、代
 | 新建完整 Issue、更新正文或追加评论 | [Issue 撰写与维护](docs/development/issues.md) |
 | 构建、运营和管理个人 Home | [Home 说明](docs/home/overview.md)、[方法归属](docs/home/method-ownership.md) |
 | 维护服务器和项目运行关系 | [运维说明](docs/operations/overview.md) |
-| 用 Herdr Core 启动 agent、派发任务和收取结果 | [Herdr 协作](docs/usage/herdr-coordination.md) |
+| 用 Herdr Core 启动 agent、投递消息和读取输出 | [Herdr 协作](docs/usage/herdr-coordination.md) |
 | 维护者跟踪实战项目、比较方法与判断取舍 | [实战项目学习与更新](.agents/skills/skills-hub-upstream/references/practice.md) |
 | 使用和更新独立中文技能 | [上游独立技能](docs/usage/upstream-skills.md) |
 | 理解技能归属和资源组织 | [开发方法归属](docs/development/method-ownership.md)、[资源组织](docs/reference/resources.md) |

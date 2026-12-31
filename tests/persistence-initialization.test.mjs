@@ -53,6 +53,7 @@ for (const [label, args, expected] of [
   ['only dispatch', ['--skill','agents-dispatch'], ['.agents/skills-hub/agents/AGENTS.md','.gitignore']],
   ['agents domain', ['--domain','agents'], ['.agents/skills-hub/agents/AGENTS.md','.gitignore']],
   ['home and agents', ['--domain','home','agents'], [home,'.agents/skills-hub/agents/AGENTS.md','.gitignore']],
+  ['only terminal core', ['--skill','tools-herdr-core'], ['.agents/skills-hub/tools/AGENTS.md','.gitignore']],
   ['custom dispatch with core', ['--skill','agents-dispatch','tools-herdr-core'], ['.agents/skills-hub/agents/AGENTS.md','.agents/skills-hub/tools/AGENTS.md','.gitignore']],
   ['one dev skill', ['--skill', 'dev-intake'], [...dev, '.gitignore']],
   ['dev domain', ['--domain', 'dev'], [...dev, '.gitignore']],
@@ -93,6 +94,7 @@ for (const [label, args, expected] of [
   assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/offices/posters')), false);
   assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/learning/learning-daily-insight')), false);
   assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/learning/learning-tutor')), false);
+  assert.equal(fs.existsSync(path.join(root, '.agents/skills-hub/agents/dispatch')), false);
   assert.equal(fs.existsSync(path.join(root, 'temp')), false);
   for (const file of [...expected, hub[0]]) {
     if (file.startsWith('.agents/skills-hub/prompts/')) continue;

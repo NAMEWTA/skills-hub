@@ -1,6 +1,6 @@
 # 领域持久化目录与迁移
 
-技能包保存可复用的方法，领域目录保存目标项目的事实与过程。安装后的技能统一在 `.agents/skills/`，实际记录按 home、dev、system、ops、tools、offices、learning 分开维护。安装器管理导航模板、项目根 `temp/` 和开发工作树的忽略规则。
+技能包保存可复用的方法，领域目录保存目标项目的事实与过程。安装后的技能统一在 `.agents/skills/`，实际记录按 agents、home、dev、system、ops、tools、offices、learning 分开维护。安装器管理导航模板、项目根 `temp/` 和开发工作树的忽略规则。
 
 ## 约定
 
@@ -23,13 +23,14 @@
 | `.agents/skills-hub/dev/archive/notes/` | 退役知识，按原分类保留 |
 | `.agents/skills-hub/dev/project/` | 项目专用非秘密配置 |
 | `.agents/skills-hub/agents/team/<team_name>.md` | 每队一份，含总上限、角色人数、派遣与交流方式、环境要求和通用规则。按本批选择使用，执行时核对实际资源 |
+| `.agents/skills-hub/agents/dispatch/<主题>/` | [正式派遣记录](../usage/agents.md#正式派遣与日常消息)。负责人维护 `topic.md`、`manifest.tsv`，每次派遣对应 `taskNN.md` 和 `reportNN.md`，会话可续派 |
 | `temp/skills-hub/worktree/<任务名>/` | 主检出下按需创建的 Git 工作树，根 `.gitignore` 排除 |
 | `.agents/skills-hub/system/<host>/` | 主机配置、操作知识及 `changes/<change-id>/` 下的系统 Change |
 | `.agents/skills-hub/tools/playbooks/` | 每个场景一份 Markdown，文件名给出 ID，同目录 `AGENTS.md` 按需建索引，升级保留 |
 | `.agents/skills-hub/tools/playbooks/common/` | 可复用的项目规则，首条规则才建目录和 `AGENTS.md`，步骤用相对链接引用，重装保留 |
 | `.agents/skills-hub/tools/runs/` | 确需恢复且无领域负责人时的单次摘要，正式结果归原业务位置 |
 | `.agents/skills-hub/tools/prompt-audit/` | [项目指令审计](../usage/tools.md#主动维护项目指令)每轮或修订方案单独保存一份 Markdown，以 UTC 时间和方案摘要命名。确认后在原文件追加实施与验证记录，重装保留 |
-| `.agents/skills-hub/tools/herdr/`、`.agents/skills-hub/tools/herdr-core/` | Herdr 的主题、派发单和回执，不重复写业务验收 |
+| `.agents/skills-hub/tools/herdr/`、`.agents/skills-hub/tools/herdr-core/` | 仅供历史主题在原位置完成交接，保留原始身份及回执 |
 | `.agents/skills-hub/offices/posters/<系列>/` | [海报系列知识](../../skills/offices/offices-poster/references/knowledge.md)保存已确认风格、口径、纠错经验及各期记录。上级 `posters/AGENTS.md` 按需建立。默认在系列内 `editions/<期次>/<版本>/` 保存正式海报、HTML 与附录，旁边的同名 Markdown 记录链接成品。中间稿放 `temp/skills-hub/offices/<系列>/<运行批次>/` |
 | `.agents/skills-hub/learning/<完整技能名>/` | [学习方法](../usage/learning.md)各自维护专属目录。`learning-daily-insight/AGENTS.md` 记录学习线索和索引，每篇有 `YYYY-MM-DD-中文主题/article.md`，追问内容按序持久化为同目录的 `qa-01-追问主题.md`，有读后反馈或实际作答时追加到原文同目录的 `feedback.md`。草稿和日志归 `temp/skills-hub/learning/<完整技能名>/` |
 | `.agents/skills-hub/learning/learning-tutor/<目标ID>/` | 六位序号、日期、类型命名的 Markdown 原件为唯一事实源，封装发布时的节点稿快照；系统学习启用后自动投影活页知识网 `nodes/<节点ID>.md` 与可重建的双层 `AGENTS.md`，支持随问随学、纵横织网与版本演进复核，详见[记录与投影](../../skills/learning/learning-tutor/references/persistence.md) |
@@ -44,7 +45,7 @@
 
 需要长期记录的其他领域按 `.agents/skills-hub/<domain>/` 扩展。`tech` 专项本身不持有记录。项目事故复用 `dev/notes/errors/` 或项目已有位置，过程证据沿用原任务所在领域。`upstream-skills` 只表示安装分组，不建立对应业务目录，也不强制独立上游技能改用 dev 的记录方式。
 
-Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作](../usage/herdr-coordination.md)
+已有终端主题的位置和身份按[Herdr 历史交接](../usage/herdr-coordination.md#验收记录与附件)核对。新派遣由协调方在 agents 领域记录，工具只负责操作和返回结果。
 
 只有同领域的技能可相互引用本域持久化与运行路径。`offices`、`system`、`tech`、`tools` 逐项选装，同域路径可见也不保证同伴技能、记录或脚本存在。跨域只传递用户授权的输入、结果和回执。用户指定组合可点名，仍禁止直接引用外域路径。详见[编写与验证边界](../maintenance/skill-authoring.md#通用方法与领域边界)。
 
@@ -68,7 +69,7 @@ Herdr 的主题位置和身份规则随所选终端工具确定。 [Herdr 协作
 
 [本机反思索引](../../skills/dev/dev-reflect/references/session-index.md)在首次完成会话总结时写入 `temp/skills-hub/dev/dev-reflect/sessions.tsv`。同一会话仅保留最新摘要，保存不设行数上限，查询按需返回。索引仅限本机当前工作区。主机、绝对路径和检索摘要不随仓库或安装包分发。普通接续不读取它。
 
-执行日志、调试截图录像、原始测量、临时响应、状态库和未经整理的工具输出不进 Git。开发 task 用目标项目根 `temp/skills-hub/dev/<change-id>/tasks/<task-stem>/<run-id>/`，其中 `task-stem` 是票据去掉 `.md` 的名称；组合验证用 `temp/skills-hub/dev/<change-id>/integration/<run-id>/`。主机诊断用 `temp/skills-hub/system/hosts/<host>/<change-id-or-topic>/<run-id>/`，Herdr 自身取证按其协调协议。重跑和并发用新目录，只有确需保留才创建。来源和正式结论按上节跟踪；源码、可复用测试、模型、确认原型、发布制品和恢复备份沿用各自位置。
+执行日志、调试截图录像、原始测量、临时响应、状态库和未经整理的工具输出不进 Git。开发 task 用目标项目根 `temp/skills-hub/dev/<change-id>/tasks/<task-stem>/<run-id>/`，其中 `task-stem` 是票据去掉 `.md` 的名称；组合验证用 `temp/skills-hub/dev/<change-id>/integration/<run-id>/`。主机诊断用 `temp/skills-hub/system/hosts/<host>/<change-id-or-topic>/<run-id>/`，派遣附件按需存放在 `temp/skills-hub/agents/<主题>/taskNN/<运行名>/`，终端诊断原件由工具方维护。重跑和并发用新目录，只有确需保留才创建。来源和正式结论按上节跟踪；源码、可复用测试、模型、确认原型、发布制品和恢复备份沿用各自位置。
 
 执行 task 首次有实际结果时，在 `evidences/` 写与票据完全同名的普通 `.md`。该目录只存这些报告，复验更新原文件。验收时核对所验票据的报告和实际结果。整体验收通过且达到指定交付点后才写 Change 根的 `evidence.md`。纯查询不为附件建任务。
 

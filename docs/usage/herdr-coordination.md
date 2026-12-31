@@ -6,11 +6,13 @@
 | --- | --- |
 | Herdr Core 的 `hc`，直接启动终端及 agent、运行后台命令 | [tools-herdr-core](../../skills/tools/tools-herdr-core/SKILL.md) |
 
-Core 提供默认启动命令及文件协作模板。短任务可直接用终端消息派发。需要留档、验收或交接时，从首条消息起使用Core 协议的 task/report 文件。
+Core 提供终端启动、消息投递、读取、等待、远程执行和按授权释放的操作。单独运行程序或发送消息不建立任务档案。正式协作的任务分配、会话复用和持久交接见[团队与派遣](agents.md#正式派遣与日常消息)。调用方先决定是否继续使用原会话，再请求具体终端操作。
 
 ## 验收记录与附件
 
-`reportNN.md` 记录派发回执。Lead 核对实际结果，按票据标识交回业务负责人。返工用新派发编号，原负责人在所属领域更新验收结论。派发回执只保留任务标识、返回状态和本域附件指针，不链接外域资料。
+以下仅用于读取已有主题。原任务在原位置交回，已有记录与附件保持原样。新的正式派遣按协调项目的通用规则登记，不为历史回执补造新编号。
+
+`reportNN.md` 记录派发回执。Lead 核对实际结果，按票据标识交回业务负责人。由原负责人在所属领域更新验收结论。派发回执只保留任务标识、返回状态和本域附件指针，不链接外域资料。
 
 有附件时，Lead 在派发单指定 worker 可写及 Lead 可读的位置。各 worktree 共用协调项目中的记录根。以下示例中 Core 终端地址是 `build/t7`，历史 TUI 主题采用编码后的 pane 目录名。
 
@@ -44,7 +46,7 @@ temp/skills-hub/tools/herdr/2026-12-14-review/pane%3A7/task01/run-01/install log
 node /path/to/skills-hub/install.mjs install --skill tools-herdr-core
 ```
 
-目标环境需要已有 `hc`。仅在用户明确选用 Core 时启用，先读 `hc --skill`。Core 可以直接创建终端并启动程序，以返回的完整 terminal address 定位任务，例如 `t7` 或 `build/t7`。文件协作使用 `.agents/skills-hub/tools/herdr-core/YYYY-MM-DD-topic_name/`，清单键为 `terminal_address`。Herdr App 的窗口、标签页和布局任务读取本机 `herdr-app --skill`。Core 的[启动命令](../../skills/tools/tools-herdr-core/SKILL.md#启动-agent)和[文件协作](../../skills/tools/tools-herdr-core/SKILL.md#文件协作)均在技能入口中。
+目标环境需要已有 `hc`。仅在用户明确选用 Core 时启用，先读 `hc --skill`。使用返回的完整地址和连接上下文定位终端，例如 `t7` 或 `build/t7`。窗口、标签页和布局任务读取本机 `herdr-app --skill`。具体操作见[启动命令](../../skills/tools/tools-herdr-core/SKILL.md#启动-agent)和[终端回收](../../skills/tools/tools-herdr-core/SKILL.md#回收临时终端)。
 
 <a id="来源与完整性"></a>
 <a id="必要适配与本地扩展"></a>

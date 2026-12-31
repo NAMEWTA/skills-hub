@@ -16,7 +16,7 @@
 
 总入口按[协作路由](../../skills/dev/dev-workflow/references/method-handoffs.md)协调完整流程，方法按职责分布在对应技能中，包括调查、缺陷、性能优化、单指标迭代、运行与轨迹取证、新功能、重构、原型、视觉对齐、技能编写、盲测评估、PR 跟进、验证落地、自主运行、跨日协调、独立 PR 队列、堆叠 PR 队列、任务接手、安全暂停、多阶段计划、工作树清理和创建 PR。保存交接、任务接手与明确暂停由 `dev-handoff` 维护，也可独立使用。采用哪一条取决于用户目标，步骤与原则按需读入；没有复杂状态引擎或准入网关。
 
-完整工程原则及注释审查方法只在 `dev-guardrails` 保存，`dev-workflow` 确认就绪依赖和接回结果。`agents-dispatch` 负责人员安排和[通用简报](../../skills/agents/agents-dispatch/assets/worker-brief.md)，`dev-parallel` 维护[工程交接条件](../../skills/dev/dev-parallel/assets/development-brief.md)，`dev-build` 补充实施依据和组合验证。角色含义来自任务职责；多模型仅在工具确实支持时使用，没有并行能力就如实串行，不伪造独立复核。
+完整工程原则及注释审查方法只在 `dev-guardrails` 保存，`dev-workflow` 确认就绪依赖和接回结果。`agents-dispatch` 负责人员安排和[任务交接与回执](../../skills/agents/agents-dispatch/references/persistence.md)，`dev-parallel` 维护[工程交接条件](../../skills/dev/dev-parallel/assets/development-brief.md)，`dev-build` 补充实施依据和组合验证。角色含义来自任务职责；多模型仅在工具确实支持时使用，没有并行能力就如实串行，不伪造独立复核。
 
 用户纠正或 Agent 主动发现错误时，当前负责人从第一次发现就按 [Shift Left 防错方法](../../skills/dev/dev-guardrails/references/recurring-corrections.md)查明哪里出错、哪里本可更早阻止。沿用 `dev-debug` 的诊断，按授权处理并验证。已有保护足够时简述依据。只读审查或验证只交回发现和建议。复盘时由 `dev-reflect` 核对已有结果和遗漏。
 

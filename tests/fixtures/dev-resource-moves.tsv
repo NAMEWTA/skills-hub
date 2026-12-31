@@ -872,4 +872,4 @@ skills/dev/dev-team-setup/references/formal-options.md	skills/dev/dev-formal-ver
 skills/dev/dev-team-setup/references/host-resources.md	skills/agents/agents-dispatch/references/host-resources.md
 skills/dev/dev-team-setup/references/team-examples.md	skills/agents/agents-team-setup/references/team-examples.md
 skills/dev/dev-team-setup/scripts/team.mjs	skills/agents/agents-team-setup/scripts/team.mjs
-skills/dev/dev-parallel/assets/worker-brief.md	skills/agents/agents-dispatch/assets/worker-brief.md
+skills/dev/dev-parallel/assets/worker-brief.md	skills/agents/agents-dispatch/assets/task.md

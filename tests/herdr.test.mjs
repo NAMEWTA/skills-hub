@@ -13,19 +13,18 @@ for (const [kind, key, address] of [
   ['herdr', 'pane_id', 'pane:7'],
   ['herdr-core', 'terminal_address', 'build/t7'],
 ]) {
-  test(`${kind} uses its own dispatch identity and resolves the published attachment URI`, t => {
+  test(`${kind} preserves legacy dispatch identity and resolves the published attachment URI`, t => {
     const folder = 'skills/tools/tools-' + kind;
     const historical = kind === 'herdr';
-    const asset = name => read(folder + '/assets/' + name);
     const record = '.agents/skills-hub/tools/' + kind;
     const runtime = 'temp/skills-hub/tools/' + kind;
     if (historical) assert.ok(!fs.existsSync(path.join(root, folder)));
     else {
       const skill = read(folder + '/SKILL.md');
-      assert.ok(skill.includes(record + '/YYYY-MM-DD-topic_name/'));
-      assert.ok(asset('topic.md').includes(record + '/'));
-      assert.ok(asset('task.md').includes(runtime + '/'));
-      assert.ok(asset('report.md').includes(key));
+      assert.doesNotMatch(skill, /manifest\.tsv|taskNN|reportNN|\.agents\/skills-hub\//);
+      for (const name of ['task.md', 'report.md', 'topic.md', 'manifest.tsv']) {
+        assert.ok(!fs.existsSync(path.join(root, folder, 'assets', name)), name);
+      }
     }
     assert.ok(!fs.existsSync(path.join(root, 'skills/system/system-' + kind)));
 
@@ -39,7 +38,7 @@ for (const [kind, key, address] of [
     const file = path.join(project, runtime, topic, directory, 'task01', 'run-01', 'install log.txt');
     fs.mkdirSync(worker, { recursive: true });
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    const header = historical ? 'pane_id\ttask\tstatus' : asset('manifest.tsv').trimEnd();
+    const header = historical ? 'pane_id\ttask\tstatus' : 'terminal_address\ttask\tstatus';
     assert.equal(header, key + '\ttask\tstatus');
     const manifest = path.join(shared, 'manifest.tsv');
     fs.writeFileSync(manifest, header + '\n' + address + '\ttask01.md\tactive\n');

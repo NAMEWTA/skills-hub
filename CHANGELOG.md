@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.1.103 — 2026-12-31
+
+- [正式派遣](https://github.com/NAMEWTA/skills-hub/blob/v0.1.103/docs/usage/agents.md#正式派遣与日常消息)由 `agents-dispatch` 按主题保存清单、任务单和执行报告。相关任务可以依次交给同一会话，并发人数按实际占用的会话计算。普通问答和预览无需建档。
+- 新增只读检查工具 `check-dispatch.mjs`，可发现重复派遣、任务与报告的身份或版本不符、缺少回执等问题。[Herdr Core](https://github.com/NAMEWTA/skills-hub/blob/v0.1.103/docs/usage/herdr-coordination.md) 负责终端操作和消息传递，旧任务仍在原位置交回。
+- 从公开版 `0.1.101` 升级时，也会获得 [0.1.102 的开发接续与决策追溯改动](https://github.com/NAMEWTA/skills-hub/blob/v0.1.103/CHANGELOG.md#01102--2026-12-31)。`0.1.102` 未单独发布到 npm。
+
 ## 0.1.102 — 2026-12-31
 
 - [开发接续与决策追溯](https://github.com/NAMEWTA/skills-hub/blob/v0.1.102/docs/development/workflow.md#新会话从哪里开始)优先使用现行规格、票据和证据。重要改答、否决理由和失效的验收结果按原文档归入同一 Change 的 `history/`，仅在追溯时读取。
