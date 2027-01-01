@@ -104,3 +104,4 @@
 | 2027-01-01-agent-pill | feature | 收录多 Agent 进度胶囊离线组件、画廊接入与浏览器回放验证。[交付证据](changes/implemented/feature_2027-01-01-agent-pill/evidence.md) |
 | 2027-01-01-engineering-quality | feature | 落地规格先行、设计图审核、大任务交叉复核、真实集成优先、架构 Lint 与发布回执核验。[交付证据](changes/implemented/feature_2027-01-01-engineering-quality/evidence.md) |
 | 2027-01-01-skills-generalize-refine | refactor | 清除 `v0.1.104` 技能业务示例、收口跨技能复读、收窄画图门槛、泛化进度胶囊并清理本仓退役目录。[交付证据](changes/implemented/refactor_2027-01-01-skills-generalize-refine/evidence.md) |
+| 2027-01-01-skill-rules-and-gallery | refactor | 统一设计和独立复核条件，去除通用方法的预设业务，修复画廊验证时序并发布 `v0.1.106`。[交付证据](changes/implemented/refactor_2027-01-01-skill-rules-and-gallery/evidence.md) |

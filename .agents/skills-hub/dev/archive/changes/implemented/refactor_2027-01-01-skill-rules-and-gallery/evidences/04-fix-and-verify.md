@@ -23,3 +23,9 @@
 - 无匹配时就绪检查不会空过。连续输入后最终命中可操作，正常进程退出 0。故意中止当前脚本、指向不存在的资源或让脚本不发送就绪消息时，原预览不能被相邻页面发来的就绪消息解锁，保留独立入口和可操作的相邻卡片。
 - 主操作后在关闭过程中触发真实失败，前后失败计数从 0 到 1，进程退出 1。关闭异常和清理异常以最小外层故障注入模拟。将诊断文件位置设成目录，确认写出失败也使摘要标红。同时注入主操作与关闭失败时，保留两个错误，原始故障在先。
 - 1 个正常场景成功，8 个故障场景均按预期失败。原始输出在 `temp/skills-hub/dev/2027-01-01-skill-rules-and-gallery/run/` 的 `hold-confirm`、`regular`、`faults` 及 `faults3.log`。前两次试验分别发现临时故障脚本使用无效错误码和假定关闭标记恰好位于最后两条。改为缺失文件的真实请求，按事件身份核对关停顺序后复验。
+
+## 发布提交的 Linux 复验
+
+[发布提交 46412f27](https://github.com/NAMEWTA/skills-hub/commit/46412f273f53c87272f5c727a5b0eabdc380eddf) 在 Ubuntu 26.04.1、Node.js 22.14.0、Playwright 1.57.0、Chrome 159.0.8154.112 下执行原有工作流。下载并逐条核对[主分支验证](https://github.com/NAMEWTA/skills-hub/actions/runs/53111286467)、[标签验证](https://github.com/NAMEWTA/skills-hub/actions/runs/53111286378)、[主分支发布验证](https://github.com/NAMEWTA/skills-hub/actions/runs/53111286446)和[标签发布验证](https://github.com/NAMEWTA/skills-hub/actions/runs/53111286536)的 `ui-motion/browser/` 摘要与事件。
+
+四份首次运行记录均通过 57 项检查。每份 9 个画廊页面，248 次挂载和卸载匹配，762 个请求均按画廊、帧、资源和请求编号对应到完成事件，关闭后没有新增异常。与[历史四次结果](../analysis.md#同一版画廊的四次运行)相比，本次未见 `ERR_ABORTED`。Linux 覆盖真实发布旅程。受控延迟和故障注入在 Windows 完成，未对过去两次失败作唯一原因推断。

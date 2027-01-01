@@ -4,7 +4,7 @@
 
 ## 教学案例仍会进入执行指令
 
-上一版[明确保留了部分历史教学内容](../../archive/changes/implemented/refactor_2027-01-01-skills-generalize-refine/spec.md#范围之外)。当时的[核查口径](../../archive/changes/implemented/refactor_2027-01-01-skills-generalize-refine/evidences/01-generalize-methods.md)侧重当轮引入的订单、组织切换和混版回执。扩大到实际阅读路径后，出现三类差异。
+上一版[明确保留了部分历史教学内容](../refactor_2027-01-01-skills-generalize-refine/spec.md#范围之外)。当时的[核查口径](../refactor_2027-01-01-skills-generalize-refine/evidences/01-generalize-methods.md)侧重当轮引入的订单、组织切换和混版回执。扩大到实际阅读路径后，出现三类差异。
 
 | 观察 | 会改变什么判断 | 本轮要保留的能力 |
 | --- | --- | --- |
@@ -22,7 +22,7 @@
 
 ### 怎样复算文字基线
 
-取 `git diff --name-only v0.1.104 v0.1.105 -- skills` 中的 Markdown，排除动效组件使用指南，得到 26 份，共 71,916 个非空白字符。其中 8 个入口共 31,270 个字符。沿直接教学链接补入计划任务示范、TDD 主方法和替身教程，固定得到 29 份共 77,168 个字符。该口径含元数据，按 Unicode 码点排除空白，区别于[入口预算](../../../../../docs/maintenance/skill-quality.md)。拆分或合并后跟踪相同职责的承接内容，不能靠改名或转移章节制造下降。
+取 `git diff --name-only v0.1.104 v0.1.105 -- skills` 中的 Markdown，排除动效组件使用指南，得到 26 份，共 71,916 个非空白字符。其中 8 个入口共 31,270 个字符。沿直接教学链接补入计划任务示范、TDD 主方法和替身教程，固定得到 29 份共 77,168 个字符。该口径含元数据，按 Unicode 码点排除空白，区别于[入口预算](../../../../../../../docs/maintenance/skill-quality.md)。拆分或合并后跟踪相同职责的承接内容，不能靠改名或转移章节制造下降。
 
 这些数字只描述文档体量。实施时对比同一任务实际要求读取的不同正文及重复读取次数。实际上下文用量还受宿主和模型影响。未采集真实用量时，不承诺 Token 降幅。
 
@@ -37,7 +37,7 @@
 | [main 发布验证](https://github.com/NAMEWTA/skills-hub/actions/runs/53081938401) | 18377583905 | 57 | 无 |
 | [标签独立验证](https://github.com/NAMEWTA/skills-hub/actions/runs/53081938286) | 18378976900 | 57 | 无 |
 
-四次都跑完了进度胶囊的四组检查。失败发生在[整套网络断言](https://github.com/NAMEWTA/skills-hub/blob/6f52ff6ac237c7779e89f9957243c0e318b08395/tests/browser/ui-motion.mjs#L1509)处，不能据此把请求取消归因给最后一个用例。这四次也不足以估计日常失败概率。[既往故障记录](../../notes/errors/ui-validation.md#浏览器断言通过后仍有请求中止)显示旧版也有相同信号。
+四次都跑完了进度胶囊的四组检查。失败发生在[整套网络断言](https://github.com/NAMEWTA/skills-hub/blob/6f52ff6ac237c7779e89f9957243c0e318b08395/tests/browser/ui-motion.mjs#L1509)处，不能据此把请求取消归因给最后一个用例。这四次也不足以估计日常失败概率。[既往故障记录](../../../../notes/errors/ui-validation.md#浏览器断言通过后仍有请求中止)显示旧版也有相同信号。
 
 ### 首个可证伪的假设
 
