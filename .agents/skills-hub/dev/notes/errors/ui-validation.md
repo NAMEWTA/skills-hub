@@ -46,7 +46,7 @@
 
 [饮水组件](../../../../../skills/dev/dev-ui-motion/assets/components/visualization/pixel-water-tracker/script.js)在 8.65 秒回落到六杯，9.11 秒再降到五杯。定位器的两次轮询可能跨过整个可见窗口。用同一次回放，在不同时间开始等待，同时记录属性变化和逐帧可见性。若节点确实可见过，延长总超时也找不回这一帧。
 
-[浏览器检查](../../../../../tests/browser/ui-motion.mjs)对短暂的六杯状态用 `page.waitForFunction` 逐帧检查数值、可见性和非零尺寸。仍按先加水、鱼跃、再回落的顺序验证，结束时另断言五杯。若帧记录里也没有六杯，应先检查回放时钟有无跨过多次变化。见[同片对照](../../changes/2026-12-29-motion-fields/evidences/01-components.md)。
+[浏览器检查](../../../../../tests/browser/ui-motion.mjs)对短暂的六杯状态用 `page.waitForFunction` 逐帧检查数值、可见性和非零尺寸。仍按先加水、鱼跃、再回落的顺序验证，结束时另断言五杯。若帧记录里也没有六杯，应先检查回放时钟有无跨过多次变化。见[同片对照](../../archive/changes/implemented/feature_2026-12-29-motion-fields/evidences/01-components.md)。
 
 ## 浏览器断言通过后仍有请求中止
 
