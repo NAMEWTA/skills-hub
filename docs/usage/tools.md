@@ -62,9 +62,9 @@ node .agents/skills/tools-gitea/scripts/gitea.mjs --help
 
 单选[从需求到可实施的 Change](../../skills/tools/tools-playbook/assets/examples/development.md#从需求到可实施的-change)时，可以直接给一句需求。
 
-> 用 `tools-playbook`，只走 `.agents/skills/tools-playbook/assets/examples/development.md` 的“从需求到可实施的 Change”一节。财务导入 CSV 时要看到错行，改完能重传。只读规划，先别实施。
+> 用 `tools-playbook`，只走 `.agents/skills/tools-playbook/assets/examples/development.md` 的“从需求到可实施的 Change”一节。批量操作出错时要看到失败项，改完能重试。只读规划，先别实施。
 
-开发负责人先查现状，问清影响结果的取舍，再交回规格、实施票据、计划和首个动作。若用户尚未决定有错行时是否保留其他行，就写下受影响的工作和待答问题。讨论与只读规划的产物都由开发负责人写入同一 Change，并返回实际路径。仅预检剧本文件不创建业务记录。已有计划且要求实施时，可以从“实施”接续。
+开发负责人先查现状，问清影响结果的取舍，再交回规格、实施票据、计划和首个动作。若尚未决定是否允许部分成功，标明受影响的工作和待答问题。高风险计划按需核对同版独立意见。单装缺件时说明复核缺口，不提前执行后面的实施节。讨论与只读规划的产物都由开发负责人写入同一 Change，并返回实际路径。仅预检剧本文件不创建业务记录。已有计划且要求实施时，可以从“实施”接续。
 
 ## 用外部定时器唤醒一次开发
 

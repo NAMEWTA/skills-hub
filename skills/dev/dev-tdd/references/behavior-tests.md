@@ -1,77 +1,20 @@
-# 用结账和用户读取练习行为测试
+# 从公开承诺设计红绿循环
 
-通用判断由 `dev-guardrails` 维护。这里从一项公开承诺开始，每轮只验证一个逻辑行为。替换外部系统时按[测试替身](test-doubles.md)选观察边界。
+先选一条能从公开入口核对的承诺。沿用项目词汇、真实输入与授权范围。行为检查的选择由 `dev-guardrails` 负责，需隔离外部操作时见[何时使用模拟](test-doubles.md)。
 
 ## 好测试
 
-**集成式**：通过真实接口测试，而不是模拟内部部件。
+若契约要求一次有效操作只产生一次外部效果，先记录操作前的状态，区分操作身份与内容。每轮只验证一项差异。
 
-```typescript
-// 好：测试可观察行为
-test("用户可以用有效购物车结账", async () => {
-  const cart = createCart();
-  cart.add(product);
-  const result = await checkout(cart, paymentMethod);
-  expect(result.status).toBe("confirmed");
-});
-```
-
-仅断言成功返回码往往无法捕获重复或遗漏的外部副作用。优先从授权沙箱或真实隔离存储读回最终业务记录；若暂时无法安全接入，最小边界替身只能证明本侧发出的请求次数与载荷，不能据此断言外部最终状态，待沙箱可用后用原场景补验。
-
-1. 红。从沙箱或隔离存储读回实际产生的外部副作用记录，确认漏执行、错值或重复执行均会稳定触发失败。
-2. 绿。完成最小实现使预期副作用恰好发生一次，并用非法或空输入确认零副作用。
-3. 重构。改名或拆开内部辅助函数，保留相同输入和公开断言；若此时失败，检查测试是否耦合了私有调用顺序。
+1. **红**　通过公开入口触发。即使返回成功，仍从约定的读取入口或获准的隔离系统核对新增结果。分别确认漏做、错值或重复会被发现。
+2. **绿**　实现当前承诺，核实结果与该次操作对应。契约拒绝的输入应无新增效果。若要求重试幂等，按契约区分重放和新操作。允许相同内容再次生效时，以它为合法对照。
+3. **重构后复验**　保留输入和公开断言。拆分或改名内部方法后仍应通过。若行为未变却失败，检查是否锁定内部协作方式。
 
 ## 坏测试
 
-**实现细节测试**：与内部结构耦合。
-
-```typescript
-// 坏：测试实现细节
-test("checkout 调用 paymentService.process", async () => {
-  const mockPayment = jest.mock(paymentService);
-  await checkout(cart, payment);
-  expect(mockPayment.process).toHaveBeenCalledWith(cart.total);
-});
-```
-
-警示信号：
-
-- 模拟内部协作者
-- 测试私有方法
-- 对没有外部契约的私有调用次数或顺序作断言
-- 行为没变，重构却让测试失败
-- 测试名称描述怎样做，而不是做什么
-- 通过外部手段验证，而不是使用接口
-
-```typescript
-// 坏：绕过接口验证
-test("createUser 保存到数据库", async () => {
-  await createUser({ name: "Alice" });
-  const row = await db.query("SELECT * FROM users WHERE name = ?", ["Alice"]);
-  expect(row).toBeDefined();
-});
-
-// 好：通过接口验证
-test("createUser 使用户可被读取", async () => {
-  const user = await createUser({ name: "Alice" });
-  const retrieved = await getUser(user.id);
-  expect(retrieved.name).toBe("Alice");
-});
-```
-
-**同义反复测试**：期望值重述了实现，因此测试天然通过。
-
-```typescript
-// 坏：期望值采用与代码相同的计算方式重新求得
-test("calculateTotal 对各行项目求和", () => {
-  const items = [{ price: 10 }, { price: 5 }];
-  const expected = items.reduce((sum, i) => sum + i.price, 0);
-  expect(calculateTotal(items)).toBe(expected);
-});
-
-// 好：期望值是独立、已知正确的字面值
-test("calculateTotal 对各行项目求和", () => {
-  expect(calculateTotal([{ price: 10 }, { price: 5 }])).toBe(15);
-});
-```
+| 容易误判的检查 | 可能放过或误报什么 | 改用的证据 |
+| --- | --- | --- |
+| 替身收到一次调用，便断言外部结果恰好出现一次 | 未提交、重复提交或持久化错值 | 读回真实结果。只有本侧观测时，明确尚未核实对端 |
+| 只查内部表里是否存在记录 | 公开读取仍可能取不到，或拿到旧值 | 用本次返回的标识从约定入口读回，核对值和版本。存储本身有契约时另验 |
+| 模拟内部部件或断言私有方法的次数和顺序 | 合法重构触发失败 | 以调用方可见的结果命名并断言。协议明确约束外发请求时，保留请求检查 |
+| 用同一实现、同一计算步骤或未经校准的输出生成期望 | 同一个错误同时出现在两侧 | 取规格、独立演算或已核实的固定结果。更改一个影响答案的输入，确认断言会区分结果 |

@@ -51,7 +51,7 @@ description: 通过真实应用入口验证用户行为、可观察结果和副�
 
 ## 建立可维护的功能图
 
-完整参考 [功能图索引](references/feature-map-index.md)、[创建笔记示例](references/feature-map-example.md) 和 [搜索笔记示例](references/feature-search-example.md)。示例展示用户入口、前置条件、驱动动作、预期状态与陷阱，命令只属于示例应用；移植时替换为当前项目真实能力并运行证明。
+用[功能图索引](references/feature-map-index.md)组织真实入口。涉及写入时参考[提交与取消](references/feature-map-example.md)，涉及查询时参考[匹配与空结果](references/feature-search-example.md)。只保留目标应用实际支持的能力，填入核实过的命令和判据，运行后再报告验证结果。
 
 按功能维护轻量 Markdown，不建立强制状态机或复杂 Schema。项目专用应用验证包按用户指定位置编写；安装时扁平放入 `.agents/skills/dev-verify-<app>/`，形式验证新包使用独立的 `dev-formal-verify-<area>`。创建前核对已有名称与覆盖对象，同职责优先维护原包，不覆盖职责不同的同名内容。生成包也采用相同的取证和报告规则，不向技能安装目录写运行数据。
 

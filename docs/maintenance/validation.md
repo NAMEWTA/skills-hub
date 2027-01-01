@@ -24,7 +24,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 | `npm run check:claude` | 用 Claude Code 发现已安装技能，并通过 `.claude/skills/` 读取入口和参考资源，不发送模型回合 | `CLAUDE_AGENT_SDK_PREFIX` 指向独立安装 SDK 的目录，版本和核对方法见 [Home 验证](../home/validation.md#自动化工具与安装检查) |
 | `node scripts/check-skill-quality.mjs --report` | 每个自有技能入口的行数和非空白 Unicode 字符 | 本地源码 |
 | `node tests/browser/visual-refinement.mjs` | 单独安装的 UI 局部案例和整屏批注，涵盖实际操作、合成输入事件、离线直开、视口、文字放大、字体与截图 | `UI_BROWSER_PREFIX` 指向装有 Playwright 1.57.0 的临时目录。Chrome/Chromium 和中文字体，默认 `/usr/bin/google-chrome`，可用 `CHROME_PATH` 指定 |
-| `node tests/browser/ui-motion.mjs` | 单装微动效库后验证离线画廊、回放、交互和源码迁移；索引单测用 `node --test tests/ui-motion.test.mjs` | 浏览器专项与上一行共用环境，证据存 `temp/skills-hub/dev/ui-motion/browser/` |
+| `node tests/browser/ui-motion.mjs` | 单装微动效库后验证离线画廊、回放、交互和源码迁移；索引单测用 `node --test tests/ui-motion.test.mjs` | 浏览器专项与上一行共用环境，证据默认在 `temp/skills-hub/dev/ui-motion/browser/`。复验时逐次指定独立的 `UI_MOTION_OUTPUT`，从 `summary.json` 核对最终结果，在 `gallery-events.json` 按操作、画廊、帧号和请求号追溯时序 |
 | `node tests/browser/home-website.mjs` | 在 HTTP 跨项目页和离线窄屏项目页组合筛选，逐项比对任务、五类统计、区间小计和 Git 数据 | 复用上面的 Playwright 和 Chrome 环境，以站点模板生成临时页面 |
 
 快速与完整检查的 Node 入口分别是 `node scripts/check.mjs` 和 `node scripts/check.mjs --full`。状态图、打包和上游运行分别由 `scripts/check-statechart-replay.mjs`、`scripts/check-package.mjs` 和 `scripts/check-upstream-runtime.mjs` 执行。`npm test`、`npm run build`、`make check`、`make build` 都使用完整检查。

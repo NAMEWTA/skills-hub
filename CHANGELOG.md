@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.1.106 — 2027-01-01
+
+- 开发、运维和开发剧本用项目实际输入核对验收。移除通用方法中预设的业务场景、测试框架及虚构路径，保留部分成功、重复写入、真实读回与安全沙箱等判断。
+- 区分[设计图](https://github.com/NAMEWTA/skills-hub/blob/v0.1.106/skills/dev/dev-architecture/references/reviewable-design.md)和[开工前独立复核](https://github.com/NAMEWTA/skills-hub/blob/v0.1.106/skills/dev/dev-review/references/plan-cross-review.md)。同一模块内移交写入职责也要核对两图，难回退操作也要复核。局部可逆迁移不因名称触发双人审核。
+- 画廊浏览器验证在滚动回顶后等首屏预览真正就绪再切换分类。按帧和请求保留诊断，关闭浏览器后核对最终错误。离线画廊与组件的交互方式不变。
+
 ## 0.1.105 — 2027-01-01
 
 - 精简并泛化开发与运维核心方法正文：[设计图审核](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/dev/dev-architecture/references/reviewable-design.md)、[架构 Lint](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/dev/dev-guardrails/references/architecture-lint.md)、[行为验证](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/dev/dev-guardrails/references/behavior-tests.md)、[计划交叉复核](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/dev/dev-review/references/plan-cross-review.md)和[发布回执核验](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/ops/ops-inspect/references/inspection-method.md#只凭已有材料核验发布)彻底去除具体业务示例，改为适用于任意技术栈和业务形态的纯通用规范。

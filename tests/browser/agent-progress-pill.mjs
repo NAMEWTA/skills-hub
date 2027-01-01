@@ -48,7 +48,6 @@ export async function checkAgentProgressPill({page,openItem,load,url,gallery,tem
   checked('progress pill replay, handoff while folded, dark theme, reduced motion and contrast');
 
   await load(gallery,320,800);
-  await page.waitForFunction(()=>!document.querySelector('iframe:not(.ready)'));
   await page.getByRole('searchbox').fill('Agent 进度胶囊');
   const article = page.locator('article');
   const dialog = page.locator('dialog[open]');

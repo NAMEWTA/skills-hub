@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { prefix } from '../../skills/dev/dev-ui-motion/scripts/motion.mjs';
 
-export async function checkPrimitives({page,load,url,temp,installed,extract,checked,screenshot,tap,session,events,summary}) {
+export async function checkPrimitives({page,load,waitFrames,url,temp,installed,extract,checked,screenshot,tap,session,events,summary}) {
   const catalog = fs.readFileSync(path.join(installed,'assets/gallery/catalog.js'),'utf8').trim();
   const entries = JSON.parse(catalog.slice(prefix.length,-1));
   const items = entries.filter(e =>
@@ -20,19 +20,18 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
   // 在统一画廊中按搜索定位 25 个独立组件，直接通过 iframe 操作、原地重播/切节奏、跨帧收起和两级 Escape。
   await page.emulateMedia({reducedMotion:'no-preference'});
   await load(url('.agents/skills/dev-ui-motion/assets/gallery/index.html'),1120,860);
-  await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
   const cards = page.locator('#list > article');
   assert.equal(await cards.count(),entries.length);
   const modal = page.locator('dialog');
   const modalFrame = modal.frameLocator('iframe.ready').first();
   for (const {id} of items) {
-    await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
+    await waitFrames();
     await page.getByRole('searchbox').fill(id);
     const card = cards.filter({has: page.locator(`iframe[src*="/${id}/index.html"]`)}).first();
     const cardFrame = card.frameLocator('iframe.ready').first();
     const selector = root(id);
     await cardFrame.locator(selector).waitFor({timeout:5000});
-    await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
+    await waitFrames();
     // Nit 1: 单片段卡隐藏的 .tags 不应占高度。
     assert.equal(await card.locator('.tags').evaluate(el=>el.getBoundingClientRect().height),0,id);
     if (['dialog','morphing-dialog','morphing-popover'].includes(id)) {
@@ -108,10 +107,10 @@ export async function checkPrimitives({page,load,url,temp,installed,extract,chec
     await modal.locator('.dialog-bar .close').click();
     assert.equal(await page.locator('dialog iframe').count(),0);
   }
-  await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
+  await waitFrames();
   await page.getByRole('searchbox').fill('border-trail');
   await cards.first().frameLocator('iframe.ready').first().locator('.mp-border-trail').waitFor();
-  await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
+  await waitFrames();
   await screenshot('atomic-gallery');
   checked('25 adapted components in unified iframe gallery: live tempo/state, cross-frame dismiss, double Escape, focus return');
 

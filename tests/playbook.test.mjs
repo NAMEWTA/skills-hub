@@ -463,14 +463,14 @@ test('开发循环可单独预检规划，不混入实施和交付，缺口随�
     assert.deepEqual(new Set(result.conditional.map(ref => ref.name)), new Set(unavailable));
   }
 
-  checkSection(planning, [], [...core, ...rest]);
+  checkSection(planning, [], [...core, ...rest, 'dev-review']);
   checkSection('实施', [], ['dev-build', 'dev-review']);
   addSkills(core);
-  checkSection(planning, core, rest);
+  checkSection(planning, core, [...rest, 'dev-review']);
   addSkills(['dev-build']);
   checkSection('实施', ['dev-build'], ['dev-review']);
   addSkills([...rest, ...review, 'dev-pr', 'dev-archive']);
-  checkSection(planning, [...core, ...rest]);
+  checkSection(planning, [...core, ...rest, 'dev-review']);
   checkSection('实施', ['dev-build', 'dev-review']);
   checkSection('审查与验证', review);
   checkSection('交付', ['dev-pr', 'dev-archive']);

@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createInstaller, repositoryRoot } from '../../install.mjs';
 import { openEvidenceBrowser } from './visual-refinement.mjs';
+import { finishMotion, observeGallery, waitForPreviews } from './motion-gallery.mjs';
 import { checkPrimitives } from './motion-primitives.mjs';
 import { everydayCells, halfCells, dashboardIds } from '../ui-motion-ids.mjs';
 import { prefix } from '../../skills/dev/dev-ui-motion/scripts/motion.mjs';
@@ -18,7 +19,8 @@ import { checkAgentProgressPill } from './agent-progress-pill.mjs';
 const temp = fs.mkdtempSync(path.join(os.tmpdir(),'skills-hub-motion-'));
 const outputDir = process.env.UI_MOTION_OUTPUT || path.join(repositoryRoot,'temp/skills-hub/dev/ui-motion/browser');
 const summary = { checks: [] };
-let evidence;
+const eventsLog = [];
+let evidence, failure;
 try {
   const installer = createInstaller({repository:repositoryRoot});
   installer.apply(installer.catalog().filter(s=>s.name==='dev-ui-motion'),temp);
@@ -44,11 +46,13 @@ try {
   const openItem = (id, params='?embed', width=590, height=393) => load(url(id+'/index.html')+params,width,height);
   evidence = await openEvidenceBrowser({siteRoot:temp,outputDir,summary});
   const {context,page,screenshot} = evidence;
+  const markGallery = await observeGallery(page, eventsLog);
   const checked = label => { summary.checks.push(label); console.log('PASS',label); };
   const buttons = page.getByRole('switch');
   const slider = page.getByRole('slider');
-  const waitFrames = async () => {
-    await page.waitForFunction(() => document.querySelectorAll('iframe:not(.ready)').length === 0, null, { timeout: 6000 });
+  const waitFrames = async options => {
+    await waitForPreviews(page, options);
+    markGallery();
   };
   const load = async (href,width,height) => {
     if (page.url().includes('/gallery/index.html')) {
@@ -57,7 +61,9 @@ try {
     }
     await page.setViewportSize({width,height});
     await page.goto(href);
+    if (href.startsWith(gallery)) markGallery('navigation-returned');
     await page.evaluate(()=>document.fonts.ready);
+    if (href.startsWith(gallery)) await waitFrames({ first: true });
   };
   const frameOf = scope => scope.frameLocator('iframe.ready').first();
 
@@ -348,6 +354,8 @@ try {
   assert.equal(await page.evaluate(()=>window.__keptFrame?.isConnected),true);
   await page.setViewportSize({width:1280,height:940});
   await page.evaluate(()=>scrollTo(0,0));
+  // 回顶会重新挂载首屏，立即换分类会在本地脚本尚未完成时移除新帧。
+  await waitFrames({ first: true });
 
   // R2-3: 直接点入兄弟卡片 iframe 时，自动收起另一张卡片的非模态浮层且保留草稿。
   await page.locator('nav').getByText('弹窗与浮层').click();
@@ -394,6 +402,7 @@ try {
       return last.text;
     });
     assert.equal(copied, 'node scripts/motion.mjs extract ' + id + ' ' + part);
+    await overlayFrame.locator('body').waitFor({state:'attached'});
     await detail.locator('.close').click();
   }
   checked('direct component queries, named subparts and copied commands');
@@ -1501,16 +1510,15 @@ try {
   assert.equal(await slider.last().inputValue(),'1439');
   checked('combined excerpts, duplicate instances, destroy and remount');
   await checkHalfSecond({page,openItem,halfCells,load,url,gallery,fragment,checked,screenshot,tap,session,traceClip});
-  await checkPrimitives({page,load,url,temp,installed,extract,checked,screenshot,tap,session,events,summary});
+  await checkPrimitives({page,load,waitFrames,url,temp,installed,extract,checked,screenshot,tap,session,events,summary});
   await checkDashboardMotion({page,openItem,dashboardIds,load,url,temp,installed,extract,checked,screenshot});
   await checkDateRangePicker({page,openItem,load,url,gallery,temp,extract,checked,screenshot,tap});
   await checkMotionFields({page,openItem,load,url,gallery,temp,extract,checked,screenshot,tap,session});
   await checkAgentProgressPill({page,openItem,load,url,gallery,temp,extract,checked,screenshot,tap});
-  assert.deepEqual(summary.network,{externalRequests:[],failedRequests:[],badResponses:[],consoleErrors:[],pageErrors:[]});
-  checked('no external network requests or script errors');
-} finally {
-  await evidence?.close();
-  fs.mkdirSync(outputDir,{recursive:true});
-  fs.writeFileSync(path.join(outputDir,'summary.json'),JSON.stringify(summary,null,2));
-  fs.rmSync(temp,{recursive:true,force:true,maxRetries:3});
+} catch (error) {
+  failure = error;
 }
+await finishMotion({
+  evidence, summary, events: eventsLog, outputDir, failure,
+  cleanup: () => fs.rmSync(temp, { recursive:true, force:true, maxRetries:3 })
+});

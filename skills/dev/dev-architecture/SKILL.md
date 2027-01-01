@@ -43,7 +43,7 @@ description: 为非平凡功能或重构设计模块职责、数据结构与接�
 
 ## 形成可实施的设计
 
-跨边界、权限、并发或失败恢复的新行为，按[架构图与流程图](references/reviewable-design.md)交代写入边界、失败退路与并发仲裁，正文须可独立推演。
+新行为改变跨模块数据流、写入归属、权限隔离、并发或失败恢复时，用[架构图与流程图](references/reviewable-design.md)核对设计。交回适用原因、可复用的版本和仍缺的决定。
 
 使用 [架构理由模板](references/rationale-template.md)。小改动写在规格或计划中；有足够独立内容时再建 `.agents/skills-hub/dev/changes/<YYYY-MM-DD-slug>/design.md`。新增资料保存在这一统一根目录内，既有设计按真实位置引用。
 

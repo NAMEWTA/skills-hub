@@ -19,7 +19,7 @@
 
 1. 改 `skills/dev/dev-ui-*`。文案、布局和反馈按入口分工。一个组件的素材、生命周期和接法归该目录的四个文件。别名写 `guide.md` 对应片段的名称和用途，核对标识、依赖、许可和实际能力。旧版 TSX 清单只作历史依据，新收录按[当前组件约定](../../../../skills/skills-hub-ui-motion/references/component-standard.md)。
 2. 用 `node .agents/skills/skills-hub-ui-motion/scripts/build-catalog.mjs` 同步派生文件，再用 `check-catalog.mjs` 核对。画廊须能从本地文件直接打开，且复制 assets 后仍能运行。检索由[一份实现](../../../../../skills/dev/dev-ui-motion/assets/gallery/search.js)服务画廊和 Node，依赖提取仍归 CLI。改变其一时见[误选与离线排查](../errors/ui-validation.md)。
-3. [命令行回归](../../../../../tests/ui-motion.test.mjs)覆盖整件、同一片段、多词冲突、提取顺序与单装。[画廊专项](../../../../../tests/browser/ui-motion.mjs)含改写组件的专项，由隔离安装取出源码放入宿主，测操作、重入、取消和销毁。[设计专项](../../../../../tests/browser/visual-refinement.mjs)验证同一数据的不同布局和恢复路径。按[验证指南](../../../../../docs/maintenance/validation.md)选择全量、分发和实际浏览器验证。用户认可绑定确认的版本和范围。
+3. [命令行回归](../../../../../tests/ui-motion.test.mjs)覆盖整件、同一片段、多词冲突、提取顺序与单装。[画廊专项](../../../../../tests/browser/ui-motion.mjs)含改写组件的专项，由隔离安装取出源码放入宿主，测操作、重入、取消和销毁。回顶切换分类与关闭阶段的失败按[请求中止记录](../errors/ui-validation.md#浏览器断言通过后仍有请求中止)核对。[设计专项](../../../../../tests/browser/visual-refinement.mjs)验证同一数据的不同布局和恢复路径。按[验证指南](../../../../../docs/maintenance/validation.md)选择全量、分发和实际浏览器验证。用户认可绑定确认的版本和范围。
 4. 在本仓运行 `node install.mjs install --skill dev-ui-design --skill dev-ui-motion --dry-run` 看选中范围，再按实际改动刷新副本并比对。安装版由安装器生成，版本标记反映安装器。Windows 链接权限见[已有排错](../errors/verification-and-build.md#windows-符号链接权限有两种验证边界)。
 
 [构图、检索与像素复验](../../archive/changes/implemented/feature_2026-12-25-ui-craft/evidence.md)保留本次决定、原型和结果。[历史索引](../../archive/index.md)按原标识追查校样批注、流体标签、天气、文案、液滴、粒子、时间控件和 Motion Primitives。组件数与画面指纹以各自版本为准。

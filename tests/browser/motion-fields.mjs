@@ -98,7 +98,6 @@ export async function checkMotionFields({page,openItem,load,url,gallery,temp,ext
   checked('duration adjacent ticks, reverse drag, carry, borrow, exact typing, preset, touch cancellation and contrast');
 
   await load(gallery,320,800);
-  await page.waitForFunction(()=>!document.querySelector('iframe:not(.ready)'));
   for (const [query,selector] of [['2FA 扫码','.tfa'],['时长 滚轮','.dw']]) {
     await page.getByRole('searchbox').fill(query);
     const article = page.locator('article');

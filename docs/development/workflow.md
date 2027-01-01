@@ -38,8 +38,8 @@
 
 | 审核问题 | 如何作出判断 |
 | --- | --- |
-| 谁能读写，失败后如何恢复 | 涉及跨边界、权限、并发或失败恢复的新行为，复用或补齐[架构图和流程图](../../skills/dev/dev-architecture/references/reviewable-design.md)，正文须能独立推演拒绝、降级与并发仲裁 |
-| 任务必须等谁 | 按直接前置产物判断。跨模块迁移、权限变化或共享关键约束时，开工前由两人[独立复核同一版全案](../../skills/dev/dev-review/references/plan-cross-review.md)，先背靠背判断再用证据裁决 |
+| 谁能读写，失败后如何恢复 | 涉及跨模块数据流、写入归属、权限隔离、异步并发或失败恢复的新行为，复用或补齐[架构图和流程图](../../skills/dev/dev-architecture/references/reviewable-design.md)，正文须能独立推演拒绝、降级与并发仲裁 |
+| 任务必须等谁 | 按直接前置产物判断。跨模块迁移、权限变化、难回退或多项工作共享关键约束时，开工前由两人[独立复核同一版全案](../../skills/dev/dev-review/references/plan-cross-review.md)，先背靠背判断再用证据裁决 |
 | 实现位置变了怎么办 | 计划保留目标、职责、验收和必要的现状线索，不预列改动文件。开工时核实调用关系；仅改名沿用原目标，权限或数据归属前提失效则重审相关方案 |
 | 怎样避免越层访问 | 先收紧公开导出、包边界与类型，再复用既有规则。用[架构 Lint](../../skills/dev/dev-guardrails/references/architecture-lint.md)核对直接越界与合法分层，别名和动态路径等静态盲区交集成验证 |
 | 如何证明行为正确 | 按[行为验证](../../skills/dev/dev-guardrails/references/behavior-tests.md)优先真实集成验证模块与存储，关键旅程走端到端观察前置基线、过渡态、终态可用性与迟到响应，不以终态快照替代过程验证 |

@@ -80,7 +80,6 @@ export async function checkDateRangePicker({page,openItem,load,url,gallery,temp,
   checked('date picker bounds, touch, replay takeover, preview, reverse range, year rollover, leap day and keyboard');
 
   await load(gallery,320,800);
-  await page.waitForFunction(() => !document.querySelector('iframe:not(.ready)'));
   await page.getByRole('searchbox').fill('双月 日期');
   const card = page.locator('article').filter({hasText:'双月日期范围选择器'});
   const frame = card.frameLocator('iframe.ready');
