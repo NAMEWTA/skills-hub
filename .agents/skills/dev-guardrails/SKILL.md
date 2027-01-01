@@ -1,6 +1,6 @@
 ---
 name: dev-guardrails
-description: 用户纠正错误，或 Agent 在实施、审查、验证中主动发现问题时，按 Shift Left 原则评估如何在更早环节防止复发，首次发现也适用。审计和精简 AGENTS.md、规则与技能指令，判断哪些可由工程约束替代。也用于工程原则、TypeScript 规则与注释策略审查。具体故障诊断由 dev-debug 负责。
+description: 用户纠正错误，或 Agent 在实施、审查、验证中主动发现问题时，按 Shift Left 原则评估如何在更早环节防止复发，首次发现也适用。审计和精简 AGENTS.md、规则与技能指令，判断哪些可由工程约束替代。也用于架构 Lint、集成与端到端测试选择、工程原则和 TypeScript 规则审查。具体故障诊断由 dev-debug 负责。
 ---
 
 # 让工程约束落在真实结构上
@@ -13,7 +13,7 @@ description: 用户纠正错误，或 Agent 在实施、审查、验证中主动
 
 已有 `dev-debug` 的诊断或 `dev-reflect` 的复盘发现时直接沿用。把防错选择、验证结果与缺口交回原任务。对复发的约束先区分未查到、执行时绕过、规则过期、断言看错对象、检查未进入日常路径。修正造成漏检的入口，保留相邻合法场景。项目事故经过和失效证据可交 `dev-postmortem`，长期错误经验由 `dev-archive` 保存。
 
-用原则名称引导智能体、查看全部 24 条原则的分组与实际提示示例，见`dev-help`（原则使用指南）。指南按名称指向本技能维护的完整规则；说明规则实际改变了哪个决定，不只报名称。
+用原则名称引导智能体、查看全部 24 条原则的分组与实际提示示例，见`dev-workflow`（原则使用指南）。指南按名称指向本技能维护的完整规则；说明规则实际改变了哪个决定，不只报名称。
 
 ## 使用顺序
 
@@ -27,6 +27,7 @@ description: 用户纠正错误，或 Agent 在实施、审查、验证中主动
 
 | 问题 | 完整方法 |
 | --- | --- |
+| 页面越层依赖、别名漏检与例外退役 | [架构 Lint](references/architecture-lint.md) |
 | 布尔量、分支、数据形状散落 | [领域结构](references/domain-structure.md) |
 | 类型不能阻止非法组合 | [类型纪律](references/type-discipline.md) |
 | TypeScript 规则与全部代码示例 | [TypeScript 方法](references/typescript-method.md)、[完整模式](references/typescript-patterns.md) |
@@ -59,7 +60,7 @@ description: 用户纠正错误，或 Agent 在实施、审查、验证中主动
 | 问题 | 完整方法 |
 | --- | --- |
 | 只靠自述或替代指标 | [真实证据](references/real-evidence.md) |
-| 测试锁死实现或没有辨别力 | [行为验证](references/behavior-tests.md) |
+| 选择真实集成与端到端测试，识别低效断言 | [行为验证](references/behavior-tests.md) |
 | 数字更好但原因不明 | [解释数字](references/explain-numbers.md)、`dev-benchmark`（测量检查） |
 | 项目要求清理冗余注释或抑制项 | [可选注释审查](references/comment-review.md)、[独立审查任务书](references/comment-reviewer.md) |
 

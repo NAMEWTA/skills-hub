@@ -51,6 +51,8 @@ Skills Hub 将操作说明翻译并整合到六个 offices 入口和任务参考
 
 - 2026-12-29 参考 Yanis Lebzar（@dev_ya）发布的[双重验证视频](https://x.com/dev_ya/status/2137774387822813626/video/1)和 Max Podgorski（@maximepodgorski）[分享的时长选择器视频](https://x.com/maximepodgorski/status/2137564273442206001/video/1)（帖中提及 @pmalay694）。独立实现扫码框、校验反馈和滚轮时长交互，未分发原片、截图或外部代码。
 
+- 2027-01-01 参考 Elia（@eliakuratli）发布的[多 Agent 进度胶囊视频](https://x.com/eliakuratli/status/2138299595675607165/video/1)，独立绘制头像、分支和活动点阵并实现交互。Claude、GPT、Gemini、DeepSeek 名称与图形仅用于区分示例中的协作角色。分发包不含原片、截图或发布者代码。
+
 ## 独立中文上游技能
 
 以下目录对应所选版本的原技能文件，保留完整结构和内容。自然语言文档由 skills-hub 翻译为中文；运行包使用 `zh-` 名称，并调整必要的自身调用、交叉技能名称和本地链接。代码示例、工具程序、协议字段及法律原文按原件保留。译文的英文标题锚点用于兼容原有片段链接。

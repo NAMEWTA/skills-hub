@@ -1,4 +1,4 @@
 interface:
   display_name: "行为规格"
-  short_description: "把已有共识写成可实施和验收的 spec.md"
+  short_description: "沿用项目目标，补齐新行为的边界、设计视图与验收"
   default_prompt: "请使用 $dev-spec 整理当前 Change 的 spec.md，引用已确认决定，核对验收能否排除错误结果。写回规格并给出路径和待决项。"

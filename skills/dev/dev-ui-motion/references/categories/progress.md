@@ -9,6 +9,14 @@ Agent 智能体 工具调用 任务状态 侧边栏 会话列表 行内等待 �
 
 [打开演示](../../assets/components/progress/agent-activity-ring/index.html) · `agent-activity-ring`
 
+## [多 Agent 进度胶囊](../../assets/components/progress/agent-progress-pill/guide.md)
+
+点开四个头像组成的胶囊，查看三路子任务、耗时、费用和活动点阵。点一行查看协作消息，收起再打开时保留选中行。
+
+多 Agent 进度胶囊 多Agent 四个 AI Agent 多智能体 智能体协作 任务进度 并行任务 分支交接 消息展开 折叠面板 重叠头像 数字滚动 活动点阵 Claude GPT Gemini 深度求索 multi-agent progress pill task tracker agent activity
+
+[打开演示](../../assets/components/progress/agent-progress-pill/index.html) · `agent-progress-pill`
+
 ## [四点错峰弹跳加载](../../assets/components/progress/bounce-loader/guide.md)
 
 四颗配色圆点以负延迟错峰弹跳，纯 CSS 合成层驱动零帧循环开销，适合未知时长的轻量等待。

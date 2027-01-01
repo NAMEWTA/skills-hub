@@ -11,6 +11,7 @@
 | `保存 重试` / `提交 失败` | `buttons/submit-ring` | 保留外层按钮尺寸与焦点，接入真实 Promise `run(signal)`，拒绝后原位重试。 |
 | `双月 日期` / `跨月 端点` | [双月日期范围选择器](../assets/components/date-time/date-range-picker/guide.md) | 跨月与手输共用公历日期校验，选完起止才更新完整值，点击查询才交给宿主。只传固定格位时用[日历跨行区间选择](../assets/components/date-time/date-range/guide.md)。 |
 | `Agent 加载圈` / `工具调用 等待` | [Agent 工具加载圈](../assets/components/progress/agent-activity-ring/guide.md) | 用任务决定是否旋转，用当前调用决定中心图标。工具结束而任务还在执行时，收回小圈继续转。 |
+| `Agent 进度胶囊` / `多智能体 活动点阵` | [多 Agent 进度胶囊](../assets/components/progress/agent-progress-pill/guide.md) | 并行任务用各分支已完成的步数合计进度。收起时继续同步快照，保留选中的消息。 |
 | `点赞 计数` / `赞同 加一` | `buttons/like-burst` / `buttons/thumb-plus` | 用真实业务点赞状态与计数替换样例 `base`，高频购物车数量改用 `inputs/count-stepper`。 |
 | `验证码 粘贴` / `显示密码` | `inputs/otp-entry` / `inputs/reveal-password` | 保持单输入框处理选区与粘贴，切明文保留选区且失焦自动掩码。 |
 | `双重验证 扫码` / `2FA` | [扫码开启双重验证](../assets/components/inputs/two-factor-setup/guide.md) | 验证码填满后展开四角等待确认。验证码有误时逐格清退，请求失败时保留输入。 |

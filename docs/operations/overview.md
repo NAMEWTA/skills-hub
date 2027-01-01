@@ -49,7 +49,7 @@ Agent 按 execute 的方法先记录请求，再补充核验后的目标。普�
 | [ops-workflow](../../skills/ops/ops-workflow/SKILL.md) | 意图、路由、拆分、上下文与总体结果 | 所选方法、进展、完成条件与剩余事项 |
 | [ops-inventory](../../skills/ops/ops-inventory/SKILL.md) | 身份、项目使用关系、依赖与影响核验 | 双向运行视图、来源与未知对象 |
 | [ops-execute](../../skills/ops/ops-execute/SKILL.md) | 执行前提、实际工具调用、记录及中断核实 | 主 run、步骤、后端任务引用与结果 |
-| [ops-inspect](../../skills/ops/ops-inspect/SKILL.md) | 明确范围的只读运行检查 | 健康、资源、版本、证书、备份与漂移证据 |
+| [ops-inspect](../../skills/ops/ops-inspect/SKILL.md) | 只读运行检查或[核验已有发布回执](../../skills/ops/ops-inspect/references/inspection-method.md#只凭已有材料核验发布) | 健康、资源、版本、证书、备份与漂移证据 |
 | [ops-diagnose](../../skills/ops/ops-diagnose/SKILL.md) | 症状、假设、反证、近期变化与根因调查 | 调查结论、有限缓解、项目交接 |
 | [ops-maintain](../../skills/ops/ops-maintain/SKILL.md) | 主机及已有服务的计划性维护 | 影响范围、维护结果与消费者验证 |
 | [ops-recover](../../skills/ops/ops-recover/SKILL.md) | 现有部署下的运行恢复与兼容数据恢复 | 恢复点、数据影响、逐服务与消费者结果 |

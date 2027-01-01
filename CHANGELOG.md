@@ -1,5 +1,14 @@
 # 更新记录
 
+## 0.1.104 — 2027-01-01
+
+- [新功能开工前的审核](https://github.com/NAMEWTA/skills-hub/blob/v0.1.104/docs/development/workflow.md#新功能开工前看什么)优先沿用能判定成败的目标或规格。架构图和流程图说明读写权限、缓存失效、失败恢复和迟到响应。计划不预列改动文件，实施时再核对当前代码。直接实施、测试先行和随包开发剧本沿用同一约定。
+- 大任务由两位审查者各自核对同版目标、设计和验收，再用反例处理分歧。普通修复直接复现和回归。
+- 测试优先覆盖真实集成与关键端到端旅程，单测只补独有风险。架构 Lint 增加越层访问与合法调用的对照，说明别名和动态路径的检查限制。
+- [核验已有发布回执](https://github.com/NAMEWTA/skills-hub/blob/v0.1.104/skills/ops/ops-inspect/references/inspection-method.md#只凭已有材料核验发布)时分清实际版本、健康与业务结果。恢复后只确认同一目标上已复验的失败路径。
+- `dev-ui-motion` 新增[多 Agent 进度胶囊](https://github.com/NAMEWTA/skills-hub/blob/v0.1.104/skills/dev/dev-ui-motion/assets/components/progress/agent-progress-pill/guide.md)，可展开查看分支消息，折叠后继续接收任务进度并保留所选行。支持离线演示和提取到项目中。
+- 已有项目重新激活使用中的开发、运维和剧本技能即可采用这些约定。已有目标与有效证据可以继续使用。
+
 ## 0.1.103 — 2026-12-31
 
 - [正式派遣](https://github.com/NAMEWTA/skills-hub/blob/v0.1.103/docs/usage/agents.md#正式派遣与日常消息)由 `agents-dispatch` 按主题保存清单、任务单和执行报告。相关任务可以依次交给同一会话，并发人数按实际占用的会话计算。普通问答和预览无需建档。

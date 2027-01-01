@@ -344,6 +344,8 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 2026-12-29 对照 Yanis Lebzar（@dev_ya）的[双重验证录屏](https://x.com/dev_ya/status/2137774387822813626/video/1)和 Max Podgorski（@maximepodgorski）[分享的时长输入录屏](https://x.com/maximepodgorski/status/2137564273442206001/video/1)。后者在帖子中提及 @pmalay694。按[关键帧与取舍](../.agents/skills-hub/dev/changes/2026-12-29-motion-fields/source/video.md)独立实现四角框的连续变形、双列拖动和精确输入，补充异步取消与触摸回退。原视频、码图和外部代码不进分发包。
 
+2027-01-01 参考 Elia（@eliakuratli）发布的[四个 Agent 共用一个胶囊的短片](https://x.com/eliakuratli/status/2138299595675607165/video/1)。对照[展收和交接的时间点](../.agents/skills-hub/dev/changes/2027-01-01-agent-pill/source/video.md)独立编写头像分行、分支消息、进度合计与活动点阵。回放样本与主题切换留在演示页，提取片段只读取宿主快照。
+
 #### 设计与审查依据
 
 2026-12-22 查阅 Batuhan Karasakal 的 [ux-writing](https://github.com/batuhankarasakal/Skills/tree/63f63a8ae0d8cafcf26c31509aab0cf95c485395/skills/ux-writing)（[MIT](https://github.com/batuhankarasakal/Skills/blob/63f63a8ae0d8cafcf26c31509aab0cf95c485395/LICENSE)，Copyright (c) 2026 Batuhan Karasakal）。参考按界面时刻组织文案、英文长度预算、术语表、语气、复数和页面复核方法。中文说明、双语用词示例与项目审计流程由本仓编写，未复制或改写来源工具代码。见[文件摘要与取舍](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-22-ui-design-motion-upgrade/source/references.md)。

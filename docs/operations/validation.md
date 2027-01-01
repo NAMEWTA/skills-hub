@@ -63,6 +63,7 @@ node scripts/check-ops-ssh.mjs --report /path/to/new-ops-ssh-report.md
 | 变化范围 | 必须核对的行为 |
 | --- | --- |
 | 身份和关系 | 同名跨环境对象、共享服务、多机/共机、未知对象与历史快照 |
+| [只读核验发布](../../skills/ops/ops-inspect/references/inspection-method.md#只凭已有材料核验发布) | 新版健康但业务回执属于旧版、仅有末帧或切换前态缺失，均不能证明完整旅程。恢复完成后用同目标原失败路径的复验记录确认范围 |
 | 执行和恢复 | 实际制品/配置、启动副作用、逐消费者结果、部分失败和重试前核实 |
 | 记录 | 不覆盖原始步骤、摘要冲突、记录失败、writer 与本地锁的真实边界 |
 | 领域边界 | 新制品、发布回滚、schema 迁移和永久部署拓扑变更由 ops-deploy 负责；同制品和有效配置恢复由 ops-recover 负责 |

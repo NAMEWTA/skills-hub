@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>多 Agent 进度胶囊</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="ap-stage">
+    <!-- @part agent-progress-pill -->
+    <section class="agent-pill" aria-label="多 Agent 任务进度">
+      <div class="ap-view">
+        <div class="ap-mask">
+          <button type="button" class="ap-toggle" aria-expanded="false">
+            <span class="ap-face" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M10.4 1.2 12 1l.7 8.1L16 2.3l1.8.9-3.5 7.1 6.8-4 1 1.8-7 3.8 7.9.3-.2 2-7.7-.6 6.1 4.4-1.3 1.6-6-4.7 2.4 7.6-2 .5-2-7.6-2.6 7.3-1.9-.7 2.8-7.2-6.3 4.9L3 18l6.2-4.4-8 .1v-2l8 .2-7.1-3.8.9-1.9 7.2 4-4.8-6.7 1.8-1 4.3 6.7z"/>
+              </svg>
+            </span>
+            <span class="ap-heading">
+              <strong></strong>
+              <span class="ap-meta"><span class="ap-time"></span><span class="ap-cost"></span></span>
+            </span>
+            <span class="ap-count"><b></b><span>/11</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="ap-branches" inert>
+            <div class="ap-row">
+              <button type="button" class="ap-pick" aria-expanded="false">
+                <span class="ap-face" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45">
+                    <path transform="rotate(0 12 12)" d="M8.8 13.85V6.6a5.2 5.2 0 0 1 9.6-1.8L12 8.5v3.3"/>
+                    <path transform="rotate(60 12 12)" d="M8.8 13.85V6.6a5.2 5.2 0 0 1 9.6-1.8L12 8.5v3.3"/>
+                    <path transform="rotate(120 12 12)" d="M8.8 13.85V6.6a5.2 5.2 0 0 1 9.6-1.8L12 8.5v3.3"/>
+                    <path transform="rotate(180 12 12)" d="M8.8 13.85V6.6a5.2 5.2 0 0 1 9.6-1.8L12 8.5v3.3"/>
+                    <path transform="rotate(240 12 12)" d="M8.8 13.85V6.6a5.2 5.2 0 0 1 9.6-1.8L12 8.5v3.3"/>
+                    <path transform="rotate(300 12 12)" d="M8.8 13.85V6.6a5.2 5.2 0 0 1 9.6-1.8L12 8.5v3.3"/>
+                  </svg>
+                </span>
+                <span class="ap-label">
+                  <strong>GPT</strong>
+                  <span class="ap-task"><svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg><span></span></span>
+                </span>
+                <span class="ap-bits" aria-hidden="true"></span>
+              </button>
+              <div class="ap-note" aria-hidden="true"><strong></strong><span></span></div>
+              <span class="ap-packet" aria-hidden="true"></span>
+            </div>
+            <div class="ap-row">
+              <button type="button" class="ap-pick" aria-expanded="false">
+                <span class="ap-face" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path fill="#4685f5" d="M12 0Q13 10 24 12Q14 13 12 24Q10.5 13.5 0 12Q10.4 10.4 12 0"/>
+                    <path fill="#ec574a" d="M12 0Q11.5 5 7.8 8.5L14 12L15 7.6Q12.8 5.2 12 0"/>
+                    <path fill="#f8b635" d="M0 12Q5 11.3 7.8 8.5L12 12L7 15Q4 13 0 12"/>
+                    <path fill="#22b777" d="M7 15L12 12V24Q11 18.6 7 15"/>
+                  </svg>
+                </span>
+                <span class="ap-label">
+                  <strong>Gemini</strong>
+                  <span class="ap-task"><svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg><span></span></span>
+                </span>
+                <span class="ap-bits" aria-hidden="true"></span>
+              </button>
+              <div class="ap-note" aria-hidden="true"><strong></strong><span></span></div>
+              <span class="ap-packet" aria-hidden="true"></span>
+            </div>
+            <div class="ap-row">
+              <button type="button" class="ap-pick" aria-expanded="false">
+                <span class="ap-face" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18 9Q17 6 20 4q.4 2 3.5 2-1.2 2.8-3.6 3.3Q20 19 11 19C4 19 1.5 13 1 8q3-3.8 8-1.4c3 1.4 5.4 5.7 7.7 6.1Q14 9.5 14.8 7q2.2.4 3.2 2Z"/>
+                    <path fill="var(--panel)" d="M4 9C8 9 9 14.7 14 16Q6 18 4 9"/>
+                    <circle cx="7.4" cy="9.3" r=".85" fill="var(--panel)"/>
+                  </svg>
+                </span>
+                <span class="ap-label">
+                  <strong>深度求索</strong>
+                  <span class="ap-task"><svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg><span></span></span>
+                </span>
+                <span class="ap-bits" aria-hidden="true"></span>
+              </button>
+              <div class="ap-note" aria-hidden="true"><strong></strong><span></span></div>
+              <span class="ap-packet" aria-hidden="true"></span>
+            </div>
+            <div class="ap-activity">
+              <svg viewBox="0 0 360 28" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- @end -->
+    <div class="ap-tools">
+      <button type="button" data-replay>↻ 重播</button>
+      <button type="button" data-tempo aria-pressed="false">实用节奏</button>
+      <button type="button" data-dark aria-pressed="false">深色</button>
+    </div>
+  </main>
+</body>
+</html>

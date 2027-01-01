@@ -9,7 +9,7 @@ ops 围绕服务器、运行服务和项目环境组织方法。workflow 负责�
 | 意图、任务协调与接续 | `ops-workflow`：routing、coordination、continuation | 目标、授权和已有 run；返回所选方法、完成结果及剩余事项 |
 | 主机别名、稳定身份与运行关系 | `ops-inventory`：host-alias、runtime-model、discovery、queries | 已有线索和范围；返回现行路径、核验关系、来源和未知对象 |
 | 执行条件与记录 | `ops-execute`：execution-method、record-contract、interruption、backends | 实际动作、入口和授权；返回步骤、后端引用与逐目标状态 |
-| 只读检查 | `ops-inspect`：inspection-method、ssh-runtime-checks、error-observability | 目标、时间和基线；返回观测、差异与覆盖范围 |
+| 只读检查 | `ops-inspect`：inspection-method、ssh-runtime-checks、error-observability | 按目标、时间和基线返回观测及覆盖范围。只核对发布材料时分列版本、健康与业务结果 |
 | 故障调查 | `ops-diagnose`：investigation-method、failure-classes | 症状、事实和历史；返回假设、反证、结论与项目交接 |
 | 计划维护 | `ops-maintain`：maintenance-method、host-maintenance、service-maintenance | 范围、影响和维护目标；返回实际操作与消费者验证 |
 | 运行及兼容数据恢复 | `ops-recover`：runtime-recovery、data-recovery | 既有部署与数据条件；返回恢复结果和逐消费者结果 |

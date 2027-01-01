@@ -12,4 +12,5 @@
 - [审查基线](review-baseline.md)
 - [审查报告模板](review-report.md)
 - [审查机器人分类](review-triage.md)
+- [开工前计划交叉复核](plan-cross-review.md)
 - [规格与规范两轴审查](two-axis-review.md)
