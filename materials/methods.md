@@ -237,7 +237,7 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 ### 从技能选择到会话派遣
 
-2026-12-30 针对[项目团队分域提案](../.agents/skills-hub/dev/changes/2026-12-30-agent-teams/plan.md)核对 [poteto/noodle 的 main 快照](https://github.com/poteto/noodle/tree/82d2921c52370f23f29086de81ccfb600939c037)（`82d2921c52370f23f29086de81ccfb600939c037`，提交于 2026-03-19 UTC）。下文只讨论这个仓库。其 [VERSION](https://github.com/poteto/noodle/blob/82d2921c52370f23f29086de81ccfb600939c037/VERSION) 仍写 v0.1.5，但 [v0.1.5 对应提交](https://github.com/poteto/noodle/commit/eaa1d5cce36f73e33e81d4855bb2fc47e33d0b24) 早于这次调度切换。不能拿安装的同号二进制推断下文行为。
+2026-12-30 针对[项目团队分域提案](../.agents/skills-hub/dev/archive/changes/implemented/architecture_2026-12-30-agent-teams/plan.md)核对 [poteto/noodle 的 main 快照](https://github.com/poteto/noodle/tree/82d2921c52370f23f29086de81ccfb600939c037)（`82d2921c52370f23f29086de81ccfb600939c037`，提交于 2026-03-19 UTC）。下文只讨论这个仓库。其 [VERSION](https://github.com/poteto/noodle/blob/82d2921c52370f23f29086de81ccfb600939c037/VERSION) 仍写 v0.1.5，但 [v0.1.5 对应提交](https://github.com/poteto/noodle/commit/eaa1d5cce36f73e33e81d4855bb2fc47e33d0b24) 早于这次调度切换。不能拿安装的同号二进制推断下文行为。
 
 核过该提交的文件树、项目技能头、下列配置、循环、调度、客户端、恢复路径与相关测试断言。下文的“判定”来自阅读实现，另用 Node 对照示例字段。没有运行上游程序、脚本或测试，没有安装依赖、启动客户端、验证云端或测量吞吐。来源仅供研究，不列入同步。
 
@@ -314,7 +314,7 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 #### UI 微动效组件库
 
-2026-12-29 对照[双月日期截图](../.agents/skills-hub/dev/changes/2026-12-29-date-range-picker/source/reference.md)。参考 [Apple Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers) 的紧凑字段与展开日历、[Adobe React Aria](https://react-aria.adobe.com/RangeCalendar) 的多月视图和不可选日期、[DayPicker 范围选择](https://daypicker.dev/selections/range-mode)的重新起选、[Ant Design](https://ant.design/components/date-picker/) 的快捷范围，以及 [W3C 日期网格](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)的键盘导航。只借鉴网格操作，筛选面板保留非模态焦点顺序。区间跨禁选日时保留原起点，允许用户重选终点。手写原生实现，不引入项目源码、图标或依赖。
+2026-12-29 对照[双月日期截图](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-29-date-range-picker/source/reference.md)。参考 [Apple Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers) 的紧凑字段与展开日历、[Adobe React Aria](https://react-aria.adobe.com/RangeCalendar) 的多月视图和不可选日期、[DayPicker 范围选择](https://daypicker.dev/selections/range-mode)的重新起选、[Ant Design](https://ant.design/components/date-picker/) 的快捷范围，以及 [W3C 日期网格](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)的键盘导航。只借鉴网格操作，筛选面板保留非模态焦点顺序。区间跨禁选日时保留原起点，允许用户重选终点。手写原生实现，不引入项目源码、图标或依赖。
 
 2026-12-25 对照用户指定的六条 X 公开仪表盘帖子与视频：Yasir（`@yasirahmadnoori`）的[浅色仪表盘特写](https://x.com/yasirahmadnoori/status/2134182633060094049)、[深色仪表盘全屏稿](https://x.com/yasirahmadnoori/status/2128373747698839657)与[去 AI 味重构短片](https://x.com/yasirahmadnoori/status/2136318444178198718)，Divan Raj（`@desdivj`）的[三端拖拽响应式报表短片](https://x.com/desdivj/status/2116841771401658791)，MD FARHAD HOSSEN（`@SkfarhadHossen`）的[动画仪表盘第二部四页短片](https://x.com/SkfarhadHossen/status/2136114675855339594)，以及 ▫️Jubayer（`@jubayer6910`）的[财务概览交互短片](https://x.com/jubayer6910/status/2133215638869143710)。按[逐帖原件校验、关键帧观察与映射](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-25-dashboard-ui-motion/source/dashboard-posts.md)使用原生 HTML、CSS、SVG 与 Canvas 独立编写并拆分为 21 项独立离线组件（`dot-matrix-chart`、`kpi-balance-dots`、`kpi-income-bars`、`kpi-budget-meter`、`hatched-threshold-chart`、`petal-funnel`、`leader-proportion-bar`、`workload-rings`、`comparison-area-chart`、`brick-attribution-bars`、`bubble-quadrant-chart`、`concentric-intent-arcs`、`capsule-week-bars`、`crossover-line-chart`、`venn-overlap-chart`、`scrub-sparkline-table`、`granularity-spline-chart`、`striped-breakdown-bars`、`mirror-cashflow-chart`、`export-action-toast` 与 `responsive-report-shell`），并整理方法参考 `dashboard-motion.md`。补入可拖动阈值线、键盘擦洗、触摸操作、容器查询重排、多实例 SVG 编号隔离、高对比度与实时减少动效。原视频、原图、品牌图标与第三方代码均未随包分发。
 
@@ -340,11 +340,11 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 2026-12-25 对照 half（@halfxai）发布的[半秒动效帖与视频](https://x.com/halfxai/status/2136105369546207293)，核对正文指向的 interior、NumberFlow、react-rewards、SpinKit、lucide-animated、Meteocons、Micron、Magic UI、SmoothUI 和 tailwindcss-motion。按[十项版本、逐格时间点与取舍](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-25-halfxai-motion/source/half-second.md)独立编写并拆分为 24 个独立原子组件（按语义归入 `feedback`、`buttons`、`inputs`、`switches`、`date-time`、`lists`、`overlays`、`progress`、`typography`、`icons`、`visualization` 与 `gestures`），补入真实输入、异步取消、键盘、高对比度与减少动效。原片、音轨、署名图形、项目示例、图标和第三方代码均未随包分发。
 
-2026-12-29 查阅用户指定的 [MiaoMint（@MiaoMint_）发布的 Agent 加载圈短片](https://x.com/MiaoMint_/status/2136977594662973774/video/1)。对照[帧序与取舍](../.agents/skills-hub/dev/changes/2026-12-29-agent-activity-ring/source/video.md)，将任务忙碌和工具切换拆为两层。图标换入时沿用同一旋转动画，推近镜头只在演示回放中出现。分发包不含原视频、截图或发布者代码。
+2026-12-29 查阅用户指定的 [MiaoMint（@MiaoMint_）发布的 Agent 加载圈短片](https://x.com/MiaoMint_/status/2136977594662973774/video/1)。对照[帧序与取舍](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-29-agent-activity-ring/source/video.md)，将任务忙碌和工具切换拆为两层。图标换入时沿用同一旋转动画，推近镜头只在演示回放中出现。分发包不含原视频、截图或发布者代码。
 
-2026-12-29 对照 Yanis Lebzar（@dev_ya）的[双重验证录屏](https://x.com/dev_ya/status/2137774387822813626/video/1)和 Max Podgorski（@maximepodgorski）[分享的时长输入录屏](https://x.com/maximepodgorski/status/2137564273442206001/video/1)。后者在帖子中提及 @pmalay694。按[关键帧与取舍](../.agents/skills-hub/dev/changes/2026-12-29-motion-fields/source/video.md)独立实现四角框的连续变形、双列拖动和精确输入，补充异步取消与触摸回退。原视频、码图和外部代码不进分发包。
+2026-12-29 对照 Yanis Lebzar（@dev_ya）的[双重验证录屏](https://x.com/dev_ya/status/2137774387822813626/video/1)和 Max Podgorski（@maximepodgorski）[分享的时长输入录屏](https://x.com/maximepodgorski/status/2137564273442206001/video/1)。后者在帖子中提及 @pmalay694。按[关键帧与取舍](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-29-motion-fields/source/video.md)独立实现四角框的连续变形、双列拖动和精确输入，补充异步取消与触摸回退。原视频、码图和外部代码不进分发包。
 
-2027-01-01 参考 Elia（@eliakuratli）发布的[四个 Agent 共用一个胶囊的短片](https://x.com/eliakuratli/status/2138299595675607165/video/1)。对照[展收和交接的时间点](../.agents/skills-hub/dev/changes/2027-01-01-agent-pill/source/video.md)独立编写头像分行、分支消息、进度合计与活动点阵。回放样本与主题切换留在演示页，提取片段只读取宿主快照。
+2027-01-01 参考 Elia（@eliakuratli）发布的[四个 Agent 共用一个胶囊的短片](https://x.com/eliakuratli/status/2138299595675607165/video/1)。对照[展收和交接的时间点](../.agents/skills-hub/dev/archive/changes/implemented/feature_2027-01-01-agent-pill/source/video.md)独立编写头像分行、分支消息、进度合计与活动点阵。回放样本与主题切换留在演示页，提取片段只读取宿主快照。
 
 #### 设计与审查依据
 

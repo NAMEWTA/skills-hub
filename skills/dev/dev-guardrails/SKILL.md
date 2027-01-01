@@ -27,7 +27,7 @@ description: 用户纠正错误，或 Agent 在实施、审查、验证中主动
 
 | 问题 | 完整方法 |
 | --- | --- |
-| 页面越层依赖、别名漏检与例外退役 | [架构 Lint](references/architecture-lint.md) |
+| 越层依赖、静态盲区与规则退役 | [架构 Lint](references/architecture-lint.md) |
 | 布尔量、分支、数据形状散落 | [领域结构](references/domain-structure.md) |
 | 类型不能阻止非法组合 | [类型纪律](references/type-discipline.md) |
 | TypeScript 规则与全部代码示例 | [TypeScript 方法](references/typescript-method.md)、[完整模式](references/typescript-patterns.md) |

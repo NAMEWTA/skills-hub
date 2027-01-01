@@ -1,5 +1,12 @@
 # 更新记录
 
+## 0.1.105 — 2027-01-01
+
+- 精简并泛化开发与运维核心方法正文：[设计图审核](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/dev/dev-architecture/references/reviewable-design.md)、[架构 Lint](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/dev/dev-guardrails/references/architecture-lint.md)、[行为验证](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/dev/dev-guardrails/references/behavior-tests.md)、[计划交叉复核](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/dev/dev-review/references/plan-cross-review.md)和[发布回执核验](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/ops/ops-inspect/references/inspection-method.md#只凭已有材料核验发布)彻底去除具体业务示例，改为适用于任意技术栈和业务形态的纯通用规范。
+- 收口跨技能重复细则并恢复唯一归属：将 `dev-workflow`、`dev-spec`、`dev-plan`、`dev-build`、`dev-tdd`、`dev-verify` 与随包开发剧本中的重复规则压缩为条件跳转，拆解入口长段，并将强制画图门槛收窄为涉及跨边界、权限、并发或失败恢复的新行为。
+- `dev-ui-motion` 的[多 Agent 进度胶囊](https://github.com/NAMEWTA/skills-hub/blob/v0.1.105/skills/dev/dev-ui-motion/assets/components/progress/agent-progress-pill/guide.md)核心可提取片段支持自定义每路 `steps`、动态计算总分母并使用通用缺省发起人，不再写死 `/11` 或特定厂商名称。
+- 同步开发与运维指南及本仓自装副本，清理退役残留技能并归档全部已完成 Change。
+
 ## 0.1.104 — 2027-01-01
 
 - [新功能开工前的审核](https://github.com/NAMEWTA/skills-hub/blob/v0.1.104/docs/development/workflow.md#新功能开工前看什么)优先沿用能判定成败的目标或规格。架构图和流程图说明读写权限、缓存失效、失败恢复和迟到响应。计划不预列改动文件，实施时再核对当前代码。直接实施、测试先行和随包开发剧本沿用同一约定。

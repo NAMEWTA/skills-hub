@@ -114,6 +114,9 @@ test('从单装技能搜索、按依赖提取且不修改安装目录', t => {
     const source = run(['extract',id]);
     assert(source.includes('function '+mount+'('));
     assert.doesNotMatch(source, /482917|482971|mountDemo|data-replay|postMessage|-(tools|stage)\b|invoice\.tsx|function snapshot\(/);
+    if (id === 'agent-progress-pill') {
+      assert.doesNotMatch(source, /\/11|'Claude'/);
+    }
   }
   assert.match(run(['search', '撒花 领取']), /feedback\/claim-burst\/guide/);
   for (const query of ['点赞 提交', '第3格 第11格', '半秒第12格', '6×6']) {

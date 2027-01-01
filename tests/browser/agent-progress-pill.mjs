@@ -92,7 +92,8 @@ export async function checkAgentProgressPill({page,openItem,load,url,gallery,tem
     title:'<i>宿主任务</i>', seconds:61, cost:.23, history:[[0,1,2]],
     agents:[{progress:3.9, message:'<b>外部消息</b>'},{progress:4},{waiting:true}]
   }));
-  assert.match(await toggle.getAttribute('aria-label'),/<i>宿主任务<\/i>，已完成 6\/11，1:01，\$0.23/);
+  assert.match(await toggle.getAttribute('aria-label'),/^主任务，<i>宿主任务<\/i>，已完成 6\/11，1:01，\$0.23$/);
+  assert.equal(await page.locator('.ap-count .ap-total').first().textContent(),'/11');
   assert.equal(await page.locator('.ap-count b').last().textContent(),'0');
   assert.equal(await page.locator('.agent-ring').getAttribute('data-activity'),'terminal');
   await toggle.click();
@@ -102,6 +103,14 @@ export async function checkAgentProgressPill({page,openItem,load,url,gallery,tem
   assert.deepEqual(await page.evaluate(()=>changes),[
     {expanded:true,selected:null},{expanded:true,selected:0},{expanded:false,selected:0},{expanded:true,selected:0}
   ]);
+  await page.evaluate(()=>other.set({
+    lead:'调度器', title:'自定义步数', seconds:12,
+    agents:[{steps:2, progress:9},{steps:5, progress:2.5},{steps:3, progress:4}]
+  }));
+  assert.equal(await page.locator('.agent-pill').last().locator('.ap-bits i').count(),10);
+  assert.equal(await page.locator('.ap-count .ap-total').last().textContent(),'/10');
+  assert.equal(await page.locator('.ap-count b').last().textContent(),'7');
+  assert.match(await page.locator('.ap-toggle').last().getAttribute('aria-label'),/^调度器，自定义步数，已完成 7\/10，0:12$/);
   assert.equal(await page.evaluate(()=>{
     ui.set({agents:[{progress:4}]});
     ui.destroy();
@@ -114,8 +123,8 @@ export async function checkAgentProgressPill({page,openItem,load,url,gallery,tem
   await page.evaluate(()=>{ ui = mountAgentProgressPill(first,options); });
   await toggle.click();
   assert.equal(await page.evaluate(()=>changes.length),5);
-  assert.equal(await page.locator('.ap-bits i').count(),22);
+  assert.equal(await page.locator('.ap-bits i').count(),21);
   assert.equal(await page.locator('.ap-activity rect').count(),600);
   await page.evaluate(()=>{ui.destroy();other.destroy();tool.destroy();});
-  checked('progress pill paired excerpts, snapshots, safe text, callbacks, destroy and remount');
+  checked('progress pill paired excerpts, dynamic steps, safe text, callbacks, destroy and remount');
 }

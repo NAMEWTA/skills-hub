@@ -9,7 +9,14 @@ function mountAgentProgressPill(node, options = {}) {
   const elapsed = toggle.querySelector('.ap-time');
   const cost = toggle.querySelector('.ap-cost');
   const count = toggle.querySelector('.ap-count b');
+  const totalLabel = toggle.querySelector('.ap-count > span');
   const activity = branches.querySelector('.ap-activity svg');
+  const defaultSteps = [4, 3, 4];
+  function stepCount(candidate, fallback) {
+    const n = Math.floor(Number(candidate));
+    return Number.isFinite(n) && n >= 1 ? n : fallback;
+  }
+  const baseSteps = defaultSteps.map((fallback, i) => stepCount(options.steps?.[i], fallback));
   const tools = {
     code: 'M5.8 3.1 1 8l4.8 4.9 1.3-1.3L3.6 8l3.5-3.6zm4.4 0L15 8l-4.8 4.9-1.3-1.3L12.4 8 8.9 4.4z',
     wait: 'M1 7h3v3H1zm5.5 0h3v3h-3zM12 7h3v3h-3z',
@@ -20,7 +27,7 @@ function mountAgentProgressPill(node, options = {}) {
   };
   const rows = [...branches.querySelectorAll('.ap-row')].map((row, i) => {
     const bits = row.querySelector('.ap-bits');
-    bits.replaceChildren(...Array.from({ length: [4, 3, 4][i] }, () => document.createElement('i')));
+    bits.replaceChildren(...Array.from({ length: baseSteps[i] ?? 4 }, () => document.createElement('i')));
     return {
       row, bits, button: row.querySelector('button'), name: row.querySelector('strong'),
       task: row.querySelector('.ap-task'), packet: row.querySelector('.ap-packet'),
@@ -82,11 +89,16 @@ function mountAgentProgressPill(node, options = {}) {
   }
   function set(value = {}) {
     if (scope.signal.aborted) return;
-    let done = 0;
+    const lead = value.lead || '主任务';
+    let done = 0, total = 0;
     rows.forEach((item, i) => {
       const { row, bits, button, name, task, note } = item;
       const agent = value.agents?.[i] || {};
-      const limit = bits.childElementCount;
+      const limit = stepCount(agent.steps, baseSteps[i] ?? 4);
+      if (bits.childElementCount !== limit) {
+        bits.replaceChildren(...Array.from({ length: limit }, () => document.createElement('i')));
+      }
+      total += limit;
       const progress = Math.min(limit, Math.max(0, Number(agent.progress) || 0));
       const waiting = !!agent.waiting;
       const finished = progress === limit;
@@ -101,7 +113,7 @@ function mountAgentProgressPill(node, options = {}) {
         task.querySelector('path').setAttribute('d', Object.hasOwn(tools, tool) ? tools[tool] : tools.code);
       }
       label(task.lastElementChild, agent.task || (waiting ? '等待中' : finished ? '已完成' : '尚未开始'));
-      label(note.firstElementChild, agent.from || value.lead || 'Claude');
+      label(note.firstElementChild, agent.from || lead);
       label(note.lastElementChild, agent.message || '暂无消息');
       button.setAttribute('aria-label', name.textContent + '，' + task.textContent + '，已完成 ' + Math.floor(progress) + '/' + limit + '，协作消息');
       [...bits.children].forEach((bit, j) => {
@@ -120,7 +132,8 @@ function mountAgentProgressPill(node, options = {}) {
     roll(elapsed, time, 115);
     roll(cost, price, 180);
     roll(count, String(done), 220);
-    toggle.setAttribute('aria-label', [value.lead || 'Claude', title.textContent, '已完成 ' + done + '/11', time, price].filter(Boolean).join('，'));
+    if (totalLabel) totalLabel.textContent = '/' + total;
+    toggle.setAttribute('aria-label', [lead, title.textContent, '已完成 ' + done + '/' + total, time, price].filter(Boolean).join('，'));
 
     // 每一列从下向上记录采样时实际活跃的分支，旧列不随当前任务状态重新着色。
     const history = (value.history || []).slice(-60);
@@ -217,6 +230,7 @@ function mountDemo(root, params) {
   function snapshot(t) {
     const sent = t >= 5.94, awake = t >= 6.44, review = t >= 9.94;
     return {
+      lead: 'Claude',
       title: review ? '检查账单页面' : sent ? '检查回调事件' : '将账单迁移到 Stripe',
       seconds: 49 + Math.round(t * 9),
       cost: .16 + t * .027,

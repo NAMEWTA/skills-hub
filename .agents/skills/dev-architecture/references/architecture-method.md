@@ -22,7 +22,7 @@
 
 ## 阶段 B：绘制草图
 
-新功能沿用[图文审核方法](reviewable-design.md)，把一次真实调用和一次失败逐步对回目标。
+涉及跨模块边界、权限隔离、异步并发或失败恢复的新行为，沿用[图文审核方法](reviewable-design.md)将一次正常调用和一次失败路径逐条对回目标。
 
 带着设计任务和阶段 A 背景，按[替代设计](alternative-designs.md)独立探索候选。将[候选任务提示](alternative-brief.md)交给每个执行者。
 

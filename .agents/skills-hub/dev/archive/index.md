@@ -90,3 +90,17 @@
 | 2026-12-26-development-memory | feature | 开发前检索、项目事故复盘、技术专项选装、自动开发剧本与源仓增量复核。[交付证据](changes/implemented/feature_2026-12-26-development-memory/evidence.md) |
 | 2026-12-26-playbook-cycles | refactor | 随包只保留四种独立循环，按工程问题判断实践取舍，方法追踪归材料区。[交付与验证边界](changes/implemented/refactor_2026-12-26-playbook-cycles/evidence.md) |
 | 2026-12-26-domain-boundaries | refactor | 明确领域资料归属、单装前提与四份示例授权，归档动效变更并复盘项目。[验收结果](changes/implemented/refactor_2026-12-26-domain-boundaries/evidence.md) |
+| 2026-12-28-learning-tutor-network | feature | 新增 `learning-tutor` 纵横渐进学习网、依赖传播与真实 Git 漂移检测。[交付证据](changes/implemented/feature_2026-12-28-learning-tutor-network/evidence.md) |
+| 2026-12-29-agent-activity-ring | feature | 收录 Agent 工具加载圈离线微动效组件，修复发布路径上层别名误判。[交付证据](changes/implemented/feature_2026-12-29-agent-activity-ring/evidence.md) |
+| 2026-12-29-date-range-picker | feature | 新增双月日期范围选择器离线组件、窄屏切换与键盘导航。[交付证据](changes/implemented/feature_2026-12-29-date-range-picker/evidence.md) |
+| 2026-12-29-dev-workflow-video | feature | 明确开发技能分工与通用演示视频能力，同步方法归属与使用指南。[交付证据](changes/implemented/feature_2026-12-29-dev-workflow-video/evidence.md) |
+| 2026-12-29-motion-fields | feature | 收录扫码开启双重验证与滚轮时长选择器两套离线微动效组件。[交付证据](changes/implemented/feature_2026-12-29-motion-fields/evidence.md) |
+| 2026-12-29-prompt-audit | feature | 完善项目指令全量审计与确认接续流程，更新 `tools-prompt-audit`。[交付证据](changes/implemented/feature_2026-12-29-prompt-audit/evidence.md) |
+| 2026-12-30-agent-teams | architecture | 独立 `agents` 领域，完成 `agents-team-setup` 与 `agents-dispatch` 分域迁移与兼容验证。[交付证据](changes/implemented/architecture_2026-12-30-agent-teams/evidence.md) |
+| 2026-12-30-dev-team-setup | feature | 实现按项目初始化智能体团队配置、人数上限与续派隔离约定。[交付证据](changes/implemented/feature_2026-12-30-dev-team-setup/evidence.md) |
+| 2026-12-30-prompts | feature | 新增 `prompts/` 独立通用提示词分发体系、调用记录目录与退役机制。[交付证据](changes/implemented/feature_2026-12-30-prompts/evidence.md) |
+| 2026-12-31-dev-context-history | feature | 升级开发上下文接续分流、项目限定历史会话检索与现行历史映射。[交付证据](changes/implemented/feature_2026-12-31-dev-context-history/evidence.md) |
+| 2026-12-31-requirement-to-change | feature | 落地从一句需求到可实施 Change 的访谈、反例核对、规划终点与持久化规范。[交付证据](changes/implemented/feature_2026-12-31-requirement-to-change/evidence.md) |
+| 2027-01-01-agent-pill | feature | 收录多 Agent 进度胶囊离线组件、画廊接入与浏览器回放验证。[交付证据](changes/implemented/feature_2027-01-01-agent-pill/evidence.md) |
+| 2027-01-01-engineering-quality | feature | 落地规格先行、设计图审核、大任务交叉复核、真实集成优先、架构 Lint 与发布回执核验。[交付证据](changes/implemented/feature_2027-01-01-engineering-quality/evidence.md) |
+| 2027-01-01-skills-generalize-refine | refactor | 清除 `v0.1.104` 技能业务示例、收口跨技能复读、收窄画图门槛、泛化进度胶囊并清理本仓退役目录。[交付证据](changes/implemented/refactor_2027-01-01-skills-generalize-refine/evidence.md) |
