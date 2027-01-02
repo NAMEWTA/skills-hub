@@ -1,6 +1,6 @@
 # 项目团队与开发环境
 
-使用 [agents-team-setup](../../skills/agents/agents-team-setup/SKILL.md) 初始化团队。安装时只补导航，初始化时才写本项目的 `.agents/skills-hub/agents/team/<team_name>.md`。一队一份，采用极简 YAML frontmatter（`team`、`max_agents`、可选 `autonomy` 与 `retry_budget`）和四列角色表（含权限与隔离），连同派遣与交流拓扑、稳定环境要求和通用规则保存在一起。
+使用 [agents-team-setup](../../skills/agents/agents-team-setup/SKILL.md) 初始化团队。安装时只补导航，初始化时才写本项目的 `.agents/skills-hub/agents/team/<team_name>.md`。一队一份，采用极简 YAML frontmatter（`team`、`max_agents`、可选 `retry_budget`）和四列角色表（含权限与隔离），连同派遣工具、交流拓扑、稳定环境要求和通用规则保存在一起。
 
 通用分工与跨项目交接见[团队与派遣](../usage/agents.md)。以下是开发场景，派遣途径可留到执行时选择。
 

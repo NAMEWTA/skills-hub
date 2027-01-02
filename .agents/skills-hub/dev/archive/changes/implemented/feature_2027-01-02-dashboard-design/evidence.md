@@ -1,6 +1,6 @@
 # 数据界面设计方法验收
 
-[规格](spec.md)与[任务复验](evidences/01-design.md)已核对。更新了 [dev-ui-design](../../../../../skills/dev/dev-ui-design/SKILL.md)、安装副本和[使用示例](../../../../../docs/development/ui-design.md)。沿用项目品牌和三档字号预设，按数据问题决定何时需要卡片、表格或小图。对照同一组工单验证数值、状态、换行和键盘操作。
+[规格](spec.md)与[任务复验](evidences/01-design.md)已核对。更新了 [dev-ui-design](../../../../../../../skills/dev/dev-ui-design/SKILL.md)、安装副本和[使用示例](../../../../../../../docs/development/ui-design.md)。沿用项目品牌和三档字号预设，按数据问题决定何时需要卡片、表格或小图。对照同一组工单验证数值、状态、换行和键盘操作。
 
 | 检查 | 结果 |
 | --- | --- |

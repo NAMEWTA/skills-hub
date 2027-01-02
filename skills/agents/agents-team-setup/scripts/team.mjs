@@ -5,8 +5,7 @@ import path from 'node:path';
 const commonHeader = '## 通用派遣规则';
 const template = fs.readFileSync(new URL('../assets/team.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const common = template.slice(template.indexOf(commonHeader)).trimEnd();
-const allowedKeys = new Set(['team', 'max_agents', 'autonomy', 'retry_budget']);
-const autonomies = new Set(['manual', 'supervised', 'auto']);
+const allowedKeys = new Set(['team', 'max_agents', 'retry_budget']);
 
 function requireValue(condition, message) {
   if (!condition) throw new Error(message);
@@ -79,9 +78,6 @@ function validate(text, expectedName) {
   requireValue(capRaw && /^[1-9]\d*$/.test(capRaw), 'YAML max_agents 必须是正整数');
   const cap = Number(capRaw);
   requireValue(Number.isSafeInteger(cap), 'YAML max_agents 超出安全整数范围');
-  if (fields.has('autonomy')) {
-    requireValue(autonomies.has(fields.get('autonomy')), `YAML autonomy 必须为 manual / supervised / auto，收到：${fields.get('autonomy')}`);
-  }
   if (fields.has('retry_budget')) {
     requireValue(/^[1-9]\d*$/.test(fields.get('retry_budget')), 'YAML retry_budget 必须是正整数');
   }
@@ -94,7 +90,7 @@ function validate(text, expectedName) {
     requireValue(!blocks.has(title), '重复章节 ' + title);
     blocks.set(title, body.slice(h.index + h[0].length, headings[i + 1]?.index).trim());
   }
-  for (const title of ['并行上限与角色人数', '派遣与自治边界', '交流与拓扑', '项目要求', '通用派遣规则']) {
+  for (const title of ['并行上限与角色人数', '派遣方式', '交流与拓扑', '项目要求', '通用派遣规则']) {
     requireValue(blocks.get(title), '缺少内容 ' + title);
   }
   if (commonHeader + '\n\n' + blocks.get('通用派遣规则') !== common) {
@@ -163,8 +159,8 @@ function run([mode, name, ...extra]) {
   }
   let text = normalize(new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(0)));
   // 允许只给组织要求。缺省不选择具体通道，显式写出的空段仍由结构检查报告。
-  if (!/^## 派遣与自治边界\s*$/m.test(text)) {
-    text = text.replace(/^## (交流与拓扑|项目要求)\s*$/m, '## 派遣与自治边界\n\n执行时按当地约定确认。自治档位仅在用户已授权范围内生效。\n\n$&');
+  if (!/^## 派遣方式\s*$/m.test(text)) {
+    text = text.replace(/^## (交流与拓扑|项目要求)\s*$/m, '## 派遣方式\n\n执行时按当地约定确认。\n\n$&');
   }
   if (!/^## 交流与拓扑\s*$/m.test(text)) {
     text = text.replace(/^## 项目要求\s*$/m, '## 交流与拓扑\n\n执行时单独确认消息拓扑与回执要求。\n\n$&');

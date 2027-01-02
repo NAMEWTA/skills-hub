@@ -6,7 +6,6 @@ status: active
 # 以下为可选字段，仅适用或覆盖团队默认值时填写，否则直接省略：
 team: 〈选用的团队名〉
 origin_ref: 〈原任务、工单或目标标识〉
-autonomy: supervised
 retry_budget: 2
 ---
 

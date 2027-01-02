@@ -680,7 +680,7 @@ test('单装团队工具只生成指定文件，角色范围独立于全队上�
   };
   const text = fs.readFileSync(path.join(base, 'assets/team.md'), 'utf8').replaceAll('\r\n', '\n');
   const common = text.slice(text.indexOf('## 通用派遣规则')).trimEnd();
-  const makeDraft = (teamName = 'api', maxAgents = 9, extraYaml = ['autonomy: supervised', 'retry_budget: 2']) => [
+  const makeDraft = (teamName = 'api', maxAgents = 9, extraYaml = ['retry_budget: 2']) => [
     '---',
     `team: ${teamName}`,
     `max_agents: ${maxAgents}`,
@@ -693,15 +693,15 @@ test('单装团队工具只生成指定文件，角色范围独立于全队上�
     '| 架构 | 1 | 只读方案 | 跨模块设计 |',
     '| 审查 | 1–3 | 只读独立上下文 | 独立只读复核 |',
     '| 实现 | 1-5 | 独占工作区写 | 修改模块并补测 |',
-    '## 派遣与自治边界', '用户选定的工具',
+    '## 派遣方式', '用户选定的工具',
     '## 交流与拓扑', '直接消息',
     '## 项目要求', '测试数据库隔离',
     '## 项目自定义', '不得修改共享路由',
   ].join('\n');
   const draft = makeDraft('api');
-  const rolesOnly = makeDraft('local').replace(/## 派遣与自治边界[\s\S]*?## 项目要求/, '## 项目要求');
+  const rolesOnly = makeDraft('local').replace(/## 派遣方式[\s\S]*?## 项目要求/, '## 项目要求');
   const deferred = invoke('preview', 'local', rolesOnly);
-  assert.match(deferred, /## 派遣与自治边界\n\n执行时按当地约定确认/);
+  assert.match(deferred, /## 派遣方式\n\n执行时按当地约定确认/);
   assert.match(deferred, /## 交流与拓扑\n\n执行时单独确认/);
   assert.equal(invoke('preview', 'local', deferred), deferred);
   const custom = makeDraft('other').replace('用户选定的工具', '按照项目自创入口交接');
@@ -735,7 +735,7 @@ test('单装团队工具只生成指定文件，角色范围独立于全队上�
     text,
     draft.replace(/^---[\s\S]*?---\n\n/, ''),
     draft.replace('team: api', 'team: wrong'),
-    draft.replace('autonomy: supervised', 'autonomy: invalid'),
+    draft.replace('retry_budget: 2', 'autonomy: supervised'),
     draft.replace('retry_budget: 2', 'retry_budget: null'),
     draft.replace('retry_budget: 2', 'unknown_key: 1'),
     draft.replace('max_agents: 9', 'max_agents: 0').replace('为 9', '为 0'),

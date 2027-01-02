@@ -9,13 +9,12 @@ const activeStatuses = new Set(['prepared', 'running']);
 const terminalStatuses = new Set(['accepted', 'rejected', 'cancelled']);
 const results = new Set(['DONE', 'DONE_WITH_CONCERNS', 'BLOCKED', 'NEEDS_CONTEXT']);
 const modes = new Set(['write', 'read-only']);
-const autonomies = new Set(['manual', 'supervised', 'auto']);
 const topicStatuses = new Set(['active', 'closed']);
 
-const topicKeys = new Set(['topic', 'coordinator', 'channel', 'status', 'team', 'origin_ref', 'autonomy', 'retry_budget']);
+const topicKeys = new Set(['topic', 'coordinator', 'channel', 'status', 'team', 'origin_ref', 'retry_budget']);
 const taskKeys = new Set(['topic', 'dispatch_id', 'task_id', 'role', 'session_id', 'baseline', 'workspace', 'mode', 'predecessor']);
 const reportKeys = new Set(['topic', 'dispatch_id', 'task_id', 'session_id', 'baseline', 'result', 'blocking']);
-const teamKeys = new Set(['team', 'max_agents', 'autonomy', 'retry_budget']);
+const teamKeys = new Set(['team', 'max_agents', 'retry_budget']);
 
 const safeNamePattern = /[<>:"/\\|?*\x00-\x1f]|^[.]|[. ]$/;
 const reservedWinPattern = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\s*\.|$)/i;
@@ -135,10 +134,8 @@ function parseTopicDoc(text, expectedTopic) {
   const team = getString(fields, 'team', 'topic.md', false);
   if (team !== undefined) validSegment(team, '团队名');
   const originRef = getString(fields, 'origin_ref', 'topic.md', false);
-  const autonomy = getString(fields, 'autonomy', 'topic.md', false);
-  if (autonomy !== undefined) check(autonomies.has(autonomy), `topic.md autonomy 必须为 manual / supervised / auto，收到：${autonomy}`);
   const retryBudget = getPositiveInt(fields, 'retry_budget', 'topic.md', false);
-  return { topic, coordinator, channel, status, team, origin_ref: originRef, autonomy, retry_budget: retryBudget };
+  return { topic, coordinator, channel, status, team, origin_ref: originRef, retry_budget: retryBudget };
 }
 
 function parseTaskDoc(text, file, expectedTopic) {
@@ -299,14 +296,14 @@ function nextDispatchId(rows) {
 }
 
 function readTeamLimits(teamName) {
-  if (!teamName) return { team: null, max_agents: null, autonomy: null, retry_budget: null, note: '未指定团队' };
+  if (!teamName) return { team: null, max_agents: null, retry_budget: null, note: '未指定团队' };
   validSegment(teamName, '团队名');
   let dir;
   try { dir = safeDir(['.agents', 'skills-hub', 'agents', 'team'], false); }
-  catch { return { team: teamName, max_agents: null, autonomy: null, retry_budget: null, note: '团队目录不存在，未核实上限' }; }
+  catch { return { team: teamName, max_agents: null, retry_budget: null, note: '团队目录不存在，未核实上限' }; }
   const full = path.join(dir, teamName + '.md');
   const stat = fs.lstatSync(full, { throwIfNoEntry: false });
-  if (!stat) return { team: teamName, max_agents: null, autonomy: null, retry_budget: null, note: `未找到团队文件 ${teamName}.md，未核实上限` };
+  if (!stat) return { team: teamName, max_agents: null, retry_budget: null, note: `未找到团队文件 ${teamName}.md，未核实上限` };
   check(!stat.isSymbolicLink() && stat.isFile(), `拒绝链接或非普通团队文件：${teamName}.md`);
   const text = normalizeText(new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(full)));
   const { fields } = parseFrontmatter(text, teamName + '.md', teamKeys);
@@ -315,7 +312,6 @@ function readTeamLimits(teamName) {
   return {
     team: teamName,
     max_agents: getPositiveInt(fields, 'max_agents', teamName + '.md', true),
-    autonomy: getString(fields, 'autonomy', teamName + '.md', false) ?? 'supervised',
     retry_budget: getPositiveInt(fields, 'retry_budget', teamName + '.md', false) ?? 2,
     note: null,
   };
@@ -348,7 +344,6 @@ function scanSiblingActiveTopics(currentTopic) {
 function buildStatus(name, teamOverride) {
   const { topic, records } = inspectTopic(name);
   const teamInfo = readTeamLimits(teamOverride ?? topic.team);
-  const autonomy = topic.autonomy ?? teamInfo.autonomy ?? 'supervised';
   const retryBudget = topic.retry_budget ?? teamInfo.retry_budget ?? 2;
 
   const active = records.filter(r => activeStatuses.has(r.row.status));
@@ -403,7 +398,6 @@ function buildStatus(name, teamOverride) {
     coordinator: topic.coordinator,
     channel: topic.channel,
     origin_ref: topic.origin_ref ?? null,
-    autonomy,
     retry_budget: retryBudget,
     team: teamInfo.team,
     max_agents: teamInfo.max_agents,
@@ -429,7 +423,7 @@ function buildStatus(name, teamOverride) {
 
 function formatStatus(summary) {
   const lines = [];
-  lines.push(`Topic: ${summary.topic} (status: ${summary.status}, autonomy: ${summary.autonomy}, channel: ${summary.channel})`);
+  lines.push(`Topic: ${summary.topic} (status: ${summary.status}, channel: ${summary.channel})`);
   lines.push(`Team:  ${summary.team ?? '(未选队)'}${summary.max_agents !== null ? ` (max_agents: ${summary.max_agents}, retry_budget: ${summary.retry_budget})` : ` (retry_budget: ${summary.retry_budget}${summary.team_note ? '; ' + summary.team_note : ''})`}`);
   lines.push(`Baseline: ${summary.latest_baseline ?? '(尚无派遣)'}  |  Dispatches: ${summary.total_dispatches}`);
   const capLabel = summary.max_agents !== null ? `${summary.total_occupied_incl_coordinator} / ${summary.max_agents}` : `${summary.total_occupied_incl_coordinator} / unknown`;

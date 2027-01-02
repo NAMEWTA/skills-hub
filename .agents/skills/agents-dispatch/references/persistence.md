@@ -22,7 +22,7 @@
 
 | 文件 | 谁写 | Frontmatter 硬消费字段 |
 | --- | --- | --- |
-| [topic.md](../assets/topic.md) | 仅当前负责人 | 必填：`topic`、`coordinator`、`channel`、`status`（`active`/`closed`）；可选：`team`、`origin_ref`、`autonomy`、`retry_budget` |
+| [topic.md](../assets/topic.md) | 仅当前负责人 | 必填：`topic`、`coordinator`、`channel`、`status`（`active`/`closed`）；可选：`team`、`origin_ref`、`retry_budget` |
 | [manifest.tsv](../assets/manifest.tsv) | 仅当前负责人 | 固定 7 列 UTF-8 制表符分隔总账，按编号严格递增 |
 | [taskNN.md](../assets/task.md) | 仅当前负责人 | 必填：`topic`、`dispatch_id`、`task_id`、`role`、`session_id`、`baseline`、`workspace`、`mode`（`write`/`read-only`）；可选：`predecessor`；发布后冻结不可改 |
 | [reportNN.md](../assets/report.md) | 执行者或注明来源的代录人 | 必填：`topic`、`dispatch_id`、`task_id`、`session_id`、`baseline`、`result`；可选：`blocking`（`true`/`false`） |

@@ -16,7 +16,7 @@ description: 按团队或临时要求分工、估算并发、派遣、编排波�
 
 ## 从团队约定到本批编排
 
-1. **选队与批次目录。** 只有本次明确选队、项目有效约定点名或接续同一任务时，才从本项目 `.agents/skills-hub/agents/team/<team_name>.md` 只读沿用已初始化的组织职责、四列角色隔离、`max_agents`、`autonomy`、`retry_budget` 以及已选定的派遣工具与交流方式。核实项目根与单段名称，逐层拒绝链接与越界；多队并存时不猜队，同名队不跨项目继承；未选队按当次临时要求工作，不依赖设置包。正式协作按[主题目录创建与复用](references/persistence.md#主题目录的创建与复用)建或复用 `dispatch/<日期-主题>/`。
+1. **选队与批次目录。** 只有本次明确选队、项目有效约定点名或接续同一任务时，才从本项目 `.agents/skills-hub/agents/team/<team_name>.md` 只读沿用已初始化的组织职责、四列角色隔离、`max_agents`、`retry_budget` 以及已选定的派遣工具与交流方式。核实项目根与单段名称，逐层拒绝链接与越界；多队并存时不猜队，同名队不跨项目继承；未选队按当次临时要求工作，不依赖设置包。正式协作按[主题目录创建与复用](references/persistence.md#主题目录的创建与复用)建或复用 `dispatch/<日期-主题>/`。
 2. **核算名额与隔离。** 读取含主会话的 `max_agents` 与角色表，先满足同时在场且不可兼任的岗位。区分工作份数、独立判断次数与同时占用会话数。同项目存在多个 `active` 主题时用 `dispatch.mjs status` 去重核算跨主题总占用；并按[主机资源](references/host-resources.md)核对硬件与重任务余量。同一 `workspace` 同一时刻只允许 1 个在途 `mode: write` 派遣。
 3. **沿用并验真通道能力。** 优先使用已选 `team.md` 敲定的派遣工具；仅在团队留待执行期确认、用户当次临时覆盖或无队协作时才补问途径，且绝不回写团队文件。投递前按[通道能力核对矩阵](references/delivery.md#通道能力核对矩阵)逐项验真目录绑定、只读沙箱、续派与停写能力，并按[会话选择](references/dispatch.md#选择会话)决定续派持久 `session_id` 或另开新上下文（一次性通道统一记 `ephemeral:<dispatch_id>`）。
 4. **建档、门禁与熔断。** 正式派遣使用含极简 YAML frontmatter 的[主题](assets/topic.md)、[任务单](assets/task.md)、[执行报告](assets/report.md)与 7 列 6 态[清单](assets/manifest.tsv)，优先通过 `dispatch.mjs` 独占准备与原子迁移状态。合入前必须核对开放阻断门禁（`blocking`）与工作区外部漂移；同一切片连续阻断或退回达到 `retry_budget` 立即熔断停扇出，转根因定位或升级用户。批次收口后将 `topic.md` 置 `status: closed`。

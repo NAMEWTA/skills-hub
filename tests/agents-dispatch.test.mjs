@@ -44,7 +44,6 @@ function project(t) {
     ];
     if (extra.team) lines.push(`team: ${extra.team}`);
     if (extra.origin_ref) lines.push(`origin_ref: ${extra.origin_ref}`);
-    if (extra.autonomy) lines.push(`autonomy: ${extra.autonomy}`);
     if (extra.retry_budget) lines.push(`retry_budget: ${extra.retry_budget}`);
     lines.push('---', '', `# ${name} 目标`, '', '## 共同约定', '', '示例约定。', '');
     return lines.join('\n');
@@ -170,7 +169,7 @@ test('三重互斥：同会话、同切片、同写工作区冲突被拦，多�
 test('盲审发现缺陷（blocking: true）后可新开同切片复验，连续阻断触发熔断并在通过后解除', t => {
   const { root, topic, file, runCli, verifyReadOnly, makeTopic, makeTask, makeReport } = project(t);
   write(path.join(root, '.agents/skills-hub/agents/team/delivery.md'), [
-    '---', 'team: delivery', 'max_agents: 5', 'autonomy: supervised', 'retry_budget: 2', '---', '',
+    '---', 'team: delivery', 'max_agents: 5', 'retry_budget: 2', '---', '',
     '# 交付团队',
   ].join('\n'));
   runCli(['init', topic], { input: makeTopic(topic, { team: 'delivery' }) });

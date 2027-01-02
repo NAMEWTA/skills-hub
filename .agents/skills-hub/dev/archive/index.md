@@ -106,3 +106,6 @@
 | 2027-01-01-skills-generalize-refine | refactor | 清除 `v0.1.104` 技能业务示例、收口跨技能复读、收窄画图门槛、泛化进度胶囊并清理本仓退役目录。[交付证据](changes/implemented/refactor_2027-01-01-skills-generalize-refine/evidence.md) |
 | 2027-01-01-skill-rules-and-gallery | refactor | 统一设计和独立复核条件，去除通用方法的预设业务，修复画廊验证时序并发布 `v0.1.106`。[交付证据](changes/implemented/refactor_2027-01-01-skill-rules-and-gallery/evidence.md) |
 | 2027-01-02-agents-orchestration-upgrade | refactor | 统一 `agents` 域极简 YAML frontmatter 与 7 列 6 态总账，交付 `dispatch.mjs`、升级编排方法并在 `materials/` 正式跟踪 `poteto/noodle` 六单元，发布 `v0.1.107`。[交付证据](changes/implemented/refactor_2027-01-02-agents-orchestration-upgrade/evidence.md) |
+| 2027-01-02-dashboard-design | feature | `dev-ui-design` 新增数据界面与仪表盘精修方法、原值操作核对与零值/缺报/超额对照，随 `v0.1.108` 发布。[交付证据](changes/implemented/feature_2027-01-02-dashboard-design/evidence.md) |
+| 2027-01-02-clash-site-routing | feature | `system-clash-proxy-config` 补充单站白名单命中但直连失败的分层排障指引与验证模板，随 `v0.1.108` 发布。[交付证据](changes/implemented/feature_2027-01-02-clash-site-routing/evidence.md) |
+| 2027-01-02-agents-team-dispatch-boundary | refactor | 收口 `agents-team-setup` 与 `agents-dispatch` 配置态/运行态职责边界，随 `v0.1.108` 发布。[交付证据](changes/implemented/refactor_2027-01-02-agents-team-dispatch-boundary/evidence.md) |

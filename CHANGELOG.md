@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.109 — 2027-01-02
+
+- 移除 `agents` 领域（[agents-team-setup](https://github.com/NAMEWTA/skills-hub/blob/v0.1.109/skills/agents/agents-team-setup/SKILL.md) 与 [agents-dispatch](https://github.com/NAMEWTA/skills-hub/blob/v0.1.109/skills/agents/agents-dispatch/SKILL.md)）中的 `autonomy`（`manual`/`supervised`/`auto`）三档人工确认关口及“合并或对外交付前停下由用户确认”限制，改为在当前任务授权范围内全权推进开派、整合与交付，依靠合入前独立复核门禁与失败熔断保障质量。
+- 精简 `team.md` YAML frontmatter 至 3 字段（`team`、`max_agents`、可选 `retry_budget`）并将章节收拢为 `## 派遣方式`；`topic.md` 移除 `autonomy` 字段；同步更新 `team.mjs`、`dispatch.mjs`、领域导航、`tools-doctor` 随包模板、使用指南、材料映射与回归测试。
+
 ## 0.1.108 — 2027-01-02
 
 - 收口 [agents-team-setup](https://github.com/NAMEWTA/skills-hub/blob/v0.1.108/skills/agents/agents-team-setup/SKILL.md) 与 [agents-dispatch](https://github.com/NAMEWTA/skills-hub/blob/v0.1.108/skills/agents/agents-dispatch/SKILL.md) 的配置态/运行态边界：将 1 Lead + N Worker、只读观察、跨项目协调与项目自定义等组织形态选型，以及与用户交互敲定派遣工具和交流拓扑的初始化流程收归 `agents-team-setup`；`agents-dispatch` 聚焦按点名读取已选团队、沿用其角色与工具并做运行时能力验真、容量准入与波次编排。

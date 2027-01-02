@@ -2,7 +2,7 @@
 
 ## 问题
 
-[dispatch.md](../../../../../skills/agents/agents-dispatch/references/dispatch.md) 顶部仍残留早期拆包前的三段团队模式定义（`1 Lead + N Worker`、`观察`、`项目自定义`），读起来像在派遣阶段重新设计团队；而 [configure-team.md](../../../../../skills/agents/agents-team-setup/references/configure-team.md) 未将组织形态选型与“通过用户交互在初始化阶段敲定派遣工具与交流拓扑”写成清晰的交互流程，导致两个技能在“谁定义团队模式、谁定派遣工具、谁负责选队并执行”上边界不够锐利。
+[dispatch.md](../../../../../../../skills/agents/agents-dispatch/references/dispatch.md) 顶部仍残留早期拆包前的三段团队模式定义（`1 Lead + N Worker`、`观察`、`项目自定义`），读起来像在派遣阶段重新设计团队；而 [configure-team.md](../../../../../../../skills/agents/agents-team-setup/references/configure-team.md) 未将组织形态选型与“通过用户交互在初始化阶段敲定派遣工具与交流拓扑”写成清晰的交互流程，导致两个技能在“谁定义团队模式、谁定派遣工具、谁负责选队并执行”上边界不够锐利。
 
 ## 目标行为
 

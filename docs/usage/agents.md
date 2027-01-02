@@ -1,6 +1,6 @@
 # 团队与派遣
 
-用一份含极简 YAML frontmatter 与四列角色表的配置组织项目内或跨项目的工作。**配置态归 `agents-team-setup`**：与用户交互初始化团队的组织形态（1 Lead + N Worker、只读观察、跨项目协调或自定义）、并行上限、自治档位、失败熔断阈值、角色权限与隔离，以及常用派遣工具和交流拓扑（只有用户明确想延迟决定才留到执行时）。**运行态归 `agents-dispatch`**：按点名读取已选团队、沿用其角色与派遣工具并做运行时能力验真、核算容量、派波续派、记账门禁与恢复。
+用一份含极简 YAML frontmatter 与四列角色表的配置组织项目内或跨项目的工作。**配置态归 `agents-team-setup`**：与用户交互初始化团队的组织形态（1 Lead + N Worker、只读观察、跨项目协调或自定义）、并行上限、失败熔断阈值、角色权限与隔离，以及常用派遣工具和交流拓扑（只有用户明确想延迟决定才留到执行时）。**运行态归 `agents-dispatch`**：按点名读取已选团队、沿用其角色与派遣工具并做运行时能力验真、核算容量、派波续派、记账门禁与恢复，在任务授权内全权推进不设默认人工停审。
 
 ## 安装与使用
 
@@ -12,20 +12,20 @@ npx @namewta/skills-hub install --domain agents
 
 | 我的需要 | 可单装的技能 | 在对话里怎么说 |
 | --- | --- | --- |
-| 建立一支团队，暂时不执行 | [agents-team-setup](../../skills/agents/agents-team-setup/SKILL.md) | 建 delivery，最多 6 人含主会话，supervised 档位，熔断阈值 2。Lead 1、实施 1–3、独立复核 1–2。途径待定。只预览 |
+| 建立一支团队，暂时不执行 | [agents-team-setup](../../skills/agents/agents-team-setup/SKILL.md) | 建 delivery，最多 6 人含主会话，熔断阈值 2。Lead 1、实施 1–3、独立复核 1–2。用原生 subagent 派遣。只预览 |
 | 查看可用人数、态势或分工 | [agents-dispatch](../../skills/agents/agents-dispatch/SKILL.md) | 按 delivery 看这四项能否同时开工，先别派 |
 | 一次性协作 | agents-dispatch | 不保存团队。让两人各核对一段资料，直接回传原句位置 |
 | 接续、熔断排查与恢复 | agents-dispatch | 上一项等回复超时，先跑 status/check 核实原会话和结果，不重复派写 |
 
-每队一份 `.agents/skills-hub/agents/team/<team_name>.md`。按[标准模板](../../skills/agents/agents-team-setup/assets/team.md)保存：顶部极简 YAML frontmatter 只保存机读字段（`team`、`max_agents`，可选 `autonomy`、`retry_budget`），四列角色表写清 `角色 | 并行人数 | 权限与隔离 | 职责`，派遣途径与消息拓扑写在正文。可用[随包工具](../../skills/agents/agents-team-setup/references/configure-team.md#写入和回读)预览、新建和检查。省略派遣或交流章节时，工具补入执行时确认占位，不会替用户挑选工具。总额 2 且 Lead 全程在场又要求至少 2 名同时独立审查者时，工具会直接报下限冲突；错峰可行的方案则放行并给错峰提醒。
+每队一份 `.agents/skills-hub/agents/team/<team_name>.md`。按[标准模板](../../skills/agents/agents-team-setup/assets/team.md)保存：顶部极简 YAML frontmatter 只保存机读字段（`team`、`max_agents`，可选 `retry_budget`），四列角色表写清 `角色 | 并行人数 | 权限与隔离 | 职责`，派遣途径与消息拓扑写在正文。可用[随包工具](../../skills/agents/agents-team-setup/references/configure-team.md#写入和回读)预览、新建和检查。省略派遣或交流章节时，工具补入执行时确认占位，不会替用户挑选工具。总额 2 且 Lead 全程在场又要求至少 2 名同时独立审查者时，工具会直接报下限冲突；错峰可行的方案则放行并给错峰提醒。
 
-## 一人如何接多项工作与自治门禁
+## 一人如何接多项工作、门禁与熔断
 
 先按[委派成本矩阵](../../skills/agents/agents-dispatch/references/dispatch.md#委派成本与上下文保护)判断是否值得派单：单项或强耦合改动主会话直接做；可独立并行的切片再外派并一次前载上下文，大体积日志留在 `temp/skills-hub/agents/`。
 
 并发限制计算含主会话的同时占用，包括同一项目下全部 `status: active` 主题的在途会话去重总和。总额 8 的团队可以先后用过 10 个工作会话，任一时刻实际占位仍不能超过 8。相关工作可续派同一空闲持久会话（按通道真实 `session_id` 核验）；独立模块或盲审按需另开独立上下文；不支持续派的一次性通道统一记 `ephemeral:<dispatch_id>`，禁止冒充续派。
 
-自治档位（`manual` / `supervised` / `auto`）仅在用户已授权范围内控制开派、合入与外发三道门。独立复核发现缺陷时提交 `result: DONE`（或 `DONE_WITH_CONCERNS`）+ `blocking: true`，合入前门禁持续阻断直到新基线复验通过解除。同一切片连续被阻断或 `rejected` 达到 `retry_budget`（默认 2）时触发熔断，停止盲目重复扇出，先查根因或升级用户决定。详见[分工与编排](../../skills/agents/agents-dispatch/references/dispatch.md)。
+团队按当前任务目标全权推进开派、整合与交付，不设默认的人工停审或逐项确认；质量把关依靠必需的合入前独立复核与真实验证。独立复核发现缺陷时提交 `result: DONE`（或 `DONE_WITH_CONCERNS`）+ `blocking: true`，合入前门禁持续阻断直到新基线复验通过解除。同一切片连续被阻断或 `rejected` 达到 `retry_budget`（默认 2）时触发熔断，停止盲目重复扇出，先查根因或调整范围。详见[消费已选团队与编排](../../skills/agents/agents-dispatch/references/dispatch.md)。
 
 ## 正式派遣、目录粒度与 `dispatch.mjs`
 
@@ -60,7 +60,7 @@ node .agents/skills/agents-dispatch/scripts/dispatch.mjs next-id <主题名>
 | 交付 | 由谁判断 |
 | --- | --- |
 | 目标仓库、项目依赖、占用和直接交付是否完成 | [Home](../home/overview.md) 核对准确身份、工作位置和结果。初始化无需团队或默认派遣方式 |
-| 角色、人数、隔离权限、自治档位、熔断、分工与派遣记录 | `agents` 的两个技能。换技能不要求换人，独立复核必须满足实际独立性 |
+| 角色、人数、隔离权限、熔断、分工与派遣记录 | `agents` 的两个技能。换技能不要求换人，独立复核必须满足实际独立性 |
 | 实际启动、传送消息、查询状态和释放会话 | 本次选定的原生或自定义方法。通道确认送达后仍要核实是否开工 |
 | 代码边界、写入隔离、组合验证与原票验收 | [开发方法](../development/workflow.md)。只装开发技能仍可独做、顺序覆盖和比较已有结果 |
 
