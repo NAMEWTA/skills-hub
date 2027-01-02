@@ -6,12 +6,12 @@
 ## 实际交付
 
 1. 升级 4 份持久化模板至极简硬消费 YAML frontmatter（零 `: null`、零冗余字段）与 7 列 TSV 表头：
-   - [assets/manifest.tsv](../../../../../../skills/agents/agents-dispatch/assets/manifest.tsv)（`dispatch_id`/`task_id`/`role`/`session_id`/`status`/`result`/`predecessor`）
-   - [assets/topic.md](../../../../../../skills/agents/agents-dispatch/assets/topic.md)（4 必填 + 4 可选）
-   - [assets/task.md](../../../../../../skills/agents/agents-dispatch/assets/task.md)（8 必填 + 1 可选）
-   - [assets/report.md](../../../../../../skills/agents/agents-dispatch/assets/report.md)（6 必填 + 1 可选）
-2. 实现零依赖确定性工具 [scripts/dispatch.mjs](../../../../../../skills/agents/agents-dispatch/scripts/dispatch.mjs)（`check`/`status`/`next-id` 严格只读，`init`/`prepare`/`transition` 独占新建与原子替换，含三重互斥、跨 `active` 主题去重汇总与连续阻断熔断预警），并移除旧 `scripts/check-dispatch.mjs`。
-3. 重写 [references/persistence.md](../../../../../../skills/agents/agents-dispatch/references/persistence.md) 与 [tests/agents-dispatch.test.mjs](../../../../../../tests/agents-dispatch.test.mjs)。
+   - [assets/manifest.tsv](../../../../../../../../skills/agents/agents-dispatch/assets/manifest.tsv)（`dispatch_id`/`task_id`/`role`/`session_id`/`status`/`result`/`predecessor`）
+   - [assets/topic.md](../../../../../../../../skills/agents/agents-dispatch/assets/topic.md)（4 必填 + 4 可选）
+   - [assets/task.md](../../../../../../../../skills/agents/agents-dispatch/assets/task.md)（8 必填 + 1 可选）
+   - [assets/report.md](../../../../../../../../skills/agents/agents-dispatch/assets/report.md)（6 必填 + 1 可选）
+2. 实现零依赖确定性工具 [scripts/dispatch.mjs](../../../../../../../../skills/agents/agents-dispatch/scripts/dispatch.mjs)（`check`/`status`/`next-id` 严格只读，`init`/`prepare`/`transition` 独占新建与原子替换，含三重互斥、跨 `active` 主题去重汇总与连续阻断熔断预警），并移除旧 `scripts/check-dispatch.mjs`。
+3. 重写 [references/persistence.md](../../../../../../../../skills/agents/agents-dispatch/references/persistence.md) 与 [tests/agents-dispatch.test.mjs](../../../../../../../../tests/agents-dispatch.test.mjs)。
 
 ## 过程中发现并修复的问题
 

@@ -7,10 +7,10 @@
 
 ## 用户原始诉求
 
-1. **元数据改用标准 Markdown YAML Frontmatter**：当前 [report.md](../../../../../skills/agents/agents-dispatch/assets/report.md) 与 [task.md](../../../../../skills/agents/agents-dispatch/assets/task.md) 等模板使用 `- key = value` 列表行记录元数据，应改为 Markdown 标准的 YAML frontmatter 格式。
+1. **元数据改用标准 Markdown YAML Frontmatter**：当前 [report.md](../../../../../../../skills/agents/agents-dispatch/assets/report.md) 与 [task.md](../../../../../../../skills/agents/agents-dispatch/assets/task.md) 等模板使用 `- key = value` 列表行记录元数据，应改为 Markdown 标准的 YAML frontmatter 格式。
 2. **结合实战项目厘清 `manifest.tsv` 与 `session_ref`**：对照真实项目 `C:\Data\01-Code\yanbench\.agents\skills-hub\agents\dispatch` 中的 `.tsv` 案例，解释 `session_ref` 字段的含义，并评估 `manifest.tsv` 字段是否合理、有无冗余或缺失。
 3. **在 `materials/` 正式跟踪 `poteto/noodle`**：当前 `agents` 领域参考了 `https://github.com/poteto/noodle`，应按本仓 `materials/` 规范进行正式快照、中文对照、清单与许可跟踪（而不只是在 `materials/methods.md` 留一段非同步笔记）。
-4. **全面审计并规划 `skills/agents/` 的重构与增强**：系统核查 [skills/agents/](../../../../../skills/agents/) 下的 `agents-team-setup` 与 `agents-dispatch`，规划需要提升、优化、重构与调整的能力，以更好地创建 Agent 团队并完成多 Agent 编排（Orchestrate agents）。
+4. **全面审计并规划 `skills/agents/` 的重构与增强**：系统核查 [skills/agents/](../../../../../../../skills/agents) 下的 `agents-team-setup` 与 `agents-dispatch`，规划需要提升、优化、重构与调整的能力，以更好地创建 Agent 团队并完成多 Agent 编排（Orchestrate agents）。
 
 ## 现状核查与真实证据
 
@@ -18,8 +18,8 @@
 
 `skills/agents/` 包含两个可单装技能：
 
-- [agents-team-setup](../../../../../skills/agents/agents-team-setup/SKILL.md)：管理 `.agents/skills-hub/agents/team/<team_name>.md`，含 `assets/team.md`、`references/configure-team.md`、`references/team-examples.md`、`scripts/team.mjs`。
-- [agents-dispatch](../../../../../skills/agents/agents-dispatch/SKILL.md)：负责分工推演、主机资源准入、派遣交接与正式记录 `.agents/skills-hub/agents/dispatch/<topic>/`，含 `assets/{topic,task,report,environment}.md`、`assets/manifest.tsv`、`references/{dispatch,delivery,persistence,host-resources}.md`、`scripts/check-dispatch.mjs`。
+- [agents-team-setup](../../../../../../../skills/agents/agents-team-setup/SKILL.md)：管理 `.agents/skills-hub/agents/team/<team_name>.md`，含 `assets/team.md`、`references/configure-team.md`、`references/team-examples.md`、`scripts/team.mjs`。
+- [agents-dispatch](../../../../../../../skills/agents/agents-dispatch/SKILL.md)：负责分工推演、主机资源准入、派遣交接与正式记录 `.agents/skills-hub/agents/dispatch/<topic>/`，含 `assets/{topic,task,report,environment}.md`、`assets/manifest.tsv`、`references/{dispatch,delivery,persistence,host-resources}.md`、`scripts/check-dispatch.mjs`。
 
 现状代码检查发现的结构性薄弱点：
 
@@ -43,7 +43,7 @@
 
 ### 3. 上游 `poteto/noodle` 核查事实
 
-直接检视 `https://github.com/poteto/noodle.git` 当前 `HEAD`（`82d2921c52370f23f29086de81ccfb600939c037`，与 [materials/methods.md](../../../../../materials/methods.md#从技能选择到会话派遣) 2026-12-30 记录一致，仓库根 `LICENSE` 为 MIT，Copyright (c) 2026 Lauren Tan）：
+直接检视 `https://github.com/poteto/noodle.git` 当前 `HEAD`（`82d2921c52370f23f29086de81ccfb600939c037`，与 [materials/methods.md](../../../../../../../materials/methods.md#从技能选择到会话派遣) 2026-12-30 记录一致，仓库根 `LICENSE` 为 MIT，Copyright (c) 2026 Lauren Tan）：
 
 - **当前未纳入 `materials/manifest.tsv`**：仅在 `materials/methods.md` 有研究笔记，未保存固定快照、中文对照和 `runtime_paths` 映射，也未在 `licenses/` 与 `THIRD_PARTY_NOTICES.md` 登记。
 - **整仓跟踪的技术约束**：仓库根目录共 1,200+ 文件，且 `.claude/agents`、`.claude/hooks`、`.claude/skills` 三个路径为 Git 符号链接（mode `120000`），而本仓 `scripts/validate-materials.mjs` 与 `scripts/sync-materials.mjs` 明确禁止符号链接；`.agents/skills/` 中另含 60+ 份与多 Agent 编排无关的第三方技能（如 `react-best-practices` 49 份、`skill-creator` 7 份等）。

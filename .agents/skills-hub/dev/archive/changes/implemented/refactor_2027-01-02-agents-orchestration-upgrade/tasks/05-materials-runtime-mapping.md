@@ -1,7 +1,7 @@
 # 05 回填 Noodle 材料运行映射并更新 materials/methods.md
 
 规格：[S1 `materials/` 规范跟踪 `poteto/noodle`](../spec.md#s1-materials-规范跟踪-potetonoodle)；映射策略见 [design.md 第 5 节](../design.md#5-materials-跟踪-potetonoodle-方案) 与 [decisions.md D6](../decisions.md#d6-对-potetonoodle-的吸收与拒绝边界)。
-共享上下文：[materials/README.md](../../../../../../materials/README.md)、[docs/reference/resources.md](../../../../../../docs/reference/resources.md)。
+共享上下文：[materials/README.md](../../../../../../../../materials/README.md)、[docs/reference/resources.md](../../../../../../../../docs/reference/resources.md)。
 影响关系：按本仓材料规范“只有完成真实对照、确认无需改变或完成适配与验证后才更新 `runtime_reviewed_blob`”，在 02、03、04 落地实际运行包后，逐文件核实 `materials/noodle-*/manifest.tsv` 的 `runtime_paths`、`runtime_reviewed_blob` 与 `adaptation`，并更新 `materials/methods.md`。
 交付：6 份逐文件准确核对运行映射的 `materials/noodle-*/manifest.tsv` 与更新后的 `materials/methods.md`。
 直接依赖：
@@ -9,7 +9,7 @@
 - [02](02-team-setup-upgrade.md) 落地后的 `skills/agents/agents-team-setup/` 实际文件；
 - [03](03-dispatch-schema-and-cli.md) 与 [04](04-dispatch-orchestration-methods.md) 落地后的 `skills/agents/agents-dispatch/` 实际文件。
 边界：仅写入 `materials/noodle-*/manifest.tsv` 与 `materials/methods.md`。不得改动 `upstream/` 字节，不得把未实际采用的来源文件硬凑到 `runtime_paths`，不得在运行包写入材料链接。
-可选导航：以 `ae22945e` 为基线，核对 [materials/methods.md](../../../../../../materials/methods.md#从技能选择到会话派遣)（约第 238–292 行及顶部索引表第 9 行）。
+可选导航：以 `ae22945e` 为基线，核对 [materials/methods.md](../../../../../../../../materials/methods.md#从技能选择到会话派遣)（约第 238–292 行及顶部索引表第 9 行）。
 
 ## 实施要点
 

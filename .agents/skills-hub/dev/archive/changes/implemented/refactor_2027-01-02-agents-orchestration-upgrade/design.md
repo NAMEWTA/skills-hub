@@ -362,7 +362,7 @@ node .agents/skills/agents-team-setup/scripts/team.mjs check <team_name>
 
 ## 5. `materials/` 跟踪 `poteto/noodle` 方案
 
-按 [materials/README.md](../../../../../materials/README.md) 两级清单规范，在 `materials/manifest.tsv` 新增 6 个来源单元（全部固定于 `https://github.com/poteto/noodle.git`、`ref: main`、`revision: 82d2921c52370f23f29086de81ccfb600939c037`，合计 36 份纯 Markdown，全 MIT，零符号链接）：
+按 [materials/README.md](../../../../../../../materials/README.md) 两级清单规范，在 `materials/manifest.tsv` 新增 6 个来源单元（全部固定于 `https://github.com/poteto/noodle.git`、`ref: main`、`revision: 82d2921c52370f23f29086de81ccfb600939c037`，合计 36 份纯 Markdown，全 MIT，零符号链接）：
 
 | `project` | `source_root` | 文件数 | 运行适配主要去向（02–04 落地后于 05 核实回填 `runtime_reviewed_blob`） |
 | --- | --- | --- | --- |

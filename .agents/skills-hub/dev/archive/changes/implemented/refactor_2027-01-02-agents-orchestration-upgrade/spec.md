@@ -23,7 +23,7 @@
 - 关键取舍与减法审计结论见 [decisions.md](decisions.md)（D1–D7）。
 - 架构图、6 状态编排流程图、破坏性反例与完整模板契约见 [design.md](design.md)。
 - 仓库铁律：
-  - 遵循 [AGENTS.md](../../../../../AGENTS.md) 与 [skill-authoring.md](../../../../../docs/maintenance/skill-authoring.md)：无向后兼容包袱，模板/脚本/文档/测试同步更新；`skills/agents/` 两包逐包独立可单装，零跨域持久化路径；自有 `SKILL.md` 仅含 `name`、`description`，正文不超 500 行 / 12,000 非空白 Unicode 字符；运行技能不含上游出处名或外链（`scripts/validate.mjs`）。
+  - 遵循 [AGENTS.md](../../../../../../../AGENTS.md) 与 [skill-authoring.md](../../../../../../../docs/maintenance/skill-authoring.md)：无向后兼容包袱，模板/脚本/文档/测试同步更新；`skills/agents/` 两包逐包独立可单装，零跨域持久化路径；自有 `SKILL.md` 仅含 `name`、`description`，正文不超 500 行 / 12,000 非空白 Unicode 字符；运行技能不含上游出处名或外链（`scripts/validate.mjs`）。
   - 所有脚本使用 Node.js 22.14+ 纯 ESM（`.mjs`），零第三方运行时依赖。
   - 当前阶段仅完善本 Change 文档，获准实施后再改动业务文件。
 
@@ -84,20 +84,20 @@
 
 - **条件**：用户在单项目或跨项目协调仓预览、创建、局部更新或检查团队配置。
 - **行为**：
-  1. [assets/team.md](../../../../../skills/agents/agents-team-setup/assets/team.md) 升级为极简 4 字段 YAML frontmatter + 四列角色表（`角色 | 并行人数 | 权限与隔离 | 职责`）+ `派遣与自治边界` + `交流与拓扑` + `项目要求` + 更新后的 `通用派遣规则`。
-  2. [references/configure-team.md](../../../../../skills/agents/agents-team-setup/references/configure-team.md) 补齐自治档位三道门（开派/整合/外发）、消息拓扑选型、失败熔断阈值与能力核验（继续严守不代选通道、不猜模型枚举）。
-  3. [references/team-examples.md](../../../../../skills/agents/agents-team-setup/references/team-examples.md) 升级全部示例并新增完整编排流水线团队样稿（Lead + 实施 + 测试 + 独立/跨模型复核 + 只读顾问 + 星型通信 + 合入前门禁）。
-  4. [scripts/team.mjs](../../../../../skills/agents/agents-team-setup/scripts/team.mjs) 升级校验：解析并校验 4 字段 YAML frontmatter、4 列表结构、同时必需且不可兼任角色下限总和超额拦截、全固定/至少下限超额错峰提醒、通用派遣规则差异明细提示；保留 `preview`/`check` 零写入与 `create` 独占新建。
+  1. [assets/team.md](../../../../../../../skills/agents/agents-team-setup/assets/team.md) 升级为极简 4 字段 YAML frontmatter + 四列角色表（`角色 | 并行人数 | 权限与隔离 | 职责`）+ `派遣与自治边界` + `交流与拓扑` + `项目要求` + 更新后的 `通用派遣规则`。
+  2. [references/configure-team.md](../../../../../../../skills/agents/agents-team-setup/references/configure-team.md) 补齐自治档位三道门（开派/整合/外发）、消息拓扑选型、失败熔断阈值与能力核验（继续严守不代选通道、不猜模型枚举）。
+  3. [references/team-examples.md](../../../../../../../skills/agents/agents-team-setup/references/team-examples.md) 升级全部示例并新增完整编排流水线团队样稿（Lead + 实施 + 测试 + 独立/跨模型复核 + 只读顾问 + 星型通信 + 合入前门禁）。
+  4. [scripts/team.mjs](../../../../../../../skills/agents/agents-team-setup/scripts/team.mjs) 升级校验：解析并校验 4 字段 YAML frontmatter、4 列表结构、同时必需且不可兼任角色下限总和超额拦截、全固定/至少下限超额错峰提醒、通用派遣规则差异明细提示；保留 `preview`/`check` 零写入与 `create` 独占新建。
 - **结果**：总额 2 且 Lead 1（全程必需）+ 独立审查至少 2（同时必需）时 `team.mjs` 退出 `1`；总额 2 且 Lead 1 + 实施最多 1 + 审查 1（可错峰）时退出 `0`。
 
 ### S5 `agents-dispatch` 多 Agent 编排方法升级
 
 - **条件**：负责人使用 `agents-dispatch` 进行只读推演、容量查询、正式派遣、多波次编排、返工复验或中断恢复。
 - **行为**：
-  1. [references/dispatch.md](../../../../../skills/agents/agents-dispatch/references/dispatch.md) 体系化补充：委派成本决策矩阵（自做 vs 轻量 Subagent vs 正式建档团队）、上下文前载与主上下文保护、单批次聚焦与合入前门禁（`blocking` 阻断与 `manual`/`supervised`/`auto` 三道门）、失败熔断与分级复验（定向复验 vs 全量盲审）、外部工作区漂移核验，以及 `session_id` 与 `ephemeral:` 续派边界。
-  2. [references/delivery.md](../../../../../skills/agents/agents-dispatch/references/delivery.md) 补充**通道能力核对矩阵**（工作目录绑定、强制只读沙箱 vs 提示约定、持久会话续派 vs `ephemeral:`、中途引导/停写、存活探测）。
-  3. [references/persistence.md](../../../../../skills/agents/agents-dispatch/references/persistence.md) 全面切换至极简 YAML frontmatter + 7 列 6 态 `manifest.tsv` + `blocking` + `dispatch.mjs` 用法 + `topic.md` 防膨胀边界，并**明确写入 `dispatch/<YYYY-MM-DD>-<topic>/` 的创建与复用规则**（按独立协调批次 1:1 或 1:N、同批返工/跨天一律复用原 `active` 目录、收口置 `closed` 封存，用领域中性措辞不硬编码外域路径）。
-  4. [SKILL.md](../../../../../skills/agents/agents-dispatch/SKILL.md) 与 [agents/openai.yaml](../../../../../skills/agents/agents-dispatch/agents/openai.yaml) 同步触发摘要、路由与链接，严守入口预算与单装独立性。
+  1. [references/dispatch.md](../../../../../../../skills/agents/agents-dispatch/references/dispatch.md) 体系化补充：委派成本决策矩阵（自做 vs 轻量 Subagent vs 正式建档团队）、上下文前载与主上下文保护、单批次聚焦与合入前门禁（`blocking` 阻断与 `manual`/`supervised`/`auto` 三道门）、失败熔断与分级复验（定向复验 vs 全量盲审）、外部工作区漂移核验，以及 `session_id` 与 `ephemeral:` 续派边界。
+  2. [references/delivery.md](../../../../../../../skills/agents/agents-dispatch/references/delivery.md) 补充**通道能力核对矩阵**（工作目录绑定、强制只读沙箱 vs 提示约定、持久会话续派 vs `ephemeral:`、中途引导/停写、存活探测）。
+  3. [references/persistence.md](../../../../../../../skills/agents/agents-dispatch/references/persistence.md) 全面切换至极简 YAML frontmatter + 7 列 6 态 `manifest.tsv` + `blocking` + `dispatch.mjs` 用法 + `topic.md` 防膨胀边界，并**明确写入 `dispatch/<YYYY-MM-DD>-<topic>/` 的创建与复用规则**（按独立协调批次 1:1 或 1:N、同批返工/跨天一律复用原 `active` 目录、收口置 `closed` 封存，用领域中性措辞不硬编码外域路径）。
+  4. [SKILL.md](../../../../../../../skills/agents/agents-dispatch/SKILL.md) 与 [agents/openai.yaml](../../../../../../../skills/agents/agents-dispatch/agents/openai.yaml) 同步触发摘要、路由与链接，严守入口预算与单装独立性。
 - **结果**：单装 `agents-dispatch` 可独立运行全部临时与正式任务，`SKILL.md` 符合预算，通过 `validate.mjs`、`check-persistence-roots.mjs` 与 `check-skill-quality.mjs`。
 
 ### S6 导航、文档、自用副本与全仓验证同步
@@ -152,4 +152,4 @@
 - 观察基线：`ae22945ebfed41fc9d9fd36f7e2650cbb813d609`（`v0.1.106`），Node.js `v24.21.0`，工作区干净。
 - 实证案例：`C:\Data\01-Code\yanbench\.agents\skills-hub\agents\`（1 份团队配置 + 11 个主题目录、205+ 条真实派遣，实际仅用 `accepted`/`superseded`/`running`）。
 - 上游快照：`https://github.com/poteto/noodle.git` `HEAD` = `82d2921c52370f23f29086de81ccfb600939c037`（MIT, 2026 Lauren Tan），根下 `.claude/*` 有 3 个符号链接，6 个编排子目录共 36 份纯 Markdown、0 符号链接。
-- 历史架构参考：[architecture_2026-12-30-agent-teams](../../archive/changes/implemented/architecture_2026-12-30-agent-teams/evidence.md)。
+- 历史架构参考：[architecture_2026-12-30-agent-teams](../architecture_2026-12-30-agent-teams/evidence.md)。

@@ -5,8 +5,8 @@
 
 ## 实际交付
 
-1. 更新安装器领域导航模板 [scripts/persistence/agents.md](../../../../../../scripts/persistence/agents.md)。
-2. 同步更新 [docs/usage/agents.md](../../../../../../docs/usage/agents.md)（补齐与 `dev` Change 1:1 / 1:N 目录粒度规则、极简 YAML、7 列 6 态总账、门禁阻断、熔断与 `dispatch.mjs` 命令）、[docs/development/environment.md](../../../../../../docs/development/environment.md)、[docs/reference/persistence-roots.md](../../../../../../docs/reference/persistence-roots.md) 与 [.agents/skills-hub/dev/notes/subsystems/AGENTS.md](../../../../../../.agents/skills-hub/dev/notes/subsystems/AGENTS.md)。
+1. 更新安装器领域导航模板 [scripts/persistence/agents.md](../../../../../../../../scripts/persistence/agents.md)。
+2. 同步更新 [docs/usage/agents.md](../../../../../../../../docs/usage/agents.md)（补齐与 `dev` Change 1:1 / 1:N 目录粒度规则、极简 YAML、7 列 6 态总账、门禁阻断、熔断与 `dispatch.mjs` 命令）、[docs/development/environment.md](../../../../../../../../docs/development/environment.md)、[docs/reference/persistence-roots.md](../../../../../../../../docs/reference/persistence-roots.md) 与 [.agents/skills-hub/dev/notes/subsystems/AGENTS.md](../../../../../notes/subsystems/AGENTS.md)。
 
 ## 验证结果
 

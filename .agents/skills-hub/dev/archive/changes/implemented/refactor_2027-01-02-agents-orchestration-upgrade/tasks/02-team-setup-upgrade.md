@@ -6,7 +6,7 @@
 交付：支持 YAML frontmatter、四列角色表（含权限与隔离）、自治档位（`manual`/`supervised`/`auto`）、通信拓扑与失败熔断阈值的团队模板、配置指南、示例库及增强版 `team.mjs`。
 直接依赖：无。
 边界：仅写入 `skills/agents/agents-team-setup/**` 与 `tests/persistence-initialization.test.mjs` 中 `agents-team-setup` 相关用例。保持单装独立，不引用 `agents-dispatch` 私有脚本或外域持久化路径，不含任何上游出处名称或非例示外链。
-可选导航：以 `ae22945e` 为基线，核对 [skills/agents/agents-team-setup/SKILL.md](../../../../../../skills/agents/agents-team-setup/SKILL.md)、[assets/team.md](../../../../../../skills/agents/agents-team-setup/assets/team.md)、[scripts/team.mjs](../../../../../../skills/agents/agents-team-setup/scripts/team.mjs) 及 [tests/persistence-initialization.test.mjs](../../../../../../tests/persistence-initialization.test.mjs)。
+可选导航：以 `ae22945e` 为基线，核对 [skills/agents/agents-team-setup/SKILL.md](../../../../../../../../skills/agents/agents-team-setup/SKILL.md)、[assets/team.md](../../../../../../../../skills/agents/agents-team-setup/assets/team.md)、[scripts/team.mjs](../../../../../../../../skills/agents/agents-team-setup/scripts/team.mjs) 及 [tests/persistence-initialization.test.mjs](../../../../../../../../tests/persistence-initialization.test.mjs)。
 
 ## 实施要点
 

@@ -1,12 +1,12 @@
 # 01 在 materials/ 规范收录并翻译跟踪 poteto/noodle
 
 规格：[S1 `materials/` 规范跟踪 `poteto/noodle`](../spec.md#s1-materials-规范跟踪-potetonoodle)；范围与粒度决定见 [D4](../decisions.md#d4-potetonoodle-在-materials-的跟踪粒度)，6 单元清单见 [design.md 第 5 节](../design.md#5-materials-跟踪-potetonoodle-方案)。
-共享上下文：[spec.md](../spec.md)、[design.md](../design.md) 与 [materials/README.md](../../../../../../materials/README.md)。
+共享上下文：[spec.md](../spec.md)、[design.md](../design.md) 与 [materials/README.md](../../../../../../../../materials/README.md)。
 影响关系：为 `materials/` 新增 6 个固定提交来源单元（合计 36 份纯 Markdown 文件），同步维护 `licenses/noodle-MIT.txt`、`THIRD_PARTY_NOTICES.md`、`materials/README.md`；运行路径映射 `runtime_paths` 与 `runtime_reviewed_blob` 待 02–04 落地后在 [05](05-materials-runtime-mapping.md) 逐文件核实回填。
 交付：6 个完整通过本地校验的 `materials/noodle-*/` 来源快照与忠实中文对照，附 MIT 许可原文与第三方声明登记。
 直接依赖：无。
 边界：仅写入 `materials/manifest.tsv`、`materials/noodle-*/`、`materials/README.md`、`licenses/noodle-MIT.txt`、`THIRD_PARTY_NOTICES.md`（以及如需将 `noodle-MIT.txt` 加入共享许可检查清单时同步 `install.mjs` 的 `licenseBundleFiles`）。不改动 `skills/agents/` 运行包正文，不执行任何上游脚本或依赖安装，不收录 `.claude/*` 符号链接或无关第三方技能。
-可选导航：以 `ae22945e` 为基线，核对 [scripts/validate-materials.mjs](../../../../../../scripts/validate-materials.mjs)、[scripts/sync-materials.mjs](../../../../../../scripts/sync-materials.mjs) 与 [materials/manifest.tsv](../../../../../../materials/manifest.tsv)。
+可选导航：以 `ae22945e` 为基线，核对 [scripts/validate-materials.mjs](../../../../../../../../scripts/validate-materials.mjs)、[scripts/sync-materials.mjs](../../../../../../../../scripts/sync-materials.mjs) 与 [materials/manifest.tsv](../../../../../../../../materials/manifest.tsv)。
 
 ## 实施要点
 

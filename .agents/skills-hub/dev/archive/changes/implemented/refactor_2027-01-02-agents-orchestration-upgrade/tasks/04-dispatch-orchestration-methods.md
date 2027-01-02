@@ -6,7 +6,7 @@
 交付：升级后的 `skills/agents/agents-dispatch/{SKILL.md,agents/openai.yaml,references/{dispatch,delivery,host-resources}.md,assets/environment.md}`，通过入口预算、单装可达性与零出处校验。
 直接依赖：[03](03-dispatch-schema-and-cli.md) 的新版持久化模板、`persistence.md` 与 `scripts/dispatch.mjs` 接口（确认最终子命令名、字段名与状态名）；如 02 已调整 `team.md` frontmatter 字段名，同样核对 [02](02-team-setup-upgrade.md) 的最终字段一致。
 边界：仅写入 `skills/agents/agents-dispatch/{SKILL.md,agents/openai.yaml,references/{dispatch,delivery,host-resources}.md,assets/environment.md}`。保持单装独立（不假设 `agents-team-setup` 已安装、不链接其文件），禁止任何外域路径、上游名称或外链，严守 `SKILL.md` ≤500 行与 ≤12,000 非空白字符预算。
-可选导航：以 `ae22945e` 为基线，核对 [skills/agents/agents-dispatch/SKILL.md](../../../../../../skills/agents/agents-dispatch/SKILL.md)、[references/dispatch.md](../../../../../../skills/agents/agents-dispatch/references/dispatch.md)、[references/delivery.md](../../../../../../skills/agents/agents-dispatch/references/delivery.md)、[references/host-resources.md](../../../../../../skills/agents/agents-dispatch/references/host-resources.md) 与 [agents/openai.yaml](../../../../../../skills/agents/agents-dispatch/agents/openai.yaml)。
+可选导航：以 `ae22945e` 为基线，核对 [skills/agents/agents-dispatch/SKILL.md](../../../../../../../../skills/agents/agents-dispatch/SKILL.md)、[references/dispatch.md](../../../../../../../../skills/agents/agents-dispatch/references/dispatch.md)、[references/delivery.md](../../../../../../../../skills/agents/agents-dispatch/references/delivery.md)、[references/host-resources.md](../../../../../../../../skills/agents/agents-dispatch/references/host-resources.md) 与 [agents/openai.yaml](../../../../../../../../skills/agents/agents-dispatch/agents/openai.yaml)。
 
 ## 实施要点
 

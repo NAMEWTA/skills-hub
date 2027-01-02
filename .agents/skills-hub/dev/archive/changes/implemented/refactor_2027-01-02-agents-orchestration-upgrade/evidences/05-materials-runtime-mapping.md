@@ -6,7 +6,7 @@
 ## 实际交付
 
 1. 逐文件核实 6 个 `materials/noodle-*/manifest.tsv`（共 36 份文件），为真实采纳落地至 `skills/agents/` 的 21 份文件回填准确 `runtime_paths`、`runtime_reviewed_blob`（等于当前 `source_git_blob`）与本地适配理由；其余 15 份未采用或仅背景对照文件保持 `runtime_paths` 与 `runtime_reviewed_blob` 为空并写明拒绝/暂缓原因。
-2. 更新 [materials/methods.md](../../../../../../materials/methods.md) 顶部跟踪表与“从技能选择到会话派遣”章节，改指 6 份正式子清单并记录本轮结合真实项目多波次实测后的采用与拒绝取舍（同时保留同日其他变更对 `materials/methods.md` 的编辑）。
+2. 更新 [materials/methods.md](../../../../../../../../materials/methods.md) 顶部跟踪表与“从技能选择到会话派遣”章节，改指 6 份正式子清单并记录本轮结合真实项目多波次实测后的采用与拒绝取舍（同时保留同日其他变更对 `materials/methods.md` 的编辑）。
 
 ## 验证结果
 

@@ -9,7 +9,7 @@
 - [03](03-dispatch-schema-and-cli.md) 的 `agents-dispatch` YAML/TSV 契约与 `scripts/dispatch.mjs` 用法；
 - [04](04-dispatch-orchestration-methods.md) 的编排方法与入口链接。
 边界：仅写入 `scripts/persistence/agents.md`、`docs/usage/agents.md`、`docs/development/environment.md`、`docs/reference/persistence-roots.md`、`.agents/skills-hub/dev/notes/subsystems/AGENTS.md` 以及按需调整 `tests/doctor.test.mjs`、`tests/persistence-roots.test.mjs`、`tests/skill-composition.test.mjs`。不改动 `skills/agents/` 正文或 `materials/`。
-可选导航：以 `ae22945e` 为基线，核对 [scripts/persistence/agents.md](../../../../../../scripts/persistence/agents.md)、[docs/usage/agents.md](../../../../../../docs/usage/agents.md)、[docs/development/environment.md](../../../../../../docs/development/environment.md)、[docs/reference/persistence-roots.md](../../../../../../docs/reference/persistence-roots.md)、[.agents/skills-hub/dev/notes/subsystems/AGENTS.md](../../../../../../.agents/skills-hub/dev/notes/subsystems/AGENTS.md) 与 [tests/doctor.test.mjs](../../../../../../tests/doctor.test.mjs)。
+可选导航：以 `ae22945e` 为基线，核对 [scripts/persistence/agents.md](../../../../../../../../scripts/persistence/agents.md)、[docs/usage/agents.md](../../../../../../../../docs/usage/agents.md)、[docs/development/environment.md](../../../../../../../../docs/development/environment.md)、[docs/reference/persistence-roots.md](../../../../../../../../docs/reference/persistence-roots.md)、[.agents/skills-hub/dev/notes/subsystems/AGENTS.md](../../../../../notes/subsystems/AGENTS.md) 与 [tests/doctor.test.mjs](../../../../../../../../tests/doctor.test.mjs)。
 
 ## 实施要点
 

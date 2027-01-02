@@ -35,7 +35,7 @@
 
 #### `session_ref` 原本是什么
 
-在现行 [persistence.md](../../../../../skills/agents/agents-dispatch/references/persistence.md) 中，`session_ref`（session reference，会话引用）表示**执行通道/宿主里可实际回查、投递、续派或确认退出的真实会话句柄**（例如 Codex 内置子代理路径 `/root/range_fix`、Herdr 终端地址 `build/t7`、Claude subagent ID）。它原本用于和人类代号 `worker_id` 区分，并作为 `check-dispatch.mjs` 检查“同一会话不能同时承接两项在途任务”的唯一键。
+在现行 [persistence.md](../../../../../../../skills/agents/agents-dispatch/references/persistence.md) 中，`session_ref`（session reference，会话引用）表示**执行通道/宿主里可实际回查、投递、续派或确认退出的真实会话句柄**（例如 Codex 内置子代理路径 `/root/range_fix`、Herdr 终端地址 `build/t7`、Claude subagent ID）。它原本用于和人类代号 `worker_id` 区分，并作为 `check-dispatch.mjs` 检查“同一会话不能同时承接两项在途任务”的唯一键。
 
 #### `yanbench` 实战暴露的问题与重构选择
 
