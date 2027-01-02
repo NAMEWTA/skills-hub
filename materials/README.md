@@ -41,6 +41,12 @@
 | [glm-ocr](glm-ocr/manifest.tsv) | `zai-org/GLM-skills/skills/glmocr` | 云端识别和输出结构 |
 | [designskills-poster-design](designskills-poster-design/manifest.tsv) | `skills/poster-design` | 海报设计 |
 | [designskills-infographic](designskills-infographic/manifest.tsv) | `skills/infographic` | 信息图设计 |
+| [noodle-schedule](noodle-schedule/manifest.tsv) | `.agents/skills/schedule` | agents 调度聚焦、阶段与失败止损 |
+| [noodle-execute](noodle-execute/manifest.tsv) | `.agents/skills/execute` | agents 委派决策、工作树隔离与合入前复核 |
+| [noodle-quality](noodle-quality/manifest.tsv) | `.agents/skills/quality` | agents 质量门禁与默认阻断协议 |
+| [noodle-adversarial-review](noodle-adversarial-review/manifest.tsv) | `.agents/skills/adversarial-review` | agents 跨模型对抗复核与裁决 |
+| [noodle-docs-concepts](noodle-docs-concepts/manifest.tsv) | `docs/concepts` | agents 信任旋钮、态势简报与运行环境能力 |
+| [noodle-principles](noodle-principles/manifest.tsv) | `brain/principles` | agents 委派经济学、共享状态串行化与结构防错原则 |
 
 显式同步先解析所选 `ref`，再固定同一个提交读取原件、生成对照与差异。`ref=HEAD` 表示每次解析远端默认分支，Speculo 和办公文档来源使用这一约定。其他单元按父清单中的命名分支跟踪。普通校验与 CI 不自动刷新来源。
 

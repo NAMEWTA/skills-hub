@@ -1,1 +1,1 @@
-dispatch_id	task_id	worker_id	session_ref	role	status
+dispatch_id	task_id	role	session_id	status	result	predecessor

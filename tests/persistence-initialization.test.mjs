@@ -678,60 +678,105 @@ test('单装团队工具只生成指定文件，角色范围独立于全队上�
     assert.equal(result.status, ok ? 0 : 1, result.stderr || result.stdout);
     return result.stdout;
   };
-  const text = fs.readFileSync(path.join(base,'assets/team.md'),'utf8').replaceAll('\r\n','\n');
+  const text = fs.readFileSync(path.join(base, 'assets/team.md'), 'utf8').replaceAll('\r\n', '\n');
   const common = text.slice(text.indexOf('## 通用派遣规则')).trimEnd();
-  const draft = [
-    '# 服务改造', '## 并行上限与角色人数', '最大并行 Agent 数为 9，含主会话。',
-    '| 角色 | 并行人数 | 职责 |', '| --- | --- | --- |',
-    '| Lead | 1 | 统筹 |', '| 架构 | 1 | 跨模块设计 |',
-    '| 审查 | 1–3 | 独立只读 |', '| 实现 | 1-5 | 补测 |',
-    '## 派遣方式', '用户选定的工具', '## 交流方式', '直接消息',
-    '## 项目要求', '测试数据库隔离', '## 项目自定义', '不得修改共享路由'
+  const makeDraft = (teamName = 'api', maxAgents = 9, extraYaml = ['autonomy: supervised', 'retry_budget: 2']) => [
+    '---',
+    `team: ${teamName}`,
+    `max_agents: ${maxAgents}`,
+    ...extraYaml,
+    '---',
+    '',
+    '# 服务改造', '## 并行上限与角色人数', `最大并行 Agent 数为 ${maxAgents}，含主会话。`,
+    '| 角色 | 并行人数 | 权限与隔离 | 职责 |', '| --- | --- | --- | --- |',
+    '| Lead | 1 | 主仓整合写 | 全程在场统筹与整合 |',
+    '| 架构 | 1 | 只读方案 | 跨模块设计 |',
+    '| 审查 | 1–3 | 只读独立上下文 | 独立只读复核 |',
+    '| 实现 | 1-5 | 独占工作区写 | 修改模块并补测 |',
+    '## 派遣与自治边界', '用户选定的工具',
+    '## 交流与拓扑', '直接消息',
+    '## 项目要求', '测试数据库隔离',
+    '## 项目自定义', '不得修改共享路由',
   ].join('\n');
-  const rolesOnly = draft.replace(/## 派遣方式[\s\S]*?## 项目要求/,'## 项目要求');
-  const deferred = invoke('preview','local',rolesOnly);
-  assert.match(deferred,/## 派遣方式\n\n执行时按当地约定确认/);
-  assert.match(deferred,/## 交流方式\n\n执行时单独确认/);
-  assert.equal(invoke('preview','local',deferred),deferred);
-  const custom = draft.replace('用户选定的工具','按照项目自创入口交接');
-  assert.equal(invoke('preview','other',custom),custom+'\n\n'+common+'\n');
-  const preview = invoke('preview','api',draft);
-  assert.equal(preview, draft+'\n\n'+common+'\n');
-  assert.equal(invoke('preview','api',preview),preview);
-  for (const bad of [text, draft.replace('为 9','为 0'),draft.replace('为 9','为 2.5'),
-    draft.replace('1–3','3–1'),draft.replace('1–3','至少 10'),draft.replace('架构','审查'),
-    draft.replace('直接消息',''),preview.replace(common,'## 通用派遣规则\n自行约定')]) {
-    invoke('create','api',bad,false);
+  const draft = makeDraft('api');
+  const rolesOnly = makeDraft('local').replace(/## 派遣与自治边界[\s\S]*?## 项目要求/, '## 项目要求');
+  const deferred = invoke('preview', 'local', rolesOnly);
+  assert.match(deferred, /## 派遣与自治边界\n\n执行时按当地约定确认/);
+  assert.match(deferred, /## 交流与拓扑\n\n执行时单独确认/);
+  assert.equal(invoke('preview', 'local', deferred), deferred);
+  const custom = makeDraft('other').replace('用户选定的工具', '按照项目自创入口交接');
+  assert.equal(invoke('preview', 'other', custom), custom + '\n\n' + common + '\n');
+  const preview = invoke('preview', 'api', draft);
+  assert.equal(preview, draft + '\n\n' + common + '\n');
+  assert.equal(invoke('preview', 'api', preview), preview);
+  // 可选字段省略时合法；错峰角色总下限超过上限但不冲突时可通过
+  const minimal = [
+    '---', 'team: compact', 'max_agents: 2', '---', '',
+    '# 轻量协作', '## 并行上限与角色人数', '最大并行 Agent 数为 2，含主会话。',
+    '| 角色 | 并行人数 | 权限与隔离 | 职责 |', '| --- | --- | --- | --- |',
+    '| Lead | 1 | 主仓整合写 | 全程在场统筹 |',
+    '| 实现 | 最多 1 | 独占工作区写 | 按切片实施 |',
+    '| 审查 | 1 | 只读独立上下文 | 错峰独立复核 |',
+    '## 项目要求', '本地单测通过',
+  ].join('\n');
+  assert.match(invoke('preview', 'compact', minimal), /^---\nteam: compact\nmax_agents: 2\n---/);
+  // 同时必需且不可兼任的最低人数之和超过 max_agents 必须被拦截
+  const conflict = [
+    '---', 'team: clash', 'max_agents: 2', '---', '',
+    '# 冲突草案', '## 并行上限与角色人数', '最大并行 Agent 数为 2，含主会话。',
+    '| 角色 | 并行人数 | 权限与隔离 | 职责 |', '| --- | --- | --- | --- |',
+    '| Lead | 1 | 主仓整合写 | 全程在场统筹 |',
+    '| 审查 | 至少 2 | 只读独立上下文 | 同时必需双盲审 |',
+    '## 项目要求', '本地单测通过',
+  ].join('\n');
+  invoke('preview', 'clash', conflict, false);
+  invoke('create', 'clash', conflict, false);
+  for (const bad of [
+    text,
+    draft.replace(/^---[\s\S]*?---\n\n/, ''),
+    draft.replace('team: api', 'team: wrong'),
+    draft.replace('autonomy: supervised', 'autonomy: invalid'),
+    draft.replace('retry_budget: 2', 'retry_budget: null'),
+    draft.replace('retry_budget: 2', 'unknown_key: 1'),
+    draft.replace('max_agents: 9', 'max_agents: 0').replace('为 9', '为 0'),
+    draft.replace('max_agents: 9', 'max_agents: 8'),
+    draft.replace('1–3', '3–1'),
+    draft.replace('1–3', '至少 10'),
+    draft.replace('| 架构 |', '| 审查 |'),
+    draft.replace('直接消息', ''),
+    preview.replace(common, '## 通用派遣规则\n- 自行约定'),
+  ]) {
+    invoke('create', 'api', bad, false);
   }
-  for (const name of ['../other','..\\bad','nul','test:name','con.txt','api.md']) invoke('create',name,draft,false);
+  for (const name of ['../other', '..\\bad', 'nul', 'test:name', 'con.txt', 'api.md']) invoke('create', name, makeDraft(name), false);
   assert.ok(!fs.existsSync(team));
-  invoke('create','api',draft);
-  invoke('check','api');
-  invoke('create','API',draft,false);
-  invoke('create','api',draft.replace('直接消息','其他协议'),false);
-  const review = draft.replace('1–3','至少 2').replace('1-5','最多 4');
-  invoke('create','review',review);
-  const original = path.join(team,'api.md');
-  fs.writeFileSync(original,preview.replace('直接消息','指定回执'));
-  invoke('check','api');
-  install('agents-team-setup','dev-workflow','dev-parallel');
-  assert.deepEqual(fs.readdirSync(team).sort(),['api.md','review.md']);
-  assert.equal(fs.readFileSync(original,'utf8'),preview.replace('直接消息','指定回执'));
-  assert.equal(fs.readFileSync(path.join(team,'review.md'),'utf8'),review+'\n\n'+common+'\n');
-  assert.ok(!fs.existsSync(path.join(team,'../environment.md')));
-  assert.ok(!fs.existsSync(path.join(root,'.agents/skills/dev-setup')));
+  invoke('create', 'api', draft);
+  invoke('check', 'api');
+  invoke('create', 'API', makeDraft('API'), false);
+  invoke('create', 'api', draft.replace('直接消息', '其他协议'), false);
+  const review = makeDraft('review').replace('1–3', '至少 2').replace('1-5', '最多 4');
+  invoke('create', 'review', review);
+  const original = path.join(team, 'api.md');
+  fs.writeFileSync(original, preview.replace('直接消息', '指定回执'));
+  invoke('check', 'api');
+  install('agents-team-setup', 'dev-workflow', 'dev-parallel');
+  assert.deepEqual(fs.readdirSync(team).sort(), ['api.md', 'review.md']);
+  assert.equal(fs.readFileSync(original, 'utf8'), preview.replace('直接消息', '指定回执'));
+  assert.equal(fs.readFileSync(path.join(team, 'review.md'), 'utf8'), review + '\n\n' + common + '\n');
+  assert.ok(!fs.existsSync(path.join(team, '../environment.md')));
+  assert.ok(!fs.existsSync(path.join(root, '.agents/skills/dev-setup')));
   fs.writeFileSync(original, draft);
-  invoke('check','api',undefined,false);
-  assert.equal(fs.readFileSync(original,'utf8'),draft);
+  invoke('check', 'api', undefined, false);
+  assert.equal(fs.readFileSync(original, 'utf8'), draft);
   const linkedRoot = project(t);
-  const context = path.join(linkedRoot,'.agents/skills-hub/agents');
-  fs.mkdirSync(context,{recursive:true});
-  fs.symlinkSync(team,path.join(context,'team'),process.platform === 'win32' ? 'junction' : 'dir');
-  const blocked = spawnSync(process.execPath,[path.join(base, 'scripts/team.mjs'),'create','escape'],
-    {cwd:linkedRoot,encoding:'utf8',input:draft,windowsHide:true});
-  assert.equal(blocked.status,1);
-  assert.match(blocked.stderr,/拒绝链接/);
-  assert.ok(!fs.existsSync(path.join(team,'escape.md')));
+  const context = path.join(linkedRoot, '.agents/skills-hub/agents');
+  fs.mkdirSync(context, { recursive: true });
+  fs.symlinkSync(team, path.join(context, 'team'), process.platform === 'win32' ? 'junction' : 'dir');
+  const blocked = spawnSync(process.execPath, [path.join(base, 'scripts/team.mjs'), 'create', 'escape'],
+    { cwd: linkedRoot, encoding: 'utf8', input: makeDraft('escape'), windowsHide: true });
+  assert.equal(blocked.status, 1);
+  assert.match(blocked.stderr, /拒绝链接/);
+  assert.ok(!fs.existsSync(path.join(team, 'escape.md')));
 });
 
 test('技术专项仅装所选包，重装不覆盖项目事故索引，doctor 预览不写入', t => {

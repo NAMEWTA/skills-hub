@@ -6,7 +6,7 @@
 
 | 工程问题与跟踪入口 | 已核范围与边界 | 当前取舍与重查条件 |
 | --- | --- | --- |
-| [从技能选择到会话派遣](#从技能选择到会话派遣) · Noodle | 配置、项目技能、提案消费、实际派发与中断恢复。未启动上游 | 拟分开领域判断、派遣与通道。调度协议、能力加载或恢复机制变化时复查 |
+| [从技能选择到会话派遣](#从技能选择到会话派遣) · Noodle（[调度](noodle-schedule/manifest.tsv)、[执行](noodle-execute/manifest.tsv)、[质量](noodle-quality/manifest.tsv)、[对抗审查](noodle-adversarial-review/manifest.tsv)、[概念](noodle-docs-concepts/manifest.tsv)、[原则](noodle-principles/manifest.tsv)） | 2027-01-02 已按 6 个纯 MIT 子目录（36 文件）正式入清单并完成中文对照与逐文件运行映射；未启动上游程序 | 已落地至 `agents` 域（极简 YAML、7 列 6 态总账、信任旋钮、默认阻断、熔断、通道能力与只读态势工具）。调度协议、能力加载或恢复机制变化时复查 |
 | 开发指令、交接与事故复用 · [Alma](https://github.com/yetone/alma/tree/df7b74cbd6466a785febf8e96d08c0a9d4b6b1a3) | 2026-12-26 全量复核复盘目录 571 篇条目（区分跨项目通用经验与原项目专属/重复案例）及结构、故障信号，抽查相关项目规则、交接、实现与测试。未独立复现全部故障，不能据此推断全部开发均由 AI 完成 | 采用动工前查旧故障、从症状检索保护、修复后查正常对照；将可跨项目复用的技术错误经验收拢为 10 项带参考目录与元数据的 `tech` 专项，剔除私有库与非通用窄域技能。保留本仓知识归属与授权边界。交接、回归保护、事故复发机制或主流技术栈演进时复核 |
 | 项目知识的写入、归档与复用 · [DeepSeek Harness](deepseek-harness/manifest.tsv) | 已收录技能的范围与版本见[材料清单](manifest.tsv)，不代表审过整个工程 | 区分当前知识、历史事实与验收证据。入口、归档策略或读取顺序变化时，用本仓旧任务恢复场景验证，独立决定是否调整 |
 
@@ -239,7 +239,7 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 2026-12-30 针对[项目团队分域提案](../.agents/skills-hub/dev/archive/changes/implemented/architecture_2026-12-30-agent-teams/plan.md)核对 [poteto/noodle 的 main 快照](https://github.com/poteto/noodle/tree/82d2921c52370f23f29086de81ccfb600939c037)（`82d2921c52370f23f29086de81ccfb600939c037`，提交于 2026-03-19 UTC）。下文只讨论这个仓库。其 [VERSION](https://github.com/poteto/noodle/blob/82d2921c52370f23f29086de81ccfb600939c037/VERSION) 仍写 v0.1.5，但 [v0.1.5 对应提交](https://github.com/poteto/noodle/commit/eaa1d5cce36f73e33e81d4855bb2fc47e33d0b24) 早于这次调度切换。不能拿安装的同号二进制推断下文行为。
 
-核过该提交的文件树、项目技能头、下列配置、循环、调度、客户端、恢复路径与相关测试断言。下文的“判定”来自阅读实现，另用 Node 对照示例字段。没有运行上游程序、脚本或测试，没有安装依赖、启动客户端、验证云端或测量吞吐。来源仅供研究，不列入同步。
+核过该提交的文件树、项目技能头、下列配置、循环、调度、客户端、恢复路径与相关测试断言。下文的“判定”来自阅读实现，另用 Node 对照示例字段。没有运行上游程序、脚本或测试，没有安装依赖、启动客户端、验证云端或测量吞吐。2027-01-02 已将与 `agents` 编排直接相关的 6 个纯 MIT 无符号链接子目录正式纳入 [父清单](manifest.tsv) 同步跟踪（见 [noodle-schedule](noodle-schedule/manifest.tsv)、[noodle-execute](noodle-execute/manifest.tsv)、[noodle-quality](noodle-quality/manifest.tsv)、[noodle-adversarial-review](noodle-adversarial-review/manifest.tsv)、[noodle-docs-concepts](noodle-docs-concepts/manifest.tsv)、[noodle-principles](noodle-principles/manifest.tsv)），根下 `.claude/*` 符号链接、Go/UI 源码与无关第三方技能继续排除。许可原文见 [MIT](../licenses/noodle-MIT.txt)。
 
 #### 从零到第一次派发
 
@@ -285,7 +285,7 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 | 重启后误把执行方法当成任务身份 | [修复提交](https://github.com/poteto/noodle/commit/bf7f44a7a97643a51805155e548d702dc91ffb10)、[故障笔记](https://github.com/poteto/noodle/blob/82d2921c52370f23f29086de81ccfb600939c037/brain/codebase/merge-recovery-synthetic-cooks-must-preserve-task-key.md)与[回归](https://github.com/poteto/noodle/blob/82d2921c52370f23f29086de81ccfb600939c037/loop/loop_merge_reconcile_test.go#L557-L606)保留了任务键 `review`、技能 `execute` 这个反例。常见的紧凑输入刚好将两者设成相同，容易漏测 | 保留任务、方法、尝试、会话、输入版本各自的身份。测试主动让这些值不同 |
 | 实施后排了审查，要求合并前必审 | [架构说明](https://github.com/poteto/noodle/blob/82d2921c52370f23f29086de81ccfb600939c037/brain/architecture.md#L54-L66)与[完成处理](https://github.com/poteto/noodle/blob/82d2921c52370f23f29086de81ccfb600939c037/loop/cook_completion.go#L116-L155)显示有变更的实施阶段在 auto 下可先处理合并，后续质量阶段才有机会运行 | 必需复核要成为对应交付动作的前提。后置任务顺序本身不能证明合并前审过 |
 
-[反思方法](https://github.com/poteto/noodle/blob/82d2921c52370f23f29086de81ccfb600939c037/.agents/skills/reflect/SKILL.md#L14-L41)先查已有笔记，再判断能否用测试或工具消除错误。对本仓，数字、身份和路径适合确定性检查，判断独立性、用户意图和证据是否足够仍须结合实际任务。拟吸收这种分工，保留现有 Markdown 票据、完整团队规则和按用户选择的通信协议。暂缓复制常驻调度、独立状态库、模型表和自动合并。若任务类型协议、实际派发入口、模式拦截、恢复身份或宿主加载方式变化，或本仓出现跨会话重复写入，再以同一组反例复查。
+[反思方法](https://github.com/poteto/noodle/blob/82d2921c52370f23f29086de81ccfb600939c037/.agents/skills/reflect/SKILL.md#L14-L41)先查已有笔记，再判断能否用测试或工具消除错误。2027-01-02 结合真实项目多波次派遣实测（单主题 120 次派遣暴露出的状态冲突、无熔断重复扇出与主题记录膨胀）与本组 6 份正式材料复核，已将信任旋钮（`manual`/`supervised`/`auto`）、执行结论与 `blocking` 门禁阻断解耦、委派成本矩阵与上下文保护、失败熔断（`retry_budget`）与分级复验、通道能力核对矩阵、单写者工作区互斥以及只读态势工具 `dispatch.mjs status`（含跨活跃主题去重）落地到 `agents-team-setup` 与 `agents-dispatch`，并将四类记录收敛为极简硬消费 YAML frontmatter 与 7 列 6 态总账。继续拒绝常驻调度守护、独立状态库、硬编码模型路由表、`schedule:` 技能头字段与自动越权合并。若任务类型协议、实际派发入口、模式拦截、恢复身份或宿主加载方式变化，再以同一组反例复查。
 
 ### Issue 撰写与维护
 

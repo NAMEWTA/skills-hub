@@ -1,5 +1,13 @@
 # 更新记录
 
+## 0.1.107 — 2027-01-02
+
+- [团队与派遣](https://github.com/NAMEWTA/skills-hub/blob/v0.1.107/docs/usage/agents.md)全套持久化记录（`team.md`、`topic.md`、`taskNN.md`、`reportNN.md`）改用极简硬消费 YAML frontmatter（可选字段无值即省略，不写 `null`），淘汰 `- key = value` 列表头。
+- `agents-team-setup` 升级为四列角色表（新增`权限与隔离`列），引入自治档位三道门（`manual`/`supervised`/`auto`）、消息拓扑与失败熔断阈值（`retry_budget`）；`team.mjs` 新增 YAML 校验、同时必需角色下限之和冲突拦截与通用规则漂移提示。
+- `agents-dispatch` 将 `manifest.tsv` 重构为 7 列 6 态总账（`session_ref` 演进为 `session_id`、一次性通道记 `ephemeral:<编号>`、去掉冗余 `worker_id`、补齐 `result` 与 `predecessor`，状态收敛为 `prepared`/`running`/`reported`/`accepted`/`rejected`/`cancelled`），拆分报告结论与门禁阻断（`blocking`），明确按独立协调批次创建或复用 `dispatch/<日期-主题>/` 的边界。
+- 以零依赖 `dispatch.mjs` 取代 `check-dispatch.mjs`，提供严格只读的 `check`/`status`/`next-id`（含写工作区互斥、跨同项目 `active` 主题去重汇总与 `retry_budget` 熔断预警）及原子写的 `init`/`prepare`/`transition`；补充委派成本矩阵、通道能力核对矩阵、分级复验与外部工作区漂移核验。
+- 按材料规范在源仓 `materials/` 正式收录并翻译跟踪 `poteto/noodle` 六个纯 MIT 编排子目录（36 文件，不随 npm 分发），随包补齐 MIT 许可原文与第三方声明。已有项目重新激活 `agents-team-setup` 或 `agents-dispatch` 即可使用新版约定，历史记录留在原位。
+
 ## 0.1.106 — 2027-01-01
 
 - 开发、运维和开发剧本用项目实际输入核对验收。移除通用方法中预设的业务场景、测试框架及虚构路径，保留部分成功、重复写入、真实读回与安全沙箱等判断。

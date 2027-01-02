@@ -29,6 +29,7 @@
 | [docling-project/docling](https://github.com/docling-project/docling) | [Docling](materials/docling/manifest.tsv) | [MIT](licenses/docling-MIT.txt) |
 | [zai-org/GLM-skills](https://github.com/zai-org/GLM-skills) | [GLM-OCR](materials/glm-ocr/manifest.tsv) | [Apache-2.0](licenses/glm-ocr-Apache-2.0.txt) |
 | [Arnav Puri / designskills](https://github.com/ArnavPuri/designskills) | [海报设计](materials/designskills-poster-design/manifest.tsv)、[信息图](materials/designskills-infographic/manifest.tsv) | [MIT](licenses/designskills-MIT.txt) |
+| [poteto/noodle](https://github.com/poteto/noodle)，Lauren Tan | `.agents/skills/{schedule,execute,quality,adversarial-review}`、`docs/concepts`、`brain/principles`；团队自治档位、默认阻断门禁、委派经济学、失败熔断、通道能力与共享状态串行化对照。未收录 Go/UI 源码、常驻循环或仓库内第三方技能。 | [MIT](licenses/noodle-MIT.txt)；[调度](materials/noodle-schedule/manifest.tsv)、[执行](materials/noodle-execute/manifest.tsv)、[质量](materials/noodle-quality/manifest.tsv)、[对抗审查](materials/noodle-adversarial-review/manifest.tsv)、[概念](materials/noodle-docs-concepts/manifest.tsv)、[原则](materials/noodle-principles/manifest.tsv)清单 |
 
 ### 办公文档技能
 

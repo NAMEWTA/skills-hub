@@ -1,4 +1,4 @@
 interface:
-  display_name: "分配任务与接续智能体"
-  short_description: "评估容量，按任务关联性续派或新建会话，核对任务、报告和接续条件"
-  default_prompt: "使用 $agents-dispatch 安排本批协作。先核对授权、任务关联、独立性与可用资源。相关任务优先续派，独立任务可用新会话。正式派遣按编号记录任务及报告，核对结果后补位。只要求预览时不启动、不留档。"
+  display_name: "分配任务与编排智能体"
+  short_description: "评估容量，按委派成本与通道能力编排多波次协作，维护极简 YAML 任务/报告与只读态势简报"
+  default_prompt: "使用 $agents-dispatch 安排本批协作。先按委派成本决定自做还是派遣，核对授权、自治档位、通道能力、独立性与可用资源。正式协作维护极简 YAML 任务单/报告与 7 列 6 态清单，结合 dispatch.mjs status 跟踪占用、阻断门禁与失败熔断。只查容量、状态或预览时不启动、不留档。"

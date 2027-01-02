@@ -1,7 +1,6 @@
 # 团队配置与派遣
 
-- `agents-team-setup` 按需创建或调整 `./team/<team_name>.md`。每队一份，配置含主会话的上限、角色人数和职责。仅咨询不建文件。
-- `agents-dispatch` 读取本批明确选用的团队或临时要求。执行时按当地授权选择原生或自定义途径，单独核对交流方式。没有选队不扫描目录，不自动启动。
-- 正式派遣在 `./dispatch/<主题>/` 维护 `topic.md`、`manifest.tsv` 和同号 `taskNN.md`、`reportNN.md`。相关工作可续派原会话，独立任务可另开。并发按实际占用核算。查询、预览和问答不建档。
-- 跨项目只交接必要输入、授权、结果和回执。各层使用同一总预算，真实会话只计一次。业务任务与验收留给原负责人。
-- 当次运行原件按需放项目根 `temp/skills-hub/agents/`，不保存凭据。
+- `agents-team-setup` 按需维护 `./team/<team_name>.md`（极简 YAML 与四列角色隔离表，含上限、自治档位与熔断阈值）。仅咨询不建文件。
+- `agents-dispatch` 读取选定团队或临时要求，核对委派成本、通道能力与交流方式。未选队不扫描目录，不自动启动。
+- 正式派遣按批次在 `./dispatch/<日期-主题>/` 维护 YAML 版 `topic.md`、`taskNN.md`、`reportNN.md` 与 7 列 6 态 `manifest.tsv`。同批返工复用原 `active` 目录，收口置 `closed`；用 `dispatch.mjs status/check` 只读查占用、阻断与熔断。问答与预览不建档。
+- 跨项目只交接输入、授权、结果与回执，各层共用总预算。主机采样与运行原件放 `temp/skills-hub/agents/`，不存凭据。

@@ -22,8 +22,8 @@
 | `.agents/skills-hub/dev/archive/changes/rejected/` | 有明确依据决定不实施的历史 change |
 | `.agents/skills-hub/dev/archive/notes/` | 退役知识，按原分类保留 |
 | `.agents/skills-hub/dev/project/` | 项目专用非秘密配置 |
-| `.agents/skills-hub/agents/team/<team_name>.md` | 每队一份，含总上限、角色人数、派遣与交流方式、环境要求和通用规则。按本批选择使用，执行时核对实际资源 |
-| `.agents/skills-hub/agents/dispatch/<主题>/` | [正式派遣记录](../usage/agents.md#正式派遣与日常消息)。负责人维护 `topic.md`、`manifest.tsv`，每次派遣对应 `taskNN.md` 和 `reportNN.md`，会话可续派 |
+| `.agents/skills-hub/agents/team/<team_name>.md` | 每队一份，含极简 YAML frontmatter（总上限、自治档位、熔断阈值）、四列角色与隔离表、派遣与交流拓扑、环境要求和通用规则。按本批选择使用，执行时核对实际资源 |
+| `.agents/skills-hub/agents/dispatch/<主题>/` | [正式派遣记录](../usage/agents.md#正式派遣目录粒度与-dispatchmjs)。按独立协调批次建立，负责人维护极简 YAML 格式的 `topic.md`、`taskNN.md`、`reportNN.md` 与 7 列 6 态 `manifest.tsv`，支持 `dispatch.mjs` 只读态势核对与跨 `active` 主题去重 |
 | `temp/skills-hub/worktree/<任务名>/` | 主检出下按需创建的 Git 工作树，根 `.gitignore` 排除 |
 | `.agents/skills-hub/system/<host>/` | 主机配置、操作知识及 `changes/<change-id>/` 下的系统 Change |
 | `.agents/skills-hub/tools/playbooks/` | 每个场景一份 Markdown，文件名给出 ID，同目录 `AGENTS.md` 按需建索引，升级保留 |

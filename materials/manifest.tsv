@@ -26,3 +26,9 @@ glm-ocr	https://github.com/zai-org/GLM-skills	HEAD	2ecd31c37e75671a4767342ba3a68
 designskills-poster-design	https://github.com/ArnavPuri/designskills	HEAD	a2196abf00ec9a2ef149b745fb74025ddd64fc6e	skills/poster-design	designskills-poster-design/manifest.tsv
 designskills-infographic	https://github.com/ArnavPuri/designskills	HEAD	a2196abf00ec9a2ef149b745fb74025ddd64fc6e	skills/infographic	designskills-infographic/manifest.tsv
 janestreet-tutor	https://github.com/janestreet/agent_skills.git	master	45a7e47ad18b692e0df94df5619bc38b482f3d51	socratic-tutor	janestreet-tutor/manifest.tsv
+noodle-schedule	https://github.com/poteto/noodle.git	main	82d2921c52370f23f29086de81ccfb600939c037	.agents/skills/schedule	noodle-schedule/manifest.tsv
+noodle-execute	https://github.com/poteto/noodle.git	main	82d2921c52370f23f29086de81ccfb600939c037	.agents/skills/execute	noodle-execute/manifest.tsv
+noodle-quality	https://github.com/poteto/noodle.git	main	82d2921c52370f23f29086de81ccfb600939c037	.agents/skills/quality	noodle-quality/manifest.tsv
+noodle-adversarial-review	https://github.com/poteto/noodle.git	main	82d2921c52370f23f29086de81ccfb600939c037	.agents/skills/adversarial-review	noodle-adversarial-review/manifest.tsv
+noodle-docs-concepts	https://github.com/poteto/noodle.git	main	82d2921c52370f23f29086de81ccfb600939c037	docs/concepts	noodle-docs-concepts/manifest.tsv
+noodle-principles	https://github.com/poteto/noodle.git	main	82d2921c52370f23f29086de81ccfb600939c037	brain/principles	noodle-principles/manifest.tsv

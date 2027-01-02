@@ -1,60 +1,95 @@
 # 正式派遣的记录与恢复
 
-以一次有独立交付要求的派遣为单位。正式实施、测试、验证、长时调查、跨项目交付或要求留档的工作，从首次投递前开始记录。预览、容量查询、普通问答、进度追问和执行中的澄清无需建档。明确只允许消息时遵守授权，说明无法持久恢复的部分。已发布的任务仍在原位置交回，接手时先核对旧事实，不重编号或自动搬运。
+正式实施、测试、独立复核、长时并行调查、跨项目交付或要求留档的工作，从首次投递前开始记录。预览、容量查询、单人直接完成、普通问答和会话内简短澄清不建档。明确只允许消息时遵守授权，说明无法持久恢复的部分。已发布任务仍在原位置交回，接手时先核对旧事实，不重编号或自动搬运。
 
-## 一个主题，一份清单
+## 主题目录的创建与复用
 
-在协调项目的 `.agents/skills-hub/agents/dispatch/<主题>/` 下按需建立下列文件。主题名使用单段名称，如 `2026-12-31-review`。先核实项目、实际绝对路径、共享权限与已有内容。遇同名先确认是否接续，拒绝链接、越界和覆盖。多个工作区协调同一批任务时共用一个根。各执行位置可以不同。
+在协调项目 `.agents/skills-hub/agents/dispatch/<日期-主题>/` 下按独立协调批次建立记录。目录名使用 `<启动日YYYY-MM-DD>-<slug>` 单段小写连字符名称，如 `2027-01-02-order-api`。先核实项目、真实绝对路径、共享权限与已有内容，拒绝链接、越界和覆盖。多个工作区协调同一批次时共用同一协调根，各执行位置可以不同。
 
-| 文件 | 谁写 | 记录什么 |
+| 场景 | 目录策略 | 说明 |
 | --- | --- | --- |
-| [topic.md](../assets/topic.md) | 负责人 | 共用目标、约束和交接。负责人变更时记录交接依据和待核点 |
-| [manifest.tsv](../assets/manifest.tsv) | 仅当前负责人 | 每次派遣一行，按编号递增。直接分派给下级负责人的工作也只记一行 |
-| [taskNN.md](../assets/task.md) | 负责人 | 本次身份、版本、权限、交付与停止条件。发布后不改原文 |
-| [reportNN.md](../assets/report.md) | 执行者或注明来源的代录人 | 同号终稿，保留实际结果、证据和缺口。决定由负责人记在清单，业务验收归原任务方 |
+| 预览、容量查询、单人直做、普通问答 | 不建目录 | 零写入 |
+| 中小型单一目标或单阶段交付（预计总派遣约 20–30 次以内、共用一次整合验收） | 一个目标建 1 个主题目录 | 全周期共用一份 `manifest.tsv`，返工与复验链条一目了然 |
+| 大型多里程碑或多票交付（每个子交付各自独立验收与合入、单项即可达数十次派遣） | 按独立交付批次拆多个主题目录 | 如 `2027-01-02-api-01`、`-02`，每批收口将 `topic.md` 置 `status: closed` 封存，防单张清单膨胀失控 |
+| 同批次内的续派、返工、换人接管、同切片复验、中断恢复 | **必须复用原 `active` 目录，严禁新建** | 即使跨天也不改目录日期，确保 `predecessor` 链、`session_id` 历史与熔断计数闭环 |
+| 原主题已置 `status: closed` 后的新一轮回归或专项审计 | 新建一个主题目录 | 保持已封存历史档案不可变 |
 
-编号在同一主题内从 `01` 递增，超过 99 继续为 `100`，不回收。任务身份由协调根、主题和派遣编号共同确定。清单用 UTF-8 和真实制表符，字段非空，不能含制表符或换行。沿用模板表头及文件开头的标识行。
+同一协调项目若同时存在多个 `status: active` 主题，`dispatch.mjs status` 会自动只读扫描同级其他活跃主题并去重汇总总占用，防止多个活跃批次各自以为占满团队名额。
 
-- `dispatch_id` 唯一标识这次尝试。返工、换人、换会话或改变基线时保留原记录，给新尝试另编号，说明前序与差异。同一尝试重投或正常恢复沿用原编号。
-- `task_id` 标识原工作项或切片。并行独立复核用不同切片标识，关联同一原任务，不能同时派写同一切片。
-- `worker_id`、`session_ref` 和 `role` 分别记录执行者、可核实的真实会话引用和本次职责。可用不含密钥的本地引用，必须能在实际执行环境回查。仅凭昵称或角色名不能证明续派。一个会话在同一主题始终用同一引用，换会话换引用。
-- `status` 由负责人按证据更新。清单记录派遣历史，实际占用按所有相关主题、途径中仍占用名额的真实会话去重。历史行数、累计会话数、已接受任务数都不能用来计算现有空位。
+## 四类文件与极简 YAML Frontmatter
 
-例如数据库两次工作沿用同一会话，另一项独立工作另开会话。下表仅示意，实际用制表符。
+四类 Markdown 文档全部采用标准 YAML frontmatter（`--- ... ---`）保存机读契约，正文只写面向人的说明与证据。**可选字段无值或沿用默认时直接省略，严禁填写 `null` 占位；不写无消费的自由文本或时间戳字段。**
 
-| dispatch_id | task_id | worker_id | session_ref | role | status |
-| --- | --- | --- | --- | --- | --- |
-| 01 | db-open | W1 | S1 | 实施 | accepted |
-| 02 | db-transaction | W1 | S1 | 实施 | running |
-| 03 | search | W2 | S2 | 实施 | running |
+| 文件 | 谁写 | Frontmatter 硬消费字段 |
+| --- | --- | --- |
+| [topic.md](../assets/topic.md) | 仅当前负责人 | 必填：`topic`、`coordinator`、`channel`、`status`（`active`/`closed`）；可选：`team`、`origin_ref`、`autonomy`、`retry_budget` |
+| [manifest.tsv](../assets/manifest.tsv) | 仅当前负责人 | 固定 7 列 UTF-8 制表符分隔总账，按编号严格递增 |
+| [taskNN.md](../assets/task.md) | 仅当前负责人 | 必填：`topic`、`dispatch_id`、`task_id`、`role`、`session_id`、`baseline`、`workspace`、`mode`（`write`/`read-only`）；可选：`predecessor`；发布后冻结不可改 |
+| [reportNN.md](../assets/report.md) | 执行者或注明来源的代录人 | 必填：`topic`、`dispatch_id`、`task_id`、`session_id`、`baseline`、`result`；可选：`blocking`（`true`/`false`） |
 
-## 投递与回告
+`topic.md` 只保存共同约定与改变后续分工、基线升级、熔断升级或负责人交接的单行关键决定；每轮主机采样、原始日志、构建输出与证据索引放协调项目根 `temp/skills-hub/agents/<主题>/`，禁止在 `topic.md` 堆砌每轮采样流水账或抄写清单状态。
 
-1. **准备。** 负责人核实原任务、可用名额和实际执行位置，选定可复用或新增的会话。需启动时先取得可核实的引用。按模板填好本次任务，确认两端可读写指定位置后独占发布。把清单新行置为 `prepared` 再投递。单写入者串行分配编号，清单改动用同目录完整临时稿核对后替换。发现并发变动先停写并复核。
-2. **交接。** 能共享文件时只需发送准确的任务与回执位置。不同挂载先核实双方路径。无法共享时由负责人通过获准方式交付本次必要内容，按实际答复代录并注明来源，不要求执行者自行查找协调仓。不能传递必要输入或确认身份时暂停该项。
-3. **执行。** 执行者先核对当前身份、输入版本、权限与编号。已有匹配终稿只回告位置，正在执行同一编号就接续。旧指针、身份冲突或任务已撤销时停止并报告。只有负责人能改清单，执行者不得覆盖其他任务、回执或共享记录。
-4. **交回。** 先完成产物和证据，再按同号模板填写结果。共享目录内先写完临时稿，再以不覆盖目标的方式发布终稿，已有文件先核实身份。回告编号、结论和位置。无完整发布能力时由单一指定人代录。短消息不必重复报告正文。
-5. **复核。** 负责人核对同一主题、编号、接收者、实际会话、基线、完整产物和必需证据。确认停写后可续派下一项。是否接受派遣结果、原业务是否验收通过、实际会话是否释放分别判断。
+## 7 列清单与 6 状态机
 
-仅派遣自身的运行附件按需放协调项目根 `temp/skills-hub/agents/<主题>/taskNN/<运行名>/`。用可回读的位置记录，跨域只接收必要输入、结果和回执标识。保留业务证据原有归属，不复制凭据、整段对话或原始日志到持久记录。
+清单表头固定为：
 
-## 状态与异常
+```tsv
+dispatch_id	task_id	role	session_id	status	result	predecessor
+```
 
-| 证据 | 清单状态与下一步 |
-| --- | --- |
-| 任务已发布并登记 | `prepared`。发现未登记文件先核实上次投递，不能直接重发 |
-| 投递已确认 | `dispatched`。已占名额，尚未证明开工 |
-| 执行者已开始 | `running`。保持独占工作范围。等待、压缩和超时均不腾出名额 |
-| 收到匹配终稿 | `reported`。先核对证据，空闲提示不能代替回执 |
-| 负责人核实满足本项交付 | `accepted`。一份独立检查可以如实报告缺陷并被接收，缺陷仍交原业务处理 |
-| 缺输入、无法继续或待返工 | `blocked`。保留未解除的占用。仅补充信息且尚无终稿时可在原范围内恢复 `running` |
-| 旧尝试已停写，确定由新派遣接替 | `superseded`。保留旧身份与报告，关联新编号。已接受的历史成果不因后续新任务改写 |
-| 已确认取消并停止 | `cancelled`。仍须查明进程与资源释放情况 |
+- `dispatch_id`：同一主题内从 `01` 递增，超 99 继续 `100`，永不回收；在 YAML 中以带引号字符串（如 `"01"`）保存前导零。
+- `task_id`：原工作项或切片标识；并行独立复核使用不同切片标识。
+- `role`：本次承担的角色名。
+- `session_id`：执行通道中可实际回查、续派或确认退出的真实会话句柄（如 `/root/order_store`、`build/t7`）。同一持久会话在同一主题沿用同一 `session_id`，换会话换标识。**不支持续派的一次性通道统一记为 `ephemeral:<dispatch_id>`**（如 `ephemeral:06`），严禁跨编号复用。
+- `status`：严格限定为 6 个互不重叠的状态：
 
-执行者在报告中选一个结论。完成用 `DONE`，完成但有疑虑用 `DONE_WITH_CONCERNS` 并说明风险，无法继续用 `BLOCKED`，缺输入用 `NEEDS_CONTEXT`。后两者不能直接接受。有终稿后需要补做时另编号，可继续用原会话。
+| 阶段 | 状态 | 占位锁 | 含义 |
+| --- | --- | --- | --- |
+| 在途（2 态） | `prepared` | `session_id` + `task_id` + 写 `workspace` | `taskNN.md` 已独占发布并登记，尚未确认通道启动 |
+| | `running` | `session_id` + `task_id` + 写 `workspace` | 执行中（原会话内简短澄清保持 `running`，不另造状态） |
+| 待核验（1 态） | `reported` | `task_id` | 终稿 `reportNN.md` 已提交，待负责人核验裁决 |
+| 终态（3 态） | `accepted` | 无（全部释放） | 负责人核实证据后接受（要求 `result` 为 `DONE` 或 `DONE_WITH_CONCERNS`） |
+| | `rejected` | 无（全部释放） | 已交终稿但未通过验收、执行受阻或需返工（要求存在 `reportNN.md`） |
+| | `cancelled` | 无（全部释放） | 未交付即取消、崩溃废弃或因基线变更作废（允许无报告；接管行填 `predecessor` 指向本行） |
 
-中断后依次读主题、清单、对应任务和已有报告，回查实际会话、版本、写入与产物。只剩临时稿、投递结果未知或失联时先核实动作是否发生。不能确认停写就不重复派写。迟到回告按原编号核实，旧结果不覆盖新判断。跨项目各级只核对直接派遣，原负责人保留自己的收尾依据。
+- `result`：未交回终稿时填 `-`；收到 `reportNN.md` 后必须与报告一致，取 `DONE`、`DONE_WITH_CONCERNS`、`BLOCKED`、`NEEDS_CONTEXT`。
+- `predecessor`：首次尝试填 `-`；返工、崩溃接管或同切片新基线复验填更小且已终结的旧 `dispatch_id`（必须与 `taskNN.md` frontmatter 一致）。
 
-## 只读检查
+**执行结论与门禁阻断（`blocking`）解耦**：
+- `BLOCKED` 与 `NEEDS_CONTEXT` 固有阻断（不可标 `blocking: false`，且不可记为 `accepted`）。
+- `DONE_WITH_CONCERNS` 默认阻断（`true`），仅当确认为非阻断提醒时显式写 `blocking: false`。
+- `DONE` 默认不阻断（`false`）；但**独立复核/验证任务若正常完成评审并发现阻断缺陷**，可在 `reportNN.md` 写 `result: DONE`（或 `DONE_WITH_CONCERNS`）+ `blocking: true`，负责人核实证据后将清单标为 `accepted`（释放切片名额且保留有效评审依据），同时门禁持续处于阻断状态，直到同一 `task_id` 的后续新尝试（`predecessor` 指向旧编号）以非阻断通过解除。
 
-在协调项目根用 Node.js 22.14+ 运行[检查脚本](../scripts/check-dispatch.mjs)，例如 `node .agents/skills/agents-dispatch/scripts/check-dispatch.mjs 2026-12-31-review`。它只读选定主题。通过返回 0，编号、表头、任务身份、基线、重复在途、缺报告或结论等异常返回 1。无该环境时按上述规则逐项复查。检查不发送消息、不测主机容量，也不能证明执行者身份、真实停写或业务通过。
+下表示意同一会话续派（`01`→`04`）、盲审发现缺陷后新基线复验（`03`→`05`）与一次性咨询（`06`），实际文件用真实制表符分隔：
+
+| dispatch_id | task_id | role | session_id | status | result | predecessor |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | order-store | 实施 | /root/order_store | accepted | DONE | - |
+| 03 | order-tx-review | 独立复核 | /root/tx_review_r1 | accepted | DONE | - |
+| 04 | order-store-fix | 实施 | /root/order_store | accepted | DONE | - |
+| 05 | order-tx-review | 独立复核 | /root/tx_review_r2 | accepted | DONE | 03 |
+| 06 | idempotency-ttl | 顾问 | ephemeral:06 | running | - | - |
+
+## 投递、交回与恢复
+
+1. **初始化与准备**：首次正式派遣先用 `dispatch.mjs init`（或按模板手工）建立主题目录。每次派单前核实 `status` 与主机资源，准备 `taskNN.md`（写明精确 `workspace` 与 `mode: write | read-only`），通过 `dispatch.mjs prepare` 独占发布并登记 `prepared` 后再投递。单写者串行编号，禁止两项在途 `mode: write` 指向同一 `workspace`；只读盲审可共享同一只读候选目录。
+2. **交接与执行**：共享文件时发送准确任务与回执路径；无法共享时由负责人经获准通道转交必要内容并按原始答复代录（正文首句注明来源与核实方式）。确认通道启动后转为 `running`。执行者严禁改写 `manifest.tsv`、`topic.md` 或他人编号。
+3. **交回与核验**：先完成产物与实证，再提交同号 `reportNN.md`（不覆盖已有终稿）。负责人核对 5 项身份（`topic`/`dispatch_id`/`task_id`/`session_id`/`baseline`）、产物与停写状态后，通过 `dispatch.mjs transition` 裁决为 `accepted` 或 `rejected`。不符的迟到旧回执只留作线索，严禁覆盖新状态。
+4. **中断恢复与收口**：中断后先运行 `dispatch.mjs check` 与 `dispatch.mjs status`，再按通道回查在途会话、真实进程与差异。未确认停写前禁止重复派写；已停写且未交终稿的旧尝试置 `cancelled`，新尝试以 `predecessor` 接管。本批次全部完成并确认资源释放后，将 `topic.md` 的 `status` 改为 `closed`。
+
+仅派遣自身的运行原件按需放协调项目根 `temp/skills-hub/agents/<主题>/taskNN/<运行名>/`，不保存凭据或整段原始对话到持久记录。
+
+## 确定性工具（`dispatch.mjs`）
+
+在协调项目根用 Node.js 22.14+ 运行[派遣工具](../scripts/dispatch.mjs)。只读子命令严格零写入；写入子命令采用独占新建与同目录临时文件原子替换，逐级拒绝符号链接与越界路径。
+
+```text
+node .agents/skills/agents-dispatch/scripts/dispatch.mjs check <主题名>
+node .agents/skills/agents-dispatch/scripts/dispatch.mjs status <主题名> [--team <团队名>] [--json]
+node .agents/skills/agents-dispatch/scripts/dispatch.mjs next-id <主题名>
+node .agents/skills/agents-dispatch/scripts/dispatch.mjs init <主题名>       # 从 stdin 读 topic.md
+node .agents/skills/agents-dispatch/scripts/dispatch.mjs prepare <主题名>    # 从 stdin 读 taskNN.md
+node .agents/skills/agents-dispatch/scripts/dispatch.mjs transition <主题名> <编号> <状态>
+```
+
+无 Node.js 环境时按本页规则手工编辑并逐项复查。工具检查通过不等于执行者已真实停写或业务验收通过，通道状态与实际产物仍须负责人核实。
