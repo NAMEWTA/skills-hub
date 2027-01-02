@@ -8,6 +8,8 @@
 
 ## 1. 识别真正接管请求的实例
 
+只处理一个网站打不开或加载不完时，按[单站访问故障](../references/diagnosis.md#单站访问故障)比较实际出口并复验原页面。只对需要修改的订阅字段执行下文的预检、激活和回退，保留现有分组与网络设置。
+
 - 在目标机器确认客户端、内核、版本、配置根、进程、HTTP/mixed 监听、管理接口、TUN 网卡和当前路由。Windows 可从 `Get-Process`、`Get-NetTCPConnection`、`Get-NetAdapter`、`Get-NetRoute`、`Get-DnsClientServerAddress` 和 `netsh winhttp show proxy` 开始。分别检查进程、用户和机器作用域的代理及 NO_PROXY，隐藏代理鉴权和内部名称。
 - 按 [Verge 配置层](../references/clash-verge.md) 追踪 current UID → 订阅专属 script、rules、merge → 全局增强与 DNS/TUN 管理 → 生成配置 → 活动内核。查清其他订阅是否共用这些文件。共享引用先隔离，不能直接覆盖。其他客户端走[订阅入口](../references/subscription.md)。
 - 记录 main 和各组类型、成员、手选、自动首选、实际叶子、健康状态。保留每层选择用于迁移。截取一次失败的时间、请求标识与脱敏错误，按[应用故障表](../references/routing-failures.md)核对相同时段的连接链。只诊断到这里并按第 6 步复测。

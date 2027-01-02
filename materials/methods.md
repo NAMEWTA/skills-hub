@@ -348,6 +348,10 @@ v0.1.29 继续按用户要求，移除其他 dev 运行技能对环境初始化�
 
 #### 设计与审查依据
 
+2027-01-02 逐份核对 Yasir Ahmad Noori 的 [Unslop Dashboard](https://github.com/yasirnoori/unslop-dashboard/tree/dfdefd48ee9116746b7d3be188c71133bb2d510d/unslop-dashboard)（[MIT](https://github.com/yasirnoori/unslop-dashboard/blob/dfdefd48ee9116746b7d3be188c71133bb2d510d/LICENSE)）。固定 `main` 提交后核对目录树和四个 Git blob。`SKILL.md` 的内容清点与分层审查融入改版复验。`references/components.md` 和 `assets/unslop.css` 用于对照组距、状态、导航、字图比例与窄屏。保留本仓的单套字体、三档字号、图标选型和项目主题。按同一个判断组织多项数值，固定色块数量、双字体和整页唯一蓝按钮不作通则。
+
+静态检查 `assets/charts.js` 时，细柱的最小高度会把零值画成 2px，进度封顶还会把超额读成 100%。[数据界面](../skills/dev/dev-ui-design/references/dashboard.md)按数据条件选择点阵、细柱与比例条，另验缺报、超额和可读替代。对照 W3C 的[仪表语义](https://www.w3.org/WAI/ARIA/apg/patterns/meter/)、[复杂图形](https://www.w3.org/WAI/tutorials/images/complex/)、[文字对比](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)与[非文字对比](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)。仅学习方法，未执行或引入来源代码、字体和图标。图表编码或项目预设变化时重查上述反例。
+
 2026-12-22 查阅 Batuhan Karasakal 的 [ux-writing](https://github.com/batuhankarasakal/Skills/tree/63f63a8ae0d8cafcf26c31509aab0cf95c485395/skills/ux-writing)（[MIT](https://github.com/batuhankarasakal/Skills/blob/63f63a8ae0d8cafcf26c31509aab0cf95c485395/LICENSE)，Copyright (c) 2026 Batuhan Karasakal）。参考按界面时刻组织文案、英文长度预算、术语表、语气、复数和页面复核方法。中文说明、双语用词示例与项目审计流程由本仓编写，未复制或改写来源工具代码。见[文件摘要与取舍](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-22-ui-design-motion-upgrade/source/references.md)。
 
 2026-12-21 对照 Sreenath 的[风险工作台](https://x.com/SriNath693/status/2134667268802101715/video/1)和[团队聊天](https://x.com/SriNath693/status/2129586469782364393/video/1)、陈大黄的 [Tone UI 十一项原则](https://x.com/realchendahuang/status/2134677260791935092)及[原则定义 95cdb92](https://github.com/realchendahuang/tonenote/blob/95cdb924accd12f6c476fc4a340bee9fd6238240/packages/core/src/principles.ts)。用于工作区分组、视觉主次、业务命名、反馈和输入恢复。片中尺寸与配色比例只作局部参考。见[取帧、依据和取舍](../.agents/skills-hub/dev/archive/changes/implemented/feature_2026-12-21-product-design-references/source/references.md)。运行包使用本仓方法与原创校样示例，未引入原片或外部实现。

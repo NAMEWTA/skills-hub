@@ -11,6 +11,7 @@
 | 需要决定什么 | 维护位置 | 怎样避免影响相邻任务 |
 | --- | --- | --- |
 | 首屏为什么这样排，哪些元素可以删 | [整屏判断](../../../../../skills/dev/dev-ui-design/references/workspace-review.md) | 同一条记录用查阅、比较两种任务试排，再换一个无关领域。保留业务标签、风险和恢复入口。校样对照、海岸原型是例子。 |
+| 仪表盘该画什么、改版后读数是否可信 | [数据界面](../../../../../skills/dev/dev-ui-design/references/dashboard.md)与[逐项核对](../../../../../skills/dev/dev-ui-design/references/visual-refinement.md#改版前后按对象核对) | 分开验主读数、图的周期和明细对象。先用零值、缺报和超额看图义，再查是否需要动效实现。仅安装设计包也可完成判断。 |
 | 字体、颜色、图标哪些是项目基线 | [极简预设](../../../../../skills/dev/dev-ui-design/references/minimal-style.md)与[图标迁移](../../../../../skills/dev/dev-ui-design/references/design-system.md#按用途替换图标) | 2026-12-20 选定的三档字号和常规字重仍用于无基线的产品控件。品牌、图录和封面题字有各自范围。审计不触发换库。 |
 | 按图测偏差、同屏多处反馈抢注意 | [布局审查](../../../../../skills/dev/dev-ui-design/references/layout-review.md#像素校准)与[反馈取舍](../../../../../skills/dev/dev-ui-design/references/motion.md#同屏动效的取舍) | 先确定截图裁切、坐标系、可见轮廓和热区，再决定要移动哪一层。给连续输入和离散选择分别设反馈，允许零动效。 |
 | 查一格、取一个零件，接进真实状态 | [检索与提取](../../../../../skills/dev/dev-ui-motion/scripts/motion.mjs)、[接入](../../../../../skills/dev/dev-ui-motion/references/integration.md)和[绘制](../../../../../skills/dev/dev-ui-motion/references/motion-techniques.md) | 只传用途、输入、状态、主题与限制。可见结果回到宿主任务。演示事件和固定值留在组件页。单装时本包方法仍能执行。 |

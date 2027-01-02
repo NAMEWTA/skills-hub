@@ -1,6 +1,6 @@
 ---
 name: system-clash-proxy-config
-description: 配置 Clash Verge Rev、Clash Party 或 Mihomo Party 的订阅扩展脚本、编辑规则、直连白名单、地区分组与超时切换。排查 Windows 切换节点后 DNS 泄露、严格路由重启后失效，核对 TUN 持久化与断网风险。验证 Codex、AGY 出口差异及微信图片发送超时等应用直连 IP 问题。按需设置整机停机保护、会话代理或系统地区偏好。
+description: 配置 Clash Verge Rev、Clash Party 或 Mihomo Party 的订阅扩展脚本、编辑规则、直连白名单、地区分组与超时切换。排查加了白名单仍打不开网站、连接被关闭、网页空白或一直转圈。排查 Windows 切换节点后 DNS 泄露、严格路由重启后失效，核对 TUN 持久化与断网风险。验证 Codex、AGY 出口差异及微信图片发送超时等应用直连 IP 问题。按需设置整机停机保护、会话代理或系统地区偏好。
 ---
 
 # Clash 订阅与整机出口配置
@@ -17,6 +17,7 @@ description: 配置 Clash Verge Rev、Clash Party 或 Mihomo Party 的订阅扩�
 
 | 用户要做的事 | 从这里开始 | 完成依据 |
 | --- | --- | --- |
+| 加了直连仍打不开网站，或页面一直转圈 | [单站访问故障](references/diagnosis.md#单站访问故障)，先查实际出站，再决定是否改名单 | 在原浏览器复验原链接，核对关键资源、接口与用户要看的内容 |
 | 整理订阅、删除节点、修改白名单 | [指定订阅的覆写](references/subscription.md)和[可导入脚本](assets/clash-override.js) | 该订阅已挂载，刷新后可选节点、首命中规则和最终配置符合请求 |
 | 开 TUN，异常时封住公网 | [整机切换](references/egress.md)，再读实际平台的方法 | 物理接口仅承载获准业务和核实的节点外层传输，故障时受保护请求失败 |
 | DNS 随节点出站或排查泄漏 | [DNS 路径与验证](references/dns-workflow.md) | 观察到真实上游查询、所选叶节点和物理出口；分别核对系统与应用解析 |

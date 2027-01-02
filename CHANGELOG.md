@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.1.108 — 2027-01-02
+
+- 收口 [agents-team-setup](https://github.com/NAMEWTA/skills-hub/blob/v0.1.108/skills/agents/agents-team-setup/SKILL.md) 与 [agents-dispatch](https://github.com/NAMEWTA/skills-hub/blob/v0.1.108/skills/agents/agents-dispatch/SKILL.md) 的配置态/运行态边界：将 1 Lead + N Worker、只读观察、跨项目协调与项目自定义等组织形态选型，以及与用户交互敲定派遣工具和交流拓扑的初始化流程收归 `agents-team-setup`；`agents-dispatch` 聚焦按点名读取已选团队、沿用其角色与工具并做运行时能力验真、容量准入与波次编排。
+- `dev-ui-design` 新增[数据界面与仪表盘精修方法](https://github.com/NAMEWTA/skills-hub/blob/v0.1.108/skills/dev/dev-ui-design/references/dashboard.md)，按数据条件选择点阵、细柱与比例条，保留原值、时间范围与操作，补齐零值、缺报、超额和窄屏可读性核验，并同步[设计示例](https://github.com/NAMEWTA/skills-hub/blob/v0.1.108/docs/development/ui-design.md)。
+- `system-clash-proxy-config` 补充[单站直连白名单命中但页面仍打不开的分层排障指引](https://github.com/NAMEWTA/skills-hub/blob/v0.1.108/skills/system/system-clash-proxy-config/references/diagnosis.md)与验证模板，区分网络层证据与页面内容恢复，按原页面实际出站选择最小规则改动并保留相邻业务策略。
+
 ## 0.1.107 — 2027-01-02
 
 - [团队与派遣](https://github.com/NAMEWTA/skills-hub/blob/v0.1.107/docs/usage/agents.md)全套持久化记录（`team.md`、`topic.md`、`taskNN.md`、`reportNN.md`）改用极简硬消费 YAML frontmatter（可选字段无值即省略，不写 `null`），淘汰 `- key = value` 列表头。
